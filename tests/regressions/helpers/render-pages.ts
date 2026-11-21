@@ -24,6 +24,7 @@ export const PAGE_LOADERS: Record<string, () => Promise<PageModule>> = {
   '/privacy': () => import('@/app/(main)/privacy/page'),
   '/safe-withdrawal-rate-backtest': () => import('@/app/(main)/safe-withdrawal-rate-backtest/page'),
   '/terms': () => import('@/app/(main)/terms/page'),
+  '/updates': () => import('@/app/(main)/updates/page'),
   '/contact': () => import('@/app/(utility)/contact/page'),
   '/premium': () => import('@/app/(utility)/premium/page'),
   '/embed-this': () => import('@/app/(utility)/embed-this/page'),

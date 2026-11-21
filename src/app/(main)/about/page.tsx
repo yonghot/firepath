@@ -68,7 +68,11 @@ export default function AboutPage() {
           <a href={PUBLISHER.url} rel="noopener noreferrer" className="underline underline-offset-4 hover:text-foreground transition-colors duration-200">
             {new URL(PUBLISHER.url).hostname}
           </a>
-          ). {PUBLISHER.correctionRequest}
+          ). {PUBLISHER.correctionRequest} Dated changes to pages and data are listed on{' '}
+          <Link href="/updates" className="underline underline-offset-4 hover:text-foreground transition-colors duration-200">
+            Updates
+          </Link>
+          .
         </p>
       </section>
 

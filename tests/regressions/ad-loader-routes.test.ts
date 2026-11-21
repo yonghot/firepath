@@ -34,6 +34,7 @@ const NO_LOADER_ROUTES = [
   '/contact',
   '/saved',
   '/result',
+  '/updates',
   'not-found',
   'error',
 ];
@@ -96,7 +97,7 @@ describe('K7: the ad loader is mounted only on content routes', () => {
     const rules = buildAdEligibilityRules();
     expect([...AD_STATIC_PATHS].sort()).toEqual(LOADER_ROUTES.filter((r) => !r.includes('[')).sort());
     for (const page of GUIDE_PAGES) expect(isAdEligiblePath(page.canonicalPath, rules), page.canonicalPath).toBe(true);
-    for (const path of ['/guide/zzz-unknown', '/embed', '/embed-this', '/login', '/signup', '/premium', '/contact', '/saved', '/result', '/_not-found', '/about/x'])
+    for (const path of ['/guide/zzz-unknown', '/embed', '/embed-this', '/login', '/signup', '/premium', '/contact', '/saved', '/result', '/updates', '/_not-found', '/about/x'])
       expect(isAdEligiblePath(path, rules), path).toBe(false);
     expect(isAdEligiblePath('/about/', rules)).toBe(true);
   });

@@ -50,6 +50,7 @@ export function Footer({ premiumAvailable = false, cmpAvailable = false }: { pre
               <h4 className="text-sm font-semibold">Company</h4>
               <nav className="flex flex-col">
                 <Link href="/about" className={LINK}>About</Link>
+                <Link href="/updates" className={LINK}>Updates</Link>
                 <Link href="/contact" className={LINK}>Contact</Link>
                 {isMessageEndpointConfigured() && <FeedbackWidget />}
               </nav>

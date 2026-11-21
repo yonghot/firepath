@@ -46,6 +46,7 @@
 
 import { EXPENSE_MULTIPLE_FACTS } from '@/lib/seo/fire-type-facts';
 import { SWR_BACKTEST, backtestDescription, backtestFacts } from '@/lib/data/swr-backtest';
+import { newestUpdateDate } from '@/lib/data/updates';
 
 export type LinkModule = 'next_step' | 'inline' | 'breadcrumb' | 'hub' | 'compare_chain' | 'footer_crosslink';
 
@@ -420,6 +421,16 @@ export const CORE_PAGES: ContentPage[] = [
     lastModified: '2026-11-22',
   },
   {
+    path: '/updates',
+    canonicalPath: '/updates',
+    title: 'FIREPath Updates',
+    description: 'Dated list of changes to FIREPath pages, data and sources, with an Atom feed.',
+    fireType: null,
+    hasUniqueData: true,
+    kind: 'hub',
+    lastModified: newestUpdateDate(),
+  },
+  {
     path: '/about',
     canonicalPath: '/about',
     title: 'About FIREPath',
@@ -427,7 +438,7 @@ export const CORE_PAGES: ContentPage[] = [
     fireType: null,
     hasUniqueData: true,
     kind: 'core',
-    lastModified: '2026-10-07',
+    lastModified: '2026-11-22',
   },
 ];
 
