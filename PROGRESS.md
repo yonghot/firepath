@@ -2143,3 +2143,4 @@ postbuild (simulated prod) — [indexnow] submitted 18 urls — verified end-to-
 
 - gate1 수정: /methodology 렌더에 "premium" 단어가 남아 K5 2건 실패 → 원장 id 4개를 kff-*-coverage-cost 로 개명, claim·valueRead 문구에서 해당 단어 삭제(값·출처 불변), docs/source-checks.md 재생성. 전체 vitest 136 파일 1632 통과.
 - 감사 수정: 독자 노출 스크립트 경로·리포 용어·원장 id 삭제(K2), /updates 로그인 항목에서 /privacy 제거(K36 테스트 추가), 근거 없는 30-50% 주식 비중 삭제(K38), fire-guide 연도 표기 제거, 방법론 Coast 예시 이율 3.8835%로 정정, 백테스트 교차검증 문장을 데이터의 최대 차이값으로 교체, 4%·25배 규칙의 Trinity 출처 표기 삭제(FIREPath 가정으로 표기), 근거 없는 최상급 문장 삭제와 테스트 정규식 확장. 전체 vitest 1637 통과, tsc 통과.
+- gate3 수정: swr-backtest-render.test.ts 161행 any 캐스트를 구조 타입으로 교체(eslint no-explicit-any 해소). eslint·tsc·해당 테스트 통과.
