@@ -18,6 +18,8 @@ import { DEFAULT_INPUT, FIRE_MULTIPLIERS } from '@/constants/fire-defaults';
 import { FIRE_LABELS, FIRE_TYPES } from '@/constants/fire-colors';
 import { formatCurrencyFull } from '@/lib/utils/format';
 import { CORE_FIGURES } from '@/lib/figures';
+import { calculateFIRETargets } from '@/lib/engine/fire-targets';
+import { coastThresholdAtAge, realReturnOf } from '@/lib/engine/coast-threshold';
 import { getPageLastModified } from '@/lib/content-pages';
 import type { FIREType } from '@/types/fire.types';
 
@@ -41,6 +43,21 @@ export interface StatisticsFireTypeRow {
   monthlyMeaning: string;
 }
 
+export const COAST_THRESHOLD_AGES = [30, 35, 40, 45, 50, 55, 60] as const;
+
+export interface CoastSeedBasis {
+  currentAge: number;
+  retirementAge: number;
+  expectedReturn: number;
+  inflation: number;
+  realReturn: number;
+}
+
+export interface CoastThresholdRow {
+  age: number;
+  threshold: number;
+}
+
 export interface FireStatisticsDataset {
   /** ISO date of the last real change to the figures (the /fire-statistics registry date). */
   lastUpdated: string;
@@ -49,8 +66,12 @@ export interface FireStatisticsDataset {
     text: string;
     value: string;
   };
-  /** Ranked (descending by targetAmount) per-FIRE-type breakdown at default inputs. */
+  /** The four expense-multiple types ranked descending by targetAmount at default inputs (Coast is not an expense multiple and is not ranked). */
   rankedFireTypes: StatisticsFireTypeRow[];
+  /** Coast FIRE seed at default inputs, unranked, with the inputs it depends on. */
+  coastSeed: StatisticsFireTypeRow & { basis: CoastSeedBasis };
+  /** Coast-ready threshold by age at default inputs (retirement age fixed). */
+  coastThresholds: CoastThresholdRow[];
   /** Cross-scenario table: FIRE target amounts at 5 different retirement ages. */
   scenarios: StatisticsScenarioRow[];
   /** 3-5 one-line, pull-quote-ready findings computed from the dataset above. */
@@ -95,7 +116,7 @@ export function targetMeaning(type: FIREType): string {
 export function buildFireStatisticsDataset(): FireStatisticsDataset {
   const { results: defaultResults } = calculateFIRE(DEFAULT_INPUT);
 
-  const rankedFireTypes: StatisticsFireTypeRow[] = FIRE_TYPES.map((type) => ({
+  const buildRow = (type: FIREType): StatisticsFireTypeRow => ({
     type,
     label: FIRE_LABELS[type],
     multiplier: type === 'coast' ? ('discounted seed' as const) : FIRE_MULTIPLIERS[type],
@@ -106,7 +127,24 @@ export function buildFireStatisticsDataset(): FireStatisticsDataset {
       type === 'coast'
         ? 'Monthly passive income at retirement, from the full Regular FIRE target'
         : 'Monthly passive income at the target',
-  })).sort((a, b) => b.targetAmount - a.targetAmount);
+  });
+  const rankedFireTypes = FIRE_TYPES.filter((type) => type !== 'coast')
+    .map(buildRow)
+    .sort((a, b) => b.targetAmount - a.targetAmount);
+  const coastSeed = {
+    ...buildRow('coast'),
+    basis: {
+      currentAge: DEFAULT_INPUT.currentAge,
+      retirementAge: DEFAULT_INPUT.retirementAge,
+      expectedReturn: DEFAULT_INPUT.expectedReturn,
+      inflation: DEFAULT_INPUT.inflation,
+      realReturn: realReturnOf(DEFAULT_INPUT),
+    },
+  };
+  const coastThresholds = COAST_THRESHOLD_AGES.map((age) => ({
+    age,
+    threshold: Math.round(coastThresholdAtAge(DEFAULT_INPUT, age)),
+  }));
 
   const scenarios: StatisticsScenarioRow[] = STATISTICS_RETIREMENT_AGE_SCENARIOS.map((retirementAge) => {
     const { results } = calculateFIRE({ ...DEFAULT_INPUT, retirementAge });
@@ -130,21 +168,26 @@ export function buildFireStatisticsDataset(): FireStatisticsDataset {
   const coastOldest = oldest.targets.coast;
   const coastShrinks = coastOldest < coastYoungest;
   const coastChangePct = (Math.abs(1 - coastOldest / coastYoungest) * 100).toFixed(0);
-  const coastRow = rankedFireTypes.find((r) => r.type === 'coast')!;
+  const coastRow = coastSeed;
 
   const independentOfAge = FIRE_TYPES.filter((type) =>
     scenarios.every((s) => s.targets[type] === youngest.targets[type])
   );
   const independentNames = joinNames(independentOfAge.map(shortName));
 
-  const { results: bumpedResults } = calculateFIRE({
-    ...DEFAULT_INPUT,
-    annualExpenses: DEFAULT_INPUT.annualExpenses + PER_EXPENSE_INCREMENT,
-  });
-  const incrementClauses = rankedFireTypes.map((row) => {
-    const increment = formatCurrencyFull(bumpedResults[row.type].targetAmount - row.targetAmount);
-    return `${increment} to ${row.type === 'coast' ? 'the Coast FIRE seed' : row.label}`;
-  });
+  const baseExact = calculateFIRETargets(DEFAULT_INPUT.annualExpenses, DEFAULT_INPUT.safeWithdrawalRate);
+  const bumpedExact = calculateFIRETargets(
+    DEFAULT_INPUT.annualExpenses + PER_EXPENSE_INCREMENT,
+    DEFAULT_INPUT.safeWithdrawalRate
+  );
+  const coastDiscount = Math.pow(1 + realReturnOf(DEFAULT_INPUT), DEFAULT_INPUT.retirementAge - DEFAULT_INPUT.currentAge);
+  const incrementClauses = [
+    ...rankedFireTypes.map((row) => {
+      const type = row.type as Exclude<FIREType, 'coast'>;
+      return `${formatCurrencyFull(Math.round(bumpedExact[type] - baseExact[type]))} to ${row.label}`;
+    }),
+    `${formatCurrencyFull(Math.round((bumpedExact.regular - baseExact.regular) / coastDiscount))} to the Coast FIRE seed`,
+  ];
 
   const swrPct = (DEFAULT_INPUT.safeWithdrawalRate * 100).toFixed(0);
   const expenses = DEFAULT_INPUT.annualExpenses.toLocaleString('en-US');
@@ -153,7 +196,7 @@ export function buildFireStatisticsDataset(): FireStatisticsDataset {
 
   const findings: string[] = [
     `Fat FIRE requires ${fatVsLeanPct}% more than Lean FIRE at the same $${expenses}/yr expense base (${formatCurrencyFull(fatRow.targetAmount)} vs. ${formatCurrencyFull(leanRow.targetAmount)}).`,
-    `Regular FIRE's target is ${regularVsBaristaPct}% higher than Barista FIRE's (${formatCurrencyFull(regularRow.targetAmount)} vs. ${formatCurrencyFull(baristaRow.targetAmount)}), the exact gap made up by part-time income in the Barista strategy.`,
+    `Regular FIRE's target is ${regularVsBaristaPct}% higher than Barista FIRE's (${formatCurrencyFull(regularRow.targetAmount)} vs. ${formatCurrencyFull(baristaRow.targetAmount)}).`,
     `Retiring at ${oldest.retirementAge} instead of ${youngest.retirementAge} ${coastShrinks ? 'cuts' : 'raises'} the Coast FIRE seed amount needed today by ${coastChangePct}% (${formatCurrencyFull(coastYoungest)} to ${formatCurrencyFull(coastOldest)})${coastShrinks ? ', because the portfolio has more years to compound' : ''}.`,
     `Across the ${scenarios.length} retirement-age scenarios (${youngest.retirementAge}-${oldest.retirementAge}), the ${independentNames} targets stay flat — Regular FIRE's, for example, is ${formatCurrencyFull(regularRow.targetAmount)} at every age — because they depend only on annual expenses and the safe withdrawal rate, not on retirement age.`,
     `At the default ${swrPct}% Safe Withdrawal Rate, every extra ${formatCurrencyFull(PER_EXPENSE_INCREMENT)}/yr of expenses adds ${joinNames(incrementClauses)}.`,
@@ -164,10 +207,12 @@ export function buildFireStatisticsDataset(): FireStatisticsDataset {
   return {
     lastUpdated: getPageLastModified('/fire-statistics'),
     headline: {
-      text: `At the default ${swrPct}% Safe Withdrawal Rate and $${expenses}/yr expenses, targets across the ${multipleCount} expense-multiple FIRE types range from ${formatCurrencyFull(lowest.targetAmount)} (${shortName(lowest.type)}) to ${formatCurrencyFull(highest.targetAmount)} (${shortName(highest.type)}) — a ${spreadPct}% spread. Coast FIRE is not an expense multiple: it is a ${formatCurrencyFull(coastRow.targetAmount)} seed needed today.`,
+      text: `At the default ${swrPct}% Safe Withdrawal Rate and $${expenses}/yr expenses, targets across the ${multipleCount} expense-multiple FIRE types range from ${formatCurrencyFull(lowest.targetAmount)} (${shortName(lowest.type)}) to ${formatCurrencyFull(highest.targetAmount)} (${shortName(highest.type)}) — a ${spreadPct}% spread. Coast FIRE is not an expense multiple: it is a ${formatCurrencyFull(coastRow.targetAmount)} seed needed today (age ${coastSeed.basis.currentAge}, retire at ${coastSeed.basis.retirementAge}, ${(coastSeed.basis.expectedReturn * 100).toFixed(0)}% nominal return, ${(coastSeed.basis.inflation * 100).toFixed(0)}% inflation).`,
       value: `${formatCurrencyFull(lowest.targetAmount)} – ${formatCurrencyFull(highest.targetAmount)}`,
     },
     rankedFireTypes,
+    coastSeed,
+    coastThresholds,
     scenarios,
     findings,
     retirementAgeNote,

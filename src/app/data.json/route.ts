@@ -25,6 +25,8 @@ export function GET(): Response {
       lastUpdated: dataset.lastUpdated,
       headline: dataset.headline,
       rankedFireTypes: dataset.rankedFireTypes,
+      coastSeed: dataset.coastSeed,
+      coastThresholds: dataset.coastThresholds,
       scenarios: dataset.scenarios,
       scenarioTargetMeaning: Object.fromEntries(FIRE_TYPES.map((type) => [type, targetMeaning(type)])),
       findings: dataset.findings,

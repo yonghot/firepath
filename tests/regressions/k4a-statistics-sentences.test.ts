@@ -53,9 +53,19 @@ function rangeClaimIsTrue(text: string): boolean {
 }
 
 const INCREMENT_AMOUNT = 1000;
-const bumped = calculateFIRE({ ...DEFAULT_INPUT, annualExpenses: DEFAULT_INPUT.annualExpenses + INCREMENT_AMOUNT }).results;
+const exactTarget = (expenses: number, t: FIREType): number => {
+  const regular = expenses / SWR;
+  if (t === 'coast') {
+    const real = (1 + DEFAULT_INPUT.expectedReturn) / (1 + DEFAULT_INPUT.inflation) - 1;
+    return regular / Math.pow(1 + real, DEFAULT_INPUT.retirementAge - DEFAULT_INPUT.currentAge);
+  }
+  return (expenses * FIRE_MULTIPLIERS[t]) / SWR;
+};
 const increments = Object.fromEntries(
-  FIRE_TYPES.map((t) => [t, bumped[t].targetAmount - DEFAULTS[t].targetAmount]),
+  FIRE_TYPES.map((t) => [
+    t,
+    Math.round(exactTarget(DEFAULT_INPUT.annualExpenses + INCREMENT_AMOUNT, t) - exactTarget(DEFAULT_INPUT.annualExpenses, t)),
+  ]),
 ) as Record<FIREType, number>;
 
 function incrementClaims(text: string): Record<string, string> {
@@ -190,7 +200,8 @@ describe('K4-a C1: the headline range comes from the ranked results', () => {
     expect(text).toContain(money(DEFAULTS[lowest].targetAmount));
     expect(text).toContain(FIRE_LABELS[highest]);
     expect(text).toContain(money(DEFAULTS[highest].targetAmount));
-    expect(text).toContain(`Compared Across ${FIRE_TYPES.length} Types`);
+    expect(text).toContain('FIRE Target Scenarios at Default Inputs');
+    expect(text).not.toMatch(/Compared Across d+ Types/);
   });
 });
 
@@ -210,6 +221,49 @@ describe('K4-a C2: the per-$1,000 finding is computed per type', () => {
   it('/data.json carries the same findings', async () => {
     const body = await getDataJson().json();
     expect(body.findings).toEqual(dataset.findings);
+  });
+});
+
+describe('F2: the Coast increment is the rounded exact difference', () => {
+  it('prints $6,589 for the Coast seed and every increment equals round(exact difference)', () => {
+    expect(increments.coast).toBe(6589);
+    const finding = dataset.findings.find((f) => /extra \$1,000\/yr of expenses/.test(f))!;
+    expect(incrementClaims(finding)['Coast FIRE']).toBe('$6,589');
+    for (const t of FIRE_TYPES) expect(incrementClaims(finding)[FIRE_LABELS[t]]).toBe(money(increments[t]));
+  });
+
+  it('no finding claims part-time income makes up a gap', () => {
+    expect(dataset.findings.join(' ')).not.toMatch(/part-time/i);
+  });
+});
+
+describe('F1: only the expense-multiple types are ranked; Coast is a separate row with its basis', () => {
+  it('rankedFireTypes holds the four multiple types and no Coast', () => {
+    expect(dataset.rankedFireTypes.map((r) => r.type).sort()).toEqual([...MULTIPLE_TYPES].sort());
+    expect(dataset.coastSeed.type).toBe('coast');
+    expect(dataset.coastSeed.targetAmount).toBe(DEFAULTS.coast.targetAmount);
+  });
+
+  it('the page ranks four rows, shows Coast apart and states the retirement age behind the seed', async () => {
+    const html = await renderPage('/fire-statistics');
+    const text = visibleText(html);
+    expect(text).toContain('Expense-multiple targets ranked (highest to lowest)');
+    expect(text).not.toContain('FIRE targets ranked (highest to lowest)');
+    expect(text).toContain(`Basis: age ${DEFAULT_INPUT.currentAge}, retire at ${DEFAULT_INPUT.retirementAge}`);
+    expect(dataset.headline.text).toContain(`retire at ${DEFAULT_INPUT.retirementAge}`);
+    const rankedBody = html.slice(html.indexOf('ranked-table-heading'), html.indexOf('coast-seed-heading'));
+    expect(rankedBody).not.toMatch(/Coast/);
+    expect([...rankedBody.matchAll(/<td class="py-2 px-4 tabular-nums">(\d)<\/td>/g)].map((m) => m[1])).toEqual(['1', '2', '3', '4']);
+  });
+
+  it('the Coast threshold table equals the engine formula at each age', async () => {
+    const real = (1 + DEFAULT_INPUT.expectedReturn) / (1 + DEFAULT_INPUT.inflation) - 1;
+    const regular = DEFAULT_INPUT.annualExpenses / SWR;
+    for (const row of dataset.coastThresholds) {
+      expect(row.threshold).toBe(Math.round(regular / Math.pow(1 + real, DEFAULT_INPUT.retirementAge - row.age)));
+    }
+    const text = visibleText(await renderPage('/fire-statistics'));
+    for (const row of dataset.coastThresholds) expect(text).toContain(`Age ${row.age} ${money(row.threshold)}`);
   });
 });
 

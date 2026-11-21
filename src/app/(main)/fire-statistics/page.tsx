@@ -116,13 +116,13 @@ export default function FireStatisticsPage() {
       {/* Ranked table */}
       <section aria-labelledby="ranked-table-heading" className="space-y-3">
         <h2 id="ranked-table-heading" className="text-2xl font-bold">
-          FIRE targets ranked (highest to lowest)
+          Expense-multiple targets ranked (highest to lowest)
         </h2>
         <p className="text-sm text-muted-foreground">{SYNTHESIS_SENTENCE}</p>
         <div className="overflow-x-auto rounded-xl border bg-card">
           <table className="w-full text-sm border-collapse">
             <caption className="sr-only">
-              FIRE targets ranked highest to lowest at default inputs
+              Expense-multiple FIRE targets ranked highest to lowest at default inputs
             </caption>
             <thead>
               <tr className="border-b border-border">
@@ -148,13 +148,93 @@ export default function FireStatisticsPage() {
                 <tr key={row.type} className="border-b border-border/60">
                   <td className="py-2 px-4 tabular-nums">{i + 1}</td>
                   <th scope="row" className="text-left font-medium py-2 px-4">
-                    {row.type === "coast" ? `${row.label} (seed needed today)` : row.label}
+                    {row.label}
                   </th>
                   <td className="py-2 px-4 tabular-nums">
                     {row.multiplier === "discounted seed" ? "discounted seed" : `${(row.multiplier * 100).toFixed(0)}%`}
                   </td>
                   <td className="py-2 px-4 tabular-nums font-medium">{formatCurrencyFull(row.targetAmount)}</td>
-                  <td className="py-2 px-4 tabular-nums">{formatCurrencyFull(row.monthlyPassiveIncome)}/mo{row.type === "coast" ? " at retirement" : ""}</td>
+                  <td className="py-2 px-4 tabular-nums">{formatCurrencyFull(row.monthlyPassiveIncome)}/mo</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* Coast seed, unranked */}
+      <section aria-labelledby="coast-seed-heading" className="space-y-3">
+        <h2 id="coast-seed-heading" className="text-2xl font-bold">
+          Coast FIRE seed (not ranked)
+        </h2>
+        <p className="text-sm text-muted-foreground">
+          Basis: age {dataset.coastSeed.basis.currentAge}, retire at {dataset.coastSeed.basis.retirementAge},{" "}
+          {(dataset.coastSeed.basis.expectedReturn * 100).toFixed(0)}% nominal return,{" "}
+          {(dataset.coastSeed.basis.inflation * 100).toFixed(0)}% inflation, real return{" "}
+          {(dataset.coastSeed.basis.realReturn * 100).toFixed(1)}%.
+        </p>
+        <div className="overflow-x-auto rounded-xl border bg-card">
+          <table className="w-full text-sm border-collapse">
+            <caption className="sr-only">Coast FIRE seed needed today at default inputs</caption>
+            <thead>
+              <tr className="border-b border-border">
+                <th scope="col" className="text-left font-semibold py-2 px-4 text-xs uppercase tracking-wide text-muted-foreground">
+                  FIRE Type
+                </th>
+                <th scope="col" className="text-left font-semibold py-2 px-4 text-xs uppercase tracking-wide text-muted-foreground">
+                  Multiplier
+                </th>
+                <th scope="col" className="text-left font-semibold py-2 px-4 text-xs uppercase tracking-wide text-muted-foreground">
+                  Seed Amount
+                </th>
+                <th scope="col" className="text-left font-semibold py-2 px-4 text-xs uppercase tracking-wide text-muted-foreground">
+                  Monthly Income
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr className="border-b border-border/60">
+                <th scope="row" className="text-left font-medium py-2 px-4">
+                  {dataset.coastSeed.label} (seed needed today)
+                </th>
+                <td className="py-2 px-4 tabular-nums">discounted seed</td>
+                <td className="py-2 px-4 tabular-nums font-medium">{formatCurrencyFull(dataset.coastSeed.targetAmount)}</td>
+                <td className="py-2 px-4 tabular-nums">{formatCurrencyFull(dataset.coastSeed.monthlyPassiveIncome)}/mo at retirement</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* Coast threshold by age */}
+      <section aria-labelledby="coast-threshold-heading" className="space-y-3">
+        <h2 id="coast-threshold-heading" className="text-2xl font-bold">
+          Coast-ready threshold by age
+        </h2>
+        <p className="text-sm text-muted-foreground">
+          Net worth at which the Regular FIRE target is reached by age {dataset.coastSeed.basis.retirementAge} with no further contributions,
+          at the default inputs.
+        </p>
+        <div className="overflow-x-auto rounded-xl border bg-card">
+          <table className="w-full text-sm border-collapse">
+            <caption className="sr-only">Coast FIRE threshold by age at default inputs</caption>
+            <thead>
+              <tr className="border-b border-border">
+                <th scope="col" className="text-left font-semibold py-2 px-4 text-xs uppercase tracking-wide text-muted-foreground">
+                  Age
+                </th>
+                <th scope="col" className="text-left font-semibold py-2 px-4 text-xs uppercase tracking-wide text-muted-foreground">
+                  Threshold
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {dataset.coastThresholds.map((row) => (
+                <tr key={row.age} className="border-b border-border/60">
+                  <th scope="row" className="text-left font-medium py-2 px-4 tabular-nums">
+                    Age {row.age}
+                  </th>
+                  <td className="py-2 px-4 tabular-nums">{formatCurrencyFull(row.threshold)}</td>
                 </tr>
               ))}
             </tbody>

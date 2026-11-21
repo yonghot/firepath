@@ -23,8 +23,9 @@ describe('buildFireStatisticsDataset — 부속P CODE-04 acceptance criteria', (
     expect(dataset.headline.value).toMatch(/\$/);
   });
 
-  it('has a ranked table covering all 5 FIRE types, sorted descending by target amount', () => {
-    expect(dataset.rankedFireTypes).toHaveLength(5);
+  it('has a ranked table covering the 4 expense-multiple types, sorted descending by target amount', () => {
+    expect(dataset.rankedFireTypes).toHaveLength(4);
+    expect(dataset.rankedFireTypes.some((r) => r.type === 'coast')).toBe(false);
     for (let i = 1; i < dataset.rankedFireTypes.length; i++) {
       expect(dataset.rankedFireTypes[i - 1].targetAmount).toBeGreaterThanOrEqual(
         dataset.rankedFireTypes[i].targetAmount
@@ -43,7 +44,7 @@ describe('buildFireStatisticsDataset — 부속P CODE-04 acceptance criteria', (
 
   it('every ranked-type target traces to calculateFIRE(DEFAULT_INPUT) — never fabricated', () => {
     const { results } = calculateFIRE(DEFAULT_INPUT);
-    for (const row of dataset.rankedFireTypes) {
+    for (const row of [...dataset.rankedFireTypes, dataset.coastSeed]) {
       expect(row.targetAmount).toBe(results[row.type].targetAmount);
       expect(row.monthlyPassiveIncome).toBe(results[row.type].monthlyPassiveIncome);
     }

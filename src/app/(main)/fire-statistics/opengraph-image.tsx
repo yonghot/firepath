@@ -32,7 +32,7 @@ export default async function Image() {
   return new ImageResponse(
     buildOgVisual({
       eyebrow: 'FIREPath',
-      title: `FIRE Target Scenarios: Compared Across ${dataset.rankedFireTypes.length} Types`,
+      title: 'FIRE Target Scenarios at Default Inputs',
       stats: [stat(lowest), stat(regular), stat(highest)],
       lastUpdated: getPageLastModified('/fire-statistics'),
     }),
