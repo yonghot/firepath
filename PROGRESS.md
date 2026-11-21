@@ -2140,3 +2140,5 @@ postbuild (simulated prod) — [indexnow] submitted 18 urls — verified end-to-
 | abort 한 광고 요청 | 1건 (googleads.g.doubleclick.net/pagead/ads) |
 - 증거: `.claude/work/AppFarm3/fire/k28/result.json`, 하네스 `k28.mjs`, 진단 `diag.mjs`.
 - 이전 배포(dpl_9G7b/2cTV) K28 에서는 #418 없음으로 기록됨 (프로브가 더 많은 요청을 끊은 조건). 이번 배포는 로더를 루트 head 로 옮긴 0a44d19 이후이므로 원인 후보. 미확정, 후속 조사 필요.
+
+- gate1 수정: /methodology 렌더에 "premium" 단어가 남아 K5 2건 실패 → 원장 id 4개를 kff-*-coverage-cost 로 개명, claim·valueRead 문구에서 해당 단어 삭제(값·출처 불변), docs/source-checks.md 재생성. 전체 vitest 136 파일 1632 통과.
