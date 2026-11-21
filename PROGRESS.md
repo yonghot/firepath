@@ -1,5 +1,13 @@
 # FIREPath — Development Progress Log
 
+### [2026-11-22] STEP 6 방법론 근거 로그 + STEP 7 /updates·Atom + STEP 8 K36 날짜 스캔 + STEP 9 K37 표 셀 재계산
+- **원인**: /methodology 출처 확인 표가 손으로 쓴 2행이고 '기본값 적용 기준일 2026-06-29'가 같은 페이지의 갱신일·확인일과 섞여 신선도 신호로 오독될 수 있었다(K36). 인플레이션 행은 근거 없이 '기록 없음'. 사이트에 변경 이력이 없었다(K39). 표 셀이 엔진 호출로 독립 재계산되는지 라우트 전체에서 검증하는 테스트가 없었다(K37).
+- **조치(STEP 6)**: src/lib/seo/source-log.ts 신설, 방법론 9절 '출처 확인 로그'가 원장 전 행(날짜·주장·id·호스트 링크·방법·읽은 값, 최신순, not-read 행은 'not read')을 렌더. 인플레이션 행은 'FIREPath 가정, 3% 값에 대한 출처 확인 없음' + 원장 값(FRED CPIAUCNS 연복리 3.15%, 연준 목표 2%). 4% SWR 행·Morningstar 문장은 원장 값에서 도출. 'Default values in force as of June 29' 푸터 삭제(git 증거로 기본값 마지막 변경일을 확정하지 못해 재표기 안 함; figures.ts 메타데이터로만 존속). Coast 시드·Coast-ready·브리지 공식은 STEP 1 에서 이미 추가돼 있음(테스트 확인).
+- **조치(STEP 7)**: src/lib/data/updates.ts(날짜 있는 이벤트 9건: 10/07 출처 확인, 10/08 시나리오 수치, 10/10 개인정보 문구, 이번 배포 6건 — 날짜는 배포일 2026-11-22), /updates 페이지(광고 로더 없음, AD_STATIC_PATHS 미추가), /updates.xml Atom(updates-feed.ts), 레지스트리 hub 항목(lastModified=최신 이벤트일), 푸터·/about 링크. 커밋 증거는 렌더되지 않는 테스트 픽스처(tests/regressions/fixtures/updates-evidence.ts)에만 둠. 이벤트 요약의 수치는 백테스트 모듈에서 도출. 홈과 fire-types, about 레지스트리 lastModified 를 2026-11-22 로 갱신(내용 변경 페이지만).
+- **조치(STEP 8·9)**: k36-date-contradictions(레이블 날짜 Updated/As of/Last updated/Effective/Checked/in force 추출, 레지스트리·JSON-LD dateModified·사이트맵 lastmod·출처 확인 날짜 대조, 변조 입력 탐지), k37-table-cells(8개 라우트 모든 표에 재계산 규칙 필수: 엔진 독립 호출·폐쇄형 식·데이터셋 행·원장; 규칙 없는 표·셀 불일치·변조 셀·누락 행은 실패).
+- **회귀 테스트**: methodology-source-log, k39-updates(날짜 내림차순·배포일 이후 없음·커밋일 이후 아님·해시 토큰/주기 문구 없음·페이지=피드 개수·updated=최신 이벤트·사이트맵·광고 비대상), k36-date-contradictions, k37-table-cells, visible-dates·premium-dead-end·ad-loader-routes 갱신. 영향 범위 vitest·eslint·tsc 통과.
+- **보류**: 이번 배포 이벤트 6건의 날짜 2026-11-22 는 배포가 오늘 안에 나갈 때만 참(밀리면 이벤트·레지스트리 날짜 재확인 필요, k39/k36 테스트가 배포일 상수 DEPLOY_DAY 로 가드). '/healthcare-bridge' 표의 '1 yrs' 단수 표기는 미수정. 빌드 HTML 기반 K36·글루 검증은 게이트.
+
 ### [2026-11-22] STEP 4 /guide 의사결정 기준·민감도·계산 예·SAFEMAX + STEP 5 /fire-statistics 격자 3종
 - **원인**: /guide 는 카드 5장 + 3문장(273단어)뿐이라 독자 데이터가 없었다(저가치 콘텐츠 판정 대응). /fire-statistics 는 승수 산술 재진술이라 SWR 민감도·Coast 시드 격자·도달 나이 데이터가 없었고, 결과 문장에 "because/since" 인과절과 "150% more" 비율 표현이 남아 있었다.
 - **조치(STEP 4)**: src/lib/seo/guide-data.ts + guide/guide-data-sections.tsx 신설. (1) 기본값 기준 유형별 조건·금액·도달 나이 표와 Coast 나이별 임계값(30-50세, 레귤러 대비 비율), (2) 입력 1개를 한 단계씩 바꾼 Regular 도달 나이 표(6개 입력, 기준 대비 연수 변화), (3) 계산 예 3건(Regular 목표, 35년 Coast 시드의 실질수익률·성장계수·시드, 50세 은퇴 브리지 합계계수·총액)의 모든 중간값, (4) 백테스트 SAFEMAX 4x4 표와 링크, (5) 원장 행(출처 링크·취득일·방법·읽은 값) 6건. 전부 calculateFIRE/calculateHealthcareBridge/swr-backtest 에서 산출. 카드 5개 유지. registry /guide lastModified 2026-11-22.
