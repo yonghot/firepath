@@ -91,9 +91,9 @@ describe('K3/K30: visible dates come from the page registry and "checked" needs 
     });
   }
 
-  it('no page shows the old global date outside the methodology assumptions table', async () => {
+  it('no page shows the old global date', async () => {
     for (const path of Object.keys(PAGE_LOADERS)) {
-      const html = withoutTables(await renderPage(path));
+      const html = await renderPage(path);
       expect(timeValues(html), path).not.toContain(OLD_GLOBAL_DATE);
       expect(visibleText(html), path).not.toMatch(/June 29, 2026|2026-06-29/);
     }
@@ -112,12 +112,12 @@ describe('K3/K30: visible dates come from the page registry and "checked" needs 
     for (const row of claimRows) expect(timeValues(row).some((value) => checkDates.has(value))).toBe(true);
   });
 
-  it('the assumptions "as of" date lives only in figures.ts and the methodology page', () => {
+  it('the assumptions "as of" date lives only in figures.ts and is not printed', () => {
     expect(assumptionsAsOf).toBe(OLD_GLOBAL_DATE);
     const users = shippedSources(SRC)
       .filter((file) => /CORE_ASSUMPTIONS_AS_OF/.test(stripComments(readFileSync(file, 'utf8'))))
       .map((file) => file.slice(SRC.length + 1).replace(/\\/g, '/'));
-    expect(users.sort()).toEqual(['app/(main)/methodology/page.tsx', 'lib/figures.ts']);
+    expect(users.sort()).toEqual(['lib/figures.ts']);
   });
 
   it('no shipped source keeps a hand-typed page date or the old "verified" names', () => {

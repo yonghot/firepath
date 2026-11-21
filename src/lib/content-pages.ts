@@ -378,7 +378,7 @@ export const CORE_PAGES: ContentPage[] = [
       'Cross-scenario table of FIRE targets across 5 retirement ages (40/45/50/55/60)',
       '3-5 computed cross-entity comparison findings (e.g. Fat vs. Lean spread, Coast seed reduction by retirement age)',
       'Target amounts for four FIRE types at nine withdrawal rates (3.00% to 5.00%) and a Coast seed grid of 7 horizons x 5 nominal returns with the Fisher real-return formula',
-      'Regular FIRE reach-age grid of 4 expense levels x 6 savings rates computed with the calculator engine',
+      'Regular FIRE reach-age grid of 4 expense levels x 6 savings rates computed by the calculator',
       'Downloadable /data.json and /data.csv exports of the same aggregate dataset',
     ],
   },

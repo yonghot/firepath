@@ -10,7 +10,9 @@ import { buildMeta } from '@/lib/seo';
 import { Breadcrumbs } from '@/components/common/breadcrumbs';
 import { isPremiumPurchasable } from '@/lib/premium-availability';
 import { getPageLastModified } from '@/lib/content-pages';
-import { CORE_ASSUMPTIONS_AS_OF, SOURCE_CHECKS } from '@/lib/figures';
+import { SOURCE_CHECKS } from '@/lib/figures';
+import { ledgerRead } from '@/lib/data/source-ledger';
+import { sourceLogRows } from '@/lib/seo/source-log';
 import { formatIsoDate, formatCurrencyFull, formatPercent } from '@/lib/utils/format';
 import { calculateFIRE } from '@/lib/engine/fire-calculator';
 import { calculateHealthcareBridge } from '@/lib/engine/healthcare-bridge';
@@ -190,11 +192,8 @@ export default function MethodologyPage() {
           implies a $1,000,000 target.
         </p>
         <p className="text-sm text-muted-foreground">
-          <strong>Note on current research:</strong> Recent Morningstar analysis
-          (2024–2026) puts the safe starting withdrawal rate at approximately 3.7%–3.9%
-          for a 30-year, 90%-success horizon — slightly below the traditional 4%.
-          Conservative users may prefer the lower end of the SWR slider. The 4% default
-          is retained as a widely-recognized benchmark; no default has been changed.
+          Morningstar starting withdrawal rate series, percent: {String(ledgerRead('morningstar-finding-swr').value)}.
+          Base case: 30-year horizon, 90% probability of success.
         </p>
         <p className="text-sm text-muted-foreground">
           FIREPath&apos;s own historical test of withdrawal rates, with its method, data series and
@@ -315,7 +314,7 @@ export default function MethodologyPage() {
                   <time dateTime={SOURCE_CHECKS['morningstar-finding-swr'].date}>
                     {formatIsoDate(SOURCE_CHECKS['morningstar-finding-swr'].date)}
                   </time>
-                  : its latest base case is 3.9% for a 30-year horizon, below the 4% default.
+                  : latest base case {String(ledgerRead('morningstar-2026-swr').value)}% for a 30-year horizon.
                 </td>
               </tr>
               <tr>
@@ -333,18 +332,56 @@ export default function MethodologyPage() {
               <tr>
                 <th scope="row">Inflation</th>
                 <td>3%</td>
-                <td>Historical U.S. consumer price data.</td>
-                <td>No source check on record.</td>
-              </tr>
-            </tbody>
-            <tfoot>
-              <tr>
-                <td colSpan={4}>
-                  Default values in force as of{' '}
-                  <time dateTime={CORE_ASSUMPTIONS_AS_OF}>{formatIsoDate(CORE_ASSUMPTIONS_AS_OF)}</time>.
+                <td>A FIREPath assumption.</td>
+                <td>
+                  No source check on record for the 3% value. Ledger data: FRED CPIAUCNS compound annual change, January 1913
+                  to January 2026, {String(ledgerRead('fred-cpiaucns-cagr-1913-2026').value)}%, read{' '}
+                  <time dateTime={ledgerRead('fred-cpiaucns-cagr-1913-2026').retrievedOn}>
+                    {formatIsoDate(ledgerRead('fred-cpiaucns-cagr-1913-2026').retrievedOn)}
+                  </time>
+                  ; Federal Reserve longer-run goal, {String(ledgerRead('fed-longer-run-inflation-goal').value)}%.
                 </td>
               </tr>
-            </tfoot>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>9. Source check log</h2>
+        <p>
+          Every source check on record, newest first: the date the page was read, the claim, the source, the method and the
+          value read. Rows marked not read feed no number on this site.
+        </p>
+        <div className="overflow-x-auto">
+          <table>
+            <caption className="sr-only">Source check log</caption>
+            <thead>
+              <tr>
+                <th scope="col">Read on</th>
+                <th scope="col">Claim</th>
+                <th scope="col">Source</th>
+                <th scope="col">Method</th>
+                <th scope="col">Value read</th>
+              </tr>
+            </thead>
+            <tbody>
+              {sourceLogRows().map((row) => (
+                <tr key={row.id}>
+                  <td>
+                    <time dateTime={row.date}>{formatIsoDate(row.date)}</time>
+                  </td>
+                  <td>
+                    {row.claim} <span className="font-mono text-xs">({row.id})</span>
+                  </td>
+                  <td className="break-all">
+                    <a href={row.url} rel="noopener">
+                      {new URL(row.url).hostname}
+                    </a>
+                  </td>
+                  <td>{row.method}</td>
+                  <td>{row.valueRead}</td>
+                </tr>
+              ))}
+            </tbody>
           </table>
         </div>
 
