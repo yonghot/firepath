@@ -516,7 +516,7 @@ export const SOURCE_LEDGER: readonly LedgerRow[] = [
     sourceUrl: 'https://shillerdata.com/',
     retrievedOn: '2026-11-22',
     method: 'read-xls',
-    valueRead: 'Coverage 1871-01 to 2026-09 (rows with price, dividend, CPI and rate present). Used by the safe withdrawal rate backtest; the file is read locally by scripts/swr-backtest-build.mjs and is not committed.',
+    valueRead: 'Coverage 1871-01 to 2026-09 (rows with price, dividend, CPI and rate present). Used by the safe withdrawal rate backtest.',
   },
   {
     id: 'fred-gs10-crosscheck',
@@ -526,7 +526,7 @@ export const SOURCE_LEDGER: readonly LedgerRow[] = [
     sourceUrl: 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=GS10',
     retrievedOn: '2026-11-22',
     method: 'read-csv',
-    valueRead: 'Coverage 1953-04 to 2026-10. Used by the safe withdrawal rate backtest; the file is read locally by scripts/swr-backtest-build.mjs and is not committed.',
+    valueRead: 'Coverage 1953-04 to 2026-10. Used by the safe withdrawal rate backtest.',
   },
   {
     id: 'fred-cpiaucns-crosscheck',
@@ -536,7 +536,7 @@ export const SOURCE_LEDGER: readonly LedgerRow[] = [
     sourceUrl: 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCNS',
     retrievedOn: '2026-11-22',
     method: 'read-csv',
-    valueRead: 'Coverage 1913-01 to 2026-10. Used by the safe withdrawal rate backtest; the file is read locally by scripts/swr-backtest-build.mjs and is not committed.',
+    valueRead: 'Coverage 1913-01 to 2026-10. Used by the safe withdrawal rate backtest.',
   },
   {
     id: 'shiller-redistribution-terms',
@@ -546,7 +546,7 @@ export const SOURCE_LEDGER: readonly LedgerRow[] = [
     sourceUrl: 'https://shillerdata.com/',
     retrievedOn: '2026-11-22',
     method: 'read-html',
-    valueRead: 'The shillerdata.com page carries a disclaimer on accuracy and use and states no redistribution or reuse terms. The monthly input series is therefore not committed; only the result tables derived from it are.',
+    valueRead: 'The shillerdata.com page carries a disclaimer on accuracy and use and states no redistribution or reuse terms.',
   },
 ];
 

@@ -34,7 +34,8 @@ export default function UpdatesPage() {
               <time dateTime={event.date}>{formatIsoDate(event.date)}</time>
             </p>
             <p className="mt-2">{event.summary}</p>
-            <p className="mt-2 text-sm">
+            {event.pages.length > 0 && (
+              <p className="mt-2 text-sm">
               Pages:{' '}
               {event.pages.map((page, index) => (
                 <span key={page.path}>
@@ -43,6 +44,7 @@ export default function UpdatesPage() {
                 </span>
               ))}
             </p>
+)}
           </li>
         ))}
       </ol>

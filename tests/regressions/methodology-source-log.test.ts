@@ -31,7 +31,7 @@ describe('methodology source check log renders from the ledger', () => {
     const rows = await logRows();
     expect(rows).toHaveLength(SOURCE_LEDGER.length);
     for (const row of SOURCE_LEDGER) {
-      const found = rows.filter((r) => r[1].includes(`(${row.id})`));
+      const found = rows.filter((r) => r[1] === row.claim);
       expect(found, row.id).toHaveLength(1);
       expect(found[0][0]).toBe(new Date(`${row.retrievedOn}T00:00:00Z`).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }));
       expect(found[0][2]).toBe(new URL(row.sourceUrl).hostname);

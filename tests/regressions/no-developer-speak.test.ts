@@ -29,6 +29,8 @@ const FORBIDDEN: { name: string; re: RegExp }[] = [
   { name: 'engine', re: /\b(?<!search )engines?\b/i },
   { name: 'fabricat*', re: /fabricat/i },
   { name: 'site configuration', re: /this site'?s configuration/i },
+  { name: 'script path or repo term', re: /\bscripts\/|\.mjs\b|\bnot committed\b|\bpage registry\b/i },
+  { name: 'internal kebab-case id in parentheses', re: /\([a-z0-9]+(?:-[a-z0-9]+){2,}\)/ },
   { name: 'implementation vocabulary', re: /\b(unit tests?|regression tests?|test suite|config(uration)? file|environment variables?|the repo(sitory)?)\b/i },
 ];
 

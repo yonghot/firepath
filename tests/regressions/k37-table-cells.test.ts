@@ -262,7 +262,7 @@ const RULES: Record<string, Record<string, Rule>> = {
       .sort((a, b) => (a.row.retrievedOn === b.row.retrievedOn ? a.index - b.index : a.row.retrievedOn < b.row.retrievedOn ? 1 : -1))
       .map(({ row }) => [
         longDate(row.retrievedOn),
-        `${row.claim} (${row.id})`,
+        row.claim,
         new URL(row.sourceUrl).hostname,
         methodLabel(row.method),
         row.method.startsWith('read-') ? row.valueRead.replace(/\s+/g, ' ') : `Not read. ${row.valueRead.replace(/\s+/g, ' ')}`,

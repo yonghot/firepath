@@ -370,7 +370,7 @@ export default function MethodologyPage() {
                     <time dateTime={row.date}>{formatIsoDate(row.date)}</time>
                   </td>
                   <td>
-                    {row.claim} <span className="font-mono text-xs">({row.id})</span>
+                    {row.claim}
                   </td>
                   <td className="break-all">
                     <a href={row.url} rel="noopener">

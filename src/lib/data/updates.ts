@@ -68,7 +68,7 @@ export const UPDATES: readonly UpdateEvent[] = [
     title: 'Sign-in pages removed',
     summary:
       'The sign-in, sign-up and saved-calculations pages return not found because saving calculations is not offered. Calculator inputs stay in the browser.',
-    pages: [{ path: '/privacy', label: 'Privacy Policy' }],
+    pages: [],
   },
   {
     id: 'privacy-consent-wording',
@@ -94,7 +94,7 @@ export const UPDATES: readonly UpdateEvent[] = [
     date: '2026-10-07',
     title: 'Source checks recorded',
     summary:
-      'Source checks for the 4% withdrawal rate default (Morningstar) and the 7% return default (NYU Stern) were recorded with their dates, and the methodology page lists them. Visible page dates come from the page registry.',
+      'Source checks for the 4% withdrawal rate default (Morningstar) and the 7% return default (NYU Stern) were recorded with their dates, and the methodology page lists them.',
     pages: [{ path: '/methodology', label: 'How We Calculate' }],
   },
 ];

@@ -3,6 +3,7 @@ import sitemap from '@/app/sitemap';
 import { ALL_CONTENT_PAGES, getIndexablePages } from '@/lib/content-pages';
 import { CORE_ASSUMPTIONS_AS_OF } from '@/lib/figures';
 import { SITE_URL } from '@/lib/site';
+import { UPDATES } from '@/lib/data/updates';
 import { DEPLOY_DAY } from './fixtures/updates-evidence';
 import { PAGE_LOADERS, preloadPages, renderPage } from './helpers/render-pages';
 
@@ -113,6 +114,20 @@ describe('K36: dates on one page and across the registry, page and sitemap do no
       const dates = labelledDates(await renderPage(page.canonicalPath)).filter((d) => d.label === 'updated');
       for (const d of dates) expect(d.iso, page.canonicalPath).toBe(registry.get(page.canonicalPath));
     }
+  });
+
+  it('no page listed on an update event prints a last-updated date earlier than that event', async () => {
+    const hits: string[] = [];
+    for (const event of UPDATES) {
+      for (const page of event.pages) {
+        if (!PAGE_LOADERS[page.path]) continue;
+        for (const d of labelledDates(await renderPage(page.path))) {
+          if (d.label !== 'updated' && d.label !== 'last updated') continue;
+          if (d.iso < event.date) hits.push(`${event.id} lists ${page.path} printing ${d.iso}`);
+        }
+      }
+    }
+    expect(hits).toEqual([]);
   });
 
   it('the scan detects a contradicting Updated date, a later source check and a printed default date', () => {
