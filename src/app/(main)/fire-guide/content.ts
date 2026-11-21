@@ -6,6 +6,12 @@
 
 import { formatAnnouncedOn, formatDollars, getHsaLimits, getRetirementLimitsState } from '@/lib/data/retirement-limits';
 import { ledgerNumber } from '@/lib/data/source-ledger';
+import { calculateFIRE } from '@/lib/engine/fire-calculator';
+import { DEFAULT_INPUT } from '@/constants/fire-defaults';
+import { savingsRateSentence } from '@/lib/seo/reach-sensitivity';
+
+const DEFAULT_RESULTS = calculateFIRE(DEFAULT_INPUT).results;
+const reach = (type: keyof typeof DEFAULT_RESULTS) => DEFAULT_RESULTS[type].reachAge ?? '80+';
 
 const { ssa, irs } = getRetirementLimitsState();
 const SS = ssa.current;
@@ -75,9 +81,9 @@ export const GUIDE_FACTS: GuideFact[] = [
     sourceUrl: 'https://www.healthcare.gov/retirees/',
   },
   {
-    fact: 'Compounding, not income, is what drives early retirement',
+    fact: 'Long-term wealth building combines regular contributions and compounding',
     detail:
-      "Investor.gov (the SEC's investor-education site) frames long-term wealth building as regular contributions plus time producing compound growth — the same mechanism behind every projection this calculator runs (see Methodology). Raising your savings RATE shortens the years needed far more reliably than raising income alone, because a higher rate compounds a larger base sooner.",
+      "Investor.gov (the SEC's investor-education site) frames long-term wealth building as regular contributions plus time producing compound growth — the same mechanism behind every projection this calculator runs (see Methodology).",
     sourceUrl: 'https://www.investor.gov/introduction-investing/investing-basics/glossary/compound-interest',
   },
 ];
@@ -146,13 +152,9 @@ export const GUIDE_SECTIONS: GuideSection[] = [
     ],
   },
   {
-    heading: 'Your Savings Rate: The Variable That Actually Moves Your Timeline',
+    heading: 'Reach-Age Sensitivity: Savings Rate and Other Inputs',
     prose:
-      "Of every input in the FIRE formula, savings rate has the largest effect on how many years you work — far more than a raise, because a raise that gets fully spent doesn't change your timeline at all. The mechanism is compounding: a higher savings rate means more money invested sooner, which has more years to compound before you need it. The table below uses this calculator's own formulas — the same ones behind every result on this site — to show Regular FIRE reach age at the site's default $80,000 income and $40,000 expenses, varying only the savings rate.",
-    bullets: [
-      "Two people with identical income can reach FIRE decades apart purely because of savings rate, not income level.",
-      'Cutting expenses moves the needle twice: it lowers your FIRE target AND (if income stays flat) raises your savings rate.',
-    ],
+      `${savingsRateSentence()} The first table changes only the savings rate; the second changes one input at a time and holds the others at the defaults.`,
     key: 'savings-rate',
   },
   {
@@ -202,7 +204,7 @@ export const GUIDE_SECTIONS: GuideSection[] = [
   {
     heading: 'Is FIRE Right for You? Weighing the Trade-offs',
     prose:
-      "FIRE is a framework, not a mandate — the honest version of the pitch involves real trade-offs, not just a bigger number sooner. Lean FIRE gets you there fastest but assumes you're comfortable with a genuinely reduced lifestyle indefinitely; Fat FIRE removes that discomfort but takes meaningfully longer to reach; Coast and Barista FIRE both trade full retirement for partial financial pressure relief years earlier, at the cost of continuing some paid work. None of the five types is objectively \"correct\" — the right one depends on how much you value time versus lifestyle margin, how stable your income and health are, and how much uncertainty you're willing to carry into a retirement that, for a FIRE retiree, may need to last 40-50+ years instead of the 20-30 a traditional retiree plans for.",
+      `FIRE is a framework, not a mandate — the honest version of the pitch involves real trade-offs, not just a bigger number sooner. Lean FIRE assumes a genuinely reduced lifestyle indefinitely and Fat FIRE assumes a larger one; at the default inputs the reach ages are Lean ${reach('lean')}, Regular ${reach('regular')}, Fat ${reach('fat')}, Coast ${reach('coast')} (coast-ready age) and Barista ${reach('barista')}. Coast and Barista FIRE both trade full retirement for continuing some paid work. None of the five types is objectively "correct" — the right one depends on how much you value time versus lifestyle margin, how stable your income and health are, and how much uncertainty you're willing to carry into a retirement that, for a FIRE retiree, may need to last 40-50+ years instead of the 20-30 a traditional retiree plans for.`,
     bullets: [
       "Longer time horizon (40-50+ years) means FIRE plans need MORE margin for error than a traditional 65-year-old's retirement plan, not less.",
       "There's no universally 'right' FIRE type — it's a trade-off between time, lifestyle, and risk tolerance, not a math problem with one correct answer.",

@@ -194,3 +194,95 @@ describe('K17: /fire-guide first screen states the answer and the source count i
     expect(description).not.toMatch(/official sources/i);
   });
 });
+
+describe('X-C1: the multiplier sentence names exactly the types it holds for', () => {
+  const MULTIPLIER_TYPES = ['Lean', 'Regular', 'Fat', 'Barista'];
+
+  function sentenceNames(text: string): string[] {
+    const m = text.match(/(?:the )?(Lean, [A-Za-z, ]+? and [A-Za-z]+) targets (?:are|equal) (?:annual )?expenses times the type's multiplier/);
+    expect(m, 'multiplier sentence present').not.toBeNull();
+    return m![1].split(/, | and /);
+  }
+
+  for (const route of ['/', '/fire-types']) {
+    it(`${route} lists Lean, Regular, Fat and Barista and treats Coast as the discounted Regular target`, () => {
+      const text = visibleText(rendered[route]);
+      expect(sentenceNames(text).sort()).toEqual([...MULTIPLIER_TYPES].sort());
+      expect(text).toMatch(/Coast (?:FIRE seed )?is the Regular (?:FIRE )?target discounted to today/);
+      expect(text).not.toMatch(/each target (?:is|equals) annual expenses times a fixed multiplier/);
+    });
+  }
+
+  it('/fire-types no longer points at per-type guide articles that do not exist', () => {
+    expect(visibleText(rendered['/fire-types'])).not.toContain('Plain-language explainers for each type');
+  });
+
+  it('/fire-types states that Coast monthly income uses the Regular target', () => {
+    expect(visibleText(rendered['/fire-types'])).toContain('for Coast FIRE the Regular FIRE target is used');
+    expect(visibleText(rendered['/methodology'])).toContain('(Regular target × SWR) / 12');
+  });
+});
+
+describe('X-W5: embed copy makes no search-engine or crediting claim', () => {
+  it('home and /embed-this say the attribution link stays visible', () => {
+    for (const route of ['/', '/embed-this']) {
+      const text = visibleText(rendered[route]);
+      expect(text, route).not.toMatch(/credited correctly|recognized by search engines/);
+    }
+    expect(visibleText(rendered['/embed-this'])).toContain('stays visible to your readers');
+  });
+});
+
+describe('X-W3: the methodology page contains the formulas the site says it documents', () => {
+  it('has the Coast seed formula, the Coast-ready rule and the bridge formula with worked numbers', () => {
+    const text = visibleText(rendered['/methodology']);
+    expect(text).toContain('Coast seed = Regular FIRE target ÷ (1 + real return)^(retirement age − current age)');
+    expect(text).toContain('Coast-ready rule');
+    expect(text).toContain('Bridge years = max(0, 65 − retirement age)');
+    expect(text).toContain('Worked example: current age 30, retirement age 50');
+    for (const route of ['/', '/about']) {
+      expect(visibleText(rendered[route]), route).not.toMatch(/for every figure|verify every number|Every formula is documented/);
+    }
+  });
+});
+
+describe('X-W4/F5: the guide prints engine-derived reach ages and no ranking claim', () => {
+  it('lists the reach ages from the engine and has no "fastest" or "largest effect"', () => {
+    const text = visibleText(rendered['/fire-guide']);
+    const { results } = calculateFIRE(DEFAULT_INPUT);
+    expect(text).toContain(
+      `Lean ${results.lean.reachAge}, Regular ${results.regular.reachAge}, Fat ${results.fat.reachAge}, Coast ${results.coast.reachAge} (coast-ready age) and Barista ${results.barista.reachAge}`,
+    );
+    expect(text).not.toMatch(/fastest|largest effect|Of every input in the FIRE formula|moves the needle twice/);
+    const low = calculateFIRE({ ...DEFAULT_INPUT, savingsRate: 0.1 }).results.regular.reachAge;
+    const high = calculateFIRE({ ...DEFAULT_INPUT, savingsRate: 0.6 }).results.regular.reachAge;
+    expect(text).toContain(`moves the Regular FIRE reach age from ${low} to ${high}`);
+  });
+
+  it('the sensitivity table rows equal independent engine calls', () => {
+    const html = rendered['/fire-guide'];
+    const caption = html.indexOf('one input changes and the others stay at the defaults');
+    expect(caption).toBeGreaterThan(0);
+    const table = html.slice(caption, html.indexOf('</table>', caption));
+    const rows = [...table.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)].slice(1).map((m) =>
+      [...m[1].matchAll(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/g)].map((c) => visibleText(c[1])),
+    );
+    const expected = [
+      ['Savings rate', 'savingsRate', [0.1, 0.3, 0.6]],
+      ['Annual expenses', 'annualExpenses', [30000, 40000, 50000]],
+      ['Nominal return', 'expectedReturn', [0.05, 0.07, 0.09]],
+      ['Safe withdrawal rate', 'safeWithdrawalRate', [0.03, 0.04, 0.05]],
+      ['Current net worth', 'currentNetWorth', [0, 50000, 150000]],
+    ] as const;
+    let i = 0;
+    for (const [label, key, values] of expected) {
+      for (const value of values) {
+        const age = calculateFIRE({ ...DEFAULT_INPUT, [key]: value }).results.regular.reachAge;
+        expect(rows[i][0]).toBe(label);
+        expect(rows[i][2]).toBe(age === null ? '80+' : String(age));
+        i += 1;
+      }
+    }
+    expect(rows).toHaveLength(i);
+  });
+});

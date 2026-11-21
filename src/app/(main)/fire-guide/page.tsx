@@ -21,6 +21,7 @@ import { DEFAULT_INPUT } from '@/constants/fire-defaults';
 import { formatCurrencyFull, formatPercent } from '@/lib/utils/format';
 import { GUIDE_PUBLISHED, GUIDE_FACTS, GUIDE_SECTIONS, GUIDE_SOURCES } from './content';
 import { getPageLastModified } from '@/lib/content-pages';
+import { regularReachSensitivity } from '@/lib/seo/reach-sensitivity';
 import { SITE_URL } from '@/lib/site';
 
 const PAGE_PATH = '/fire-guide';
@@ -68,6 +69,47 @@ const savingsRateRows = SAVINGS_RATES.map((rate) => {
     yearsToReach,
   };
 });
+
+const sensitivityRows = regularReachSensitivity();
+
+function SensitivityTable() {
+  return (
+    <div className="mt-4 overflow-x-auto rounded-xl border border-border">
+      <table className="w-full text-sm border-collapse">
+        <caption className="sr-only">
+          Regular FIRE reach age when one input changes and the others stay at the defaults.
+        </caption>
+        <thead>
+          <tr className="border-b border-border bg-muted/40">
+            <th scope="col" className="text-left font-semibold py-2 px-3 text-xs uppercase tracking-wide text-muted-foreground">
+              Input
+            </th>
+            <th scope="col" className="text-left font-semibold py-2 px-3 text-xs uppercase tracking-wide text-muted-foreground">
+              Value
+            </th>
+            <th scope="col" className="text-left font-semibold py-2 px-3 text-xs uppercase tracking-wide text-muted-foreground">
+              Regular FIRE Reach Age
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {sensitivityRows.map((row) => (
+            <tr key={`${row.key}-${row.valueText}`} className="border-b border-border/60">
+              <th scope="row" className="text-left font-medium py-2 px-3">
+                {row.label}
+              </th>
+              <td className="py-2 px-3 tabular-nums">
+                {row.valueText}
+                {row.isDefault ? ' (default)' : ''}
+              </td>
+              <td className="py-2 px-3 tabular-nums">{row.reachAge !== null ? row.reachAge : '80+'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
 
 function SavingsRateTable() {
   return (
@@ -257,7 +299,12 @@ export default function FireGuidePage() {
                   ))}
                 </ul>
               ) : null}
-              {s.key === 'savings-rate' ? <SavingsRateTable /> : null}
+              {s.key === 'savings-rate' ? (
+                <>
+                  <SavingsRateTable />
+                  <SensitivityTable />
+                </>
+              ) : null}
               <SectionLinkout sectionKey={s.key} />
             </section>
           ))}

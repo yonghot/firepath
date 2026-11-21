@@ -43,7 +43,7 @@ const ROUTE_MATRIX: Record<string, { title: string; h1: string }> = {
     h1: 'FIRE Target Scenarios',
   },
   '/fire-types': {
-    title: 'FIRE Types Explained: Lean, Fat, Coast and Barista',
+    title: 'FIRE Types Explained: Lean, Regular, Fat, Coast, Barista',
     h1: 'FIRE Types Explained',
   },
   '/healthcare-bridge': {

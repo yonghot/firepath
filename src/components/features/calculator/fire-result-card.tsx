@@ -11,6 +11,7 @@ interface FIREResultCardProps {
   color: string;
   isHighlighted: boolean;
   onHover: (type: FIREType | null) => void;
+  coastThresholdAtReach?: number;
 }
 
 export function FIREResultCard({
@@ -19,6 +20,7 @@ export function FIREResultCard({
   color,
   isHighlighted,
   onHover,
+  coastThresholdAtReach,
 }: FIREResultCardProps) {
   const { reachAge, targetAmount, yearsToReach, monthlyPassiveIncome } = result;
   const isCoast = type === 'coast';
@@ -71,6 +73,12 @@ export function FIREResultCard({
             <div className="flex justify-between">
               <span className="text-muted-foreground">In</span>
               <span className="font-medium tabular-nums">{yearsToReach} years</span>
+            </div>
+          )}
+          {isCoast && reachAge !== null && coastThresholdAtReach !== undefined && (
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">Threshold at age {reachAge}</span>
+              <span className="font-medium tabular-nums">{formatCurrency(coastThresholdAtReach)}</span>
             </div>
           )}
           <div className="flex justify-between">

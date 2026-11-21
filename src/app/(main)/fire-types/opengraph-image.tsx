@@ -17,7 +17,7 @@ import { getPageLastModified } from '@/lib/content-pages';
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 export const runtime = 'edge';
-export const alt = 'FIRE Types Explained — Lean, Fat, Coast, and Barista targets compared';
+export const alt = 'FIRE Types Explained — Lean, Regular, Fat, Coast, and Barista targets compared';
 
 export default async function Image() {
   const { results } = calculateFIRE(DEFAULT_INPUT);
@@ -25,9 +25,10 @@ export default async function Image() {
   return new ImageResponse(
     buildOgVisual({
       eyebrow: 'FIREPath',
-      title: 'FIRE Types Explained: Lean, Fat, Coast, Barista',
+      title: 'FIRE Types Explained: Lean, Regular, Fat, Coast, Barista',
       stats: [
         { label: 'Lean FIRE', value: formatCurrencyFull(results.lean.targetAmount), accent: FIRE_COLORS.lean },
+        { label: 'Regular FIRE', value: formatCurrencyFull(results.regular.targetAmount), accent: FIRE_COLORS.regular },
         { label: 'Fat FIRE', value: formatCurrencyFull(results.fat.targetAmount), accent: FIRE_COLORS.fat },
         { label: 'Coast seed today', value: formatCurrencyFull(results.coast.targetAmount), accent: FIRE_COLORS.coast },
         {

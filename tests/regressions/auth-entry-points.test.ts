@@ -12,6 +12,12 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
   usePathname: () => '/',
   useSearchParams: () => new URLSearchParams(),
+  notFound: () => {
+    throw Object.assign(new Error('NEXT_NOT_FOUND'), { digest: 'NEXT_HTTP_ERROR_FALLBACK;404' });
+  },
+  redirect: () => {
+    throw Object.assign(new Error('NEXT_REDIRECT'), { digest: 'NEXT_REDIRECT' });
+  },
 }));
 
 const SRC = join(__dirname, '..', '..', 'src');
@@ -79,5 +85,41 @@ describe('user-facing auth and API messages are English', () => {
       .filter((file) => HANGUL.test(stripComments(readFileSync(file, 'utf8'))))
       .map((file) => file.slice(SRC.length + 1));
     expect(offenders).toEqual([]);
+  });
+});
+
+describe('W2/D3: with Supabase unconfigured, the sign-in pages and /saved return 404 and no page promises saving', () => {
+  const NOT_FOUND = /404|NEXT_NOT_FOUND/;
+
+  async function thrown(fn: () => unknown): Promise<string> {
+    try {
+      await fn();
+    } catch (error) {
+      const e = error as { digest?: string; message?: string };
+      return `${e.digest ?? ''} ${e.message ?? ''}`;
+    }
+    return '';
+  }
+
+  it('the auth layout (login and signup) calls notFound when env is empty and renders when configured', async () => {
+    const { default: AuthLayout } = await import('@/app/(auth)/layout');
+    configureAuth(false);
+    expect(await thrown(() => AuthLayout({ children: null }))).toMatch(NOT_FOUND);
+    configureAuth(true);
+    expect(await thrown(() => AuthLayout({ children: null }))).toBe('');
+  });
+
+  it('/saved calls notFound, not a redirect to /login, when env is empty', async () => {
+    const { default: SavedPage } = await import('@/app/(utility)/saved/page');
+    configureAuth(false);
+    const outcome = await thrown(() => SavedPage());
+    expect(outcome).toMatch(NOT_FOUND);
+    expect(outcome).not.toMatch(/NEXT_REDIRECT/);
+  });
+
+  it('the sign-in copy lives only behind the guarded layout', () => {
+    const layout = readFileSync(join(SRC, 'app', '(auth)', 'layout.tsx'), 'utf8');
+    expect(layout).toContain('notFound()');
+    expect(layout).toContain('isSupabaseConfigured');
   });
 });

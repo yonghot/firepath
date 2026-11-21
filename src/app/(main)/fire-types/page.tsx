@@ -10,6 +10,7 @@ import { FAQSection, type FaqItem } from "@/components/common/faq-section";
 import { safeJsonLd } from "@/lib/utils/json-ld";
 import { publisherJsonLd } from "@/components/common/json-ld";
 import { calculateFIRE } from "@/lib/engine/fire-calculator";
+import { coastThresholdAtAge } from "@/lib/engine/coast-threshold";
 import { DEFAULT_INPUT, FIRE_MULTIPLIERS } from "@/constants/fire-defaults";
 import { FIRE_COLORS, FIRE_LABELS } from "@/constants/fire-colors";
 import { formatCurrencyFull, formatPercent } from "@/lib/utils/format";
@@ -25,7 +26,7 @@ import { getPageLastModified } from "@/lib/content-pages";
 import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = buildMeta({
-  title: "FIRE Types Explained: Lean, Fat, Coast and Barista",
+  title: "FIRE Types Explained: Lean, Regular, Fat, Coast, Barista",
   description:
     "Understand all 5 FIRE types — Lean, Regular, Fat, Coast, Barista — with formulas, worked examples, and target amounts at default inputs.",
   path: "/fire-types",
@@ -52,7 +53,7 @@ const FIRE_TYPES_ANSWER: GeoAnswerEntity = buildAnswerBlock({
     `${formatPercent(safeWithdrawalRate)} SWR), Lean FIRE needs ${fmtShort(defaultResults.lean.targetAmount)}, ` +
     `Regular FIRE needs ${fmtShort(defaultResults.regular.targetAmount)}, Fat FIRE needs ` +
     `${fmtShort(defaultResults.fat.targetAmount)}, Coast FIRE needs a ${fmtShort(defaultResults.coast.targetAmount)} seed today, ` +
-    `and Barista FIRE needs ${fmtShort(defaultResults.barista.targetAmount)}. As of ${PAGE_UPDATED}, each target is annual expenses times a fixed multiplier, divided by the SWR.`,
+    `and Barista FIRE needs ${fmtShort(defaultResults.barista.targetAmount)}. As of ${PAGE_UPDATED}, the Lean, Regular, Fat and Barista targets are annual expenses times the type's multiplier, divided by the SWR; the Coast FIRE seed is the Regular FIRE target discounted to today.`,
   lastUpdated: PAGE_UPDATED,
   tableHeaders: ["FIRE Type", "Multiplier", "Target Amount", "Monthly Income"],
   tableRows: (["lean", "regular", "fat", "coast", "barista"] as const).map((type) => ({
@@ -153,7 +154,7 @@ const FIRE_TYPES_FAQ: FaqItem[] = [
   },
   {
     q: "Does Barista FIRE mean I have to work at a coffee shop?",
-    a: `No — "Barista FIRE" is just the popular nickname for the strategy, borrowed from baristas who often get employer health benefits even part-time. It means your portfolio covers ${FIRE_MULTIPLIERS.barista * 100}% of expenses (${fmt(defaultResults.barista.targetAmount)} at the defaults) while any part-time job covers the rest — the job can be anything.`,
+    a: `No — "Barista FIRE" is the name of the strategy. It means your portfolio covers ${FIRE_MULTIPLIERS.barista * 100}% of expenses (${fmt(defaultResults.barista.targetAmount)} at the defaults) while any part-time job covers the rest — the job can be anything.`,
   },
   {
     q: "Which FIRE type should I aim for?",
@@ -459,6 +460,13 @@ export default function FireTypesPage() {
           </span>
           .
         </p>
+        {defaultResults.coast.reachAge !== null && (
+          <p>
+            The {fmt(defaultResults.coast.targetAmount)} seed is the value at age {currentAge}. Coast-ready at age{" "}
+            {defaultResults.coast.reachAge}: net worth of at least{" "}
+            {fmt(Math.round(coastThresholdAtAge(DEFAULT_INPUT, defaultResults.coast.reachAge)))}, the threshold at that age.
+          </p>
+        )}
         <p>
           Once you hit your Coast FIRE number, you can stop making new investment contributions —
           your portfolio coasts to the finish line on its own. Many people continue working
@@ -483,8 +491,7 @@ export default function FireTypesPage() {
         <p>
           <strong>Barista FIRE</strong>{" "}(sometimes called &quot;Semi-FIRE&quot;) is a hybrid: your portfolio
           covers <em>50% of your expenses</em>, and part-time work or a side income covers the
-          rest. The name comes from baristas at coffee chains who often receive employer health
-          benefits even for part-time work.
+          rest.
         </p>
         <p className="font-mono text-sm bg-muted/50 rounded px-3 py-2">
           Target = (annual expenses × 0.5) ÷ SWR
@@ -501,8 +508,7 @@ export default function FireTypesPage() {
           Barista FIRE reaches a lower target than{" "}
           <Link href="/fire-types#lean">Lean FIRE</Link>{" "}
           ({FIRE_MULTIPLIERS.barista * 100}% vs. {FIRE_MULTIPLIERS.lean * 100}% of expenses), so you can stop contributing to investments sooner — but you
-          will still need some earned income in early retirement. It is a popular choice for people
-          who value leaving a stressful career but are not ready for full retirement.
+          will still need some earned income in early retirement.
         </p>
         <p>
           Healthcare note: part-time work is often chosen specifically for employer-sponsored
@@ -519,15 +525,15 @@ export default function FireTypesPage() {
         discounted by the Fisher real return over years to retirement. The multipliers (Lean 60%,
         Fat 150% and Barista 50% of Regular spending) are FIREPath&apos;s own modelling choices, fixed
         in the calculator; the sources below define the FIRE types. Monthly income ={" "}
-        <span className="font-mono">(target × SWR) ÷ 12</span>. The full derivation is on{" "}
+        <span className="font-mono">(target × SWR) ÷ 12</span> for Lean, Regular, Fat and Barista; for Coast FIRE the Regular FIRE target is used, because the seed grows to that target by retirement. The full derivation is on{" "}
         <Link href="/methodology" className="underline underline-offset-2">
           the methodology page
         </Link>
-        . Plain-language explainers for each type are collected in the{" "}
+        . The{" "}
         <Link href="/guide" className="underline underline-offset-2">
           FIRE guides
-        </Link>
-        .
+        </Link>{" "}
+        hub lists the site&apos;s guides.
       </p>
 
       <NextStep items={fireTypesNextSteps()} />

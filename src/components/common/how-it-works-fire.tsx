@@ -85,8 +85,8 @@ export function HowItWorksFire() {
             (1 + nominal return) ÷ (1 + inflation) − 1
           </span>
           — the standard way to strip inflation out of a nominal investment
-          return. Full derivations, formulas, and sources for every figure
-          are documented on the{' '}
+          return. The formulas behind the targets, the Coast seed, the projection and the
+          healthcare bridge, with their sources, are documented on the{' '}
           <Link href="/methodology">methodology page</Link>.
         </p>
 

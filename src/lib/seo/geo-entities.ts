@@ -46,7 +46,7 @@ export const MAIN_CALCULATOR_ANSWER: GeoAnswerEntity = buildAnswerBlock({
     `At the common defaults (age ${currentAge}, retiring by ${retirementAge}, $${annualExpenses.toLocaleString('en-US')}/yr expenses, ` +
     `${formatPercent(safeWithdrawalRate)} SWR), the baseline Regular FIRE target is ${fmtShort(results.regular.targetAmount)}. ` +
     `Lean FIRE lowers that to ${fmtShort(results.lean.targetAmount)}; Fat FIRE raises it to ${fmtShort(results.fat.targetAmount)}. ` +
-    `As of ${getPageLastModified('/')}, each target equals annual expenses times a fixed multiplier, divided by the safe withdrawal rate.`,
+    `As of ${getPageLastModified('/')}, Lean, Regular, Fat and Barista targets equal expenses times the type's multiplier divided by the SWR; Coast is the Regular target discounted to today.`,
   lastUpdated: getPageLastModified('/'),
   tableHeaders: ['FIRE Type', 'Multiplier', 'Target Amount', 'Monthly Income'],
   tableRows: (['lean', 'regular', 'fat', 'coast', 'barista'] as const).map((type) => ({

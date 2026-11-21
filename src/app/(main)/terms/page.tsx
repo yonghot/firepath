@@ -1,6 +1,7 @@
 // DRAFT — REQUIRES REVIEW BY A LICENSED US ATTORNEY BEFORE RELIANCE
 
 import type { Metadata } from 'next';
+import { buildMeta } from '@/lib/seo';
 import Link from 'next/link';
 import { Breadcrumbs } from '@/components/common/breadcrumbs';
 import { PUBLISHER } from '@/lib/site';
@@ -8,15 +9,13 @@ import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { isPremiumPurchasable } from '@/lib/premium-availability';
 
 export async function generateMetadata(): Promise<Metadata> {
-  return {
+  return buildMeta({
     title: 'Terms of Service',
     description: `FIREPath Terms of Service — rules governing use of our FIRE planning calculator${
       isPremiumPurchasable() ? ', premium subscriptions' : ''
     }, intellectual property, and limitations of liability.`,
-    alternates: { canonical: '/terms' },
-    // 부속M K09 — Discover/Images full-size image preview eligibility.
-    robots: { index: true, follow: true, 'max-image-preview': 'large' },
-  };
+    path: '/terms',
+  });
 }
 
 export default function TermsPage() {

@@ -11,7 +11,18 @@ import { Breadcrumbs } from '@/components/common/breadcrumbs';
 import { isPremiumPurchasable } from '@/lib/premium-availability';
 import { getPageLastModified } from '@/lib/content-pages';
 import { CORE_ASSUMPTIONS_AS_OF, SOURCE_CHECKS } from '@/lib/figures';
-import { formatIsoDate } from '@/lib/utils/format';
+import { formatIsoDate, formatCurrencyFull, formatPercent } from '@/lib/utils/format';
+import { calculateFIRE } from '@/lib/engine/fire-calculator';
+import { calculateHealthcareBridge } from '@/lib/engine/healthcare-bridge';
+import { coastThresholdAtAge, realReturnOf } from '@/lib/engine/coast-threshold';
+import { DEFAULT_INPUT } from '@/constants/fire-defaults';
+
+const DEFAULTS = calculateFIRE(DEFAULT_INPUT).results;
+const YEARS_TO_RETIREMENT = DEFAULT_INPUT.retirementAge - DEFAULT_INPUT.currentAge;
+const BRIDGE_EXAMPLE = { currentAge: DEFAULT_INPUT.currentAge, retirementAge: 50, annualPremium: 7200, annualGrowthRate: 0.05 };
+const bridge = calculateHealthcareBridge(BRIDGE_EXAMPLE);
+const bridgeFlat = calculateHealthcareBridge({ ...BRIDGE_EXAMPLE, annualGrowthRate: 0 });
+const coastReachAge = DEFAULTS.coast.reachAge;
 
 export const metadata: Metadata = buildMeta({
   title: 'How We Calculate: FIRE Formulas and Cited Data Sources',
@@ -162,8 +173,9 @@ export default function MethodologyPage() {
         <p>
           FIREPath&apos;s projections are computed entirely in your browser using
           transparent, deterministic formulas — no data leaves your device for the
-          calculation. This page documents exactly how each number is produced so
-          you can verify and trust the math.
+          calculation. This page documents the formulas behind the FIRE targets, the
+          Coast FIRE seed, the year-by-year projection and the healthcare bridge
+          estimate, with worked numbers at the default inputs.
         </p>
 
         <h2>1. The FIRE number (4% rule / Safe Withdrawal Rate)</h2>
@@ -198,7 +210,7 @@ export default function MethodologyPage() {
           <li>
             <strong>Coast FIRE</strong> — the amount that, left untouched, compounds
             to your Regular FIRE target by your chosen retirement age (no further
-            contributions required)
+            contributions required); see section 6
           </li>
         </ul>
 
@@ -226,11 +238,53 @@ export default function MethodologyPage() {
 
         <h2>5. Monthly passive income</h2>
         <p>
-          For each target we also show the monthly passive income it would generate
-          at your SWR: <span className="font-mono text-sm">(target × SWR) / 12</span>.
+          For Lean, Regular, Fat and Barista FIRE we show the monthly passive income the
+          target would generate at your SWR:{' '}
+          <span className="font-mono text-sm">(target × SWR) / 12</span>. For Coast FIRE the
+          Regular FIRE target is used in place of the seed, because the seed grows to the
+          Regular FIRE target by retirement:{' '}
+          <span className="font-mono text-sm">(Regular target × SWR) / 12</span>.
         </p>
 
-        <h2>6. Default assumptions</h2>
+        <h2>6. Coast FIRE seed and Coast-ready age</h2>
+        <p className="font-mono text-sm">
+          Coast seed = Regular FIRE target ÷ (1 + real return)^(retirement age − current age)
+        </p>
+        <p>
+          Worked example at the default inputs: real return {formatPercent(realReturnOf(DEFAULT_INPUT))},{' '}
+          {YEARS_TO_RETIREMENT} years to retirement,{' '}
+          {formatCurrencyFull(DEFAULTS.regular.targetAmount)} ÷ (1 + {formatPercent(realReturnOf(DEFAULT_INPUT))})^
+          {YEARS_TO_RETIREMENT} = {formatCurrencyFull(DEFAULTS.coast.targetAmount)}.
+        </p>
+        <p>
+          Coast-ready rule: the first age before retirement at which projected net worth is at least{' '}
+          <span className="font-mono text-sm">
+            Regular FIRE target ÷ (1 + real return)^(retirement age − that age)
+          </span>
+          . The threshold is evaluated at each age, so the threshold at the Coast-ready age differs from the seed at
+          the current age.
+          {coastReachAge !== null
+            ? ` At the default inputs the Coast-ready age is ${coastReachAge} and the threshold at that age is ${formatCurrencyFull(Math.round(coastThresholdAtAge(DEFAULT_INPUT, coastReachAge)))}.`
+            : ' At the default inputs no Coast-ready age is reached by 80.'}
+        </p>
+
+        <h2>7. Healthcare bridge estimate</h2>
+        <p className="font-mono text-sm">
+          Bridge years = max(0, 65 − retirement age); total cost = yearly insurance cost × ((1 + g)^years − 1) ÷ g
+          (yearly insurance cost × years when g = 0)
+        </p>
+        {bridge.ok && bridgeFlat.ok && (
+          <p>
+            Worked example: current age {BRIDGE_EXAMPLE.currentAge}, retirement age {BRIDGE_EXAMPLE.retirementAge}, yearly insurance cost{' '}
+            {formatCurrencyFull(BRIDGE_EXAMPLE.annualPremium)} entered by the user, g ={' '}
+            {formatPercent(BRIDGE_EXAMPLE.annualGrowthRate)}: {bridge.result.bridgeYears} bridge years,{' '}
+            {formatCurrencyFull(bridge.result.totalEstimatedCost)} in total, against{' '}
+            {formatCurrencyFull(bridgeFlat.result.totalEstimatedCost)} at g = 0. The yearly cost and g are inputs, not published
+            figures.
+          </p>
+        )}
+
+        <h2>8. Default assumptions</h2>
         <p>
           The calculator starts from these values, and every one can be changed with the
           sliders. The last column says whether the default has a source check on record.

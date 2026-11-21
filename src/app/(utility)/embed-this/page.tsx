@@ -34,7 +34,7 @@ export default function EmbedThisPage() {
           </li>
           <li>
             Keep the &quot;Powered by FIREPath&quot; line: it sits in your page (not
-            inside the iframe) so the credit link is recognized by search engines.
+            inside the iframe) and stays visible to your readers.
           </li>
           <li>Adjust the <code>height</code> if your layout needs more room.</li>
         </ul>

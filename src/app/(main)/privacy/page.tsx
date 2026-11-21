@@ -1,6 +1,7 @@
 // DRAFT — REQUIRES REVIEW BY A LICENSED US ATTORNEY BEFORE RELIANCE
 
 import type { Metadata } from 'next';
+import { buildMeta } from '@/lib/seo';
 import Link from 'next/link';
 import { Breadcrumbs } from '@/components/common/breadcrumbs';
 import { PUBLISHER } from '@/lib/site';
@@ -10,15 +11,13 @@ import { adsEnabled } from '@/lib/ads-env';
 import { isMessageEndpointConfigured } from '@/lib/feedback-endpoint';
 
 export async function generateMetadata(): Promise<Metadata> {
-  return {
+  return buildMeta({
     title: 'Privacy Policy',
     description: `FIREPath Privacy Policy — how we collect, use, and protect your data. Covers ${
       isSupabaseConfigured() ? 'account information, saved calculations, ' : ''
     }analytics, and your rights under GDPR and CCPA.`,
-    alternates: { canonical: '/privacy' },
-    // 부속M K09 — Discover/Images full-size image preview eligibility.
-    robots: { index: true, follow: true, 'max-image-preview': 'large' },
-  };
+    path: '/privacy',
+  });
 }
 
 export default function PrivacyPage() {

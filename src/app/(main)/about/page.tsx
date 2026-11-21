@@ -45,8 +45,7 @@ export default function AboutPage() {
       <section className="mb-10 space-y-4">
         <h2 className="text-2xl font-semibold">What we do</h2>
         <p>
-          Most FIRE calculators handle one retirement scenario at a time. FIREPath
-          calculates <strong>Lean, Regular, Fat, Coast, and Barista FIRE</strong>{' '}
+          FIREPath calculates <strong>Lean, Regular, Fat, Coast, and Barista FIRE</strong>{' '}
           simultaneously, displaying all five on a single interactive timeline so you can
           see, at a glance, how each target compares under the same assumptions.
         </p>
@@ -84,11 +83,11 @@ export default function AboutPage() {
               Transparent math
             </div>
             <p className="text-sm text-muted-foreground">
-              Every formula is documented in our{' '}
+              The target, Coast seed, projection and healthcare bridge formulas are documented in our{' '}
               <Link href="/methodology" className="underline underline-offset-4 hover:text-foreground transition-colors duration-200">
                 methodology
               </Link>
-              . No proprietary black boxes — you can verify every number.
+              . The default inputs are listed with their source checks.
             </p>
           </div>
 

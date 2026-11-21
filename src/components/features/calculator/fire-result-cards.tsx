@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import type { FIREType, FIREResult } from '@/types/fire.types';
+import type { FIREType, FIREResult, FIREInput } from '@/types/fire.types';
+import { coastThresholdAtAge } from '@/lib/engine/coast-threshold';
 import { FIREResultCard } from './fire-result-card';
 import { FIRE_COLORS, FIRE_LABELS, FIRE_TYPES } from '@/constants/fire-colors';
 import { trackEvent } from '@/lib/analytics';
@@ -10,11 +11,12 @@ import { embedLinkProps } from '@/lib/embed-links';
 
 interface FIREResultCardsProps {
   results: Record<FIREType, FIREResult>;
+  input?: FIREInput;
   onHighlight?: (type: FIREType | null) => void;
   embedded?: boolean;
 }
 
-export function FIREResultCards({ results, onHighlight, embedded }: FIREResultCardsProps) {
+export function FIREResultCards({ results, input, onHighlight, embedded }: FIREResultCardsProps) {
   const [highlighted, setHighlighted] = useState<FIREType | null>(null);
 
   const handleHover = (type: FIREType | null) => {
@@ -32,6 +34,11 @@ export function FIREResultCards({ results, onHighlight, embedded }: FIREResultCa
             color={FIRE_COLORS[type]}
             isHighlighted={highlighted === type}
             onHover={handleHover}
+            coastThresholdAtReach={
+              type === 'coast' && input && results.coast.reachAge !== null
+                ? Math.round(coastThresholdAtAge(input, results.coast.reachAge))
+                : undefined
+            }
           />
           <Link
             href={`/fire-types#${type}`}

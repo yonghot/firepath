@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { redirect } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/server';
 import { SavedCalculationsList } from '@/components/features/saved/saved-list';
 import { Breadcrumbs } from '@/components/common/breadcrumbs';
@@ -11,10 +11,9 @@ export const metadata: Metadata = {
 };
 
 export default async function SavedPage() {
-  // Backend not configured: redirect to login instead of 500ing (createClient
-  // throws on missing env). Guard BEFORE createClient()/cookies().
+  // createClient throws on missing env; guard BEFORE createClient()/cookies().
   if (!isSupabaseConfigured()) {
-    redirect('/login');
+    notFound();
   }
 
   const supabase = await createClient();

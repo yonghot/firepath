@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { Flame } from 'lucide-react';
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { isSupabaseConfigured } from '@/lib/supabase/config';
 
 // Auth pages shouldn't appear in search results — personalized + ephemeral.
 export const metadata: Metadata = {
@@ -12,6 +14,7 @@ export default function AuthLayout({
 }: {
   children: React.ReactNode;
 }) {
+  if (!isSupabaseConfigured()) notFound();
   return (
     <div className="min-h-screen flex flex-col items-center justify-center px-4 bg-muted/30">
       <Link href="/" className="flex items-center gap-2 font-bold text-xl mb-8">

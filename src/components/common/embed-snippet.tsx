@@ -84,7 +84,7 @@ export function EmbedSnippet() {
       </div>
       <p className="text-xs text-muted-foreground mb-3">
         Paste this into your site. Keep the &quot;Powered by FIREPath&quot; line —
-        it lives in your page (not the iframe) so the link is credited correctly.
+        keep the attribution link visible to your readers.
       </p>
       <pre className="overflow-x-auto rounded-md bg-muted/50 p-3 text-xs font-mono">
         <code>{SNIPPET}</code>
