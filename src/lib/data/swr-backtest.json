@@ -1,0 +1,2240 @@
+{
+ "generatedOn": "2026-11-22",
+ "span": {
+  "firstDataMonth": "1871-01",
+  "lastDataMonth": "2026-09",
+  "dataMonths": 1869
+ },
+ "sources": [
+  {
+   "id": "shiller-ie-data",
+   "series": "Robert J. Shiller, U.S. stock market data (ie_data.xls): S&P Composite price, dividend, CPI, 10-year rate",
+   "url": "https://shillerdata.com/",
+   "retrievedOn": "2026-11-22",
+   "method": "read-xls",
+   "sha256": "89c5c210ae1ddd9b22bd2ad1d732ace653675060babf29891d7bd54526f506d7",
+   "coverage": "1871-01 to 2026-09 (rows with price, dividend, CPI and rate present)"
+  },
+  {
+   "id": "fred-gs10-crosscheck",
+   "series": "FRED GS10, 10-year Treasury constant maturity rate (cross-check only)",
+   "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=GS10",
+   "retrievedOn": "2026-11-22",
+   "method": "read-csv",
+   "sha256": "018e609eb98c52ec8d2cf0ea9f8e1450c24974c31cca455cc19717a77703af78",
+   "coverage": "1953-04 to 2026-10"
+  },
+  {
+   "id": "fred-cpiaucns-crosscheck",
+   "series": "FRED CPIAUCNS, CPI-U not seasonally adjusted (cross-check only)",
+   "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCNS",
+   "retrievedOn": "2026-11-22",
+   "method": "read-csv",
+   "sha256": "0e1fc35d62c4b76698418b4e6a8f259ca23407a52bf3f5971597afe0388cadfc",
+   "coverage": "1913-01 to 2026-10"
+  }
+ ],
+ "checks": {
+  "stockRealTotalReturnGrowth1925_12To1995_12": {
+   "computed": 126.54823701660861,
+   "shillerColumn": 126.54823701660861
+  },
+  "bondMonthlyFactorMaxAbsDiffVsShillerColumn": 0.11438978161460278,
+  "gs10VsFred": {
+   "months": 882,
+   "maxAbsDiffPctPoints": 0.43000000000000016
+  },
+  "cpiVsFredCpiaucns": {
+   "months": 1364,
+   "maxRelDiff": 0.0016917967118109667
+  }
+ },
+ "variants": [
+  {
+   "id": "monthly_1871-2026",
+   "frequency": "monthly",
+   "firstReturn": "1871-02",
+   "lastReturn": "2026-09"
+  },
+  {
+   "id": "annual_1926-1992",
+   "frequency": "annual",
+   "firstReturn": "1926",
+   "lastReturn": "1992"
+  },
+  {
+   "id": "annual_1926-1995",
+   "frequency": "annual",
+   "firstReturn": "1926",
+   "lastReturn": "1995"
+  },
+  {
+   "id": "monthly_1926-1992",
+   "frequency": "monthly",
+   "firstReturn": "1926-01",
+   "lastReturn": "1992-12"
+  },
+  {
+   "id": "monthly_1926-1995",
+   "frequency": "monthly",
+   "firstReturn": "1926-01",
+   "lastReturn": "1995-12"
+  }
+ ],
+ "rows": [
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 100,
+   "ratePct": 3,
+   "windows": 1509,
+   "successes": 1509,
+   "successPct": 100
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 100,
+   "ratePct": 3.25,
+   "windows": 1509,
+   "successes": 1507,
+   "successPct": 99.87
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 100,
+   "ratePct": 3.5,
+   "windows": 1509,
+   "successes": 1505,
+   "successPct": 99.73
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 100,
+   "ratePct": 3.75,
+   "windows": 1509,
+   "successes": 1500,
+   "successPct": 99.4
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 100,
+   "ratePct": 4,
+   "windows": 1509,
+   "successes": 1477,
+   "successPct": 97.88
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 100,
+   "ratePct": 4.25,
+   "windows": 1509,
+   "successes": 1443,
+   "successPct": 95.63
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 100,
+   "ratePct": 4.5,
+   "windows": 1509,
+   "successes": 1403,
+   "successPct": 92.98
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 100,
+   "ratePct": 4.75,
+   "windows": 1509,
+   "successes": 1344,
+   "successPct": 89.07
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 100,
+   "ratePct": 5,
+   "windows": 1509,
+   "successes": 1263,
+   "successPct": 83.7
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "safemax",
+   "horizonYears": 30,
+   "stocksPct": 100,
+   "windows": 1509,
+   "nonOverlappingWindows": 5,
+   "safemaxPct": 3.07,
+   "safemaxExactPct": 3.0705,
+   "worstStart": "1929-10"
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 75,
+   "ratePct": 3,
+   "windows": 1509,
+   "successes": 1509,
+   "successPct": 100
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 75,
+   "ratePct": 3.25,
+   "windows": 1509,
+   "successes": 1509,
+   "successPct": 100
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 75,
+   "ratePct": 3.5,
+   "windows": 1509,
+   "successes": 1509,
+   "successPct": 100
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 75,
+   "ratePct": 3.75,
+   "windows": 1509,
+   "successes": 1509,
+   "successPct": 100
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 75,
+   "ratePct": 4,
+   "windows": 1509,
+   "successes": 1479,
+   "successPct": 98.01
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 75,
+   "ratePct": 4.25,
+   "windows": 1509,
+   "successes": 1446,
+   "successPct": 95.83
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 75,
+   "ratePct": 4.5,
+   "windows": 1509,
+   "successes": 1387,
+   "successPct": 91.92
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 75,
+   "ratePct": 4.75,
+   "windows": 1509,
+   "successes": 1296,
+   "successPct": 85.88
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 75,
+   "ratePct": 5,
+   "windows": 1509,
+   "successes": 1228,
+   "successPct": 81.38
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "safemax",
+   "horizonYears": 30,
+   "stocksPct": 75,
+   "windows": 1509,
+   "nonOverlappingWindows": 5,
+   "safemaxPct": 3.78,
+   "safemaxExactPct": 3.7871,
+   "worstStart": "1966-02"
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 50,
+   "ratePct": 3,
+   "windows": 1509,
+   "successes": 1509,
+   "successPct": 100
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 50,
+   "ratePct": 3.25,
+   "windows": 1509,
+   "successes": 1509,
+   "successPct": 100
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 50,
+   "ratePct": 3.5,
+   "windows": 1509,
+   "successes": 1509,
+   "successPct": 100
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 50,
+   "ratePct": 3.75,
+   "windows": 1509,
+   "successes": 1498,
+   "successPct": 99.27
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 50,
+   "ratePct": 4,
+   "windows": 1509,
+   "successes": 1455,
+   "successPct": 96.42
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 50,
+   "ratePct": 4.25,
+   "windows": 1509,
+   "successes": 1394,
+   "successPct": 92.38
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 50,
+   "ratePct": 4.5,
+   "windows": 1509,
+   "successes": 1305,
+   "successPct": 86.48
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 50,
+   "ratePct": 4.75,
+   "windows": 1509,
+   "successes": 1166,
+   "successPct": 77.27
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 50,
+   "ratePct": 5,
+   "windows": 1509,
+   "successes": 1046,
+   "successPct": 69.32
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "safemax",
+   "horizonYears": 30,
+   "stocksPct": 50,
+   "windows": 1509,
+   "nonOverlappingWindows": 5,
+   "safemaxPct": 3.67,
+   "safemaxExactPct": 3.674,
+   "worstStart": "1965-12"
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 25,
+   "ratePct": 3,
+   "windows": 1509,
+   "successes": 1509,
+   "successPct": 100
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 25,
+   "ratePct": 3.25,
+   "windows": 1509,
+   "successes": 1509,
+   "successPct": 100
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 25,
+   "ratePct": 3.5,
+   "windows": 1509,
+   "successes": 1502,
+   "successPct": 99.54
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 25,
+   "ratePct": 3.75,
+   "windows": 1509,
+   "successes": 1408,
+   "successPct": 93.31
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 25,
+   "ratePct": 4,
+   "windows": 1509,
+   "successes": 1257,
+   "successPct": 83.3
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 25,
+   "ratePct": 4.25,
+   "windows": 1509,
+   "successes": 1055,
+   "successPct": 69.91
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 25,
+   "ratePct": 4.5,
+   "windows": 1509,
+   "successes": 888,
+   "successPct": 58.85
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 25,
+   "ratePct": 4.75,
+   "windows": 1509,
+   "successes": 795,
+   "successPct": 52.68
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 25,
+   "ratePct": 5,
+   "windows": 1509,
+   "successes": 730,
+   "successPct": 48.38
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "safemax",
+   "horizonYears": 30,
+   "stocksPct": 25,
+   "windows": 1509,
+   "nonOverlappingWindows": 5,
+   "safemaxPct": 3.47,
+   "safemaxExactPct": 3.474,
+   "worstStart": "1965-06"
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 40,
+   "stocksPct": 100,
+   "ratePct": 3,
+   "windows": 1389,
+   "successes": 1388,
+   "successPct": 99.93
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 40,
+   "stocksPct": 100,
+   "ratePct": 3.25,
+   "windows": 1389,
+   "successes": 1386,
+   "successPct": 99.78
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 40,
+   "stocksPct": 100,
+   "ratePct": 3.5,
+   "windows": 1389,
+   "successes": 1384,
+   "successPct": 99.64
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 40,
+   "stocksPct": 100,
+   "ratePct": 3.75,
+   "windows": 1389,
+   "successes": 1365,
+   "successPct": 98.27
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 40,
+   "stocksPct": 100,
+   "ratePct": 4,
+   "windows": 1389,
+   "successes": 1318,
+   "successPct": 94.89
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 40,
+   "stocksPct": 100,
+   "ratePct": 4.25,
+   "windows": 1389,
+   "successes": 1263,
+   "successPct": 90.93
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 40,
+   "stocksPct": 100,
+   "ratePct": 4.5,
+   "windows": 1389,
+   "successes": 1184,
+   "successPct": 85.24
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 40,
+   "stocksPct": 100,
+   "ratePct": 4.75,
+   "windows": 1389,
+   "successes": 1122,
+   "successPct": 80.78
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 40,
+   "stocksPct": 100,
+   "ratePct": 5,
+   "windows": 1389,
+   "successes": 1065,
+   "successPct": 76.67
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "safemax",
+   "horizonYears": 40,
+   "stocksPct": 100,
+   "windows": 1389,
+   "nonOverlappingWindows": 3,
+   "safemaxPct": 2.95,
+   "safemaxExactPct": 2.9516,
+   "worstStart": "1929-10"
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 40,
+   "stocksPct": 75,
+   "ratePct": 3,
+   "windows": 1389,
+   "successes": 1389,
+   "successPct": 100
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 40,
+   "stocksPct": 75,
+   "ratePct": 3.25,
+   "windows": 1389,
+   "successes": 1389,
+   "successPct": 100
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 40,
+   "stocksPct": 75,
+   "ratePct": 3.5,
+   "windows": 1389,
+   "successes": 1389,
+   "successPct": 100
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 40,
+   "stocksPct": 75,
+   "ratePct": 3.75,
+   "windows": 1389,
+   "successes": 1359,
+   "successPct": 97.84
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 40,
+   "stocksPct": 75,
+   "ratePct": 4,
+   "windows": 1389,
+   "successes": 1311,
+   "successPct": 94.38
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 40,
+   "stocksPct": 75,
+   "ratePct": 4.25,
+   "windows": 1389,
+   "successes": 1210,
+   "successPct": 87.11
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 40,
+   "stocksPct": 75,
+   "ratePct": 4.5,
+   "windows": 1389,
+   "successes": 1133,
+   "successPct": 81.57
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 40,
+   "stocksPct": 75,
+   "ratePct": 4.75,
+   "windows": 1389,
+   "successes": 1040,
+   "successPct": 74.87
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 40,
+   "stocksPct": 75,
+   "ratePct": 5,
+   "windows": 1389,
+   "successes": 960,
+   "successPct": 69.11
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "safemax",
+   "horizonYears": 40,
+   "stocksPct": 75,
+   "windows": 1389,
+   "nonOverlappingWindows": 3,
+   "safemaxPct": 3.54,
+   "safemaxExactPct": 3.5481,
+   "worstStart": "1966-02"
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 40,
+   "stocksPct": 50,
+   "ratePct": 3,
+   "windows": 1389,
+   "successes": 1389,
+   "successPct": 100
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 40,
+   "stocksPct": 50,
+   "ratePct": 3.25,
+   "windows": 1389,
+   "successes": 1389,
+   "successPct": 100
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 40,
+   "stocksPct": 50,
+   "ratePct": 3.5,
+   "windows": 1389,
+   "successes": 1373,
+   "successPct": 98.85
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 40,
+   "stocksPct": 50,
+   "ratePct": 3.75,
+   "windows": 1389,
+   "successes": 1308,
+   "successPct": 94.17
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 40,
+   "stocksPct": 50,
+   "ratePct": 4,
+   "windows": 1389,
+   "successes": 1200,
+   "successPct": 86.39
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 40,
+   "stocksPct": 50,
+   "ratePct": 4.25,
+   "windows": 1389,
+   "successes": 1025,
+   "successPct": 73.79
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 40,
+   "stocksPct": 50,
+   "ratePct": 4.5,
+   "windows": 1389,
+   "successes": 884,
+   "successPct": 63.64
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 40,
+   "stocksPct": 50,
+   "ratePct": 4.75,
+   "windows": 1389,
+   "successes": 753,
+   "successPct": 54.21
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 40,
+   "stocksPct": 50,
+   "ratePct": 5,
+   "windows": 1389,
+   "successes": 662,
+   "successPct": 47.66
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "safemax",
+   "horizonYears": 40,
+   "stocksPct": 50,
+   "windows": 1389,
+   "nonOverlappingWindows": 3,
+   "safemaxPct": 3.39,
+   "safemaxExactPct": 3.395,
+   "worstStart": "1965-12"
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 40,
+   "stocksPct": 25,
+   "ratePct": 3,
+   "windows": 1389,
+   "successes": 1346,
+   "successPct": 96.9
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 40,
+   "stocksPct": 25,
+   "ratePct": 3.25,
+   "windows": 1389,
+   "successes": 1274,
+   "successPct": 91.72
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 40,
+   "stocksPct": 25,
+   "ratePct": 3.5,
+   "windows": 1389,
+   "successes": 1069,
+   "successPct": 76.96
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 40,
+   "stocksPct": 25,
+   "ratePct": 3.75,
+   "windows": 1389,
+   "successes": 857,
+   "successPct": 61.7
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 40,
+   "stocksPct": 25,
+   "ratePct": 4,
+   "windows": 1389,
+   "successes": 647,
+   "successPct": 46.58
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 40,
+   "stocksPct": 25,
+   "ratePct": 4.25,
+   "windows": 1389,
+   "successes": 579,
+   "successPct": 41.68
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 40,
+   "stocksPct": 25,
+   "ratePct": 4.5,
+   "windows": 1389,
+   "successes": 510,
+   "successPct": 36.72
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 40,
+   "stocksPct": 25,
+   "ratePct": 4.75,
+   "windows": 1389,
+   "successes": 451,
+   "successPct": 32.47
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 40,
+   "stocksPct": 25,
+   "ratePct": 5,
+   "windows": 1389,
+   "successes": 430,
+   "successPct": 30.96
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "safemax",
+   "horizonYears": 40,
+   "stocksPct": 25,
+   "windows": 1389,
+   "nonOverlappingWindows": 3,
+   "safemaxPct": 2.85,
+   "safemaxExactPct": 2.8502,
+   "worstStart": "1940-12"
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 50,
+   "stocksPct": 100,
+   "ratePct": 3,
+   "windows": 1269,
+   "successes": 1267,
+   "successPct": 99.84
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 50,
+   "stocksPct": 100,
+   "ratePct": 3.25,
+   "windows": 1269,
+   "successes": 1265,
+   "successPct": 99.68
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 50,
+   "stocksPct": 100,
+   "ratePct": 3.5,
+   "windows": 1269,
+   "successes": 1257,
+   "successPct": 99.05
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 50,
+   "stocksPct": 100,
+   "ratePct": 3.75,
+   "windows": 1269,
+   "successes": 1217,
+   "successPct": 95.9
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 50,
+   "stocksPct": 100,
+   "ratePct": 4,
+   "windows": 1269,
+   "successes": 1172,
+   "successPct": 92.36
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 50,
+   "stocksPct": 100,
+   "ratePct": 4.25,
+   "windows": 1269,
+   "successes": 1092,
+   "successPct": 86.05
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 50,
+   "stocksPct": 100,
+   "ratePct": 4.5,
+   "windows": 1269,
+   "successes": 1020,
+   "successPct": 80.38
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 50,
+   "stocksPct": 100,
+   "ratePct": 4.75,
+   "windows": 1269,
+   "successes": 960,
+   "successPct": 75.65
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 50,
+   "stocksPct": 100,
+   "ratePct": 5,
+   "windows": 1269,
+   "successes": 906,
+   "successPct": 71.39
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "safemax",
+   "horizonYears": 50,
+   "stocksPct": 100,
+   "windows": 1269,
+   "nonOverlappingWindows": 3,
+   "safemaxPct": 2.85,
+   "safemaxExactPct": 2.8526,
+   "worstStart": "1929-10"
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 50,
+   "stocksPct": 75,
+   "ratePct": 3,
+   "windows": 1269,
+   "successes": 1269,
+   "successPct": 100
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 50,
+   "stocksPct": 75,
+   "ratePct": 3.25,
+   "windows": 1269,
+   "successes": 1269,
+   "successPct": 100
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 50,
+   "stocksPct": 75,
+   "ratePct": 3.5,
+   "windows": 1269,
+   "successes": 1254,
+   "successPct": 98.82
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 50,
+   "stocksPct": 75,
+   "ratePct": 3.75,
+   "windows": 1269,
+   "successes": 1202,
+   "successPct": 94.72
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 50,
+   "stocksPct": 75,
+   "ratePct": 4,
+   "windows": 1269,
+   "successes": 1117,
+   "successPct": 88.02
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 50,
+   "stocksPct": 75,
+   "ratePct": 4.25,
+   "windows": 1269,
+   "successes": 1019,
+   "successPct": 80.3
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 50,
+   "stocksPct": 75,
+   "ratePct": 4.5,
+   "windows": 1269,
+   "successes": 931,
+   "successPct": 73.36
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 50,
+   "stocksPct": 75,
+   "ratePct": 4.75,
+   "windows": 1269,
+   "successes": 843,
+   "successPct": 66.43
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 50,
+   "stocksPct": 75,
+   "ratePct": 5,
+   "windows": 1269,
+   "successes": 745,
+   "successPct": 58.71
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "safemax",
+   "horizonYears": 50,
+   "stocksPct": 75,
+   "windows": 1269,
+   "nonOverlappingWindows": 3,
+   "safemaxPct": 3.38,
+   "safemaxExactPct": 3.3847,
+   "worstStart": "1966-02"
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 50,
+   "stocksPct": 50,
+   "ratePct": 3,
+   "windows": 1269,
+   "successes": 1269,
+   "successPct": 100
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 50,
+   "stocksPct": 50,
+   "ratePct": 3.25,
+   "windows": 1269,
+   "successes": 1262,
+   "successPct": 99.45
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 50,
+   "stocksPct": 50,
+   "ratePct": 3.5,
+   "windows": 1269,
+   "successes": 1187,
+   "successPct": 93.54
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 50,
+   "stocksPct": 50,
+   "ratePct": 3.75,
+   "windows": 1269,
+   "successes": 1063,
+   "successPct": 83.77
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 50,
+   "stocksPct": 50,
+   "ratePct": 4,
+   "windows": 1269,
+   "successes": 883,
+   "successPct": 69.58
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 50,
+   "stocksPct": 50,
+   "ratePct": 4.25,
+   "windows": 1269,
+   "successes": 704,
+   "successPct": 55.48
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 50,
+   "stocksPct": 50,
+   "ratePct": 4.5,
+   "windows": 1269,
+   "successes": 594,
+   "successPct": 46.81
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 50,
+   "stocksPct": 50,
+   "ratePct": 4.75,
+   "windows": 1269,
+   "successes": 499,
+   "successPct": 39.32
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 50,
+   "stocksPct": 50,
+   "ratePct": 5,
+   "windows": 1269,
+   "successes": 441,
+   "successPct": 34.75
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "safemax",
+   "horizonYears": 50,
+   "stocksPct": 50,
+   "windows": 1269,
+   "nonOverlappingWindows": 3,
+   "safemaxPct": 3.21,
+   "safemaxExactPct": 3.2162,
+   "worstStart": "1965-12"
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 50,
+   "stocksPct": 25,
+   "ratePct": 3,
+   "windows": 1269,
+   "successes": 1102,
+   "successPct": 86.84
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 50,
+   "stocksPct": 25,
+   "ratePct": 3.25,
+   "windows": 1269,
+   "successes": 914,
+   "successPct": 72.03
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 50,
+   "stocksPct": 25,
+   "ratePct": 3.5,
+   "windows": 1269,
+   "successes": 647,
+   "successPct": 50.99
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 50,
+   "stocksPct": 25,
+   "ratePct": 3.75,
+   "windows": 1269,
+   "successes": 469,
+   "successPct": 36.96
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 50,
+   "stocksPct": 25,
+   "ratePct": 4,
+   "windows": 1269,
+   "successes": 402,
+   "successPct": 31.68
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 50,
+   "stocksPct": 25,
+   "ratePct": 4.25,
+   "windows": 1269,
+   "successes": 334,
+   "successPct": 26.32
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 50,
+   "stocksPct": 25,
+   "ratePct": 4.5,
+   "windows": 1269,
+   "successes": 309,
+   "successPct": 24.35
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 50,
+   "stocksPct": 25,
+   "ratePct": 4.75,
+   "windows": 1269,
+   "successes": 283,
+   "successPct": 22.3
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 50,
+   "stocksPct": 25,
+   "ratePct": 5,
+   "windows": 1269,
+   "successes": 207,
+   "successPct": 16.31
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "safemax",
+   "horizonYears": 50,
+   "stocksPct": 25,
+   "windows": 1269,
+   "nonOverlappingWindows": 3,
+   "safemaxPct": 2.42,
+   "safemaxExactPct": 2.4213,
+   "worstStart": "1940-05"
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 60,
+   "stocksPct": 100,
+   "ratePct": 3,
+   "windows": 1149,
+   "successes": 1147,
+   "successPct": 99.83
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 60,
+   "stocksPct": 100,
+   "ratePct": 3.25,
+   "windows": 1149,
+   "successes": 1145,
+   "successPct": 99.65
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 60,
+   "stocksPct": 100,
+   "ratePct": 3.5,
+   "windows": 1149,
+   "successes": 1133,
+   "successPct": 98.61
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 60,
+   "stocksPct": 100,
+   "ratePct": 3.75,
+   "windows": 1149,
+   "successes": 1109,
+   "successPct": 96.52
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 60,
+   "stocksPct": 100,
+   "ratePct": 4,
+   "windows": 1149,
+   "successes": 1075,
+   "successPct": 93.56
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 60,
+   "stocksPct": 100,
+   "ratePct": 4.25,
+   "windows": 1149,
+   "successes": 1008,
+   "successPct": 87.73
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 60,
+   "stocksPct": 100,
+   "ratePct": 4.5,
+   "windows": 1149,
+   "successes": 954,
+   "successPct": 83.03
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 60,
+   "stocksPct": 100,
+   "ratePct": 4.75,
+   "windows": 1149,
+   "successes": 901,
+   "successPct": 78.42
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 60,
+   "stocksPct": 100,
+   "ratePct": 5,
+   "windows": 1149,
+   "successes": 844,
+   "successPct": 73.46
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "safemax",
+   "horizonYears": 60,
+   "stocksPct": 100,
+   "windows": 1149,
+   "nonOverlappingWindows": 2,
+   "safemaxPct": 2.78,
+   "safemaxExactPct": 2.7843,
+   "worstStart": "1929-10"
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 60,
+   "stocksPct": 75,
+   "ratePct": 3,
+   "windows": 1149,
+   "successes": 1149,
+   "successPct": 100
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 60,
+   "stocksPct": 75,
+   "ratePct": 3.25,
+   "windows": 1149,
+   "successes": 1149,
+   "successPct": 100
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 60,
+   "stocksPct": 75,
+   "ratePct": 3.5,
+   "windows": 1149,
+   "successes": 1129,
+   "successPct": 98.26
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 60,
+   "stocksPct": 75,
+   "ratePct": 3.75,
+   "windows": 1149,
+   "successes": 1091,
+   "successPct": 94.95
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 60,
+   "stocksPct": 75,
+   "ratePct": 4,
+   "windows": 1149,
+   "successes": 1010,
+   "successPct": 87.9
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 60,
+   "stocksPct": 75,
+   "ratePct": 4.25,
+   "windows": 1149,
+   "successes": 931,
+   "successPct": 81.03
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 60,
+   "stocksPct": 75,
+   "ratePct": 4.5,
+   "windows": 1149,
+   "successes": 845,
+   "successPct": 73.54
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 60,
+   "stocksPct": 75,
+   "ratePct": 4.75,
+   "windows": 1149,
+   "successes": 754,
+   "successPct": 65.62
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 60,
+   "stocksPct": 75,
+   "ratePct": 5,
+   "windows": 1149,
+   "successes": 646,
+   "successPct": 56.22
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "safemax",
+   "horizonYears": 60,
+   "stocksPct": 75,
+   "windows": 1149,
+   "nonOverlappingWindows": 2,
+   "safemaxPct": 3.27,
+   "safemaxExactPct": 3.2772,
+   "worstStart": "1929-10"
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 60,
+   "stocksPct": 50,
+   "ratePct": 3,
+   "windows": 1149,
+   "successes": 1149,
+   "successPct": 100
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 60,
+   "stocksPct": 50,
+   "ratePct": 3.25,
+   "windows": 1149,
+   "successes": 1120,
+   "successPct": 97.48
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 60,
+   "stocksPct": 50,
+   "ratePct": 3.5,
+   "windows": 1149,
+   "successes": 1023,
+   "successPct": 89.03
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 60,
+   "stocksPct": 50,
+   "ratePct": 3.75,
+   "windows": 1149,
+   "successes": 881,
+   "successPct": 76.68
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 60,
+   "stocksPct": 50,
+   "ratePct": 4,
+   "windows": 1149,
+   "successes": 708,
+   "successPct": 61.62
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 60,
+   "stocksPct": 50,
+   "ratePct": 4.25,
+   "windows": 1149,
+   "successes": 574,
+   "successPct": 49.96
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 60,
+   "stocksPct": 50,
+   "ratePct": 4.5,
+   "windows": 1149,
+   "successes": 478,
+   "successPct": 41.6
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 60,
+   "stocksPct": 50,
+   "ratePct": 4.75,
+   "windows": 1149,
+   "successes": 420,
+   "successPct": 36.55
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 60,
+   "stocksPct": 50,
+   "ratePct": 5,
+   "windows": 1149,
+   "successes": 343,
+   "successPct": 29.85
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "safemax",
+   "horizonYears": 60,
+   "stocksPct": 50,
+   "windows": 1149,
+   "nonOverlappingWindows": 2,
+   "safemaxPct": 3.09,
+   "safemaxExactPct": 3.0905,
+   "worstStart": "1937-03"
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 60,
+   "stocksPct": 25,
+   "ratePct": 3,
+   "windows": 1149,
+   "successes": 841,
+   "successPct": 73.19
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 60,
+   "stocksPct": 25,
+   "ratePct": 3.25,
+   "windows": 1149,
+   "successes": 555,
+   "successPct": 48.3
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 60,
+   "stocksPct": 25,
+   "ratePct": 3.5,
+   "windows": 1149,
+   "successes": 405,
+   "successPct": 35.25
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 60,
+   "stocksPct": 25,
+   "ratePct": 3.75,
+   "windows": 1149,
+   "successes": 351,
+   "successPct": 30.55
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 60,
+   "stocksPct": 25,
+   "ratePct": 4,
+   "windows": 1149,
+   "successes": 292,
+   "successPct": 25.41
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 60,
+   "stocksPct": 25,
+   "ratePct": 4.25,
+   "windows": 1149,
+   "successes": 265,
+   "successPct": 23.06
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 60,
+   "stocksPct": 25,
+   "ratePct": 4.5,
+   "windows": 1149,
+   "successes": 232,
+   "successPct": 20.19
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 60,
+   "stocksPct": 25,
+   "ratePct": 4.75,
+   "windows": 1149,
+   "successes": 169,
+   "successPct": 14.71
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "success",
+   "horizonYears": 60,
+   "stocksPct": 25,
+   "ratePct": 5,
+   "windows": 1149,
+   "successes": 128,
+   "successPct": 11.14
+  },
+  {
+   "variant": "monthly_1871-2026",
+   "kind": "safemax",
+   "horizonYears": 60,
+   "stocksPct": 25,
+   "windows": 1149,
+   "nonOverlappingWindows": 2,
+   "safemaxPct": 2.26,
+   "safemaxExactPct": 2.2673,
+   "worstStart": "1937-03"
+  },
+  {
+   "variant": "annual_1926-1992",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 100,
+   "ratePct": 4,
+   "windows": 38,
+   "successes": 37,
+   "successPct": 97.37
+  },
+  {
+   "variant": "annual_1926-1992",
+   "kind": "safemax",
+   "horizonYears": 30,
+   "stocksPct": 100,
+   "windows": 38,
+   "nonOverlappingWindows": 2,
+   "safemaxPct": 3.95,
+   "safemaxExactPct": 3.9561,
+   "worstStart": "1929"
+  },
+  {
+   "variant": "annual_1926-1992",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 75,
+   "ratePct": 4,
+   "windows": 38,
+   "successes": 38,
+   "successPct": 100
+  },
+  {
+   "variant": "annual_1926-1992",
+   "kind": "safemax",
+   "horizonYears": 30,
+   "stocksPct": 75,
+   "windows": 38,
+   "nonOverlappingWindows": 2,
+   "safemaxPct": 4.35,
+   "safemaxExactPct": 4.354,
+   "worstStart": "1962"
+  },
+  {
+   "variant": "annual_1926-1992",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 60,
+   "ratePct": 4,
+   "windows": 38,
+   "successes": 38,
+   "successPct": 100
+  },
+  {
+   "variant": "annual_1926-1992",
+   "kind": "safemax",
+   "horizonYears": 30,
+   "stocksPct": 60,
+   "windows": 38,
+   "nonOverlappingWindows": 2,
+   "safemaxPct": 4.2,
+   "safemaxExactPct": 4.2028,
+   "worstStart": "1962"
+  },
+  {
+   "variant": "annual_1926-1992",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 50,
+   "ratePct": 4,
+   "windows": 38,
+   "successes": 38,
+   "successPct": 100
+  },
+  {
+   "variant": "annual_1926-1992",
+   "kind": "safemax",
+   "horizonYears": 30,
+   "stocksPct": 50,
+   "windows": 38,
+   "nonOverlappingWindows": 2,
+   "safemaxPct": 4.08,
+   "safemaxExactPct": 4.0851,
+   "worstStart": "1962"
+  },
+  {
+   "variant": "annual_1926-1992",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 25,
+   "ratePct": 4,
+   "windows": 38,
+   "successes": 28,
+   "successPct": 73.68
+  },
+  {
+   "variant": "annual_1926-1992",
+   "kind": "safemax",
+   "horizonYears": 30,
+   "stocksPct": 25,
+   "windows": 38,
+   "nonOverlappingWindows": 2,
+   "safemaxPct": 3.67,
+   "safemaxExactPct": 3.674,
+   "worstStart": "1940"
+  },
+  {
+   "variant": "annual_1926-1995",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 100,
+   "ratePct": 3,
+   "windows": 41,
+   "successes": 41,
+   "successPct": 100
+  },
+  {
+   "variant": "annual_1926-1995",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 100,
+   "ratePct": 4,
+   "windows": 41,
+   "successes": 39,
+   "successPct": 95.12
+  },
+  {
+   "variant": "annual_1926-1995",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 100,
+   "ratePct": 5,
+   "windows": 41,
+   "successes": 34,
+   "successPct": 82.93
+  },
+  {
+   "variant": "annual_1926-1995",
+   "kind": "safemax",
+   "horizonYears": 30,
+   "stocksPct": 100,
+   "windows": 41,
+   "nonOverlappingWindows": 2,
+   "safemaxPct": 3.81,
+   "safemaxExactPct": 3.82,
+   "worstStart": "1966"
+  },
+  {
+   "variant": "annual_1926-1995",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 75,
+   "ratePct": 3,
+   "windows": 41,
+   "successes": 41,
+   "successPct": 100
+  },
+  {
+   "variant": "annual_1926-1995",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 75,
+   "ratePct": 4,
+   "windows": 41,
+   "successes": 40,
+   "successPct": 97.56
+  },
+  {
+   "variant": "annual_1926-1995",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 75,
+   "ratePct": 5,
+   "windows": 41,
+   "successes": 33,
+   "successPct": 80.49
+  },
+  {
+   "variant": "annual_1926-1995",
+   "kind": "safemax",
+   "horizonYears": 30,
+   "stocksPct": 75,
+   "windows": 41,
+   "nonOverlappingWindows": 2,
+   "safemaxPct": 3.82,
+   "safemaxExactPct": 3.8248,
+   "worstStart": "1966"
+  },
+  {
+   "variant": "annual_1926-1995",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 50,
+   "ratePct": 3,
+   "windows": 41,
+   "successes": 41,
+   "successPct": 100
+  },
+  {
+   "variant": "annual_1926-1995",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 50,
+   "ratePct": 4,
+   "windows": 41,
+   "successes": 39,
+   "successPct": 95.12
+  },
+  {
+   "variant": "annual_1926-1995",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 50,
+   "ratePct": 5,
+   "windows": 41,
+   "successes": 27,
+   "successPct": 65.85
+  },
+  {
+   "variant": "annual_1926-1995",
+   "kind": "safemax",
+   "horizonYears": 30,
+   "stocksPct": 50,
+   "windows": 41,
+   "nonOverlappingWindows": 2,
+   "safemaxPct": 3.74,
+   "safemaxExactPct": 3.7419,
+   "worstStart": "1966"
+  },
+  {
+   "variant": "annual_1926-1995",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 25,
+   "ratePct": 3,
+   "windows": 41,
+   "successes": 41,
+   "successPct": 100
+  },
+  {
+   "variant": "annual_1926-1995",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 25,
+   "ratePct": 4,
+   "windows": 41,
+   "successes": 28,
+   "successPct": 68.29
+  },
+  {
+   "variant": "annual_1926-1995",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 25,
+   "ratePct": 5,
+   "windows": 41,
+   "successes": 9,
+   "successPct": 21.95
+  },
+  {
+   "variant": "annual_1926-1995",
+   "kind": "safemax",
+   "horizonYears": 30,
+   "stocksPct": 25,
+   "windows": 41,
+   "nonOverlappingWindows": 2,
+   "safemaxPct": 3.56,
+   "safemaxExactPct": 3.5649,
+   "worstStart": "1965"
+  },
+  {
+   "variant": "monthly_1926-1992",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 100,
+   "ratePct": 4,
+   "windows": 445,
+   "successes": 432,
+   "successPct": 97.08
+  },
+  {
+   "variant": "monthly_1926-1992",
+   "kind": "safemax",
+   "horizonYears": 30,
+   "stocksPct": 100,
+   "windows": 445,
+   "nonOverlappingWindows": 2,
+   "safemaxPct": 3.07,
+   "safemaxExactPct": 3.0705,
+   "worstStart": "1929-10"
+  },
+  {
+   "variant": "monthly_1926-1992",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 75,
+   "ratePct": 4,
+   "windows": 445,
+   "successes": 443,
+   "successPct": 99.55
+  },
+  {
+   "variant": "monthly_1926-1992",
+   "kind": "safemax",
+   "horizonYears": 30,
+   "stocksPct": 75,
+   "windows": 445,
+   "nonOverlappingWindows": 2,
+   "safemaxPct": 3.87,
+   "safemaxExactPct": 3.8714,
+   "worstStart": "1929-10"
+  },
+  {
+   "variant": "monthly_1926-1992",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 60,
+   "ratePct": 4,
+   "windows": 445,
+   "successes": 445,
+   "successPct": 100
+  },
+  {
+   "variant": "monthly_1926-1992",
+   "kind": "safemax",
+   "horizonYears": 30,
+   "stocksPct": 60,
+   "windows": 445,
+   "nonOverlappingWindows": 2,
+   "safemaxPct": 4.18,
+   "safemaxExactPct": 4.1814,
+   "worstStart": "1962-01"
+  },
+  {
+   "variant": "monthly_1926-1992",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 50,
+   "ratePct": 4,
+   "windows": 445,
+   "successes": 445,
+   "successPct": 100
+  },
+  {
+   "variant": "monthly_1926-1992",
+   "kind": "safemax",
+   "horizonYears": 30,
+   "stocksPct": 50,
+   "windows": 445,
+   "nonOverlappingWindows": 2,
+   "safemaxPct": 4.05,
+   "safemaxExactPct": 4.0506,
+   "worstStart": "1962-01"
+  },
+  {
+   "variant": "monthly_1926-1992",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 25,
+   "ratePct": 4,
+   "windows": 445,
+   "successes": 320,
+   "successPct": 71.91
+  },
+  {
+   "variant": "monthly_1926-1992",
+   "kind": "safemax",
+   "horizonYears": 30,
+   "stocksPct": 25,
+   "windows": 445,
+   "nonOverlappingWindows": 2,
+   "safemaxPct": 3.59,
+   "safemaxExactPct": 3.5905,
+   "worstStart": "1940-05"
+  },
+  {
+   "variant": "monthly_1926-1995",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 100,
+   "ratePct": 3,
+   "windows": 481,
+   "successes": 481,
+   "successPct": 100
+  },
+  {
+   "variant": "monthly_1926-1995",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 100,
+   "ratePct": 4,
+   "windows": 481,
+   "successes": 463,
+   "successPct": 96.26
+  },
+  {
+   "variant": "monthly_1926-1995",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 100,
+   "ratePct": 5,
+   "windows": 481,
+   "successes": 401,
+   "successPct": 83.37
+  },
+  {
+   "variant": "monthly_1926-1995",
+   "kind": "safemax",
+   "horizonYears": 30,
+   "stocksPct": 100,
+   "windows": 481,
+   "nonOverlappingWindows": 2,
+   "safemaxPct": 3.07,
+   "safemaxExactPct": 3.0705,
+   "worstStart": "1929-10"
+  },
+  {
+   "variant": "monthly_1926-1995",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 75,
+   "ratePct": 3,
+   "windows": 481,
+   "successes": 481,
+   "successPct": 100
+  },
+  {
+   "variant": "monthly_1926-1995",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 75,
+   "ratePct": 4,
+   "windows": 481,
+   "successes": 467,
+   "successPct": 97.09
+  },
+  {
+   "variant": "monthly_1926-1995",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 75,
+   "ratePct": 5,
+   "windows": 481,
+   "successes": 394,
+   "successPct": 81.91
+  },
+  {
+   "variant": "monthly_1926-1995",
+   "kind": "safemax",
+   "horizonYears": 30,
+   "stocksPct": 75,
+   "windows": 481,
+   "nonOverlappingWindows": 2,
+   "safemaxPct": 3.8,
+   "safemaxExactPct": 3.8027,
+   "worstStart": "1965-12"
+  },
+  {
+   "variant": "monthly_1926-1995",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 50,
+   "ratePct": 3,
+   "windows": 481,
+   "successes": 481,
+   "successPct": 100
+  },
+  {
+   "variant": "monthly_1926-1995",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 50,
+   "ratePct": 4,
+   "windows": 481,
+   "successes": 457,
+   "successPct": 95.01
+  },
+  {
+   "variant": "monthly_1926-1995",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 50,
+   "ratePct": 5,
+   "windows": 481,
+   "successes": 306,
+   "successPct": 63.62
+  },
+  {
+   "variant": "monthly_1926-1995",
+   "kind": "safemax",
+   "horizonYears": 30,
+   "stocksPct": 50,
+   "windows": 481,
+   "nonOverlappingWindows": 2,
+   "safemaxPct": 3.67,
+   "safemaxExactPct": 3.674,
+   "worstStart": "1965-12"
+  },
+  {
+   "variant": "monthly_1926-1995",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 25,
+   "ratePct": 3,
+   "windows": 481,
+   "successes": 481,
+   "successPct": 100
+  },
+  {
+   "variant": "monthly_1926-1995",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 25,
+   "ratePct": 4,
+   "windows": 481,
+   "successes": 320,
+   "successPct": 66.53
+  },
+  {
+   "variant": "monthly_1926-1995",
+   "kind": "success",
+   "horizonYears": 30,
+   "stocksPct": 25,
+   "ratePct": 5,
+   "windows": 481,
+   "successes": 92,
+   "successPct": 19.13
+  },
+  {
+   "variant": "monthly_1926-1995",
+   "kind": "safemax",
+   "horizonYears": 30,
+   "stocksPct": 25,
+   "windows": 481,
+   "nonOverlappingWindows": 2,
+   "safemaxPct": 3.47,
+   "safemaxExactPct": 3.474,
+   "worstStart": "1965-06"
+  }
+ ]
+}

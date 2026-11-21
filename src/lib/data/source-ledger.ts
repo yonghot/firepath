@@ -3,6 +3,7 @@ export type LedgerMethod =
   | 'read-pdf'
   | 'read-text'
   | 'read-csv'
+  | 'read-xls'
   | 'http-status-only'
   | 'not-read';
 
@@ -28,6 +29,7 @@ export const PRIMARY_PUBLISHER_HOSTS = [
   'bls.gov',
   'federalreserve.gov',
   'fred.stlouisfed.org',
+  'shillerdata.com',
   'financialplanningassociation.org',
   'aaii.com',
   'medicare.gov',
@@ -505,6 +507,46 @@ export const SOURCE_LEDGER: readonly LedgerRow[] = [
     retrievedOn: D_RE_READ,
     method: 'http-status-only',
     valueRead: 'HTTP 200. No assumption was read from the page. No figure is attributed to this page.',
+  },
+  {
+    id: 'shiller-ie-data',
+    claim: 'Robert J. Shiller, U.S. stock market data (ie_data.xls): S&P Composite price, dividend, CPI, 10-year rate',
+    value: '89c5c210ae1ddd9b22bd2ad1d732ace653675060babf29891d7bd54526f506d7',
+    unit: 'sha256 of file read',
+    sourceUrl: 'https://shillerdata.com/',
+    retrievedOn: '2026-11-22',
+    method: 'read-xls',
+    valueRead: 'Coverage 1871-01 to 2026-09 (rows with price, dividend, CPI and rate present). Used by the safe withdrawal rate backtest; the file is read locally by scripts/swr-backtest-build.mjs and is not committed.',
+  },
+  {
+    id: 'fred-gs10-crosscheck',
+    claim: 'FRED GS10, 10-year Treasury constant maturity rate (cross-check only)',
+    value: '018e609eb98c52ec8d2cf0ea9f8e1450c24974c31cca455cc19717a77703af78',
+    unit: 'sha256 of file read',
+    sourceUrl: 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=GS10',
+    retrievedOn: '2026-11-22',
+    method: 'read-csv',
+    valueRead: 'Coverage 1953-04 to 2026-10. Used by the safe withdrawal rate backtest; the file is read locally by scripts/swr-backtest-build.mjs and is not committed.',
+  },
+  {
+    id: 'fred-cpiaucns-crosscheck',
+    claim: 'FRED CPIAUCNS, CPI-U not seasonally adjusted (cross-check only)',
+    value: '0e1fc35d62c4b76698418b4e6a8f259ca23407a52bf3f5971597afe0388cadfc',
+    unit: 'sha256 of file read',
+    sourceUrl: 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCNS',
+    retrievedOn: '2026-11-22',
+    method: 'read-csv',
+    valueRead: 'Coverage 1913-01 to 2026-10. Used by the safe withdrawal rate backtest; the file is read locally by scripts/swr-backtest-build.mjs and is not committed.',
+  },
+  {
+    id: 'shiller-redistribution-terms',
+    claim: 'Redistribution terms for the Shiller data file',
+    value: 'not stated',
+    unit: 'text',
+    sourceUrl: 'https://shillerdata.com/',
+    retrievedOn: '2026-11-22',
+    method: 'read-html',
+    valueRead: 'The shillerdata.com page carries a disclaimer on accuracy and use and states no redistribution or reuse terms. The monthly input series is therefore not committed; only the result tables derived from it are.',
   },
 ];
 

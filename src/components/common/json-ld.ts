@@ -95,6 +95,29 @@ export function fireStatisticsDatasetJsonLd(options: { dateModified: string; des
   };
 }
 
+export function swrBacktestDatasetJsonLd(options: { dateModified: string; description: string; temporalCoverage: string }) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Dataset',
+    name: 'FIREPath Safe Withdrawal Rate Backtest',
+    description: options.description,
+    url: abs('/safe-withdrawal-rate-backtest'),
+    license: 'https://creativecommons.org/licenses/by/4.0/',
+    isAccessibleForFree: true,
+    creator: publisherJsonLd(),
+    dateModified: options.dateModified,
+    temporalCoverage: options.temporalCoverage,
+    spatialCoverage: 'United States',
+    distribution: [
+      {
+        '@type': 'DataDownload',
+        encodingFormat: 'text/csv',
+        contentUrl: abs('/swr-backtest.csv'),
+      },
+    ],
+  };
+}
+
 /**
  * BreadcrumbList from an ordered list of {name, path} crumbs. Paths are made
  * absolute so the markup is valid regardless of where it renders.

@@ -196,6 +196,11 @@ export default function MethodologyPage() {
           Conservative users may prefer the lower end of the SWR slider. The 4% default
           is retained as a widely-recognized benchmark; no default has been changed.
         </p>
+        <p className="text-sm text-muted-foreground">
+          FIREPath&apos;s own historical test of withdrawal rates, with its method, data series and
+          retrieval dates:{' '}
+          <Link href="/safe-withdrawal-rate-backtest">Safe Withdrawal Rate Backtest</Link>.
+        </p>
 
         <h2>2. FIRE-type multipliers</h2>
         <p>

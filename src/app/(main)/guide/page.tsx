@@ -20,6 +20,7 @@ import { formatPercent } from '@/lib/utils/format';
 import { EXPECTED_RETURN_STAT } from '@/lib/figures';
 import { getPageLastModified } from '@/lib/content-pages';
 import { SITE_URL } from '@/lib/site';
+import { backtestCardDescription } from '@/lib/data/swr-backtest';
 
 export const metadata: Metadata = buildMeta({
   title: 'FIRE Guides: Learn Every Financial Independence Type',
@@ -67,6 +68,7 @@ const PUBLISHED_GUIDES = [
   { href: '/fire-types', title: 'Compare the Five FIRE Types', description: 'Formulas, worked examples, and default assumptions for the five FIRE types.', fire_type: 'Comparison' },
   { href: '/healthcare-bridge', title: 'Healthcare Before Medicare', description: 'Estimate the years and premium costs between early retirement and age 65 using an illustrative scenario.', fire_type: 'Healthcare' },
   { href: '/methodology', title: 'How We Calculate', description: 'The formulas, inflation adjustment, simulation horizon, and assumptions behind the FIRE calculator.', fire_type: 'Methodology' },
+  { href: '/safe-withdrawal-rate-backtest', title: 'Safe Withdrawal Rate Backtest', description: backtestCardDescription(), fire_type: 'Data' },
   { href: '/fire-statistics', title: 'FIRE Target Scenarios', description: 'Compare default scenario targets and retirement-age sensitivities, with downloadable calculation data.', fire_type: 'Data' },
 ];
 

@@ -45,6 +45,7 @@
  */
 
 import { EXPENSE_MULTIPLE_FACTS } from '@/lib/seo/fire-type-facts';
+import { SWR_BACKTEST, backtestDescription, backtestFacts } from '@/lib/data/swr-backtest';
 
 export type LinkModule = 'next_step' | 'inline' | 'breadcrumb' | 'hub' | 'compare_chain' | 'footer_crosslink';
 
@@ -394,6 +395,17 @@ export const CORE_PAGES: ContentPage[] = [
       'A live-computed savings-rate sensitivity table (Regular FIRE reach age at 10%-60% savings rates) calculated at build time — a unique computed dataset not shown on any sibling page',
       'Cited sources include U.S. government agencies (IRS, SSA, HealthCare.gov, Investor.gov) alongside Morningstar, KFF, Bankrate and CNBC',
     ],
+  },
+  {
+    path: '/safe-withdrawal-rate-backtest',
+    canonicalPath: '/safe-withdrawal-rate-backtest',
+    title: 'Safe Withdrawal Rate Backtest',
+    description: backtestDescription(),
+    fireType: null,
+    hasUniqueData: true,
+    kind: 'spoke',
+    lastModified: SWR_BACKTEST.generatedOn,
+    differentiatingFacts: backtestFacts(),
   },
   {
     path: '/methodology',

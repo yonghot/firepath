@@ -17,6 +17,7 @@ const CONTENT = [
   ['/healthcare-bridge', 'healthcare-bridge.html'],
   ['/methodology', 'methodology.html'],
   ['/privacy', 'privacy.html'],
+  ['/safe-withdrawal-rate-backtest', 'safe-withdrawal-rate-backtest.html'],
   ['/terms', 'terms.html'],
 ] as const;
 const UTILITY = [

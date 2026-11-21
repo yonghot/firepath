@@ -9,6 +9,7 @@ import { ledgerNumber } from '@/lib/data/source-ledger';
 import { calculateFIRE } from '@/lib/engine/fire-calculator';
 import { DEFAULT_INPUT } from '@/constants/fire-defaults';
 import { savingsRateSentence } from '@/lib/seo/reach-sensitivity';
+import { backtestSafemaxLine } from '@/lib/data/swr-backtest';
 
 const DEFAULT_RESULTS = calculateFIRE(DEFAULT_INPUT).results;
 const reach = (type: keyof typeof DEFAULT_RESULTS) => DEFAULT_RESULTS[type].reachAge ?? '80+';
@@ -139,7 +140,9 @@ export const GUIDE_SECTIONS: GuideSection[] = [
       "Morningstar's base-case safe withdrawal rate: 4.0% (2023) → 3.7% (2024) → 3.9% (2025/2026) — not a fixed number.",
       'Retirees willing to tolerate some fluctuation in spending can start with a withdrawal rate of nearly 6%, per the same research, versus a fixed real-dollar withdrawal.',
       'This calculator\'s default SWR stays at the widely recognized 4% benchmark; use the SWR slider (2%-6%) to model a more conservative or more flexible assumption.',
+      backtestSafemaxLine(),
     ],
+    key: 'swr-backtest-link',
   },
   {
     heading: 'Sequence-of-Returns Risk: The Danger Zone Around Retirement',

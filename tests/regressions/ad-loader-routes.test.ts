@@ -22,6 +22,7 @@ const LOADER_ROUTES = [
   '/healthcare-bridge',
   '/methodology',
   '/privacy',
+  '/safe-withdrawal-rate-backtest',
   '/terms',
 ];
 const NO_LOADER_ROUTES = [

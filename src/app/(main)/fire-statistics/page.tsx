@@ -347,7 +347,11 @@ export default function FireStatisticsPage() {
         <Link href="/methodology" className="underline underline-offset-2">
           the methodology page
         </Link>
-        . They are scenario figures at default inputs, not survey data.
+        . They are scenario figures at default inputs, not survey data. For withdrawal rates other than the default, see the{' '}
+        <Link href="/safe-withdrawal-rate-backtest" className="underline underline-offset-2">
+          Safe Withdrawal Rate Backtest
+        </Link>
+        .
       </p>
 
       <DisclaimerBanner />

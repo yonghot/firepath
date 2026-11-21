@@ -12,6 +12,7 @@ export const AD_STATIC_PATHS = [
   '/healthcare-bridge',
   '/methodology',
   '/privacy',
+  '/safe-withdrawal-rate-backtest',
   '/terms',
 ];
 

@@ -211,6 +211,16 @@ function SectionLinkout({ sectionKey }: { sectionKey?: string }) {
           .
         </p>
       );
+    case 'swr-backtest-link':
+      return (
+        <p className="mt-3 text-sm text-muted-foreground">
+          Every rate, horizon and stock share, with the method and a CSV download:{' '}
+          <Link href="/safe-withdrawal-rate-backtest" className="underline underline-offset-2 hover:text-primary transition-colors duration-150">
+            Safe Withdrawal Rate Backtest
+          </Link>
+          .
+        </p>
+      );
     case 'stats-link':
       return (
         <p className="mt-3 text-sm text-muted-foreground">
