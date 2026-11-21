@@ -327,7 +327,7 @@ export const CORE_PAGES: ContentPage[] = [
     fireType: null,
     hasUniqueData: true,
     kind: 'core',
-    lastModified: '2026-10-08',
+    lastModified: '2026-11-22',
   },
   {
     path: '/guide',
@@ -347,7 +347,7 @@ export const CORE_PAGES: ContentPage[] = [
     fireType: null,
     hasUniqueData: true,
     kind: 'hub',
-    lastModified: '2026-10-08',
+    lastModified: '2026-11-22',
   },
   {
     path: '/healthcare-bridge',

@@ -73,7 +73,7 @@ export const UPDATES: readonly UpdateEvent[] = [
   {
     id: 'privacy-consent-wording',
     date: '2026-10-10',
-    title: 'Privacy policy consent wording updated',
+    title: 'Privacy policy consent wording revised',
     summary:
       "Section 4e of the privacy policy describes the decline-only notice that visitors from unknown countries see when Google's consent message does not open.",
     pages: [{ path: '/privacy', label: 'Privacy Policy' }],
