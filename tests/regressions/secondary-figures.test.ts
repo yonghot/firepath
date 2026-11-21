@@ -139,7 +139,7 @@ describe('FIRE-26 (K4): no known-dead or mislabelled citation URL ships', () => 
     ]) {
       const row = doc.split('\n').find((line) => line.includes(url));
       expect(row, url).toBeDefined();
-      expect(row).toMatch(/2026-10-07/);
+      expect(row).toMatch(/2026-11-22/);
     }
   });
 });

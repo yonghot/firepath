@@ -172,9 +172,9 @@ export function buildFireStatisticsDataset(): FireStatisticsDataset {
     findings,
     retirementAgeNote,
     sources: [
-      { label: 'Trinity Study (1998) — Safe Withdrawal Rate', url: CORE_FIGURES.safeWithdrawalRate.source! },
-      { label: 'NYU Stern historical U.S. equity return data', url: CORE_FIGURES.expectedReturn.source! },
-      { label: 'U.S. Inflation Calculator — historical CPI data', url: CORE_FIGURES.inflation.source! },
+      { label: 'AAII Journal, February 1998 — withdrawal-rate study design', url: CORE_FIGURES.safeWithdrawalRate.source as string },
+      { label: 'NYU Stern historical U.S. equity return data', url: CORE_FIGURES.expectedReturn.source as string },
+      { label: 'FRED CPIAUCNS — U.S. consumer price index', url: CORE_FIGURES.inflation.source as string },
     ],
   };
 }

@@ -40,7 +40,7 @@ const VALID_ENTITY: GeoAnswerEntity = {
     'Retirement age',
   ],
   stats: [
-    { text: '4% SWR', sourceLabel: 'Trinity Study', sourceUrl: 'https://en.wikipedia.org/wiki/Trinity_study' },
+    { text: '4% SWR', sourceLabel: 'Trinity Study', sourceUrl: 'https://www.aaii.com/journal/article/retirement-savings-choosing-a-withdrawal-rate-that-is-sustainable' },
     { text: '7% return', sourceLabel: 'NYU Stern data' },
   ],
 };

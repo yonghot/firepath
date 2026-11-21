@@ -56,7 +56,7 @@ const GUIDE_HUB_ANSWER: GeoAnswerEntity = buildAnswerBlock({
     {
       text: `${formatPercent(safeWithdrawalRate)} default Safe Withdrawal Rate`,
       sourceLabel: 'Trinity Study (1998)',
-      sourceUrl: 'https://en.wikipedia.org/wiki/Trinity_study',
+      sourceUrl: 'https://www.aaii.com/journal/article/retirement-savings-choosing-a-withdrawal-rate-that-is-sustainable',
     },
     EXPECTED_RETURN_STAT,
   ],

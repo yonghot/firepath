@@ -1,10 +1,12 @@
+import { ledgerSourceChecks } from '@/lib/data/source-ledger';
+
 /**
  * figures.ts — central metadata registry for hardcoded assumption defaults.
  *
  * P0 compliance requirement: every hardcoded figure that drives calculator
  * results must carry { asOf, source } metadata, and the methodology page
  * shows which defaults have a recorded source check (SOURCE_CHECKS below,
- * mirrored in docs/source-checks.md).
+ * derived from src/lib/data/source-ledger.ts, K38).
  *
  * RULES:
  *   - Only dates/sources that are ALREADY RECORDED elsewhere in this repo
@@ -19,6 +21,8 @@
  */
 
 export interface FigureMeta {
+  /** Ledger row ids that back the source claim; absent for a FIREPath assumption with no source claim. */
+  ledgerIds?: string[];
   /** Human label for the figure. */
   label: string;
   /** The default value as already defined in its source-of-truth file. */
@@ -39,11 +43,8 @@ export interface FigureMeta {
  */
 export const CORE_ASSUMPTIONS_AS_OF = '2026-06-29';
 
-/** Source checks on record in docs/source-checks.md; the only basis for "checked" wording on the site. */
-export const SOURCE_CHECKS = {
-  'nyu-histretsp': { date: '2026-10-07' },
-  'morningstar-finding-swr': { date: '2026-10-07' },
-} as const;
+/** Ledger rows with a read method; the only basis for "checked" wording on the site. */
+export const SOURCE_CHECKS = ledgerSourceChecks();
 
 /**
  * Core FIRE-engine assumption defaults with provenance.
@@ -56,31 +57,34 @@ export const CORE_FIGURES: Record<string, FigureMeta> = {
     value: 0.07,
     asOf: CORE_ASSUMPTIONS_AS_OF,
     source: 'https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html',
+    ledgerIds: ['nyu-histretsp'],
     note:
-      'FIREPath default assumption, adjustable. Set below the long-run U.S. stock returns that NYU Stern reports (/methodology source 6). See docs/source-checks.md.',
+      'FIREPath default assumption, adjustable. Set below the long-run U.S. stock returns that NYU Stern reports (ledger row nyu-histretsp).',
   },
   inflation: {
     label: 'Expected annual inflation rate',
     value: 0.03,
     asOf: CORE_ASSUMPTIONS_AS_OF,
-    source: 'https://www.usinflationcalculator.com/inflation/historical-inflation-rates/',
+    source: 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCNS',
+    ledgerIds: ['fred-cpiaucns-1913-01', 'fred-cpiaucns-2026-01', 'fred-cpiaucns-cagr-1913-2026', 'fed-longer-run-inflation-goal'],
     note:
-      'U.S. Inflation Calculator historical CPI data; Federal Reserve inflation FAQ for long-run target context. See /methodology sources 8–9.',
+      'FIREPath assumption, adjustable; it is not a source finding. The ledger holds FRED CPIAUCNS endpoints and the Federal Reserve longer-run goal as data.',
   },
   safeWithdrawalRate: {
     label: 'Safe Withdrawal Rate (4% rule)',
     value: 0.04,
     asOf: CORE_ASSUMPTIONS_AS_OF,
-    source: 'https://en.wikipedia.org/wiki/Trinity_study',
+    source: 'https://www.aaii.com/journal/article/retirement-savings-choosing-a-withdrawal-rate-that-is-sustainable',
+    ledgerIds: ['aaii-1998-payout-study-design', 'bengen-1994-jfp-publication', 'morningstar-finding-swr'],
     note:
-      'Bengen (1994) 4% rule, popularized by the Trinity Study (1998). Morningstar\'s updated safe-starting-rate research (3.7%–4.0%) is cited as a caveat on /methodology. See /methodology sources 1, 4, 5, 12.',
+      'FIREPath assumption, adjustable; it is not a source finding. The ledger holds the study design of the AAII Journal (Feb. 1998) article, the Bengen publication date and the Morningstar series. The study success tables were not read.',
   },
   monteCarloVolatility: {
     label: 'Market volatility assumption (Monte Carlo)',
     value: 0.15,
     asOf: CORE_ASSUMPTIONS_AS_OF,
-    source: 'https://ycharts.com/indices/%5ESPX/monthly_standard_deviation_annualized_all',
-    note: 'YCharts historical S&P 500 annualized volatility data. See /methodology source 16.',
+    source: null,
+    note: 'FIREPath assumption, adjustable. No source check on record.',
   },
 };
 
@@ -88,7 +92,7 @@ export const CORE_FIGURES: Record<string, FigureMeta> = {
 export const EXPECTED_RETURN_STAT = {
   text: `${Math.round(CORE_FIGURES.expectedReturn.value * 100)}% default nominal expected return (FIREPath assumption you can adjust, set below long-run U.S. stock returns)`,
   sourceLabel: 'NYU Stern historical U.S. equity return data',
-  sourceUrl: CORE_FIGURES.expectedReturn.source!,
+  sourceUrl: CORE_FIGURES.expectedReturn.source as string,
 };
 
 /**

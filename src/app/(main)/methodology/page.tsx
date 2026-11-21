@@ -32,10 +32,9 @@ type MethodologySource = SourceItem & { monteCarloOnly?: true };
 const METHODOLOGY_SOURCES: MethodologySource[] = [
   {
     id: 1,
-    label: 'William Bengen — Wikipedia',
-    url: 'https://en.wikipedia.org/wiki/William_Bengen',
-    note:
-      'Confirms Bengen published the 4% rule in the October 1994 issue of the Journal of Financial Planning and that it was later popularized by the Trinity Study (1998).',
+    label: 'Financial Planning Association — Journal of Financial Planning, Bengen research (reprint)',
+    url: 'https://www.financialplanningassociation.org/sites/default/files/2021-04/MAR04%20Determining%20Withdrawal%20Rates%20Using%20Historical%20Data.pdf',
+    note: 'The reprint states the research was published in the October 1994 issue of the Journal of Financial Planning.',
   },
   {
     id: 2,
@@ -53,7 +52,7 @@ const METHODOLOGY_SOURCES: MethodologySource[] = [
     id: 4,
     label: 'NAPA Net — Morningstar Revises Safe Starting Withdrawal Rate',
     url: 'https://www.napa-net.org/news/2024/12/morningstar-revises-safe-starting-withdrawal-rate/',
-    note: 'Trade-press report on Morningstar\'s 2024 revision of its safe starting withdrawal rate.',
+    note: 'Listed by title only. Not read in the last check (HTTP 403); no figure is attributed to it.',
   },
   {
     id: 5,
@@ -71,19 +70,19 @@ const METHODOLOGY_SOURCES: MethodologySource[] = [
     id: 7,
     label: 'J.P. Morgan Asset Management — Long-Term Capital Market Assumptions',
     url: 'https://am.jpmorgan.com/us/en/asset-management/institutional/insights/portfolio-insights/ltcma/',
-    note: 'Institutional long-term return assumptions, listed for context.',
+    note: 'Listed for context only. No assumption was read from the page; no figure is attributed to it.',
   },
   {
     id: 8,
-    label: 'U.S. Inflation Calculator — Historical Inflation Rates',
-    url: 'https://www.usinflationcalculator.com/inflation/historical-inflation-rates/',
-    note: 'Historical U.S. CPI data (basis for the 3% inflation rate default).',
+    label: 'FRED — Consumer Price Index for All Urban Consumers (CPIAUCNS)',
+    url: 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCNS',
+    note: 'U.S. CPI-U data. The 3% inflation default is a FIREPath assumption, not a figure from this source.',
   },
   {
     id: 9,
     label: 'Federal Reserve — Inflation FAQ',
     url: 'https://www.federalreserve.gov/faqs/economy_14400.htm',
-    note: 'Fed inflation target context (2% long-run target; 3% default reflects longer-run averages).',
+    note: 'The Federal Reserve longer-run inflation goal is 2 percent.',
   },
   {
     id: 10,
@@ -99,9 +98,9 @@ const METHODOLOGY_SOURCES: MethodologySource[] = [
   },
   {
     id: 12,
-    label: 'Wikipedia — Trinity Study',
-    url: 'https://en.wikipedia.org/wiki/Trinity_study',
-    note: 'The canonical 25× multiple (target = expenses / 0.04) and 30-year success data.',
+    label: 'AAII Journal, February 1998 — Retirement Savings: Choosing a Withdrawal Rate That Is Sustainable',
+    url: 'https://www.aaii.com/journal/article/retirement-savings-choosing-a-withdrawal-rate-that-is-sustainable',
+    note: 'The Trinity Study article: payout periods of 15 to 30 years, U.S. data for 1926 to 1995. Its success table is an image and was not read.',
   },
   {
     id: 13,
@@ -121,13 +120,6 @@ const METHODOLOGY_SOURCES: MethodologySource[] = [
     label: 'Boldin — Monte Carlo Simulation Methodology',
     url: 'https://help.boldin.com/en/articles/5805671-boldin-s-monte-carlo-simulation',
     note: 'Reference implementation using 1,000 Monte Carlo iterations.',
-    monteCarloOnly: true,
-  },
-  {
-    id: 16,
-    label: 'YCharts — S&P 500 Monthly Standard Deviation (Annualized)',
-    url: 'https://ycharts.com/indices/%5ESPX/monthly_standard_deviation_annualized_all',
-    note: 'Historical S&P 500 annualized volatility data (supports 15% volatility assumption).',
     monteCarloOnly: true,
   },
   {
@@ -177,11 +169,11 @@ export default function MethodologyPage() {
         <h2>1. The FIRE number (4% rule / Safe Withdrawal Rate)</h2>
         <p>
           Each FIRE target is your annual expenses divided by your Safe Withdrawal
-          Rate (SWR). The default SWR is <strong>4%</strong>, first established by
-          financial planner William Bengen in 1994 and later popularized by the{' '}
-          <em>Trinity Study</em> (1998), both of which found that withdrawing 4% of
-          a portfolio annually (adjusted for inflation) has historically lasted at
-          least 30 years. You can adjust the SWR slider (2%–6%) to match your own
+          Rate (SWR). The default SWR is <strong>4%</strong>, a FIREPath assumption
+          that follows the historical withdrawal-rate research of financial planner
+          William Bengen (1994) and the <em>Trinity Study</em> (1998). FIREPath has
+          not re-read the success tables of either study, so no result from them is
+          quoted here. You can adjust the SWR slider (2%–6%) to match your own
           risk tolerance. For example, at a 4% SWR, $40,000 of annual expenses
           implies a $1,000,000 target.
         </p>

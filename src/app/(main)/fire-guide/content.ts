@@ -4,9 +4,18 @@
 // AdSense "저가치 콘텐츠" 판정 대응 (부속U U-02). 모든 사실은 GUIDE_SOURCES 출처,
 // 변동 항목은 페이지 상 "verify at {official source}"로 프레이밍 — 날조 없음.
 
-import { formatAnnouncedOn, formatDollars, getRetirementLimitsState } from '@/lib/data/retirement-limits';
+import { formatAnnouncedOn, formatDollars, getHsaLimits, getRetirementLimitsState } from '@/lib/data/retirement-limits';
+import { ledgerNumber } from '@/lib/data/source-ledger';
 
-const SS = getRetirementLimitsState().ssa.current;
+const { ssa, irs } = getRetirementLimitsState();
+const SS = ssa.current;
+const IRS = irs.current.data;
+const IRS_YEAR = irs.current.year;
+const HSA = getHsaLimits();
+const $ = formatDollars;
+const PAYROLL_RATE = `${ledgerNumber('oasdi-combined-rate')}%`;
+const KFF_SINGLE = $(ledgerNumber('kff-2026-single-premium'));
+const KFF_FAMILY = $(ledgerNumber('kff-2026-family-premium'));
 const SS_YEAR = SS.year;
 const COLA = `${SS.data.colaPercent}%`;
 const WAGE_BASE = formatDollars(SS.data.taxableWageBase);
@@ -27,8 +36,8 @@ export const GUIDE_FACTS: GuideFact[] = [
   {
     fact: 'The 4% rule comes from a 1994 study, not a law of nature',
     detail:
-      "Financial planner William Bengen published \"Determining Withdrawal Rates Using Historical Data\" in the Journal of Financial Planning in 1994, testing 30-year retirement outcomes against every rolling historical period back to 1926. The Trinity Study (1998) later corroborated the same ~4% figure using a different methodology.",
-    sourceUrl: 'https://en.wikipedia.org/wiki/William_Bengen',
+      "William Bengen's research on withdrawal rates from historical data was published in the October 1994 issue of the Journal of Financial Planning. The Trinity Study (AAII Journal, February 1998) tested payout periods of 15 to 30 years against U.S. stock and corporate bond returns for 1926 to 1995.",
+    sourceUrl: 'https://www.financialplanningassociation.org/sites/default/files/2021-04/MAR04%20Determining%20Withdrawal%20Rates%20Using%20Historical%20Data.pdf',
   },
   {
     fact: 'Updated research puts a base-case safe withdrawal rate at 3.9%, not 4%',
@@ -37,27 +46,27 @@ export const GUIDE_FACTS: GuideFact[] = [
     sourceUrl: 'https://www.morningstar.com/retirement/whats-safe-retirement-withdrawal-rate-2026',
   },
   {
-    fact: 'The 2026 401(k) limit is $24,500; the IRA limit is $7,500',
+    fact: `The ${IRS_YEAR} 401(k) limit is ${$(IRS.deferralLimit)}; the IRA limit is ${$(IRS.iraLimit)}`,
     detail:
-      'The IRS raised the 401(k)/403(b)/governmental 457/TSP employee deferral limit to $24,500 for 2026 (from $23,500) and the IRA contribution limit to $7,500 (from $7,000). Workers who turn 60-63 in 2026 get a special "super catch-up" of $11,250 instead of the standard $8,000 catch-up.',
-    sourceUrl: 'https://www.irs.gov/newsroom/401k-limit-increases-to-24500-for-2026-ira-limit-increases-to-7500',
+      `For ${IRS_YEAR}, the IRS set the 401(k)/403(b)/governmental 457/TSP employee deferral limit at ${$(IRS.deferralLimit)} and the IRA contribution limit at ${$(IRS.iraLimit)}. Workers who turn 60-63 in ${IRS_YEAR} get a special "super catch-up" of ${$(IRS.superCatchUp6063)} instead of the standard ${$(IRS.catchUp50)} catch-up.`,
+    sourceUrl: IRS.sourceUrl,
   },
   {
-    fact: '2026 HSA limits are $4,400 self-only / $8,750 family',
+    fact: `${HSA.year} HSA limits are ${$(HSA.selfOnly)} self-only / ${$(HSA.family)} family`,
     detail:
-      "IRS Revenue Procedure 2025-19 set the 2026 HSA contribution limits at $4,400 for self-only coverage and $8,750 for family coverage. HSAs are triple-tax-advantaged (pre-tax in, tax-free growth, tax-free for medical costs) and many FIRE planners use them as a dedicated healthcare-cost bucket.",
-    sourceUrl: 'https://www.irs.gov/pub/irs-drop/rp-25-19.pdf',
+      `IRS ${HSA.revProc} set the ${HSA.year} HSA contribution limits at ${$(HSA.selfOnly)} for self-only coverage and ${$(HSA.family)} for family coverage. HSAs are triple-tax-advantaged (pre-tax in, tax-free growth, tax-free for medical costs) and many FIRE planners use them as a dedicated healthcare-cost bucket.`,
+    sourceUrl: HSA.sourceUrl,
   },
   {
     fact: `Social Security's ${SS_YEAR} COLA is ${COLA}; the taxable wage base is ${WAGE_BASE}`,
-    detail: `The Social Security Administration announced a ${COLA} cost-of-living adjustment for benefits payable starting January ${SS_YEAR} (announced ${formatAnnouncedOn(SS.data.announcedOn)}), and the taxable wage base — the income ceiling for the 12.4% Social Security payroll tax — rose to ${WAGE_BASE}.`,
+    detail: `The Social Security Administration announced a ${COLA} cost-of-living adjustment for benefits payable starting January ${SS_YEAR} (published in the Federal Register ${formatAnnouncedOn(SS.data.publishedOn)}), and the taxable wage base — the income ceiling for the ${PAYROLL_RATE} Social Security payroll tax — rose to ${WAGE_BASE}.`,
     sourceUrl: SS.data.colaSourceUrl,
   },
   {
-    fact: 'The average employer family health plan cost $26,993/year in 2025',
+    fact: `The average employer family health plan cost ${KFF_FAMILY}/year in 2026`,
     detail:
-      "KFF's 2025 Employer Health Benefits Survey found average annual premiums of $9,325 for single coverage and $26,993 for family coverage. That employer-subsidized rate disappears the moment you leave a job — which is exactly why bridging to Medicare eligibility at 65 is its own line item in a FIRE plan.",
-    sourceUrl: 'https://www.kff.org/health-costs/2025-employer-health-benefits-survey/',
+      `KFF's 2026 Employer Health Benefits Survey found average annual premiums of ${KFF_SINGLE} for single coverage and ${KFF_FAMILY} for family coverage. That employer-subsidized rate disappears the moment you leave a job — which is exactly why bridging to Medicare eligibility at 65 is its own line item in a FIRE plan.`,
+    sourceUrl: 'https://www.kff.org/health-costs/2026-employer-health-benefits-survey/',
   },
   {
     fact: 'Early retirees can buy ACA Marketplace coverage and may qualify for subsidies',
@@ -87,10 +96,10 @@ export const GUIDE_SECTIONS: GuideSection[] = [
   {
     heading: 'The 4% Rule: Where It Actually Came From',
     prose:
-      'The "4% rule" that anchors most FIRE math traces to a single 1994 paper: financial planner William Bengen\'s "Determining Withdrawal Rates Using Historical Data," published in the Journal of Financial Planning. Bengen tested every rolling 30-year retirement window in U.S. market history back to 1926 and asked: what starting withdrawal rate, adjusted annually for inflation, never ran a portfolio to zero within 30 years? The answer, for a 50/50 stock-bond portfolio, was almost exactly 4%. The Trinity Study, published in 1998 by three Trinity University professors, ran a related but distinct analysis and arrived at a similar figure using historical "success rate" percentages across different stock/bond mixes and time horizons — which is why the two names are often used interchangeably even though they are separate pieces of research.',
+      'The "4% rule" that anchors most FIRE math is associated with William Bengen\'s research on withdrawal rates from historical data, published in the October 1994 issue of the Journal of Financial Planning. The Trinity Study, published in the AAII Journal in February 1998, tested payout periods of 15 to 30 years against U.S. stock and corporate bond returns for 1926 to 1995 at stock shares of 100, 75, 50, 25 and 0 percent, and counted a portfolio as a success when its ending value stayed above $0. The two names are often used interchangeably even though they are separate pieces of research. FIREPath does not reprint either study\'s withdrawal-rate figures; the 4% default is a FIREPath assumption.',
     bullets: [
-      'Bengen (1994): tested rolling 30-year windows back to 1926; found ~4% never depleted a 50/50 portfolio, inflation-adjusted.',
-      'Trinity Study (1998): a separate analysis using historical success-rate tables across stock/bond allocations; corroborated the ~4% figure.',
+      'Bengen: research published in the October 1994 issue of the Journal of Financial Planning.',
+      'Trinity Study (1998): a separate analysis of success rates across stock/bond allocations and payout periods of 15 to 30 years.',
       'Bengen himself has since said the rule was never meant as a "set it and forget it" formula — see the newer-research section below.',
     ],
   },
@@ -147,32 +156,32 @@ export const GUIDE_SECTIONS: GuideSection[] = [
     key: 'savings-rate',
   },
   {
-    heading: 'Where to Put Your Money: 2026 Retirement Account Limits',
+    heading: `Where to Put Your Money: ${IRS_YEAR} Retirement Account Limits`,
     prose:
-      "Account type matters almost as much as savings rate, because tax-advantaged accounts let more of each dollar actually compound. For 2026, the IRS raised the 401(k)/403(b)/governmental 457/TSP employee deferral limit to $24,500 and the IRA limit to $7,500. A newer wrinkle from the SECURE 2.0 Act applies specifically to workers turning 60-63 in a given year: instead of the standard $8,000 catch-up, they get a \"super catch-up\" of $11,250 for 2026. HSAs — technically a healthcare account, not a retirement account — carry their own 2026 limits of $4,400 (self-only) / $8,750 (family) and are triple-tax-advantaged (pre-tax contributions, tax-free growth, tax-free withdrawals for qualified medical expenses), which is why many FIRE planners treat an HSA as a dedicated bucket for the healthcare-bridge years covered further below.",
+      `Account type matters almost as much as savings rate, because tax-advantaged accounts let more of each dollar actually compound. For ${IRS_YEAR}, the IRS set the 401(k)/403(b)/governmental 457/TSP employee deferral limit at ${$(IRS.deferralLimit)} and the IRA limit at ${$(IRS.iraLimit)}. A newer wrinkle from the SECURE 2.0 Act applies specifically to workers turning 60-63 in a given year: instead of the standard ${$(IRS.catchUp50)} catch-up, they get a "super catch-up" of ${$(IRS.superCatchUp6063)} for ${IRS_YEAR}. HSAs — technically a healthcare account, not a retirement account — carry their own ${HSA.year} limits of ${$(HSA.selfOnly)} (self-only) / ${$(HSA.family)} (family) and are triple-tax-advantaged (pre-tax contributions, tax-free growth, tax-free withdrawals for qualified medical expenses), which is why many FIRE planners treat an HSA as a dedicated bucket for the healthcare-bridge years covered further below.`,
     bullets: [
-      '2026: 401(k)/403(b)/457/TSP limit $24,500; standard 50+ catch-up up to $8,000; ages 60-63 "super catch-up" $11,250.',
-      '2026: Traditional/Roth IRA limit $7,500; 50+ catch-up adds $1,100 (total $8,600).',
-      '2026: HSA limit $4,400 self-only / $8,750 family; 55+ catch-up adds $1,000 (unchanged from 2025).',
+      `${IRS_YEAR}: 401(k)/403(b)/457/TSP limit ${$(IRS.deferralLimit)}; standard 50+ catch-up up to ${$(IRS.catchUp50)}; ages 60-63 "super catch-up" ${$(IRS.superCatchUp6063)}.`,
+      `${IRS_YEAR}: Traditional/Roth IRA limit ${$(IRS.iraLimit)}; 50+ catch-up adds ${$(IRS.iraCatchUp50)} (total ${$(IRS.iraLimit + IRS.iraCatchUp50)}).`,
+      `${HSA.year}: HSA limit ${$(HSA.selfOnly)} self-only / ${$(HSA.family)} family; 55+ catch-up adds ${$(HSA.catchUp55)} (fixed amount in 26 U.S.C. 223(b)(3)).`,
       'These figures adjust annually via IRS cost-of-living notices — always confirm the current year at irs.gov before contributing.',
     ],
   },
   {
     heading: 'Social Security and FIRE: What Early Retirees Should Know',
     prose:
-      `FIRE plans are usually built to be self-sufficient without Social Security, since benefits generally can't be claimed before age 62 and are reduced further the earlier you claim relative to your full retirement age. That said, Social Security is real, ongoing income most FIRE retirees will eventually receive, and it's worth tracking two figures that change every year: the cost-of-living adjustment (COLA), which raised benefits ${COLA} for ${SS_YEAR}, and the taxable wage base (${WAGE_BASE} for ${SS_YEAR}) — the income ceiling above which the 12.4% Social Security payroll tax no longer applies, relevant to anyone still earning a high income while working toward FIRE.`,
+      `FIRE plans are usually built to be self-sufficient without Social Security, since benefits generally can't be claimed before age 62 and are reduced further the earlier you claim relative to your full retirement age. That said, Social Security is real, ongoing income most FIRE retirees will eventually receive, and it's worth tracking two figures that change every year: the cost-of-living adjustment (COLA), which raised benefits ${COLA} for ${SS_YEAR}, and the taxable wage base (${WAGE_BASE} for ${SS_YEAR}) — the income ceiling above which the ${PAYROLL_RATE} Social Security payroll tax no longer applies, relevant to anyone still earning a high income while working toward FIRE.`,
     bullets: [
       `${SS_YEAR} COLA: ${COLA} benefit increase, effective for benefits payable starting January ${SS_YEAR}.`,
-      `${SS_YEAR} taxable wage base: ${WAGE_BASE} — the income ceiling for the 12.4% Social Security payroll tax.`,
+      `${SS_YEAR} taxable wage base: ${WAGE_BASE} — the income ceiling for the ${PAYROLL_RATE} Social Security payroll tax.`,
       "Benefit estimates and claiming-age trade-offs are highly individual — check your own record at ssa.gov rather than using a generic average.",
     ],
   },
   {
     heading: 'The Healthcare Bridge: Paying for Insurance Before Medicare',
     prose:
-      "Health insurance is the single most common financial surprise in FIRE planning, because leaving a job usually means leaving employer-subsidized coverage years before Medicare eligibility at 65. KFF's 2025 Employer Health Benefits Survey found average annual premiums of $9,325 for single coverage and $26,993 for family coverage — and that's the employer-subsidized rate; buying similar coverage without an employer contribution costs more. The good news: leaving a job (even to retire) triggers an ACA Marketplace Special Enrollment Period, and depending on income and household size, early retirees may qualify for premium tax credits — though enrolling in an employer's retiree health plan instead, if offered, makes you ineligible for Marketplace subsidies, so it's worth comparing the two before choosing.",
+      `Health insurance is the single most common financial surprise in FIRE planning, because leaving a job usually means leaving employer-subsidized coverage years before Medicare eligibility at 65. KFF's 2026 Employer Health Benefits Survey found average annual premiums of ${KFF_SINGLE} for single coverage and ${KFF_FAMILY} for family coverage — and that's the employer-subsidized rate; buying similar coverage without an employer contribution costs more. The good news: leaving a job (even to retire) triggers an ACA Marketplace Special Enrollment Period, and depending on income and household size, early retirees may qualify for premium tax credits — though enrolling in an employer's retiree health plan instead, if offered, makes you ineligible for Marketplace subsidies, so it's worth comparing the two before choosing.`,
     bullets: [
-      '2025 average employer premiums: $9,325/year single, $26,993/year family (KFF survey).',
+      `2026 average employer premiums: ${KFF_SINGLE}/year single, ${KFF_FAMILY}/year family (KFF survey).`,
       'Leaving a job triggers an ACA Marketplace Special Enrollment Period — coverage can start without waiting for open enrollment.',
       "Marketplace subsidies depend on income/household size and are unavailable if you instead enroll in an employer retiree plan.",
       "Use the dedicated Healthcare Bridge Estimator to project your specific pre-Medicare coverage cost by retirement age.",
@@ -216,12 +225,12 @@ export const GUIDE_SECTIONS: GuideSection[] = [
 
 export const GUIDE_SOURCES: GuideSource[] = [
   {
-    name: 'William Bengen — Wikipedia (1994 "Determining Withdrawal Rates Using Historical Data")',
-    url: 'https://en.wikipedia.org/wiki/William_Bengen',
+    name: 'Financial Planning Association — Journal of Financial Planning, October 1994, Bengen research ("The Best of 25 Years" reprint)',
+    url: 'https://www.financialplanningassociation.org/sites/default/files/2021-04/MAR04%20Determining%20Withdrawal%20Rates%20Using%20Historical%20Data.pdf',
   },
   {
-    name: 'Trinity Study — Wikipedia (1998 corroborating research)',
-    url: 'https://en.wikipedia.org/wiki/Trinity_study',
+    name: 'AAII Journal, February 1998 — Retirement Savings: Choosing a Withdrawal Rate That Is Sustainable',
+    url: 'https://www.aaii.com/journal/article/retirement-savings-choosing-a-withdrawal-rate-that-is-sustainable',
   },
   {
     name: 'Bankrate — The 4% Rule Is So 1994: The Original Author\'s New Advice',
@@ -236,28 +245,28 @@ export const GUIDE_SOURCES: GuideSource[] = [
     url: 'https://www.morningstar.com/retirement/whats-safe-retirement-withdrawal-rate-2026',
   },
   {
-    name: 'IRS — 401(k) limit increases to $24,500 for 2026, IRA limit increases to $7,500',
-    url: 'https://www.irs.gov/newsroom/401k-limit-increases-to-24500-for-2026-ira-limit-increases-to-7500',
+    name: `IRS — ${IRS.pressRelease}: 401(k) limit ${$(IRS.deferralLimit)} for ${IRS_YEAR}, IRA limit ${$(IRS.iraLimit)}`,
+    url: IRS.sourceUrl,
   },
   {
-    name: 'IRS — Notice 2025-67 (2026 retirement plan COLA figures, primary document)',
-    url: 'https://www.irs.gov/pub/irs-drop/n-25-67.pdf',
+    name: `IRS — ${IRS.noticeNumber} (${IRS_YEAR} retirement plan limits, technical guidance)`,
+    url: IRS.noticeUrl,
   },
   {
-    name: 'IRS — Revenue Procedure 2025-19 (2026 HSA/HDHP limits, primary document)',
-    url: 'https://www.irs.gov/pub/irs-drop/rp-25-19.pdf',
+    name: `IRS — Internal Revenue Bulletin 2025-21, ${HSA.revProc} (${HSA.year} HSA limits)`,
+    url: HSA.sourceUrl,
   },
   {
-    name: `SSA — Social Security Announces ${SS.data.colaPercent} Percent Benefit Increase for ${SS_YEAR}`,
+    name: `Federal Register — SSA notice: Cost-of-Living Increase and Other Determinations for ${SS_YEAR} (${SS.data.colaPercent} percent COLA)`,
     url: SS.data.colaSourceUrl,
   },
   {
-    name: `SSA — Contribution and Benefit Base (${SS_YEAR} taxable wage base ${WAGE_BASE})`,
+    name: `Federal Register — SSA notice: ${SS_YEAR} contribution and benefit base ${WAGE_BASE}`,
     url: SS.data.wageBaseSourceUrl,
   },
   {
-    name: 'KFF — 2025 Employer Health Benefits Survey',
-    url: 'https://www.kff.org/health-costs/2025-employer-health-benefits-survey/',
+    name: 'KFF — 2026 Employer Health Benefits Survey',
+    url: 'https://www.kff.org/health-costs/2026-employer-health-benefits-survey/',
   },
   {
     name: 'HealthCare.gov — Health Care Coverage for Retirees',
@@ -280,9 +289,9 @@ export const GUIDE_SOURCES: GuideSource[] = [
  * before relying on an exact number in a future year.
  */
 export const GUIDE_VERIFY_NOTES: string[] = [
-  '2026 IRS contribution limits (401(k) $24,500, IRA $7,500, HSA $4,400/$8,750, catch-ups) are finalized via Notice 2025-67 and Revenue Procedure 2025-19 as of this writing, but the IRS republishes new limits every year — verify at irs.gov before contributing in a future year.',
+  `${IRS_YEAR} IRS contribution limits (401(k) ${$(IRS.deferralLimit)}, IRA ${$(IRS.iraLimit)}, catch-ups) are from ${IRS.noticeNumber}; ${HSA.year} HSA limits (${$(HSA.selfOnly)}/${$(HSA.family)}) are from ${HSA.revProc}. The IRS republishes limits every year — verify at irs.gov before contributing in a future year.`,
   "Morningstar's 3.9% base-case safe withdrawal rate is a research estimate that moves with market valuations and is republished annually (4.0% in 2023, 3.7% in 2024, 3.9% in 2025/2026) — re-check morningstar.com rather than treating 3.9% as fixed.",
   `Social Security's ${COLA} COLA and ${WAGE_BASE} wage base apply to ${SS_YEAR} only; the SSA recalculates both every year — reverify at ssa.gov for any year other than ${SS_YEAR}.`,
-  "KFF's $9,325 (single) / $26,993 (family) average premiums are from the 2025 Employer Health Benefits Survey (that plan year); KFF publishes a new survey annually — reverify at kff.org for the current year's figures.",
+  `KFF's ${KFF_SINGLE} (single) / ${KFF_FAMILY} (family) average premiums are from the 2026 Employer Health Benefits Survey (that plan year); KFF publishes a new survey annually — reverify at kff.org for the current year's figures.`,
   'ACA Marketplace subsidy eligibility (federal poverty level thresholds, premium tax credit formulas) changes annually and can shift with federal legislation — reverify at healthcare.gov before enrolling.',
 ];

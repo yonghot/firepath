@@ -76,7 +76,7 @@ const FIRE_TYPES_ANSWER: GeoAnswerEntity = buildAnswerBlock({
     {
       text: `${formatPercent(safeWithdrawalRate)} default Safe Withdrawal Rate`,
       sourceLabel: "Trinity Study (1998)",
-      sourceUrl: "https://en.wikipedia.org/wiki/Trinity_study",
+      sourceUrl: "https://www.aaii.com/journal/article/retirement-savings-choosing-a-withdrawal-rate-that-is-sustainable",
     },
     EXPECTED_RETURN_STAT,
   ],
@@ -101,9 +101,9 @@ const SOURCES: SourceItem[] = [
   },
   {
     id: 2,
-    label: "Wikipedia — Trinity Study",
-    url: "https://en.wikipedia.org/wiki/Trinity_study",
-    note: "Source of the 4% rule: target = annual expenses ÷ SWR; 25× rule at 4% SWR.",
+    label: "AAII Journal (Feb. 1998) — Retirement Savings: Choosing a Withdrawal Rate That Is Sustainable",
+    url: "https://www.aaii.com/journal/article/retirement-savings-choosing-a-withdrawal-rate-that-is-sustainable",
+    note: "Study design: payout periods of 15 to 30 years, U.S. data for 1926 to 1995. The default SWR is a FIREPath assumption.",
   },
   {
     id: 3,
@@ -375,7 +375,7 @@ export default function FireTypesPage() {
           This is the famous &quot;{1 / safeWithdrawalRate}× rule&quot; at a {(safeWithdrawalRate * 100).toFixed(0)}% SWR: spend {fmt(annualExpenses)}/yr → need {fmt(defaultResults.regular.targetAmount)}.
           Source: the{" "}
           <a
-            href="https://en.wikipedia.org/wiki/Trinity_study"
+            href="https://www.aaii.com/journal/article/retirement-savings-choosing-a-withdrawal-rate-that-is-sustainable"
             target="_blank"
             rel="noopener noreferrer"
           >

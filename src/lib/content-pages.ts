@@ -387,7 +387,7 @@ export const CORE_PAGES: ContentPage[] = [
     fireType: null,
     hasUniqueData: true,
     kind: 'spoke',
-    lastModified: '2026-10-07',
+    lastModified: '2026-11-22',
     differentiatingFacts: [
       '13 prose sections (>=3-6 sentences each) covering the 4% rule\'s 1994 Bengen origin and the 1998 Trinity Study — not duplicated on /methodology, /fire-types, or any /guide/[slug] article',
       'The only page site-wide citing 2026 IRS 401(k)/IRA/HSA contribution limits and the 2026 Social Security COLA/wage base',
@@ -403,7 +403,7 @@ export const CORE_PAGES: ContentPage[] = [
     fireType: null,
     hasUniqueData: true,
     kind: 'core',
-    lastModified: '2026-10-07',
+    lastModified: '2026-11-22',
   },
   {
     path: '/about',

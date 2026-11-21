@@ -46,10 +46,10 @@ describe('SeasonBadge — token styling and honest framing (부속U §7: no fabr
 });
 
 describe('retirement-limits data module — cited IRS source (no fabrication)', () => {
-  it('records the real 2026 IRS announcement with its release number, notice and URL', () => {
+  it('records the real 2027 IRS announcement with its release number, notice and URL', () => {
     const { irs } = getRetirementLimitsState();
-    expect(irs.current.data.sourceUrl).toMatch(/irs\.gov\/newsroom\/401k-limit-increases-to-24500-for-2026/);
-    expect(irs.current.data.pressRelease).toBe('IR-2025-111');
-    expect(irs.current.data.noticeNumber).toBe('Notice 2025-67');
+    expect(irs.current.data.sourceUrl).toMatch(/irs\.gov\/newsroom\/401k-limit-increases-to-25500-for-2027/);
+    expect(irs.current.data.pressRelease).toBe('IR-2026-136');
+    expect(irs.current.data.noticeNumber).toBe('Notice 2026-66');
   });
 });

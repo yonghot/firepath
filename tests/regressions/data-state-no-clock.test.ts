@@ -56,29 +56,29 @@ describe('K31: the season badge is driven by data state, not by the clock', () =
 });
 
 describe('K31/K4: retirement-limits data module holds published values with sources and nulls for the unpublished year', () => {
-  it('2026 Social Security figures carry the values already on the page, their announcement date and source URLs', async () => {
+  it('2027 Social Security figures carry the values read from the Federal Register notice, their publication date and source URLs', async () => {
     const { ssa } = (await import(MODULE)).getRetirementLimitsState();
-    expect(ssa.current).toMatchObject({ year: 2026, status: 'published' });
-    expect(ssa.current.data).toMatchObject({ colaPercent: 2.8, taxableWageBase: 184500, announcedOn: '2025-10-24' });
-    expect(ssa.current.data.colaSourceUrl).toMatch(/^https:\/\/www\.ssa\.gov\//);
-    expect(ssa.current.data.wageBaseSourceUrl).toMatch(/^https:\/\/www\.ssa\.gov\//);
+    expect(ssa.current).toMatchObject({ year: 2027, status: 'published' });
+    expect(ssa.current.data).toMatchObject({ colaPercent: 3.6, taxableWageBase: 192300, publishedOn: '2026-10-26' });
+    expect(ssa.current.data.colaSourceUrl).toMatch(/^https:[/][/]www[.]federalregister[.]gov[/]/);
+    expect(ssa.current.data.wageBaseSourceUrl).toMatch(/^https:[/][/]www[.]federalregister[.]gov[/]/);
   });
 
-  it('2026 IRS announcement is recorded with notice number, release number, date and source URL', async () => {
+  it('2027 IRS announcement is recorded with notice number, release number, date and source URL', async () => {
     const { irs } = (await import(MODULE)).getRetirementLimitsState();
-    expect(irs.current).toMatchObject({ year: 2026, status: 'published' });
+    expect(irs.current).toMatchObject({ year: 2027, status: 'published' });
     expect(irs.current.data).toMatchObject({
-      noticeNumber: 'Notice 2025-67',
-      pressRelease: 'IR-2025-111',
-      announcedOn: '2025-11-13',
+      noticeNumber: 'Notice 2026-66',
+      pressRelease: 'IR-2026-136',
+      announcedOn: '2026-11-12',
     });
     expect(irs.current.data.sourceUrl).toMatch(/^https:\/\/www\.irs\.gov\//);
   });
 
-  it('2027 is unpublished for both agencies: null data, no estimate', async () => {
+  it('2028 is unpublished for both agencies: null data, no estimate', async () => {
     const { ssa, irs } = (await import(MODULE)).getRetirementLimitsState();
     for (const agency of [ssa, irs]) {
-      expect(agency.next).toEqual({ year: 2027, status: 'unpublished', data: null });
+      expect(agency.next).toEqual({ year: 2028, status: 'unpublished', data: null });
     }
   });
 
@@ -96,17 +96,17 @@ describe('K31: /fire-guide strings derive from the module', () => {
     const content = await import(CONTENT);
     const all = guideStrings(content);
     for (const expected of [
-      "Social Security's 2026 COLA is 2.8%; the taxable wage base is $184,500",
-      'The Social Security Administration announced a 2.8% cost-of-living adjustment for benefits payable starting January 2026 (announced Oct. 24, 2025), and the taxable wage base — the income ceiling for the 12.4% Social Security payroll tax — rose to $184,500.',
-      "2026 COLA: 2.8% benefit increase, effective for benefits payable starting January 2026.",
-      '2026 taxable wage base: $184,500 — the income ceiling for the 12.4% Social Security payroll tax.',
-      'SSA — Social Security Announces 2.8 Percent Benefit Increase for 2026',
-      'SSA — Contribution and Benefit Base (2026 taxable wage base $184,500)',
-      "Social Security's 2.8% COLA and $184,500 wage base apply to 2026 only; the SSA recalculates both every year — reverify at ssa.gov for any year other than 2026.",
+      "Social Security's 2027 COLA is 3.6%; the taxable wage base is $192,300",
+      'The Social Security Administration announced a 3.6% cost-of-living adjustment for benefits payable starting January 2027 (published in the Federal Register Oct. 26, 2026), and the taxable wage base — the income ceiling for the 12.4% Social Security payroll tax — rose to $192,300.',
+      "2027 COLA: 3.6% benefit increase, effective for benefits payable starting January 2027.",
+      '2027 taxable wage base: $192,300 — the income ceiling for the 12.4% Social Security payroll tax.',
+      'Federal Register — SSA notice: Cost-of-Living Increase and Other Determinations for 2027 (3.6 percent COLA)',
+      'Federal Register — SSA notice: 2027 contribution and benefit base $192,300',
+      "Social Security's 3.6% COLA and $192,300 wage base apply to 2027 only; the SSA recalculates both every year — reverify at ssa.gov for any year other than 2027.",
     ]) {
       expect(all.includes(expected), expected).toBe(true);
     }
-    expect(all.some((s) => /the cost-of-living adjustment \(COLA\), which raised benefits 2\.8% for 2026, and the taxable wage base \(\$184,500 for 2026\)/.test(s))).toBe(true);
+    expect(all.some((s) => /the cost-of-living adjustment [(]COLA[)], which raised benefits 3[.]6% for 2027, and the taxable wage base [(][$]192,300 for 2027[)]/.test(s))).toBe(true);
   });
 
   it('real module: source URLs on the page are the module URLs', async () => {
@@ -131,7 +131,7 @@ describe('K31: /fire-guide strings derive from the module', () => {
           data: {
             colaPercent: 9.9,
             taxableWageBase: 999999,
-            announcedOn: '2030-10-01',
+            publishedOn: '2030-10-01',
             colaSourceUrl: 'https://www.ssa.gov/test-cola',
             wageBaseSourceUrl: 'https://www.ssa.gov/test-base',
           },
@@ -147,14 +147,14 @@ describe('K31: /fire-guide strings derive from the module', () => {
     expect(joined).toContain('9.9%');
     expect(joined).toContain('$999,999');
     expect(joined).toContain('Oct. 1, 2030');
-    expect(joined).toContain('Social Security Announces 9.9 Percent Benefit Increase for 2030');
-    expect(joined).not.toContain('2.8%');
-    expect(joined).not.toContain('184,500');
-    expect(joined).not.toContain('Oct. 24, 2025');
+    expect(joined).toContain('Determinations for 2030 (9.9 percent COLA)');
+    expect(joined).not.toContain('3.6%');
+    expect(joined).not.toContain('192,300');
+    expect(joined).not.toContain('Oct. 26, 2026');
     expect(joined).not.toMatch(/Social Security[^.]*2026|2026 (COLA|taxable wage base)/);
     const urls = (content.GUIDE_SOURCES as { url: string }[]).map((s) => s.url);
     expect(urls).toContain('https://www.ssa.gov/test-cola');
-    expect(urls).not.toContain('https://www.ssa.gov/news/en/press/releases/2025-10-24.html');
+    expect(urls).not.toContain(real.ssa.current.data.colaSourceUrl);
   });
 
   it('no string anywhere prints a null gate value', async () => {
@@ -172,7 +172,7 @@ describe('K31: source guards', () => {
 
   it('fire-guide/content.ts holds no literal COLA percentage, wage base or SSA announcement date', () => {
     const src = stripComments(read('src/app/(main)/fire-guide/content.ts'));
-    expect(src).not.toMatch(/2\.8\b|184,500|184500|Oct\. 24, 2025|2025-10-24/);
+    expect(src).not.toMatch(/3.6|192,300|192300|Oct. 26, 2026|2026-10-26/);
     expect(src).toContain('getRetirementLimitsState');
   });
 

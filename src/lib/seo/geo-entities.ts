@@ -27,7 +27,7 @@ function fmtShort(n: number): string {
 
 const TRINITY_SOURCE = {
   sourceLabel: 'Trinity Study (1998)',
-  sourceUrl: 'https://en.wikipedia.org/wiki/Trinity_study',
+  sourceUrl: 'https://www.aaii.com/journal/article/retirement-savings-choosing-a-withdrawal-rate-that-is-sustainable',
 } as const;
 
 /** One-line answer shown above the calculator on the home page (same engine output and default inputs as the answer block below). */
