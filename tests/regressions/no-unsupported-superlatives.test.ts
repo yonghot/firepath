@@ -9,7 +9,7 @@ vi.mock('next/navigation', () => ({
 
 await preloadPages();
 
-const SUPERLATIVE = /\b(fastest|soonest|largest effect|greatest effect|most FIRE calculators|most calculators|the best)\b/gi;
+const SUPERLATIVE = /\b(fastest|soonest|largest effect|greatest effect|most FIRE calculators|most calculators|the best|single most|most common|core original|highest-risk|famous|most FIRE)\b/gi;
 
 const ALLOWED: RegExp[] = [/The Best of 25 Years/];
 

@@ -162,8 +162,11 @@ export default function SafeWithdrawalRateBacktestPage() {
         </div>
         <p className="text-sm text-muted-foreground">
           The stock total-return series reproduces Shiller&apos;s own real total-return column for December 1925 to December 1995 at full
-          precision. The 10-year rate matches FRED GS10 in {int2(data.checks, 'gs10VsFred', 'months')} overlapping months and the CPI matches
-          FRED CPIAUCNS in {int2(data.checks, 'cpiVsFredCpiaucns', 'months')} overlapping months.
+          precision. Against FRED GS10 over {int2(data.checks, 'gs10VsFred', 'months')} overlapping months, the largest difference in the 10-year rate
+          is {fixed(data.checks, 'gs10VsFred', 'maxAbsDiffPctPoints', 2)} percentage points. Against FRED CPIAUCNS over{' '}
+          {int2(data.checks, 'cpiVsFredCpiaucns', 'months')} overlapping months, the largest relative difference in the CPI is{' '}
+          {pct2(data.checks, 'cpiVsFredCpiaucns', 'maxRelDiff')}. The bond monthly factor differs from Shiller&apos;s bond column by up to{' '}
+          {pct1(data.checks, 'bondMonthlyFactorMaxAbsDiffVsShillerColumn')} in a single month.
         </p>
       </section>
 
@@ -235,6 +238,18 @@ export default function SafeWithdrawalRateBacktestPage() {
       <SourcesReferences sources={SOURCES} />
     </div>
   );
+}
+
+function fixed(checks: Record<string, unknown>, key: string, field: string, digits: number): string {
+  return (checks[key] as Record<string, number>)[field].toFixed(digits);
+}
+
+function pct2(checks: Record<string, unknown>, key: string, field: string): string {
+  return `${((checks[key] as Record<string, number>)[field] * 100).toFixed(2)}%`;
+}
+
+function pct1(checks: Record<string, unknown>, key: string): string {
+  return `${((checks[key] as number) * 100).toFixed(1)}%`;
 }
 
 function int2(checks: Record<string, unknown>, key: string, field: string): string {

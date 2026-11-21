@@ -386,15 +386,15 @@ export const CORE_PAGES: ContentPage[] = [
   {
     path: '/fire-guide',
     canonicalPath: '/fire-guide',
-    title: 'The Complete FIRE Guide (2026)',
-    description: '5 FIRE types, the 1994 origin of the 4% rule, and 2026 IRS, Social Security and healthcare figures, with cited sources.',
+    title: 'The Complete FIRE Guide',
+    description: '5 FIRE types, the 1994 origin of the 4% rule, and IRS, Social Security and healthcare figures, with cited sources.',
     fireType: null,
     hasUniqueData: true,
     kind: 'spoke',
     lastModified: '2026-11-22',
     differentiatingFacts: [
       '13 prose sections (>=3-6 sentences each) covering the 4% rule\'s 1994 Bengen origin and the 1998 Trinity Study — not duplicated on /methodology, /fire-types, or any /guide/[slug] article',
-      'The only page site-wide citing 2026 IRS 401(k)/IRA/HSA contribution limits and the 2026 Social Security COLA/wage base',
+      'The only page site-wide citing IRS 401(k)/IRA/HSA contribution limits and the Social Security COLA/wage base',
       'A live-computed savings-rate sensitivity table (Regular FIRE reach age at 10%-60% savings rates) calculated at build time — a unique computed dataset not shown on any sibling page',
       'Cited sources include U.S. government agencies (IRS, SSA, HealthCare.gov, Investor.gov) alongside Morningstar, KFF, Bankrate and CNBC',
     ],

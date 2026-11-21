@@ -21,7 +21,7 @@ import { fireTypesNextSteps } from "@/lib/next-steps";
 import { AnswerBlock } from "@/components/common/answer-block";
 import { buildAnswerBlock, type GeoAnswerEntity } from "@/lib/seo/geo";
 import { describeRankAmongExpenseMultiples } from "@/lib/seo/fire-type-facts";
-import { EXPECTED_RETURN_STAT } from "@/lib/figures";
+import { EXPECTED_RETURN_STAT, SWR_STAT } from "@/lib/figures";
 import { getPageLastModified } from "@/lib/content-pages";
 import { SITE_URL } from "@/lib/site";
 
@@ -74,11 +74,7 @@ const FIRE_TYPES_ANSWER: GeoAnswerEntity = buildAnswerBlock({
     "Current net worth and annual savings rate, which drive how fast the timeline reaches each target",
   ],
   stats: [
-    {
-      text: `${formatPercent(safeWithdrawalRate)} default Safe Withdrawal Rate`,
-      sourceLabel: "Trinity Study (1998)",
-      sourceUrl: "https://www.aaii.com/journal/article/retirement-savings-choosing-a-withdrawal-rate-that-is-sustainable",
-    },
+    SWR_STAT,
     EXPECTED_RETURN_STAT,
   ],
 });
@@ -373,16 +369,7 @@ export default function FireTypesPage() {
           Target = annual expenses ÷ SWR
         </p>
         <p>
-          This is the famous &quot;{1 / safeWithdrawalRate}× rule&quot; at a {(safeWithdrawalRate * 100).toFixed(0)}% SWR: spend {fmt(annualExpenses)}/yr → need {fmt(defaultResults.regular.targetAmount)}.
-          Source: the{" "}
-          <a
-            href="https://www.aaii.com/journal/article/retirement-savings-choosing-a-withdrawal-rate-that-is-sustainable"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Trinity Study (1998)
-          </a>
-          .
+          This is the &quot;{1 / safeWithdrawalRate}× rule&quot; at a {(safeWithdrawalRate * 100).toFixed(0)}% SWR: spend {fmt(annualExpenses)}/yr → need {fmt(defaultResults.regular.targetAmount)}.
         </p>
         <p>
           At the defaults:{" "}

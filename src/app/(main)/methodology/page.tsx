@@ -23,6 +23,7 @@ const DEFAULTS = calculateFIRE(DEFAULT_INPUT).results;
 const YEARS_TO_RETIREMENT = DEFAULT_INPUT.retirementAge - DEFAULT_INPUT.currentAge;
 const BRIDGE_EXAMPLE = { currentAge: DEFAULT_INPUT.currentAge, retirementAge: 50, annualPremium: 7200, annualGrowthRate: 0.05 };
 const bridge = calculateHealthcareBridge(BRIDGE_EXAMPLE);
+const REAL_RETURN_TEXT = `${(realReturnOf(DEFAULT_INPUT) * 100).toFixed(4)}%`;
 const bridgeFlat = calculateHealthcareBridge({ ...BRIDGE_EXAMPLE, annualGrowthRate: 0 });
 const coastReachAge = DEFAULTS.coast.reachAge;
 
@@ -255,9 +256,9 @@ export default function MethodologyPage() {
           Coast seed = Regular FIRE target ÷ (1 + real return)^(retirement age − current age)
         </p>
         <p>
-          Worked example at the default inputs: real return {formatPercent(realReturnOf(DEFAULT_INPUT))},{' '}
+          Worked example at the default inputs: real return {REAL_RETURN_TEXT},{' '}
           {YEARS_TO_RETIREMENT} years to retirement,{' '}
-          {formatCurrencyFull(DEFAULTS.regular.targetAmount)} ÷ (1 + {formatPercent(realReturnOf(DEFAULT_INPUT))})^
+          {formatCurrencyFull(DEFAULTS.regular.targetAmount)} ÷ (1 + {REAL_RETURN_TEXT})^
           {YEARS_TO_RETIREMENT} = {formatCurrencyFull(DEFAULTS.coast.targetAmount)}.
         </p>
         <p>

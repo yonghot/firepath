@@ -26,8 +26,8 @@ import { SITE_URL } from '@/lib/site';
 
 const PAGE_PATH = '/fire-guide';
 const PAGE_UPDATED = getPageLastModified(PAGE_PATH);
-const TITLE = 'The Complete FIRE Guide (2026): 4% Rule, 5 FIRE Types';
-const DESCRIPTION = `What FIRE is, where the 4% rule comes from (Bengen, 1994), all 5 FIRE types, newer safe-withdrawal-rate research, sequence-of-returns risk, 2026 IRS and Social Security limits, and the healthcare bridge before Medicare, with ${GUIDE_SOURCES.length} cited sources.`;
+const TITLE = 'The Complete FIRE Guide: The 4% Rule and 5 FIRE Types';
+const DESCRIPTION = `What FIRE is, where the 4% rule comes from (Bengen, 1994), all 5 FIRE types, newer safe-withdrawal-rate research, sequence-of-returns risk, IRS and Social Security limits, and the healthcare bridge before Medicare, with ${GUIDE_SOURCES.length} cited sources.`;
 
 export const metadata: Metadata = buildMeta({
   title: TITLE,
@@ -40,7 +40,7 @@ export const metadata: Metadata = buildMeta({
 const articleJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Article',
-  headline: 'The Complete FIRE Guide (2026): 5 FIRE Types, the 4% Rule, and Sequence Risk',
+  headline: 'The Complete FIRE Guide: 5 FIRE Types, the 4% Rule, and Sequence Risk',
   description: DESCRIPTION,
   datePublished: GUIDE_PUBLISHED,
   dateModified: PAGE_UPDATED,
@@ -249,7 +249,7 @@ export default function FireGuidePage() {
         <div className="mx-auto max-w-4xl px-4 py-10 sm:py-14">
           <Breadcrumbs items={[{ name: 'The Complete FIRE Guide', path: PAGE_PATH }]} />
           <h1 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
-            The Complete FIRE Guide (2026)
+            The Complete FIRE Guide
           </h1>
           <UpdatedBadge lastUpdated={PAGE_UPDATED} className="mt-3" />
           <p className="mt-3 max-w-2xl text-lg text-muted-foreground">
@@ -257,7 +257,7 @@ export default function FireGuidePage() {
             portfolio can pay your living costs. A common target is 25 times your yearly
             spending, the 4% rule from William Bengen&apos;s 1994 study. This guide covers where
             that rule comes from, all 5 FIRE types, newer withdrawal-rate research,
-            sequence-of-returns risk, and the 2026 IRS, Social Security and healthcare numbers
+            sequence-of-returns risk, and the IRS, Social Security and healthcare numbers
             that change every FIRE plan&apos;s math.
           </p>
           <AuthorByline lastUpdated={PAGE_UPDATED} className="mt-3" />
@@ -272,7 +272,7 @@ export default function FireGuidePage() {
           className="rounded-xl border border-primary/20 bg-primary/5 p-4 sm:p-5"
         >
           <h2 id="key-facts" className="text-xs font-medium uppercase tracking-wide text-primary">
-            FIRE at a glance (2026)
+            FIRE at a glance
           </h2>
           <ul className="mt-3 space-y-2 text-sm leading-relaxed">
             {GUIDE_FACTS.map((f) => (

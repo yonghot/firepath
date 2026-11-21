@@ -17,7 +17,7 @@ import { buildAnswerBlock, type GeoAnswerEntity } from '@/lib/seo/geo';
 import { calculateFIRE } from '@/lib/engine/fire-calculator';
 import { DEFAULT_INPUT } from '@/constants/fire-defaults';
 import { formatPercent } from '@/lib/utils/format';
-import { EXPECTED_RETURN_STAT } from '@/lib/figures';
+import { EXPECTED_RETURN_STAT, SWR_STAT } from '@/lib/figures';
 import { getPageLastModified } from '@/lib/content-pages';
 import { SITE_URL } from '@/lib/site';
 import { GuideDataSections } from "./guide-data-sections";
@@ -55,11 +55,7 @@ const GUIDE_HUB_ANSWER: GeoAnswerEntity = buildAnswerBlock({
   tableRows: [],
   factors: [],
   stats: [
-    {
-      text: `${formatPercent(safeWithdrawalRate)} default Safe Withdrawal Rate`,
-      sourceLabel: 'Trinity Study (1998)',
-      sourceUrl: 'https://www.aaii.com/journal/article/retirement-savings-choosing-a-withdrawal-rate-that-is-sustainable',
-    },
+    SWR_STAT,
     EXPECTED_RETURN_STAT,
   ],
 });

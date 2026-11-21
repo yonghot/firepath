@@ -70,13 +70,14 @@ describe('K23/K26-1: the home page answers the query before the calculator', () 
     expect(String(homeMetadata.description)).toMatch(/FIRE calculator/i);
   });
 
-  it('the first 100 words carry a dollar figure, its condition and a named source', () => {
+  it('the first 100 words carry a dollar figure, its condition and a stated basis', () => {
     const lead = firstWords(home, 100);
     expect(lead).toMatch(/\$\d[\d,.]*[KM]?/);
     expect(lead).toMatch(/default inputs/i);
     expect(lead).toMatch(/\bage \d+/i);
     expect(lead).toMatch(/safe withdrawal rate/i);
-    expect(lead).toMatch(/Trinity Study/);
+    expect(lead).toMatch(/FIREPath assumption/);
+    expect(lead).not.toMatch(/Trinity/);
   });
 
   it('the figures in that lead are the engine outputs at the default inputs', () => {
@@ -89,9 +90,9 @@ describe('K23/K26-1: the home page answers the query before the calculator', () 
 
   it('the lead comes before the calculator controls', () => {
     const text = visibleText(home);
-    expect(text.indexOf('Trinity Study')).toBeGreaterThan(-1);
-    expect(text.indexOf('Trinity Study')).toBeLessThan(text.indexOf('Frequently Asked Questions'));
-    const answerAt = home.indexOf('Trinity Study');
+    expect(text.indexOf('FIREPath assumption')).toBeGreaterThan(-1);
+    expect(text.indexOf('FIREPath assumption')).toBeLessThan(text.indexOf('Frequently Asked Questions'));
+    const answerAt = home.indexOf('FIREPath assumption');
     const firstControl = home.search(/<(input|button|select)\b/);
     expect(firstControl).toBeGreaterThan(-1);
     expect(answerAt).toBeLessThan(firstControl);

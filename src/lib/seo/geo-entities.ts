@@ -14,7 +14,7 @@
 import { calculateFIRE } from '@/lib/engine/fire-calculator';
 import { DEFAULT_INPUT } from '@/constants/fire-defaults';
 import { formatCurrencyFull, formatPercent } from '@/lib/utils/format';
-import { EXPECTED_RETURN_STAT } from '@/lib/figures';
+import { EXPECTED_RETURN_STAT, SWR_STAT } from '@/lib/figures';
 import { getPageLastModified } from '@/lib/content-pages';
 import { buildAnswerBlock, type GeoAnswerEntity } from './geo';
 
@@ -25,18 +25,12 @@ function fmtShort(n: number): string {
   return n >= 1_000_000 ? `$${(n / 1_000_000).toFixed(2)}M` : `$${Math.round(n / 1000)}K`;
 }
 
-const TRINITY_SOURCE = {
-  sourceLabel: 'Trinity Study (1998)',
-  sourceUrl: 'https://www.aaii.com/journal/article/retirement-savings-choosing-a-withdrawal-rate-that-is-sustainable',
-} as const;
-
 /** One-line answer shown above the calculator on the home page (same engine output and default inputs as the answer block below). */
 export const HOME_ANSWER_LEAD = {
   conditions: `age ${currentAge}, $${annualExpenses.toLocaleString('en-US')} a year in expenses, ${Number((safeWithdrawalRate * 100).toFixed(2))}% safe withdrawal rate`,
   regular: fmtShort(results.regular.targetAmount),
   lean: fmtShort(results.lean.targetAmount),
   fat: fmtShort(results.fat.targetAmount),
-  ...TRINITY_SOURCE,
 };
 
 /** Shared answer block for the main FIRE calculator (home page + embed). */
@@ -67,10 +61,7 @@ export const MAIN_CALCULATOR_ANSWER: GeoAnswerEntity = buildAnswerBlock({
     "The FIRE type's fixed expense multiplier (0.5x-1.5x)",
   ],
   stats: [
-    {
-      text: `${formatPercent(safeWithdrawalRate)} default Safe Withdrawal Rate`,
-      ...TRINITY_SOURCE,
-    },
+    SWR_STAT,
     EXPECTED_RETURN_STAT,
   ],
 });

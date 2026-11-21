@@ -108,7 +108,8 @@ describe('FIRE-37: the /guide hub no longer repeats the default scenario table',
     expect(text).toContain('Which FIRE strategy should you learn first?');
     expect(text).toMatch(/Lean FIRE needs \$\d+K, Regular FIRE needs \$[\d.]+M, and Fat FIRE needs \$[\d.]+M/);
     expect(results.regular.targetAmount).toBeGreaterThan(0);
-    expect(text).toContain('Trinity Study (1998)');
+    expect(text).toContain('FIREPath assumption');
+    expect(text).not.toMatch(/Trinity Study \(1998\)/);
     expect(text).not.toContain('Factors that affect this number');
   });
 

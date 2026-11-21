@@ -55,7 +55,8 @@ describe('UX P0-1 / D3: H1 question, then a one-line answer, then the tool', () 
     const text = textOf(lead);
     for (const type of ['regular', 'lean', 'fat'] as const) expect(text).toContain(fmtShort(results[type].targetAmount));
     expect(text).toMatch(/default inputs \(age 30, \$40,000 a year in expenses, 4% safe withdrawal rate\)/);
-    expect(lead).toMatch(/<a [^>]*href="https:\/\/[^"]+"[^>]*>Trinity Study \(1998\)<\/a>/);
+    expect(text).toContain('The rate is a FIREPath assumption you can adjust.');
+    expect(text).not.toMatch(/Trinity/);
     const date = getPageLastModified('/');
     expect(lead).toContain(`<time dateTime="${date}">`);
     expect(text).toMatch(/Updated [A-Z][a-z]+ \d{1,2}, \d{4}/);

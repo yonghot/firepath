@@ -35,8 +35,8 @@ const ROUTE_MATRIX: Record<string, { title: string; h1: string }> = {
     h1: 'How We Calculate',
   },
   '/fire-guide': {
-    title: 'The Complete FIRE Guide (2026): 4% Rule, 5 FIRE Types',
-    h1: 'The Complete FIRE Guide (2026)',
+    title: 'The Complete FIRE Guide: The 4% Rule and 5 FIRE Types',
+    h1: 'The Complete FIRE Guide',
   },
   '/fire-statistics': {
     title: 'FIRE Target Scenarios: Amounts by Type and Retirement Age',

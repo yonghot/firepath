@@ -64,16 +64,7 @@ export default async function CalculatorPage() {
           </div>
           <p data-answer-lead="true" className="max-w-2xl text-base leading-relaxed">
             With the default inputs ({HOME_ANSWER_LEAD.conditions}), Regular FIRE needs {HOME_ANSWER_LEAD.regular}, Lean
-            FIRE {HOME_ANSWER_LEAD.lean} and Fat FIRE {HOME_ANSWER_LEAD.fat}. Source for the 4% rate:{' '}
-            <a
-              href={HOME_ANSWER_LEAD.sourceUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline underline-offset-2 hover:text-primary"
-            >
-              {HOME_ANSWER_LEAD.sourceLabel}
-            </a>
-            . Updated <time dateTime={pageUpdated}>{formatIsoDate(pageUpdated)}</time>.
+            FIRE {HOME_ANSWER_LEAD.lean} and Fat FIRE {HOME_ANSWER_LEAD.fat}. The rate is a FIREPath assumption you can adjust. Updated <time dateTime={pageUpdated}>{formatIsoDate(pageUpdated)}</time>.
           </p>
           <p data-disclaimer-summary="true" className="mt-2 max-w-2xl text-sm text-muted-foreground">
             Estimates for general information only, not financial advice.{' '}

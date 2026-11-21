@@ -49,7 +49,7 @@ export const GUIDE_FACTS: GuideFact[] = [
   {
     fact: 'Updated research puts a base-case safe withdrawal rate at 3.9%, not 4%',
     detail:
-      "Morningstar's most recent State of Retirement Income research puts the base-case safe starting withdrawal rate at 3.9% (up from 3.7% in the previous year's report) for a 30-year, 90%-success horizon on a 30%-50% equity portfolio. Retirees willing to tolerate some fluctuation in their spending can start with a withdrawal rate of nearly 6%.",
+      "Morningstar's most recent State of Retirement Income research puts the base-case safe starting withdrawal rate at 3.9% (up from 3.7% in the previous year's report) for a 30-year horizon with a 90% probability of success. Retirees willing to tolerate some fluctuation in their spending can start with a withdrawal rate of nearly 6%.",
     sourceUrl: 'https://www.morningstar.com/retirement/whats-safe-retirement-withdrawal-rate-2026',
   },
   {
@@ -103,11 +103,10 @@ export const GUIDE_SECTIONS: GuideSection[] = [
   {
     heading: 'The 4% Rule: Where It Actually Came From',
     prose:
-      'The "4% rule" that anchors most FIRE math is associated with William Bengen\'s research on withdrawal rates from historical data, published in the October 1994 issue of the Journal of Financial Planning. The Trinity Study, published in the AAII Journal in February 1998, tested payout periods of 15 to 30 years against U.S. stock and corporate bond returns for 1926 to 1995 at stock shares of 100, 75, 50, 25 and 0 percent, and counted a portfolio as a success when its ending value stayed above $0. The two names are often used interchangeably even though they are separate pieces of research. FIREPath does not reprint either study\'s withdrawal-rate figures; the 4% default is a FIREPath assumption.',
+      'The "4% rule" is associated with William Bengen\'s research on withdrawal rates from historical data, published in the October 1994 issue of the Journal of Financial Planning. The Trinity Study, published in the AAII Journal in February 1998, tested payout periods of 15 to 30 years against U.S. stock and corporate bond returns for 1926 to 1995 at stock shares of 100, 75, 50, 25 and 0 percent, and counted a portfolio as a success when its ending value stayed above $0. The two names are often used interchangeably even though they are separate pieces of research. FIREPath does not reprint either study\'s withdrawal-rate figures; the 4% default is a FIREPath assumption.',
     bullets: [
       'Bengen: research published in the October 1994 issue of the Journal of Financial Planning.',
       'Trinity Study (1998): a separate analysis of success rates across stock/bond allocations and payout periods of 15 to 30 years.',
-      'Bengen himself has since said the rule was never meant as a "set it and forget it" formula — see the newer-research section below.',
     ],
   },
   {
@@ -147,11 +146,9 @@ export const GUIDE_SECTIONS: GuideSection[] = [
   {
     heading: 'Sequence-of-Returns Risk: The Danger Zone Around Retirement',
     prose:
-      "Average returns can be misleading in retirement planning — what actually determines whether a portfolio survives is the ORDER those returns arrive in, not just their long-run average. This is sequence-of-returns risk, and it's one of Bengen's core original findings: two retirees with identical average returns over 30 years can have wildly different outcomes if one hits a market crash in year one of retirement and the other hits it in year twenty. The highest-risk window — sometimes called the \"retirement red zone\" — spans roughly the five years before retirement through the first ten years after, because that's when the portfolio balance is largest and a downturn has the most dollars and the most remaining years to damage.",
+      "Average returns can be misleading in retirement planning — what actually determines whether a portfolio survives is the ORDER those returns arrive in, not just their long-run average. This is sequence-of-returns risk: two retirees with identical average returns over 30 years can have wildly different outcomes if one hits a market crash in year one of retirement and the other hits it in year twenty.",
     bullets: [
       'Sequence risk means WHEN losses happen matters more than the 30-year average return.',
-      'The highest-risk window is roughly 5 years before through 10 years after your retirement date.',
-      'FIRE retirees face this risk earlier and for longer than traditional 65-year-old retirees, since their portfolios must last decades longer.',
     ],
   },
   {
@@ -174,7 +171,7 @@ export const GUIDE_SECTIONS: GuideSection[] = [
   {
     heading: 'Social Security and FIRE: What Early Retirees Should Know',
     prose:
-      `FIRE plans are usually built to be self-sufficient without Social Security, since benefits generally can't be claimed before age 62 and are reduced further the earlier you claim relative to your full retirement age. That said, Social Security is real, ongoing income most FIRE retirees will eventually receive, and it's worth tracking two figures that change every year: the cost-of-living adjustment (COLA), which raised benefits ${COLA} for ${SS_YEAR}, and the taxable wage base (${WAGE_BASE} for ${SS_YEAR}) — the income ceiling above which the ${PAYROLL_RATE} Social Security payroll tax no longer applies, relevant to anyone still earning a high income while working toward FIRE.`,
+      `FIRE plans are usually built to be self-sufficient without Social Security, since benefits generally can't be claimed before age 62 and are reduced further the earlier you claim relative to your full retirement age. That said, Social Security is real, ongoing income, and it's worth tracking two figures that change every year: the cost-of-living adjustment (COLA), which raised benefits ${COLA} for ${SS_YEAR}, and the taxable wage base (${WAGE_BASE} for ${SS_YEAR}) — the income ceiling above which the ${PAYROLL_RATE} Social Security payroll tax no longer applies, relevant to anyone still earning a high income while working toward FIRE.`,
     bullets: [
       `${SS_YEAR} COLA: ${COLA} benefit increase, effective for benefits payable starting January ${SS_YEAR}.`,
       `${SS_YEAR} taxable wage base: ${WAGE_BASE} — the income ceiling for the ${PAYROLL_RATE} Social Security payroll tax.`,
@@ -184,7 +181,7 @@ export const GUIDE_SECTIONS: GuideSection[] = [
   {
     heading: 'The Healthcare Bridge: Paying for Insurance Before Medicare',
     prose:
-      `Health insurance is the single most common financial surprise in FIRE planning, because leaving a job usually means leaving employer-subsidized coverage years before Medicare eligibility at 65. KFF's 2026 Employer Health Benefits Survey found average annual premiums of ${KFF_SINGLE} for single coverage and ${KFF_FAMILY} for family coverage — and that's the employer-subsidized rate; buying similar coverage without an employer contribution costs more. The good news: leaving a job (even to retire) triggers an ACA Marketplace Special Enrollment Period, and depending on income and household size, early retirees may qualify for premium tax credits — though enrolling in an employer's retiree health plan instead, if offered, makes you ineligible for Marketplace subsidies, so it's worth comparing the two before choosing.`,
+      `Leaving a job usually means leaving employer-subsidized coverage years before Medicare eligibility at 65. KFF's 2026 Employer Health Benefits Survey found average annual premiums of ${KFF_SINGLE} for single coverage and ${KFF_FAMILY} for family coverage — and that's the employer-subsidized rate; buying similar coverage without an employer contribution costs more. The good news: leaving a job (even to retire) triggers an ACA Marketplace Special Enrollment Period, and depending on income and household size, early retirees may qualify for premium tax credits — though enrolling in an employer's retiree health plan instead, if offered, makes you ineligible for Marketplace subsidies, so it's worth comparing the two before choosing.`,
     bullets: [
       `2026 average employer premiums: ${KFF_SINGLE}/year single, ${KFF_FAMILY}/year family (KFF survey).`,
       'Leaving a job triggers an ACA Marketplace Special Enrollment Period — coverage can start without waiting for open enrollment.',
@@ -196,7 +193,7 @@ export const GUIDE_SECTIONS: GuideSection[] = [
   {
     heading: 'Common FIRE Mistakes That Derail the Plan',
     prose:
-      "Most FIRE plans don't fail because the math was wrong on day one — they fail because a real-world cost wasn't modeled. The most common gaps are healthcare (covered above), taxes (early withdrawals from tax-advantaged accounts before 59½ can trigger penalties without proper planning, like a Roth conversion ladder or SEPP/72(t) distributions), and a fixed spending assumption that doesn't flex during a market downturn early in retirement, when sequence-of-returns risk is highest. A closely related mistake is treating the 4% rule as guaranteed rather than as a historically-derived estimate — the newer research above shows the \"safe\" number moves with market conditions, and a plan with zero flexibility on spending has less margin than one built with guardrails.",
+      "Costs that are easy to leave out of a plan include healthcare (covered above), taxes (early withdrawals from tax-advantaged accounts before 59½ can trigger penalties without proper planning, like a Roth conversion ladder or SEPP/72(t) distributions), and a fixed spending assumption that doesn't flex during a market downturn early in retirement. A closely related mistake is treating the 4% rule as guaranteed rather than as a historically-derived estimate — the newer research above shows the \"safe\" number moves with market conditions, and a plan with zero flexibility on spending has less margin than one built with guardrails.",
     bullets: [
       'Under-modeling healthcare costs before Medicare eligibility (see the Healthcare Bridge section above).',
       'Ignoring early-withdrawal tax rules on retirement accounts before age 59½ (Roth conversion ladders and SEPP/72(t) are the two common workarounds — both require careful, individualized tax planning).',

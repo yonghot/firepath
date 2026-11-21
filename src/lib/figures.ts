@@ -88,6 +88,11 @@ export const CORE_FIGURES: Record<string, FigureMeta> = {
   },
 };
 
+export const SWR_STAT = {
+  text: `${Math.round(CORE_FIGURES.safeWithdrawalRate.value * 100)}% default Safe Withdrawal Rate (FIREPath assumption you can adjust)`,
+  sourceLabel: 'FIREPath assumption',
+};
+
 /** Source-attributed line shown with the 7% default wherever an answer block lists it. */
 export const EXPECTED_RETURN_STAT = {
   text: `${Math.round(CORE_FIGURES.expectedReturn.value * 100)}% default nominal expected return (FIREPath assumption you can adjust, set below long-run U.S. stock returns)`,
