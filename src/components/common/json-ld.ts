@@ -69,7 +69,7 @@ export function calculatorAppJsonLd(options?: { dateModified?: string }) {
  * aggregate figures exposed as /data.json and /data.csv, so every surface
  * (page prose, JSON-LD, downloadable feeds) draws from one dataset.
  */
-export function fireStatisticsDatasetJsonLd(options: { dateModified: string; description: string }) {
+export function fireStatisticsDatasetJsonLd(options: { dateModified: string; description: string; variableMeasured?: string[] }) {
   return {
     '@context': 'https://schema.org',
     '@type': 'Dataset',
@@ -80,6 +80,7 @@ export function fireStatisticsDatasetJsonLd(options: { dateModified: string; des
     isAccessibleForFree: true,
     creator: publisherJsonLd(),
     dateModified: options.dateModified,
+    ...(options.variableMeasured && { variableMeasured: options.variableMeasured }),
     distribution: [
       {
         '@type': 'DataDownload',

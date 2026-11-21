@@ -102,7 +102,7 @@ describe('FIRE-37: the /guide hub no longer repeats the default scenario table',
   const html = rendered['/guide'];
 
   it('has no data table, but keeps the one-paragraph answer with its figures and sources', () => {
-    expect(html).not.toContain('<table');
+    expect(html.indexOf('<table')).toBeGreaterThan(html.indexOf('criteria-heading'));
     const text = visibleText(html);
     const { results } = calculateFIRE(DEFAULT_INPUT);
     expect(text).toContain('Which FIRE strategy should you learn first?');

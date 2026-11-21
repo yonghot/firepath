@@ -282,7 +282,7 @@ describe('K4-a C3: retirement-age claims follow the engine', () => {
     const finding = dataset.findings.find((f) => /Coast FIRE seed amount needed today/.test(f));
     expect(finding).toBeDefined();
     expect(finding).toContain(coastShrinks ? ' cuts the Coast FIRE seed' : ' raises the Coast FIRE seed');
-    expect(finding!.includes('more years to compound')).toBe(coastShrinks);
+    expect(finding).not.toMatch(/because|since/);
     expect(finding).not.toContain('fewer years');
     const first = scenarioResults[0].coast.targetAmount;
     const last = scenarioResults[scenarioResults.length - 1].coast.targetAmount;
@@ -307,21 +307,21 @@ describe('K4-a C3: retirement-age claims follow the engine', () => {
     expect(dataset.retirementAgeNote).toContain(
       coastShrinks ? 'shrinks the later you retire' : 'grows the later you retire',
     );
-    expect(dataset.retirementAgeNote.includes('more years to compound')).toBe(coastShrinks);
+    expect(dataset.retirementAgeNote).not.toMatch(/because|since|compound/);
     expect(dataset.retirementAgeNote).not.toContain('fewer years');
     expect(text).not.toContain('fewer years left to compound');
   });
 });
 
 describe('K4-a: the pairwise findings recompute from the engine', () => {
-  const pct = (a: FIREType, b: FIREType) => ((DEFAULTS[a].targetAmount / DEFAULTS[b].targetAmount - 1) * 100).toFixed(0);
+  const ratio = (a: FIREType, b: FIREType) => (DEFAULTS[a].targetAmount / DEFAULTS[b].targetAmount).toFixed(2);
 
   it('Fat vs. Lean and Regular vs. Barista carry the engine percentages and amounts', () => {
-    const fat = dataset.findings.find((f) => f.startsWith('Fat FIRE requires'));
-    const regular = dataset.findings.find((f) => f.startsWith("Regular FIRE's target is"));
-    expect(fat).toContain(`requires ${pct('fat', 'lean')}% more than Lean FIRE`);
+    const fat = dataset.findings.find((f) => f.startsWith('The Fat FIRE target is'));
+    const regular = dataset.findings.find((f) => f.startsWith('The Regular FIRE target is'));
+    expect(fat).toContain(`is ${ratio('fat', 'lean')} times the Lean FIRE target`);
     expect(fat).toContain(`(${money(DEFAULTS.fat.targetAmount)} vs. ${money(DEFAULTS.lean.targetAmount)})`);
-    expect(regular).toContain(`is ${pct('regular', 'barista')}% higher than Barista FIRE's`);
+    expect(regular).toContain(`is ${ratio('regular', 'barista')} times the Barista FIRE target`);
     expect(regular).toContain(`(${money(DEFAULTS.regular.targetAmount)} vs. ${money(DEFAULTS.barista.targetAmount)})`);
   });
 });

@@ -20,6 +20,7 @@ import { formatPercent } from '@/lib/utils/format';
 import { EXPECTED_RETURN_STAT } from '@/lib/figures';
 import { getPageLastModified } from '@/lib/content-pages';
 import { SITE_URL } from '@/lib/site';
+import { GuideDataSections } from "./guide-data-sections";
 import { backtestCardDescription } from '@/lib/data/swr-backtest';
 
 export const metadata: Metadata = buildMeta({
@@ -142,6 +143,8 @@ export default async function GuidesIndexPage() {
           </GuideCardLink>
         ))}
       </div>
+
+      <GuideDataSections />
 
       {/* Ad (free tier only) */}
       {!isPremium && <AdSlot slot={resolveAdSlot('guide')} />}

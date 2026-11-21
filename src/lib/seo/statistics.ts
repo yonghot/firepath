@@ -21,6 +21,7 @@ import { CORE_FIGURES } from '@/lib/figures';
 import { calculateFIRETargets } from '@/lib/engine/fire-targets';
 import { coastThresholdAtAge, realReturnOf } from '@/lib/engine/coast-threshold';
 import { getPageLastModified } from '@/lib/content-pages';
+import { coastSeedGrid, regularReachGrid, swrTargetTable, type CoastSeedGrid, type RegularReachGrid, type SwrTargetRow } from '@/lib/seo/scenario-tables';
 import type { FIREType } from '@/types/fire.types';
 
 /** Retirement-age scenarios aggregated for the cross-scenario comparison table. */
@@ -72,6 +73,9 @@ export interface FireStatisticsDataset {
   coastSeed: StatisticsFireTypeRow & { basis: CoastSeedBasis };
   /** Coast-ready threshold by age at default inputs (retirement age fixed). */
   coastThresholds: CoastThresholdRow[];
+  swrTargets: SwrTargetRow[];
+  coastSeedGrid: CoastSeedGrid;
+  regularReachGrid: RegularReachGrid;
   /** Cross-scenario table: FIRE target amounts at 5 different retirement ages. */
   scenarios: StatisticsScenarioRow[];
   /** 3-5 one-line, pull-quote-ready findings computed from the dataset above. */
@@ -159,8 +163,8 @@ export function buildFireStatisticsDataset(): FireStatisticsDataset {
   const baristaRow = rankedFireTypes.find((r) => r.type === 'barista')!;
   const regularRow = rankedFireTypes.find((r) => r.type === 'regular')!;
 
-  const fatVsLeanPct = ((fatRow.targetAmount / leanRow.targetAmount - 1) * 100).toFixed(0);
-  const regularVsBaristaPct = ((regularRow.targetAmount / baristaRow.targetAmount - 1) * 100).toFixed(0);
+  const fatVsLean = (fatRow.targetAmount / leanRow.targetAmount).toFixed(2);
+  const regularVsBarista = (regularRow.targetAmount / baristaRow.targetAmount).toFixed(2);
 
   const youngest = scenarios[0];
   const oldest = scenarios[scenarios.length - 1];
@@ -195,14 +199,14 @@ export function buildFireStatisticsDataset(): FireStatisticsDataset {
   const spreadPct = ((highest.targetAmount / lowest.targetAmount - 1) * 100).toFixed(0);
 
   const findings: string[] = [
-    `Fat FIRE requires ${fatVsLeanPct}% more than Lean FIRE at the same $${expenses}/yr expense base (${formatCurrencyFull(fatRow.targetAmount)} vs. ${formatCurrencyFull(leanRow.targetAmount)}).`,
-    `Regular FIRE's target is ${regularVsBaristaPct}% higher than Barista FIRE's (${formatCurrencyFull(regularRow.targetAmount)} vs. ${formatCurrencyFull(baristaRow.targetAmount)}).`,
-    `Retiring at ${oldest.retirementAge} instead of ${youngest.retirementAge} ${coastShrinks ? 'cuts' : 'raises'} the Coast FIRE seed amount needed today by ${coastChangePct}% (${formatCurrencyFull(coastYoungest)} to ${formatCurrencyFull(coastOldest)})${coastShrinks ? ', because the portfolio has more years to compound' : ''}.`,
-    `Across the ${scenarios.length} retirement-age scenarios (${youngest.retirementAge}-${oldest.retirementAge}), the ${independentNames} targets stay flat — Regular FIRE's, for example, is ${formatCurrencyFull(regularRow.targetAmount)} at every age — because they depend only on annual expenses and the safe withdrawal rate, not on retirement age.`,
+    `The Fat FIRE target is ${fatVsLean} times the Lean FIRE target at the same $${expenses}/yr expense base (${formatCurrencyFull(fatRow.targetAmount)} vs. ${formatCurrencyFull(leanRow.targetAmount)}).`,
+    `The Regular FIRE target is ${regularVsBarista} times the Barista FIRE target (${formatCurrencyFull(regularRow.targetAmount)} vs. ${formatCurrencyFull(baristaRow.targetAmount)}).`,
+    `Retiring at ${oldest.retirementAge} instead of ${youngest.retirementAge} ${coastShrinks ? 'cuts' : 'raises'} the Coast FIRE seed amount needed today by ${coastChangePct}% (${formatCurrencyFull(coastYoungest)} to ${formatCurrencyFull(coastOldest)}).`,
+    `Across the ${scenarios.length} retirement-age scenarios (${youngest.retirementAge}-${oldest.retirementAge}), the ${independentNames} targets stay flat (Regular FIRE: ${formatCurrencyFull(regularRow.targetAmount)} at every age).`,
     `At the default ${swrPct}% Safe Withdrawal Rate, every extra ${formatCurrencyFull(PER_EXPENSE_INCREMENT)}/yr of expenses adds ${joinNames(incrementClauses)}.`,
   ];
 
-  const retirementAgeNote = `${independentNames} targets do not depend on retirement age; Coast FIRE's discounted seed amount ${coastShrinks ? 'shrinks' : 'grows'} the later you retire${coastShrinks ? ', since the portfolio has more years to compound' : ''}.`;
+  const retirementAgeNote = `${independentNames} targets do not depend on retirement age; Coast FIRE's discounted seed amount ${coastShrinks ? 'shrinks' : 'grows'} the later you retire.`;
 
   return {
     lastUpdated: getPageLastModified('/fire-statistics'),
@@ -213,6 +217,9 @@ export function buildFireStatisticsDataset(): FireStatisticsDataset {
     rankedFireTypes,
     coastSeed,
     coastThresholds,
+    swrTargets: swrTargetTable(),
+    coastSeedGrid: coastSeedGrid(),
+    regularReachGrid: regularReachGrid(),
     scenarios,
     findings,
     retirementAgeNote,

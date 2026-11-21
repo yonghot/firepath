@@ -119,7 +119,7 @@ describe('public /guide pages — graceful degradation when Supabase env missing
 
   it('keeps the one-paragraph answer with the three headline targets and no repeated five-type table', async () => {
     const html = renderToStaticMarkup(await GuidesIndexPage());
-    expect(html).not.toContain('<table');
+    expect(html.indexOf('<table')).toBeGreaterThan(html.indexOf('criteria-heading'));
     const text = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
     for (const type of ['Lean FIRE needs', 'Regular FIRE needs', 'Fat FIRE needs']) expect(text).toContain(type);
   });

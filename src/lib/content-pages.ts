@@ -336,7 +336,7 @@ export const CORE_PAGES: ContentPage[] = [
     fireType: null,
     hasUniqueData: true,
     kind: 'hub',
-    lastModified: '2026-10-07',
+    lastModified: '2026-11-22',
   },
   {
     path: '/fire-types',
@@ -372,11 +372,13 @@ export const CORE_PAGES: ContentPage[] = [
     fireType: null,
     hasUniqueData: true,
     kind: 'spoke',
-    lastModified: '2026-10-08',
+    lastModified: '2026-11-22',
     differentiatingFacts: [
       'Ranked table of all 5 FIRE-type targets at default inputs — distinct aggregation not shown on any single-type page',
       'Cross-scenario table of FIRE targets across 5 retirement ages (40/45/50/55/60)',
       '3-5 computed cross-entity comparison findings (e.g. Fat vs. Lean spread, Coast seed reduction by retirement age)',
+      'Target amounts for four FIRE types at nine withdrawal rates (3.00% to 5.00%) and a Coast seed grid of 7 horizons x 5 nominal returns with the Fisher real-return formula',
+      'Regular FIRE reach-age grid of 4 expense levels x 6 savings rates computed with the calculator engine',
       'Downloadable /data.json and /data.csv exports of the same aggregate dataset',
     ],
   },

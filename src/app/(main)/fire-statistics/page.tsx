@@ -11,6 +11,8 @@ import { Breadcrumbs } from "@/components/common/breadcrumbs";
 import { fireStatisticsDatasetJsonLd } from "@/components/common/json-ld";
 import { buildFireStatisticsDataset, STATISTICS_RETIREMENT_AGE_SCENARIOS } from "@/lib/seo/statistics";
 import { formatCurrencyFull, formatIsoDate } from "@/lib/utils/format";
+import { ScenarioGrids, SCENARIO_GRID_HEADINGS } from "./scenario-grids";
+import { backtestSafemaxLine } from "@/lib/data/swr-backtest";
 import { buildSynthesisSentence } from "@/lib/content-pages";
 
 /**
@@ -70,6 +72,7 @@ export default function FireStatisticsPage() {
     fireStatisticsDatasetJsonLd({
       dateModified: dataset.lastUpdated,
       description: dataset.headline.text,
+      variableMeasured: Object.values(SCENARIO_GRID_HEADINGS),
     })
   );
 
@@ -293,6 +296,8 @@ export default function FireStatisticsPage() {
           </table>
         </div>
       </section>
+
+      <ScenarioGrids dataset={dataset} backtestLine={backtestSafemaxLine()} />
 
       {/* Quotable findings */}
       <section aria-labelledby="findings-heading" className="space-y-3">
