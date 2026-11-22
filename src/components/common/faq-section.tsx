@@ -13,7 +13,7 @@ export interface FaqItem {
 const FAQ_ITEMS = [
   {
     q: 'What is FIRE (Financial Independence, Retire Early)?',
-    a: 'FIRE is a financial movement focused on aggressive saving and investing to achieve financial independence much earlier than traditional retirement age. The goal is to accumulate enough wealth so your investment returns cover your living expenses indefinitely.',
+    a: 'FIRE is saving and investing so that your investment returns can cover your living expenses before a traditional retirement age.',
   },
   {
     q: 'What are the different types of FIRE?',
@@ -21,19 +21,19 @@ const FAQ_ITEMS = [
   },
   {
     q: 'How is the FIRE number calculated?',
-    a: 'Your FIRE number is based on the 4% rule (Safe Withdrawal Rate). Divide your annual expenses by your SWR to get the portfolio size needed. For example, if you spend $40,000/year with a 4% SWR, you need $1,000,000. Each FIRE type applies a different multiplier to your expenses.',
+    a: 'Your FIRE number is based on a Safe Withdrawal Rate (default 4%). Divide your annual expenses by your SWR to get the portfolio size needed. For example, if you spend $40,000/year with a 4% SWR, you need $1,000,000. Each FIRE type applies a different multiplier to your expenses.',
   },
   {
     q: 'What is the 4% rule?',
-    a: 'The 4% rule is a guideline of withdrawing 4% of your portfolio annually in retirement. It is associated with research by William Bengen (1994) and the Trinity Study (1998). FIREPath lets you adjust this Safe Withdrawal Rate to match your risk tolerance.',
+    a: 'The 4% rule is a guideline of withdrawing 4% of your portfolio annually in retirement. FIREPath uses 4% as its default Safe Withdrawal Rate and lets you change it.',
   },
   {
     q: 'How accurate is the FIRE calculator?',
-    a: 'FIREPath uses real return rates (adjusted for inflation) and year-by-year compounding for projections. While no calculator can predict the future, the model provides a solid baseline. It assumes constant returns, inflation, and savings, and does not model market volatility, taxes, or sequence-of-returns risk, so treat the results as estimates rather than predictions.',
+    a: 'FIREPath uses real return rates (adjusted for inflation) and year-by-year compounding for projections. While no calculator can predict the future, the model gives estimates from the inputs you enter. It assumes constant returns, inflation, and savings, and does not model market volatility, taxes, or sequence-of-returns risk, so treat the results as estimates rather than predictions.',
   },
   {
     q: 'Can I save my calculations?',
-    a: 'Your inputs stay in your own browser and are never sent to a server. The calculator keeps your latest inputs in your browser\'s local storage so you can pick up where you left off on the same device, and the footer link "Clear my saved calculator data" erases them. To keep or share a scenario, copy the page address: the parameters are encoded in the link so anyone can see your exact scenario.',
+    a: 'Your inputs stay in your own browser and are not sent to a server. The calculator keeps your latest inputs in your browser\'s local storage so you can pick up where you left off on the same device, and the footer link "Clear my saved calculator data" erases them. To keep or share a scenario, copy the page address: the parameters are encoded in the link so anyone can see your exact scenario.',
   },
 ] as const;
 

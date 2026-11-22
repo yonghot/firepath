@@ -51,18 +51,6 @@ const METHODOLOGY_SOURCES: MethodologySource[] = [
     note: 'The reprint states the research was published in the October 1994 issue of the Journal of Financial Planning.',
   },
   {
-    id: 2,
-    label: 'Bankrate — The Revised 4% Rule',
-    url: 'https://www.bankrate.com/retirement/revised-4-percent-rule/',
-    note: 'Overview of the 4% safe withdrawal rate and current research.',
-  },
-  {
-    id: 3,
-    label: 'Retirement Researcher — Safe Withdrawal Rates and the Trinity Study',
-    url: 'https://retirementresearcher.com/safe-withdrawal-rates-for-retirement-and-the-trinity-study/',
-    note: 'Discussion of the Bengen (1994) and Trinity Study (1998) research.',
-  },
-  {
     id: 4,
     label: 'NAPA Net — Morningstar Revises Safe Starting Withdrawal Rate',
     url: 'https://www.napa-net.org/news/2024/12/morningstar-revises-safe-starting-withdrawal-rate/',
@@ -99,60 +87,10 @@ const METHODOLOGY_SOURCES: MethodologySource[] = [
     note: 'The Federal Reserve longer-run inflation goal is 2 percent.',
   },
   {
-    id: 10,
-    label: 'Wikipedia — Fisher Equation',
-    url: 'https://en.wikipedia.org/wiki/Fisher_equation',
-    note: 'Mathematical basis for the real-return formula: (1 + nominal) / (1 + inflation) − 1.',
-  },
-  {
-    id: 11,
-    label: 'Corporate Finance Institute — Fisher Equation',
-    url: 'https://corporatefinanceinstitute.com/resources/economics/fisher-equation/',
-    note: 'Applied explanation of the Fisher equation for real return calculations.',
-  },
-  {
     id: 12,
     label: 'AAII Journal, February 1998 — Retirement Savings: Choosing a Withdrawal Rate That Is Sustainable',
     url: 'https://www.aaii.com/journal/article/retirement-savings-choosing-a-withdrawal-rate-that-is-sustainable',
     note: 'The Trinity Study article: payout periods of 15 to 30 years, U.S. data for 1926 to 1995. Its success table is an image and was not read.',
-  },
-  {
-    id: 13,
-    label: 'White Coat Investor — The 4% Rule',
-    url: 'https://www.whitecoatinvestor.com/the-4-rule-safe-withdrawal-rates/',
-    note: 'Practical explanation of the FIRE target formula (expenses ÷ SWR).',
-  },
-  {
-    id: 14,
-    label: 'T. Rowe Price — How Monte Carlo Analysis Could Improve Your Retirement Plan',
-    url: 'https://www.troweprice.com/personal-investing/resources/insights/how-monte-carlo-analysis-could-improve-your-retirement-plan.html',
-    note: 'Industry context for Monte Carlo simulations (1,000-run norm for retirement planning).',
-    monteCarloOnly: true,
-  },
-  {
-    id: 15,
-    label: 'Boldin — Monte Carlo Simulation Methodology',
-    url: 'https://help.boldin.com/en/articles/5805671-boldin-s-monte-carlo-simulation',
-    note: 'Reference implementation using 1,000 Monte Carlo iterations.',
-    monteCarloOnly: true,
-  },
-  {
-    id: 17,
-    label: 'Bankrate — Different Types of FIRE',
-    url: 'https://www.bankrate.com/retirement/different-types-of-fire-movement/',
-    note: 'Describes Lean, Regular, Fat, Coast, and Barista FIRE definitions.',
-  },
-  {
-    id: 18,
-    label: 'ProjectionLab — Coast FIRE',
-    url: 'https://projectionlab.com/financial-terms/coast-fire',
-    note: 'Coast FIRE definition: amount that compounds to your FIRE target by retirement age.',
-  },
-  {
-    id: 19,
-    label: 'Motley Fool — Fat FIRE vs. Coast FIRE vs. Barista FIRE',
-    url: 'https://www.fool.com/retirement/2025/02/15/fat-fire-vs-coast-fire-vs-barista-fire-meanings/',
-    note: 'Definitions and examples for Fat, Coast, and Barista FIRE variants.',
   },
 ];
 
@@ -291,7 +229,7 @@ export default function MethodologyPage() {
 
         <h2>8. Default assumptions</h2>
         <p>
-          The calculator starts from these values, and every one can be changed with the
+          The calculator starts from these values, and each can be changed with the
           sliders. The last column says whether the default has a source check on record.
         </p>
         <div className="overflow-x-auto">
@@ -327,7 +265,7 @@ export default function MethodologyPage() {
                   <time dateTime={SOURCE_CHECKS['nyu-histretsp'].date}>
                     {formatIsoDate(SOURCE_CHECKS['nyu-histretsp'].date)}
                   </time>
-                  : long-run U.S. stock returns are higher than 7%.
+                  : derived long-run nominal U.S. stock return of {ledgerRead('nyu-histretsp').value}% a year (1928 to 2025).
                 </td>
               </tr>
               <tr>
@@ -335,7 +273,7 @@ export default function MethodologyPage() {
                 <td>3%</td>
                 <td>A FIREPath assumption.</td>
                 <td>
-                  No source check on record for the 3% value. Ledger data: FRED CPIAUCNS compound annual change, January 1913
+                  Source data read: FRED CPIAUCNS compound annual change, January 1913
                   to January 2026, {String(ledgerRead('fred-cpiaucns-cagr-1913-2026').value)}%, read{' '}
                   <time dateTime={ledgerRead('fred-cpiaucns-cagr-1913-2026').retrievedOn}>
                     {formatIsoDate(ledgerRead('fred-cpiaucns-cagr-1913-2026').retrievedOn)}
@@ -349,7 +287,7 @@ export default function MethodologyPage() {
 
         <h2>9. Source check log</h2>
         <p>
-          Every source check on record, newest first: the date the page was read, the claim, the source, the method and the
+          Source checks on record, newest first: the date the page was read, the claim, the source, the method and the
           value read. Rows marked not read feed no number on this site.
         </p>
         <div className="overflow-x-auto">

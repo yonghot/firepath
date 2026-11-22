@@ -123,3 +123,44 @@ describe('r4 (h): dates derive from the deploy-day constant', () => {
     vi.unstubAllEnvs();
   });
 });
+
+const structured: Record<string, string> = {};
+for (const p of Object.keys(PAGE_LOADERS)) {
+  const html = await renderPage(p);
+  const ld = [...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join(' ');
+  const mod = (await PAGE_LOADERS[p]()) as { metadata?: unknown };
+  structured[p] = decode(`${ld} ${JSON.stringify(mod.metadata ?? '')}`);
+}
+const withStructured: Record<string, string> = { ...all };
+for (const [p, t] of Object.entries(structured)) withStructured[`${p} (meta and JSON-LD)`] = t;
+
+const sentencesOf = (text: string) => text.split(/(?<=[.!?])\s+|\n|"\s*,\s*"/);
+const DISCLAIMER = /not read|did not read|not a figure|assumption|does not reprint|not reprint|cited by title/i;
+
+describe('r5 (a)/(c): no developer wording anywhere and no 4% attribution outside a disclaimer, on pages, metadata and JSON-LD', () => {
+  const DEV = /\bledger\b|\bK\d{1,2}\b|\bvitest\b|\bDEPLOY_DAY\b|\bfixture\b/i;
+
+  it('positive control: a ledger word and an attributed 4% are caught', () => {
+    expect('Ledger data: FRED').toMatch(DEV);
+    expect(sentencesOf('The 4% rule is associated with Bengen. Next one.').filter((s) => /Bengen|Trinity/.test(s) && /4%|rule/i.test(s) && !DISCLAIMER.test(s))).toHaveLength(1);
+  });
+
+  for (const [path, text] of Object.entries(withStructured)) {
+    it(path, () => {
+      expect(text.match(DEV)?.[0]).toBeUndefined();
+      const attributed = sentencesOf(text).filter(
+        (s) => /Bengen|Trinity/.test(s) && /\d(\.\d+)?%|\brule\b|\bfigure\b/i.test(s) && !DISCLAIMER.test(s),
+      );
+      expect(attributed).toEqual([]);
+      expect(text).not.toMatch(/4% rule[^.]{0,60}(comes from|origin|associated with|invented|originat)|(original author|invented the 4%)/i);
+    });
+  }
+});
+
+describe('r5 (h): every dated source check is on or before the deploy day', () => {
+  it('ledger retrieval dates and the backtest generation date do not follow the deploy day', async () => {
+    const { SWR_BACKTEST } = await import('@/lib/data/swr-backtest');
+    for (const r of SOURCE_LEDGER) expect(r.retrievedOn <= DEPLOY_DAY, r.id).toBe(true);
+    expect(SWR_BACKTEST.generatedOn <= DEPLOY_DAY).toBe(true);
+  });
+});

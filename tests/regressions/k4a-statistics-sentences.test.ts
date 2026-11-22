@@ -275,7 +275,7 @@ describe('K4-a C3: retirement-age claims follow the engine', () => {
     expect(listed).not.toBeNull();
     expect(namesIn(listed![1]).sort()).toEqual(independentOfAge.map(shortName).sort());
     expect(finding).toContain(`${scenarioResults.length} retirement-age scenarios`);
-    expect(finding).toContain(`${money(DEFAULTS.regular.targetAmount)} at every age`);
+    expect(finding).toContain(`${money(DEFAULTS.regular.targetAmount)} at each retirement age`);
   });
 
   it('the Coast finding uses the derived direction and reason', () => {
@@ -293,7 +293,7 @@ describe('K4-a C3: retirement-age claims follow the engine', () => {
   it('the SWR quoted in the headline and the increment finding is the engine default the amounts use', () => {
     const pct = `${(SWR * 100).toFixed(0)}%`;
     expect(dataset.headline.text).toContain(`At the default ${pct} Safe Withdrawal Rate`);
-    expect(dataset.findings.find((f) => /every extra/.test(f))).toContain(`At the default ${pct} Safe Withdrawal Rate`);
+    expect(dataset.findings.find((f) => /each extra/.test(f))).toContain(`At the default ${pct} Safe Withdrawal Rate`);
     expect(dataset.headline.text).toContain(`$${DEFAULT_INPUT.annualExpenses.toLocaleString('en-US')}/yr expenses`);
     expect(CORE_FIGURES.safeWithdrawalRate.value).toBe(SWR);
   });

@@ -131,7 +131,7 @@ export function GuideDataSections() {
           Worked calculations
         </h2>
         <p className="text-sm text-muted-foreground">
-          Every intermediate value below uses the same formulas as the calculator. Intermediate values are shown rounded; the
+          The intermediate values below use the same formulas as the calculator. Intermediate values are shown rounded; the
           final amounts are rounded to whole dollars.
         </p>
         {worked.map((calc) => (
@@ -171,7 +171,7 @@ export function GuideDataSections() {
         </h2>
         <p className="text-sm text-muted-foreground">
           Highest withdrawal rate with no failed start month in U.S. monthly data, by horizon and stock share (stocks/bonds). Historical
-          results, not a forecast or a guarantee. Success rates for every rate and the method are on the{' '}
+          results, not a forecast or a guarantee. Success rates by rate and the method are on the{' '}
           <Link href="/safe-withdrawal-rate-backtest" className="underline underline-offset-2">
             Safe Withdrawal Rate Backtest
           </Link>

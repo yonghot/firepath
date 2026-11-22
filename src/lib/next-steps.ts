@@ -22,7 +22,7 @@ const GUIDE_ITEM: NextStepItem = {
   href: '/fire-guide',
   path: '/fire-guide',
   title: 'Read the Complete FIRE Guide',
-  reason: 'Where the 4% rule comes from, newer withdrawal-rate research and sequence-of-returns risk, with cited sources.',
+  reason: 'The 4% default, Morningstar withdrawal-rate figures and sequence-of-returns risk, with cited sources.',
 };
 
 const HEALTHCARE_ITEM: NextStepItem = {
@@ -90,7 +90,7 @@ export function healthcareNextSteps(): NextStepItem[] {
     TYPES_ITEM,
     {
       ...GUIDE_ITEM,
-      reason: 'The healthcare bridge before Medicare, the 4% rule and withdrawal-rate research, with cited sources.',
+      reason: 'The healthcare bridge before Medicare, withdrawal-rate figures and sequence-of-returns risk, with cited sources.',
     },
   ];
 }

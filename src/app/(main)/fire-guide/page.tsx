@@ -26,8 +26,8 @@ import { SITE_URL } from '@/lib/site';
 
 const PAGE_PATH = '/fire-guide';
 const PAGE_UPDATED = getPageLastModified(PAGE_PATH);
-const TITLE = 'The Complete FIRE Guide: The 4% Rule and 5 FIRE Types';
-const DESCRIPTION = `What FIRE is, the research cited for the 4% rule (Bengen, 1994; Trinity Study, 1998), all 5 FIRE types, newer safe-withdrawal-rate research, sequence-of-returns risk, IRS and Social Security limits, and the healthcare bridge before Medicare, with ${GUIDE_SOURCES.length} cited sources.`;
+const TITLE = 'The Complete FIRE Guide: 5 FIRE Types and Withdrawal Rates';
+const DESCRIPTION = `What FIRE is, the 4% default withdrawal rate, all 5 FIRE types, newer safe-withdrawal-rate research, sequence-of-returns risk, IRS and Social Security limits, and the healthcare bridge before Medicare, with ${GUIDE_SOURCES.length} cited sources.`;
 
 export const metadata: Metadata = buildMeta({
   title: TITLE,
@@ -40,7 +40,7 @@ export const metadata: Metadata = buildMeta({
 const articleJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Article',
-  headline: 'The Complete FIRE Guide: 5 FIRE Types, the 4% Rule, and Sequence Risk',
+  headline: 'The Complete FIRE Guide: 5 FIRE Types, Withdrawal Rates, and Sequence Risk',
   description: DESCRIPTION,
   datePublished: GUIDE_PUBLISHED,
   dateModified: PAGE_UPDATED,
@@ -157,8 +157,8 @@ function SavingsRateTable() {
         {formatCurrencyFull(DEFAULT_INPUT.annualExpenses)}/yr), a starting net worth of{' '}
         {formatCurrencyFull(DEFAULT_INPUT.currentNetWorth)}, a {formatPercent(DEFAULT_INPUT.expectedReturn)} nominal
         return, {formatPercent(DEFAULT_INPUT.inflation)} inflation and a{' '}
-        {formatPercent(DEFAULT_INPUT.safeWithdrawalRate)} safe withdrawal rate constant — only the
-        savings rate changes.{' '}
+        {formatPercent(DEFAULT_INPUT.safeWithdrawalRate)} safe withdrawal rate; the
+        savings rate is varied.{' '}
         <Link href="/" className="underline underline-offset-2 hover:text-primary transition-colors duration-150">
           Use your own numbers in the calculator
         </Link>
@@ -174,7 +174,7 @@ function SectionLinkout({ sectionKey }: { sectionKey?: string }) {
     case 'fire-types-link':
       return (
         <p className="mt-3 text-sm text-muted-foreground">
-          Full formulas and worked examples for every type:{' '}
+          Full formulas and worked examples for each type:{' '}
           <Link href="/fire-types" className="underline underline-offset-2 hover:text-primary transition-colors duration-150">
             FIRE Types Explained
           </Link>
@@ -214,7 +214,7 @@ function SectionLinkout({ sectionKey }: { sectionKey?: string }) {
     case 'swr-backtest-link':
       return (
         <p className="mt-3 text-sm text-muted-foreground">
-          Every rate, horizon and stock share, with the method and a CSV download:{' '}
+          The rates, horizons and stock shares, with the method and a CSV download:{' '}
           <Link href="/safe-withdrawal-rate-backtest" className="underline underline-offset-2 hover:text-primary transition-colors duration-150">
             Safe Withdrawal Rate Backtest
           </Link>
@@ -254,11 +254,9 @@ export default function FireGuidePage() {
           <UpdatedBadge lastUpdated={PAGE_UPDATED} className="mt-3" />
           <p className="mt-3 max-w-2xl text-lg text-muted-foreground">
             FIRE (financial independence, retire early) means saving and investing until your
-            portfolio can pay your living costs. A common target is 25 times your yearly
-            spending, the 4% rule. This guide covers the
-            research cited for that rule, all 5 FIRE types, newer withdrawal-rate research,
-            sequence-of-returns risk, and the IRS, Social Security and healthcare numbers
-            that change every FIRE plan&apos;s math.
+            portfolio can pay your living costs. A target of 25 times your yearly
+            spending is the 4% rule, a 4% withdrawal rate. This guide covers the 4% default, all 5 FIRE types, Morningstar withdrawal-rate figures,
+            sequence-of-returns risk, and the IRS, Social Security and healthcare figures.
           </p>
           <AuthorByline lastUpdated={PAGE_UPDATED} className="mt-3" />
         </div>

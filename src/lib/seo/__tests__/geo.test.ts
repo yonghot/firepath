@@ -19,7 +19,7 @@ import { MAIN_CALCULATOR_ANSWER } from '@/lib/seo/geo-entities';
 const VALID_ENTITY: GeoAnswerEntity = {
   query: 'How much do you need to retire early with Example FIRE?',
   answer:
-    'At the common defaults (age 30, $40,000/yr expenses, 4.0% SWR), Example FIRE needs ' +
+    'At the default inputs (age 30, $40,000/yr expenses, 4.0% SWR), Example FIRE needs ' +
     '$600,000 today, compounding to the full target by retirement age. As of 2026-06-29, this ' +
     'figure comes directly from the FIREPath calculation engine, not a hand-typed or fabricated estimate.',
   lastUpdated: '2026-06-29',

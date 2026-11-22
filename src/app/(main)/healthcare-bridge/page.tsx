@@ -45,9 +45,9 @@ const SOURCES: SourceItem[] = [
   },
   {
     id: 3,
-    label: "Healthcare.gov — Health Insurance Plans and Prices",
-    url: "https://www.healthcare.gov",
-    note: "Official ACA marketplace for obtaining real premium quotes based on your income and location.",
+    label: "HealthCare.gov — Health Care Coverage for Retirees",
+    url: "https://www.healthcare.gov/retirees/",
+    note: "Losing job-based coverage qualifies for a Special Enrollment Period.",
   },
   {
     id: 4,
@@ -136,7 +136,7 @@ const HEALTHCARE_BRIDGE_ANSWER: GeoAnswerEntity | null = exampleResult
 const HEALTHCARE_BRIDGE_FAQ: FaqItem[] = [
   {
     q: "At what age does Medicare start?",
-    a: `Medicare eligibility begins at age ${MEDICARE_ELIGIBILITY_AGE} for most people, under the Social Security Act §226. If your planned retirement age is ${MEDICARE_ELIGIBILITY_AGE} or later, this tool shows "no healthcare bridge needed" — you can rely on Medicare from day one of retirement.`,
+    a: `Medicare eligibility generally begins at age ${MEDICARE_ELIGIBILITY_AGE}, under the Social Security Act §226. If your planned retirement age is ${MEDICARE_ELIGIBILITY_AGE} or later, this tool shows "no healthcare bridge needed".`,
   },
   {
     q: "Does this tool calculate my ACA subsidy?",
@@ -150,7 +150,7 @@ const HEALTHCARE_BRIDGE_FAQ: FaqItem[] = [
   },
   {
     q: "Why does the estimate include a growth rate?",
-    a: "Health insurance premiums tend to rise over time, but how fast depends on your plan, age and state. The growth rate is an adjustable assumption: the worked example uses 5%/yr, which is not a published statistic, and you can enter your own. Adding a growth rate compounds your premium forward year by year using a geometric series, instead of assuming a flat cost for every bridge year, which would understate the total for longer bridges.",
+    a: "Health insurance premiums tend to rise over time, but how fast depends on your plan, age and state. The growth rate is an adjustable assumption: the worked example uses 5%/yr, which is not a published statistic, and you can enter your own. Adding a growth rate compounds your premium forward year by year using a geometric series, instead of assuming a flat cost for each bridge year, which would understate the total for longer bridges.",
   },
   {
     q: "What if I plan to retire after 65?",
@@ -236,11 +236,11 @@ export default function HealthcareBridgePage() {
           >
             Social Security Act §226
           </a>
-          . If you retire earlier, you need private coverage for every year between your
+          . If you retire earlier, you need private coverage for each year between your
           early-retirement date and 65.
         </p>
         <p>
-          The calculation is straightforward: multiply your annual premium by the number of bridge
+          The calculation: multiply your annual premium by the number of bridge
           years. If you supply a growth rate, the tool applies a geometric series to account for
           compounding annual increases:
         </p>
@@ -295,8 +295,7 @@ export default function HealthcareBridgePage() {
               ).toFixed(2)}
               × the naive flat estimate ($
               {(EXAMPLE_INPUT.annualPremium * exampleResult.bridgeYears).toLocaleString('en-US')}) you&apos;d
-              get by ignoring premium growth — which is why the growth-rate field matters for
-              longer bridges.
+              get by ignoring premium growth.
             </p>
           </>
         ) : null}

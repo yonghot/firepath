@@ -1,5 +1,7 @@
 import { DEPLOY_DAY } from '@/lib/data/deploy-day';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
+import { SOURCE_LEDGER } from '@/lib/data/source-ledger';
+import { formatIsoDate } from '@/lib/utils/format';
 import { SWR_BACKTEST, allocationsOf, horizonsOf, ratesOf } from '@/lib/data/swr-backtest';
 
 export interface UpdateEvent {
@@ -13,6 +15,9 @@ export interface UpdateEvent {
 const list = (xs: number[]): string => `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`;
 const rates = ratesOf();
 const span = SWR_BACKTEST.span;
+
+const PRIOR_CHECK_DATE = '2026-10-07';
+const priorChecks = SOURCE_LEDGER.filter((r) => r.retrievedOn === PRIOR_CHECK_DATE).map((r) => r.claim);
 
 const SIGN_IN_REMOVED: UpdateEvent[] = isSupabaseConfigured()
   ? []
@@ -70,12 +75,19 @@ export const UPDATES: readonly UpdateEvent[] = [
     date: DEPLOY_DAY,
     title: 'Statements corrected to match the calculator',
     summary:
-      'The Coast FIRE seed was removed from the ranked target table and shown with its age and inputs; the Coast increment is printed as $6,589; titles that listed four types now name all five; ranking and superlative sentences that the data did not support were removed.',
+      'The Coast FIRE seed is shown with its age and inputs instead of in the table of expense-multiple targets; the Coast increment is printed as $6,589; titles that listed four types now name all five types; sentences that the data did not support were removed.',
     pages: [
       { path: '/fire-statistics', label: 'FIRE Target Scenarios' },
       { path: '/fire-types', label: 'FIRE Types Explained' },
       { path: '/fire-guide', label: 'The Complete FIRE Guide' },
     ],
+  },
+  {
+    id: 'healthcare-bridge-text-changed',
+    date: DEPLOY_DAY,
+    title: 'Healthcare bridge page text changed',
+    summary: 'The COBRA continuation month range was removed from the healthcare bridge page and its introduction was rewritten.',
+    pages: [{ path: '/healthcare-bridge', label: 'Healthcare Bridge Estimator' }],
   },
   ...SIGN_IN_REMOVED,
   {
@@ -99,10 +111,10 @@ export const UPDATES: readonly UpdateEvent[] = [
   },
   {
     id: 'source-checks-recorded',
-    date: '2026-10-07',
+    date: PRIOR_CHECK_DATE,
     title: 'Source checks recorded',
     summary:
-      'The methodology page began listing source checks with their dates. The checks dated October 7, 2026 are the KFF 2025 survey page and the IRS announcements of the 2023, 2024 and 2025 limits.',
+      `The methodology page began listing source checks with their dates. The checks dated ${formatIsoDate(PRIOR_CHECK_DATE)} are: ${priorChecks.join('; ')}.`,
     pages: [{ path: '/methodology', label: 'How We Calculate' }],
   },
 ];

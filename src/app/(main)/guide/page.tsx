@@ -24,7 +24,7 @@ import { GuideDataSections } from "./guide-data-sections";
 import { backtestCardDescription } from '@/lib/data/swr-backtest';
 
 export const metadata: Metadata = buildMeta({
-  title: 'FIRE Guides: Learn Every Financial Independence Type',
+  title: 'FIRE Guides: The Five Financial Independence Types',
   description:
     'The FIREPath guides in one place: Lean, Regular, Fat, Coast and Barista FIRE compared, plus withdrawal research, healthcare before Medicare, methodology and data.',
   path: '/guide',
@@ -46,7 +46,7 @@ function fmtShortGuide(n: number): string {
 const GUIDE_HUB_ANSWER: GeoAnswerEntity = buildAnswerBlock({
   query: 'Which FIRE strategy should you learn first?',
   answer:
-    `At the common defaults (age ${currentAge}, $${annualExpenses.toLocaleString('en-US')}/yr expenses, ` +
+    `At the default inputs (age ${currentAge}, $${annualExpenses.toLocaleString('en-US')}/yr expenses, ` +
     `${formatPercent(safeWithdrawalRate)} SWR), Lean FIRE needs ${fmtShortGuide(guideDefaultResults.lean.targetAmount)}, ` +
     `Regular FIRE needs ${fmtShortGuide(guideDefaultResults.regular.targetAmount)}, and Fat FIRE needs ` +
     `${fmtShortGuide(guideDefaultResults.fat.targetAmount)}. The published guides below explain these illustrative targets, withdrawal assumptions, and healthcare bridge scenarios. As of ${getPageLastModified('/guide')}, these are illustrative defaults, not guaranteed outcomes.`,
@@ -112,7 +112,7 @@ export default async function GuidesIndexPage() {
           <h1 className="text-4xl font-bold">FIRE Guides</h1>
         </div>
         <p className="text-muted-foreground max-w-2xl">
-          Every FIREPath guide and reference on one page: the five FIRE types compared at default
+          FIREPath guides and references on one page: the five FIRE types compared at default
           inputs, withdrawal and savings-rate research, healthcare before Medicare, how each number is
           calculated, and downloadable scenario data.
         </p>

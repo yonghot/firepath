@@ -82,7 +82,7 @@ export interface FireStatisticsDataset {
   findings: string[];
   /** Sentence under the retirement-age table: which targets ignore retirement age and which way the Coast seed moves. */
   retirementAgeNote: string;
-  sources: { label: string; url: string }[];
+  sources: { label: string; url: string; note: string }[];
 }
 
 const PER_EXPENSE_INCREMENT = 1000;
@@ -202,8 +202,8 @@ export function buildFireStatisticsDataset(): FireStatisticsDataset {
     `The Fat FIRE target is ${fatVsLean} times the Lean FIRE target at the same $${expenses}/yr expense base (${formatCurrencyFull(fatRow.targetAmount)} vs. ${formatCurrencyFull(leanRow.targetAmount)}).`,
     `The Regular FIRE target is ${regularVsBarista} times the Barista FIRE target (${formatCurrencyFull(regularRow.targetAmount)} vs. ${formatCurrencyFull(baristaRow.targetAmount)}).`,
     `Retiring at ${oldest.retirementAge} instead of ${youngest.retirementAge} ${coastShrinks ? 'cuts' : 'raises'} the Coast FIRE seed amount needed today by ${coastChangePct}% (${formatCurrencyFull(coastYoungest)} to ${formatCurrencyFull(coastOldest)}).`,
-    `Across the ${scenarios.length} retirement-age scenarios (${youngest.retirementAge}-${oldest.retirementAge}), the ${independentNames} targets stay flat (Regular FIRE: ${formatCurrencyFull(regularRow.targetAmount)} at every age).`,
-    `At the default ${swrPct}% Safe Withdrawal Rate, every extra ${formatCurrencyFull(PER_EXPENSE_INCREMENT)}/yr of expenses adds ${joinNames(incrementClauses)}.`,
+    `Across the ${scenarios.length} retirement-age scenarios (${youngest.retirementAge}-${oldest.retirementAge}), the ${independentNames} targets stay flat (Regular FIRE: ${formatCurrencyFull(regularRow.targetAmount)} at each retirement age).`,
+    `At the default ${swrPct}% Safe Withdrawal Rate, each extra ${formatCurrencyFull(PER_EXPENSE_INCREMENT)}/yr of expenses adds ${joinNames(incrementClauses)}.`,
   ];
 
   const retirementAgeNote = `${independentNames} targets do not depend on retirement age; Coast FIRE's discounted seed amount ${coastShrinks ? 'shrinks' : 'grows'} the later you retire.`;
@@ -224,9 +224,9 @@ export function buildFireStatisticsDataset(): FireStatisticsDataset {
     findings,
     retirementAgeNote,
     sources: [
-      { label: 'AAII Journal, February 1998 — withdrawal-rate study design', url: CORE_FIGURES.safeWithdrawalRate.source as string },
-      { label: 'NYU Stern historical U.S. equity return data', url: CORE_FIGURES.expectedReturn.source as string },
-      { label: 'FRED CPIAUCNS — U.S. consumer price index', url: CORE_FIGURES.inflation.source as string },
+      { label: 'AAII Journal, February 1998 — withdrawal-rate study design', url: CORE_FIGURES.safeWithdrawalRate.source as string, note: 'Study design. The default withdrawal rate is a FIREPath assumption.' },
+      { label: 'NYU Stern historical U.S. equity return data', url: CORE_FIGURES.expectedReturn.source as string, note: 'Long-run U.S. stock return. The default nominal return is a FIREPath assumption.' },
+      { label: 'FRED CPIAUCNS — U.S. consumer price index', url: CORE_FIGURES.inflation.source as string, note: 'CPI series. The default inflation rate is a FIREPath assumption.' },
     ],
   };
 }

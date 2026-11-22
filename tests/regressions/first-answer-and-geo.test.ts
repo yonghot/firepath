@@ -120,7 +120,7 @@ describe('K23: FAQ answers are in the server HTML, with no FAQ schema', () => {
   it('answer text is present in the HTML text of the home page', () => {
     const text = visibleText(rendered['/']);
     expect(text).toContain('The 4% rule is a guideline of withdrawing 4% of your portfolio annually');
-    expect(text).toContain('FIRE is a financial movement focused on aggressive saving');
+    expect(text).toContain('FIRE is saving and investing so that your investment returns');
     expect(text).toContain('Clear my saved calculator data');
   });
 

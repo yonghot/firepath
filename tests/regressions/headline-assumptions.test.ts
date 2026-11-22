@@ -99,3 +99,11 @@ describe('K4: headline assumptions say what the cited sources support', () => {
     expect(doc).toContain('nearly 6%');
   });
 });
+
+describe('the "set below long-run returns" wording is true against the ledger', () => {
+  it('7% is below the derived NYU Stern long-run nominal return', async () => {
+    const { ledgerNumber } = await import('@/lib/data/source-ledger');
+    const { CORE_FIGURES } = await import('@/lib/figures');
+    expect(CORE_FIGURES.expectedReturn.value * 100).toBeLessThan(ledgerNumber('nyu-histretsp'));
+  });
+});

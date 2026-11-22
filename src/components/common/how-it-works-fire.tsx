@@ -45,8 +45,8 @@ export function HowItWorksFire() {
           FIREPath runs five independent FIRE projections from the same nine
           inputs — current age, retirement age, income, net worth, savings
           rate, expenses, expected return, inflation, and safe withdrawal
-          rate (SWR). Every calculation happens{' '}
-          <strong>entirely in your browser</strong>; no input is sent to a
+          rate (SWR). Calculations run{' '}
+          <strong>in your browser</strong>; no input is sent to a
           server. Adjust any slider and all five timelines recompute
           instantly.
         </p>
@@ -98,7 +98,7 @@ export function HowItWorksFire() {
           {(savingsRate * 100).toFixed(0)}% savings rate,{' '}
           {(expectedReturn * 100).toFixed(0)}% expected nominal return,{' '}
           {(inflation * 100).toFixed(0)}% inflation, and a{' '}
-          {(safeWithdrawalRate * 100).toFixed(0)}% SWR — here is exactly how
+          {(safeWithdrawalRate * 100).toFixed(0)}% SWR — here is how
           the Regular FIRE number is derived:
         </p>
         <ol>
@@ -137,10 +137,9 @@ export function HowItWorksFire() {
           </li>
         </ol>
         <p>
-          All five types run this same year-by-year simulation in parallel
-          from the same starting point — only the target multiplier (or, for
-          Coast, the discounting formula) differs. That is what lets the
-          chart plot all five timelines on one graph for direct comparison.
+          All five types run this year-by-year simulation from the same
+          starting point; the target differs by type (a multiplier of
+          expenses or, for Coast, a discounted seed).
         </p>
       </div>
 

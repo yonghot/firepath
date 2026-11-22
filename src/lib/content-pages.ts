@@ -46,7 +46,7 @@
 
 import { DEPLOY_DAY } from '@/lib/data/deploy-day';
 import { EXPENSE_MULTIPLE_FACTS } from '@/lib/seo/fire-type-facts';
-import { SWR_BACKTEST, backtestDescription, backtestFacts } from '@/lib/data/swr-backtest';
+import { backtestDescription, backtestFacts } from '@/lib/data/swr-backtest';
 import { newestUpdateDate } from '@/lib/data/updates';
 
 export type LinkModule = 'next_step' | 'inline' | 'breadcrumb' | 'hub' | 'compare_chain' | 'footer_crosslink';
@@ -358,7 +358,7 @@ export const CORE_PAGES: ContentPage[] = [
     fireType: null,
     hasUniqueData: true,
     kind: 'spoke',
-    lastModified: '2026-10-07',
+    lastModified: DEPLOY_DAY,
     differentiatingFacts: [
       'Distinct calculation: a geometric-series premium projection, not a FIRE-target multiplier',
       '5 real computed bridge-year scenarios (retiring at 45/50/55/60/64) in the on-page answer table',
@@ -388,16 +388,16 @@ export const CORE_PAGES: ContentPage[] = [
     path: '/fire-guide',
     canonicalPath: '/fire-guide',
     title: 'The Complete FIRE Guide',
-    description: '5 FIRE types, the research cited for the 4% rule, and IRS, Social Security and healthcare figures, with cited sources.',
+    description: '5 FIRE types, the 4% default withdrawal rate, and IRS, Social Security and healthcare figures, with cited sources.',
     fireType: null,
     hasUniqueData: true,
     kind: 'spoke',
     lastModified: DEPLOY_DAY,
     differentiatingFacts: [
-      '13 prose sections (>=3-6 sentences each) covering the 4% rule\'s 1994 Bengen origin and the 1998 Trinity Study — not duplicated on /methodology, /fire-types, or any /guide/[slug] article',
-      'The only page site-wide citing IRS 401(k)/IRA/HSA contribution limits and the Social Security COLA/wage base',
+      'Prose sections on the 4% default withdrawal rate, the 5 FIRE types, IRS, Social Security and healthcare figures',
+      'IRS 401(k)/IRA/HSA contribution limits and the Social Security COLA and wage base, each with its source',
       'A live-computed savings-rate sensitivity table (Regular FIRE reach age at 10%-60% savings rates) calculated at build time — a unique computed dataset not shown on any sibling page',
-      'Cited sources include U.S. government agencies (IRS, SSA, HealthCare.gov, Investor.gov) alongside Morningstar, KFF, Bankrate and CNBC',
+      'Cited sources include U.S. government agencies (IRS, SSA, HealthCare.gov) alongside Morningstar and KFF',
     ],
   },
   {
@@ -408,7 +408,7 @@ export const CORE_PAGES: ContentPage[] = [
     fireType: null,
     hasUniqueData: true,
     kind: 'spoke',
-    lastModified: SWR_BACKTEST.generatedOn,
+    lastModified: DEPLOY_DAY,
     differentiatingFacts: backtestFacts(),
   },
   {

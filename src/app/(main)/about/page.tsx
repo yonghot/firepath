@@ -46,7 +46,7 @@ export default function AboutPage() {
         <h2 className="text-2xl font-semibold">What we do</h2>
         <p>
           FIREPath calculates <strong>Lean, Regular, Fat, Coast, and Barista FIRE</strong>{' '}
-          simultaneously, displaying all five on a single interactive timeline so you can
+          simultaneously, displaying the five on a single interactive timeline so you can
           see, at a glance, how each target compares under the same assumptions.
         </p>
         <p>
@@ -98,7 +98,7 @@ export default function AboutPage() {
           <div className="rounded-xl border bg-card p-5 space-y-2 shadow-sm">
             <div className="flex items-center gap-2 font-semibold text-sm">
               <BookOpen className="h-4 w-4 text-[var(--fire-regular)]" aria-hidden="true" />
-              Cited sources
+              Source checks
             </div>
             <p className="text-sm text-muted-foreground">
               Default assumptions (4% SWR, 7% nominal return, 3% inflation) are
@@ -149,7 +149,7 @@ export default function AboutPage() {
           affiliate links to third-party products or services. If you click an affiliate
           link and make a purchase, we may receive a commission at no additional cost
           to you. Affiliate relationships do not influence the objectivity of our
-          calculator formulas, methodology, or editorial content. We only link to
+          calculator formulas, methodology, or editorial content. We link to
           services we believe are relevant to FIRE planning.
         </p>
         <p>

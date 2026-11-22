@@ -174,13 +174,12 @@ export default function SafeWithdrawalRateBacktestPage() {
       <section aria-labelledby="limits-heading" className="space-y-3">
         <h2 id="limits-heading" className="text-2xl font-bold">Sample size and limits</h2>
         <p className="text-sm text-muted-foreground">
-          Start months in the same decade share most of their years, so the tested windows are not independent samples.
+          Start months close together share years, so the tested windows are not independent samples.
         </p>
         <SampleTable data={data} />
         <ul className="list-disc pl-5 space-y-2 text-sm leading-relaxed">
-          <li>The data cover U.S. markets only.</li>
+          <li>The data are U.S. market data.</li>
           <li>The bond series is a constant-maturity 10-year proxy with no credit risk and no transaction costs.</li>
-          <li>Monthly start dates give lower highest-rates than calendar-year start dates over the same years.</li>
           <li>Withdrawals are fixed in real terms; no spending rule adjusts to market results.</li>
         </ul>
       </section>
@@ -213,7 +212,7 @@ export default function SafeWithdrawalRateBacktestPage() {
       <section aria-labelledby="download-heading" className="rounded-xl border bg-card p-6 space-y-3">
         <h2 id="download-heading" className="text-xl font-semibold">Download the data</h2>
         <p className="text-sm text-muted-foreground">
-          Every cell above in one CSV file, with units in the column names. Free to cite with credit to FIREPath.
+          The cells above in one CSV file, with units in the column names. Free to cite with credit to FIREPath.
         </p>
         <a
           href="/swr-backtest.csv"

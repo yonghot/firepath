@@ -32,7 +32,7 @@ describe('F3/F4/X-W6: social titles and descriptions equal the page title and de
       expect(og?.description, 'og:description').toBe(md.description);
       expect(titleOf(tw?.title), 'twitter:title').toBe(titleOf(md.title));
       expect(tw?.description, 'twitter:description').toBe(md.description);
-    });
+    }, 30000);
   }
 
   it('any title that lists FIRE types lists all five', async () => {

@@ -41,9 +41,9 @@ export const GUIDE_PUBLISHED = '2026-07-18';
 
 export const GUIDE_FACTS: GuideFact[] = [
   {
-    fact: 'The 4% rule is associated with a 1994 study and is not a law of nature',
+    fact: 'The 4% withdrawal rate is a FIREPath default assumption',
     detail:
-      "William Bengen's research on withdrawal rates from historical data was published in the October 1994 issue of the Journal of Financial Planning. The Trinity Study (AAII Journal, February 1998) tested payout periods of 15 to 30 years against U.S. stock and corporate bond returns for 1926 to 1995.",
+      "FIREPath's default safe withdrawal rate is 4%, and it can be changed. Bengen's research was published in the October 1994 issue of the Journal of Financial Planning, and the Trinity Study in the AAII Journal in February 1998; FIREPath did not read a 4% figure from either text.",
     sourceUrl: 'https://www.financialplanningassociation.org/sites/default/files/2021-04/MAR04%20Determining%20Withdrawal%20Rates%20Using%20Historical%20Data.pdf',
   },
   {
@@ -81,19 +81,13 @@ export const GUIDE_FACTS: GuideFact[] = [
       "Leaving a job — even voluntarily, to retire early — triggers a Marketplace Special Enrollment Period. Premium tax credits depend on income and household size, but enrolling in an employer's retiree health plan instead makes you ineligible for Marketplace subsidies, so it's worth pricing both before deciding.",
     sourceUrl: 'https://www.healthcare.gov/retirees/',
   },
-  {
-    fact: 'Long-term wealth building combines regular contributions and compounding',
-    detail:
-      "Investor.gov (the SEC's investor-education site) frames long-term wealth building as regular contributions plus time producing compound growth — the compounding used in the calculator's projections (see Methodology).",
-    sourceUrl: 'https://www.investor.gov/introduction-investing/investing-basics/glossary/compound-interest',
-  },
 ];
 
 export const GUIDE_SECTIONS: GuideSection[] = [
   {
     heading: 'What FIRE Actually Means (and What This Guide Covers)',
     prose:
-      "FIRE stands for Financial Independence, Retire Early: saving and investing aggressively enough that your portfolio's returns cover your living expenses indefinitely, well before a traditional retirement age. It isn't one fixed number or one fixed age — \"FIRE\" splits into several distinct strategies (Lean, Regular, Fat, Coast, Barista) that trade off how much you cut spending, how early you stop contributing, and how much part-time income you keep. This guide walks through where the movement's core math comes from, how to compute your own FIRE number, what's changed in the underlying research since the original 4% rule, and the practical questions — savings rate, taxes, healthcare, Social Security — that determine whether a FIRE plan actually survives contact with 30+ years of real life.",
+      "FIRE stands for Financial Independence, Retire Early: saving and investing so that your portfolio's returns can cover your living expenses before a traditional retirement age. FIRE is not one fixed number or age; this guide uses five types (Lean, Regular, Fat, Coast, Barista) that differ in the spending assumption, in when contributions stop and in how much part-time income is assumed.",
     bullets: [
       'This page is educational information, not personalized financial, tax, or legal advice — FIRE planning depends heavily on your own numbers, timeline, and risk tolerance.',
       'Regulatory figures below name their official source and year; confirm the current-year figure before acting on it.',
@@ -101,18 +95,18 @@ export const GUIDE_SECTIONS: GuideSection[] = [
     ],
   },
   {
-    heading: 'The 4% Rule and the Research Cited for It',
+    heading: 'The 4% Default Withdrawal Rate',
     prose:
-      'The "4% rule" is associated with William Bengen\'s research on withdrawal rates from historical data, published in the October 1994 issue of the Journal of Financial Planning. The Trinity Study, published in the AAII Journal in February 1998, tested payout periods of 15 to 30 years against U.S. stock and corporate bond returns for 1926 to 1995 at stock shares of 100, 75, 50, 25 and 0 percent, and counted a portfolio as a success when its ending value stayed above $0. The two are separate pieces of research. FIREPath does not reprint either study\'s withdrawal-rate figures; the 4% default is a FIREPath assumption.',
+      "FIREPath's default safe withdrawal rate is 4%. It is a FIREPath assumption that you can change with the SWR input; it is not a figure read from a study. Related research: Bengen's withdrawal-rate research was published in the October 1994 issue of the Journal of Financial Planning, and the Trinity Study was published in the AAII Journal in February 1998. The Trinity Study tested payout periods of 15 to 30 years against U.S. stock and corporate bond returns for 1926 to 1995 at stock shares of 100, 75, 50, 25 and 0 percent, and counted a portfolio as a success when its ending value stayed above $0. FIREPath does not reprint either study's withdrawal-rate figures.",
     bullets: [
       'Bengen: research published in the October 1994 issue of the Journal of Financial Planning.',
-      'Trinity Study (1998): a separate analysis of success rates across stock/bond allocations and payout periods of 15 to 30 years.',
+      'Trinity Study (AAII Journal, February 1998): payout periods of 15 to 30 years tested against U.S. stock and corporate bond returns.',
     ],
   },
   {
     heading: 'The 5 FIRE Types: Lean, Regular, Fat, Coast, and Barista',
     prose:
-      'FIRE targets use the same formula — annual expenses divided by a safe withdrawal rate — with a different multiplier applied to expenses depending on the lifestyle you\'re targeting. Lean FIRE targets 60% of your current expenses (a reduced spending assumption); Regular FIRE targets 100% (your current lifestyle, unchanged); Fat FIRE targets 150% (a larger spending assumption); Barista FIRE targets 50%, with part-time work covering the rest; and Coast FIRE is structurally different — instead of a percentage of expenses, it\'s the amount that, left untouched, compounds to your full Regular FIRE target by a chosen retirement age, at which point you can stop contributing new savings entirely.',
+      'FIRE targets use the same formula — annual expenses divided by a safe withdrawal rate — with a different multiplier applied to expenses depending on the lifestyle you\'re targeting. Lean FIRE targets 60% of your current expenses (a reduced spending assumption); Regular FIRE targets 100% (your current lifestyle, unchanged); Fat FIRE targets 150% (a larger spending assumption); Barista FIRE targets 50%, with part-time work covering the rest; and Coast FIRE is does not use an expense multiplier — it\'s the amount that, left untouched, compounds to your full Regular FIRE target by a chosen retirement age, at which point you can stop contributing new savings entirely.',
     bullets: [
       'Lean FIRE — 60% of expenses. Regular FIRE — 100%. Fat FIRE — 150%. Barista FIRE — 50% plus part-time income.',
       'Coast FIRE — a discounted "seed" amount computed from the Fisher real-return formula, not a flat multiplier.',
@@ -123,7 +117,7 @@ export const GUIDE_SECTIONS: GuideSection[] = [
   {
     heading: 'How to Calculate Your Own FIRE Number',
     prose:
-      'The core formula is simple: FIRE target = annual expenses ÷ safe withdrawal rate. At an example of $40,000/year in expenses and a 4% SWR, that\'s $40,000 ÷ 0.04 = $1,000,000 for Regular FIRE — the "25× expenses" shorthand is the reciprocal of 4% (1 ÷ 0.04 = 25). From there, the harder question is how long it takes to reach that number, which depends on your current net worth, your annual savings, and your expected real (inflation-adjusted) return. The real return is computed as (1 + nominal return) ÷ (1 + inflation) − 1; year by year, your portfolio grows by that real return and then adds your annual savings, compounding until it crosses your target.',
+      'The core formula is: FIRE target = annual expenses ÷ safe withdrawal rate. At an example of $40,000/year in expenses and a 4% SWR, that\'s $40,000 ÷ 0.04 = $1,000,000 for Regular FIRE — the "25× expenses" shorthand is the reciprocal of 4% (1 ÷ 0.04 = 25). How long it takes to reach that number depends on your current net worth, your annual savings, and your expected real (inflation-adjusted) return. The real return is computed as (1 + nominal return) ÷ (1 + inflation) − 1; year by year, your portfolio grows by that real return and then adds your annual savings, compounding until it crosses your target.',
     bullets: [
       'Target = annual expenses ÷ safe withdrawal rate (the "25× expenses" rule at a 4% SWR).',
       'Real return = (1 + nominal return) ÷ (1 + inflation) − 1 — this is what actually drives year-by-year compounding.',
@@ -132,7 +126,7 @@ export const GUIDE_SECTIONS: GuideSection[] = [
     key: 'calc-link',
   },
   {
-    heading: 'Beyond 4%: What Newer Withdrawal-Rate Research Shows',
+    heading: 'Morningstar Base-Case Withdrawal Rates',
     prose:
       "Morningstar's State of Retirement Income research puts the base-case starting withdrawal rate at 4.0% in 2023, 3.7% in 2024 and 3.9% in its latest edition. That base case is for a new retiree with a 30-year horizon and a 90% probability of success. Morningstar's research says retirees willing to tolerate some fluctuation in their spending can start with a withdrawal rate of nearly 6%.",
     bullets: [
@@ -144,7 +138,7 @@ export const GUIDE_SECTIONS: GuideSection[] = [
     key: 'swr-backtest-link',
   },
   {
-    heading: 'Sequence-of-Returns Risk: The Danger Zone Around Retirement',
+    heading: 'Sequence-of-Returns Risk',
     prose:
       "Sequence-of-returns risk is the risk that the order in which returns arrive affects the outcome. Two retirees with identical average returns over 30 years can have different outcomes if one hits a market crash in year one of retirement and the other hits it in year twenty.",
     bullets: [
@@ -154,7 +148,7 @@ export const GUIDE_SECTIONS: GuideSection[] = [
   {
     heading: 'Reach-Age Sensitivity: Savings Rate and Other Inputs',
     prose:
-      `${savingsRateSentence()} The first table changes only the savings rate; the second changes one input at a time and holds the others at the defaults.`,
+      `${savingsRateSentence()} The first table varies the savings rate; the second varies one input at a time and holds the others at the defaults. 80+ means the target is not reached through age 80; 80 means it is reached at age 80.`,
     key: 'savings-rate',
   },
   {
@@ -191,29 +185,28 @@ export const GUIDE_SECTIONS: GuideSection[] = [
     key: 'healthcare-link',
   },
   {
-    heading: 'Common FIRE Mistakes That Derail the Plan',
+    heading: 'Costs and Assumptions to Check',
     prose:
-      "Costs that are easy to leave out of a plan include healthcare (covered above), taxes on early withdrawals from tax-advantaged accounts, and a fixed spending assumption that does not flex during a market downturn. A related mistake is treating the 4% rule as guaranteed rather than as a historically derived estimate.",
+      "Costs that are easy to leave out of a plan include healthcare (covered above), taxes on early withdrawals from tax-advantaged accounts, and a fixed spending assumption that does not flex during a market downturn.",
     bullets: [
       'Under-modeling healthcare costs before Medicare eligibility (see the Healthcare Bridge section above).',
       'Ignoring early-withdrawal tax rules on retirement accounts.',
-      'Treating 4% as a guarantee instead of a historically-derived estimate that has since been revised.',
       'No flexibility in spending during a market downturn.',
     ],
   },
   {
-    heading: 'Is FIRE Right for You? Weighing the Trade-offs',
+    heading: 'Reach Ages at the Default Inputs',
     prose:
-      `At the default inputs the reach ages are Lean ${reach('lean')}, Regular ${reach('regular')}, Fat ${reach('fat')}, Coast ${reach('coast')} (coast-ready age) and Barista ${reach('barista')}. Coast and Barista FIRE both trade full retirement for continuing some paid work.`,
+      `At the default inputs the reach ages are Lean ${reach('lean')}, Regular ${reach('regular')}, Fat ${reach('fat')}, Coast ${reach('coast')} (coast-ready age) and Barista ${reach('barista')}.`,
     bullets: [
       'Try each type on the calculator with your own numbers side by side before committing to one path.',
     ],
     key: 'stats-link',
   },
   {
-    heading: 'Staying on Track After You Reach FIRE',
+    heading: 'Keeping the Figures Current',
     prose:
-      "Reaching a FIRE number isn't the finish line — it's the start of the withdrawal phase, where sequence-of-returns risk and cost-of-living adjustments to contribution and benefit figures. Revisit your assumptions annually: re-check the current safe withdrawal rate research, re-confirm this year's IRS and Social Security figures rather than relying on last year's numbers, and re-run your healthcare cost estimate as premiums and ACA rules shift. The source checks on record for this site, with their dates, are listed on the Methodology page.",
+      "The figures on this page are dated. Re-check the IRS and Social Security figures and the healthcare premiums for the current year before relying on them. The source checks on record for this site, with their dates, are listed on the Methodology page.",
     bullets: [
       'Re-verify contribution limits, COLA figures, and healthcare premiums each year.',
       'Re-run your numbers through the calculator whenever your income, expenses, or market outlook changes meaningfully.',
@@ -231,14 +224,6 @@ export const GUIDE_SOURCES: GuideSource[] = [
   {
     name: 'AAII Journal, February 1998 — Retirement Savings: Choosing a Withdrawal Rate That Is Sustainable',
     url: 'https://www.aaii.com/journal/article/retirement-savings-choosing-a-withdrawal-rate-that-is-sustainable',
-  },
-  {
-    name: 'Bankrate — The 4% Rule Is So 1994: The Original Author\'s New Advice',
-    url: 'https://www.bankrate.com/retirement/revised-4-percent-rule/',
-  },
-  {
-    name: 'CNBC — He invented the 4% rule of retirement income (Bengen, Sept. 2025)',
-    url: 'https://www.cnbc.com/2025/09/03/4percent-rule-inflation-retirement.html',
   },
   {
     name: "Morningstar — What's a Safe Retirement Withdrawal Rate for 2026?",
@@ -272,15 +257,10 @@ export const GUIDE_SOURCES: GuideSource[] = [
     name: 'HealthCare.gov — Health Care Coverage for Retirees',
     url: 'https://www.healthcare.gov/retirees/',
   },
-  {
-    name: 'KFF — FAQ: Marketplace vs. employer retiree health plan subsidies',
-    url: 'https://www.kff.org/faqs/faqs-health-insurance-marketplace-and-the-aca/early-retirees/im-63-and-about-to-retire-ill-be-offered-a-retiree-health-plan-can-i-look-for-better-coverage-and-subsidies-in-the-marketplace-instead/',
-  },
-  {
-    name: 'Investor.gov (U.S. SEC) — Compound Interest',
-    url: 'https://www.investor.gov/introduction-investing/investing-basics/glossary/compound-interest',
-  },
 ];
+
+/**
+ * Volatile-fact];
 
 /**
  * Volatile-fact verify notes (부속U §7 — "변동 사항은 verify at official source로

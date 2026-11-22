@@ -115,7 +115,7 @@ describe('K4-a C4: /fire-types claims about rank follow the engine', () => {
     const text = visibleText(await renderPage('/fire-types'));
     expect(DEFAULTS.barista.targetAmount).toBeLessThan(DEFAULTS.lean.targetAmount);
     expect(text).toContain(
-      `Barista FIRE reaches a lower target than Lean FIRE (${multiplierPct('barista')} vs. ${multiplierPct('lean')} of expenses)`,
+      `Barista FIRE targets ${multiplierPct('barista')} of expenses and Lean FIRE targets ${multiplierPct('lean')}`,
     );
   });
 
@@ -127,7 +127,7 @@ describe('K4-a C4: /fire-types claims about rank follow the engine', () => {
     const multipliers = MULTIPLE_TYPES.map((t) => `${FIRE_MULTIPLIERS[t].toFixed(1)}x`).join('/');
     expect(text).toContain(`The FIRE type multipliers (${multipliers})`);
     expect(text).toContain(
-      `Fat FIRE's target is exactly ${FIRE_MULTIPLIERS.fat / FIRE_MULTIPLIERS.regular}× Regular FIRE's`,
+      `Fat FIRE's target is ${FIRE_MULTIPLIERS.fat / FIRE_MULTIPLIERS.regular}× Regular FIRE's`,
     );
   });
 

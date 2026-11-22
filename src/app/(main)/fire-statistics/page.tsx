@@ -64,7 +64,7 @@ const SOURCES: SourceItem[] = dataset.sources.map((s, i) => ({
   id: i + 1,
   label: s.label,
   url: s.url,
-  note: "Underlying assumption described on the methodology page.",
+  note: s.note,
 }));
 
 export default function FireStatisticsPage() {
@@ -90,7 +90,7 @@ export default function FireStatisticsPage() {
         <AuthorByline lastUpdated={dataset.lastUpdated} className="mb-4" />
         <p className="text-muted-foreground">
           Target amounts for each FIRE type at the default inputs and across
-          retirement ages. Every figure is calculated with the same formulas as the interactive
+          retirement ages. The figures are calculated with the same formulas as the interactive
           calculator, so these are calculated scenarios, not survey data.
         </p>
       </div>

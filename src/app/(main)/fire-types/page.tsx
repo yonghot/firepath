@@ -49,7 +49,7 @@ const { annualExpenses, safeWithdrawalRate, currentAge, retirementAge } = DEFAUL
 const FIRE_TYPES_ANSWER: GeoAnswerEntity = buildAnswerBlock({
   query: "How much do you need to retire early with each FIRE type?",
   answer:
-    `At the common defaults (age ${currentAge}, $${annualExpenses.toLocaleString('en-US')}/yr expenses, ` +
+    `At the default inputs (age ${currentAge}, $${annualExpenses.toLocaleString('en-US')}/yr expenses, ` +
     `${formatPercent(safeWithdrawalRate)} SWR), Lean FIRE needs ${fmtShort(defaultResults.lean.targetAmount)}, ` +
     `Regular FIRE needs ${fmtShort(defaultResults.regular.targetAmount)}, Fat FIRE needs ` +
     `${fmtShort(defaultResults.fat.targetAmount)}, Coast FIRE needs a ${fmtShort(defaultResults.coast.targetAmount)} seed today, ` +
@@ -92,39 +92,9 @@ function fmt(n: number) {
 const SOURCES: SourceItem[] = [
   {
     id: 1,
-    label: "Bankrate — Different Types of FIRE",
-    url: "https://www.bankrate.com/retirement/different-types-of-fire-movement/",
-    note: "Describes Lean, Regular, Fat, Coast, and Barista FIRE definitions.",
-  },
-  {
-    id: 2,
     label: "AAII Journal (Feb. 1998) — Retirement Savings: Choosing a Withdrawal Rate That Is Sustainable",
     url: "https://www.aaii.com/journal/article/retirement-savings-choosing-a-withdrawal-rate-that-is-sustainable",
     note: "Study design: payout periods of 15 to 30 years, U.S. data for 1926 to 1995. The default SWR is a FIREPath assumption.",
-  },
-  {
-    id: 3,
-    label: "ProjectionLab — Coast FIRE",
-    url: "https://projectionlab.com/financial-terms/coast-fire",
-    note: "Coast FIRE definition: amount that compounds to your FIRE target by retirement age.",
-  },
-  {
-    id: 4,
-    label: "Motley Fool — Fat FIRE vs. Coast FIRE vs. Barista FIRE",
-    url: "https://www.fool.com/retirement/2025/02/15/fat-fire-vs-coast-fire-vs-barista-fire-meanings/",
-    note: "Worked definitions and examples for Fat, Coast, and Barista FIRE variants.",
-  },
-  {
-    id: 5,
-    label: "White Coat Investor — The 4% Rule",
-    url: "https://www.whitecoatinvestor.com/the-4-rule-safe-withdrawal-rates/",
-    note: "Practical explanation of the FIRE target formula (expenses ÷ SWR).",
-  },
-  {
-    id: 6,
-    label: "Wikipedia — Fisher Equation",
-    url: "https://en.wikipedia.org/wiki/Fisher_equation",
-    note: "Real-return formula: (1 + nominal) / (1 + inflation) − 1.",
   },
 ];
 
@@ -142,7 +112,7 @@ const FIRE_TYPES_FAQ: FaqItem[] = [
   },
   {
     q: "What's the difference between Regular FIRE and Fat FIRE?",
-    a: `Regular FIRE covers ${FIRE_MULTIPLIERS.regular * 100}% of your current expenses (${fmt(defaultResults.regular.targetAmount)} at the defaults); Fat FIRE covers ${FIRE_MULTIPLIERS.fat * 100}% (${fmt(defaultResults.fat.targetAmount)}). Fat FIRE's target is exactly ${FIRE_MULTIPLIERS.fat / FIRE_MULTIPLIERS.regular}× Regular FIRE's — same formula, different multiplier.`,
+    a: `Regular FIRE covers ${FIRE_MULTIPLIERS.regular * 100}% of your current expenses (${fmt(defaultResults.regular.targetAmount)} at the defaults); Fat FIRE covers ${FIRE_MULTIPLIERS.fat * 100}% (${fmt(defaultResults.fat.targetAmount)}). Fat FIRE's target is ${FIRE_MULTIPLIERS.fat / FIRE_MULTIPLIERS.regular}× Regular FIRE's — same formula, different multiplier.`,
   },
   {
     q: "How is the Coast FIRE number different from the others?",
@@ -359,8 +329,8 @@ export default function FireTypesPage() {
         reachAge={defaultResults.regular.reachAge}
       >
         <p>
-          <strong>Regular FIRE</strong>{" "}(also called &quot;Traditional FIRE&quot;) replaces your current
-          lifestyle exactly — 100% of your annual expenses drawn from your portfolio.
+          <strong>Regular FIRE</strong>{" "}(also called &quot;Traditional FIRE&quot;) covers your current
+          lifestyle — 100% of your annual expenses drawn from your portfolio.
           It is the <em>baseline</em> against which Lean, Fat, Coast, and Barista are all
           defined.
         </p>
@@ -429,8 +399,8 @@ export default function FireTypesPage() {
         reachAge={defaultResults.coast.reachAge}
       >
         <p>
-          <strong>Coast FIRE</strong> is unique: you do not need to accumulate the full Regular
-          FIRE target now — you only need to reach the amount that, <em>left untouched</em>, will
+          <strong>Coast FIRE</strong> differs from the others: you do not need to accumulate the full Regular
+          FIRE target now — you need to reach the amount that, <em>left untouched</em>, will
           compound to the Regular FIRE target by your chosen retirement age.
         </p>
         <p className="font-mono text-sm bg-muted/50 rounded px-3 py-2">
@@ -490,10 +460,9 @@ export default function FireTypesPage() {
           .
         </p>
         <p>
-          Barista FIRE reaches a lower target than{" "}
+          Barista FIRE targets {FIRE_MULTIPLIERS.barista * 100}% of expenses and{" "}
           <Link href="/fire-types#lean">Lean FIRE</Link>{" "}
-          ({FIRE_MULTIPLIERS.barista * 100}% vs. {FIRE_MULTIPLIERS.lean * 100}% of expenses), so you can stop contributing to investments sooner — but you
-          will still need some earned income in early retirement.
+          targets {FIRE_MULTIPLIERS.lean * 100}%. Barista FIRE assumes you still have some earned income in early retirement.
         </p>
         <p>
           Healthcare note: see the{" "}
@@ -508,7 +477,7 @@ export default function FireTypesPage() {
         formula <span className="font-mono">(expenses × multiplier) ÷ SWR</span>, with Coast FIRE
         discounted by the Fisher real return over years to retirement. The multipliers (Lean 60%,
         Fat 150% and Barista 50% of Regular spending) are FIREPath&apos;s own modelling choices, fixed
-        in the calculator; the sources below define the FIRE types. Monthly income ={" "}
+        in the calculator. Monthly income ={" "}
         <span className="font-mono">(target × SWR) ÷ 12</span> for Lean, Regular, Fat and Barista; for Coast FIRE the Regular FIRE target is used, because the seed grows to that target by retirement. The full derivation is on{" "}
         <Link href="/methodology" className="underline underline-offset-2">
           the methodology page

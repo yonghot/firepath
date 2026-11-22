@@ -37,7 +37,7 @@ export const HOME_ANSWER_LEAD = {
 export const MAIN_CALCULATOR_ANSWER: GeoAnswerEntity = buildAnswerBlock({
   query: 'How much do you need to retire early (FIRE)?',
   answer:
-    `At the common defaults (age ${currentAge}, retiring by ${retirementAge}, $${annualExpenses.toLocaleString('en-US')}/yr expenses, ` +
+    `At the default inputs (age ${currentAge}, retiring by ${retirementAge}, $${annualExpenses.toLocaleString('en-US')}/yr expenses, ` +
     `${formatPercent(safeWithdrawalRate)} SWR), the baseline Regular FIRE target is ${fmtShort(results.regular.targetAmount)}. ` +
     `Lean FIRE lowers that to ${fmtShort(results.lean.targetAmount)}; Fat FIRE raises it to ${fmtShort(results.fat.targetAmount)}. ` +
     `As of ${getPageLastModified('/')}, Lean, Regular, Fat and Barista targets equal expenses times the type's multiplier divided by the SWR; Coast is the Regular target discounted to today.`,
