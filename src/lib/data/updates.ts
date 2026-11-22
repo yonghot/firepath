@@ -1,3 +1,5 @@
+import { DEPLOY_DAY } from '@/lib/data/deploy-day';
+import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { SWR_BACKTEST, allocationsOf, horizonsOf, ratesOf } from '@/lib/data/swr-backtest';
 
 export interface UpdateEvent {
@@ -12,17 +14,30 @@ const list = (xs: number[]): string => `${xs.slice(0, -1).join(', ')} and ${xs[x
 const rates = ratesOf();
 const span = SWR_BACKTEST.span;
 
+const SIGN_IN_REMOVED: UpdateEvent[] = isSupabaseConfigured()
+  ? []
+  : [
+      {
+        id: 'sign-in-pages-removed',
+        date: DEPLOY_DAY,
+        title: 'Sign-in pages removed',
+        summary:
+          'The sign-in, sign-up and saved-calculations pages return not found because saving calculations is not offered. Calculator inputs stay in the browser.',
+        pages: [],
+      },
+    ];
+
 export const UPDATES: readonly UpdateEvent[] = [
   {
     id: 'swr-backtest-published',
-    date: '2026-11-22',
+    date: DEPLOY_DAY,
     title: 'Safe withdrawal rate backtest published',
     summary: `Historical success rates for ${list(horizonsOf())} year horizons, ${list(allocationsOf())} percent stocks and withdrawal rates of ${rates[0].toFixed(2)}% to ${rates[rates.length - 1].toFixed(2)}%, computed from U.S. data from ${span.firstDataMonth} to ${span.lastDataMonth}. The page lists the data series, retrieval dates and a CSV download.`,
     pages: [{ path: '/safe-withdrawal-rate-backtest', label: 'Safe Withdrawal Rate Backtest' }],
   },
   {
     id: 'guide-and-scenario-tables',
-    date: '2026-11-22',
+    date: DEPLOY_DAY,
     title: 'Guide and scenario tables added',
     summary:
       'The guide gained a decision-criteria table, a one-input-at-a-time sensitivity table, three worked calculations and a withdrawal-rate table from the backtest. The scenarios page gained target-by-withdrawal-rate, Coast seed and Regular FIRE reach-age grids. data.json and data.csv carry the new tables.',
@@ -33,7 +48,7 @@ export const UPDATES: readonly UpdateEvent[] = [
   },
   {
     id: 'methodology-formulas-and-log',
-    date: '2026-11-22',
+    date: DEPLOY_DAY,
     title: 'Methodology formulas and source check log added',
     summary:
       'The methodology page gained the Coast seed formula, the Coast-ready rule, the healthcare bridge formula with worked numbers, and a source check log that lists each source check with its date, method and value read.',
@@ -41,7 +56,7 @@ export const UPDATES: readonly UpdateEvent[] = [
   },
   {
     id: 'limits-and-premiums-reread',
-    date: '2026-11-22',
+    date: DEPLOY_DAY,
     title: '2027 limits and 2026 premiums read from primary publishers',
     summary:
       'IRS 2027 contribution limits, SSA 2027 cost-of-living adjustment and wage base, and KFF 2026 employer premiums were read from the IRS, the Federal Register and KFF. Values that could not be read from a primary publisher were removed or marked not re-checked.',
@@ -52,7 +67,7 @@ export const UPDATES: readonly UpdateEvent[] = [
   },
   {
     id: 'statements-corrected',
-    date: '2026-11-22',
+    date: DEPLOY_DAY,
     title: 'Statements corrected to match the calculator',
     summary:
       'The Coast FIRE seed was removed from the ranked target table and shown with its age and inputs; the Coast increment is printed as $6,589; titles that listed four types now name all five; ranking and superlative sentences that the data did not support were removed.',
@@ -62,14 +77,7 @@ export const UPDATES: readonly UpdateEvent[] = [
       { path: '/fire-guide', label: 'The Complete FIRE Guide' },
     ],
   },
-  {
-    id: 'sign-in-pages-removed',
-    date: '2026-11-22',
-    title: 'Sign-in pages removed',
-    summary:
-      'The sign-in, sign-up and saved-calculations pages return not found because saving calculations is not offered. Calculator inputs stay in the browser.',
-    pages: [],
-  },
+  ...SIGN_IN_REMOVED,
   {
     id: 'privacy-consent-wording',
     date: '2026-10-10',
@@ -94,7 +102,7 @@ export const UPDATES: readonly UpdateEvent[] = [
     date: '2026-10-07',
     title: 'Source checks recorded',
     summary:
-      'Source checks for the 4% withdrawal rate default (Morningstar) and the 7% return default (NYU Stern) were recorded with their dates, and the methodology page lists them.',
+      'The methodology page began listing source checks with their dates. The checks dated October 7, 2026 are the KFF 2025 survey page and the IRS announcements of the 2023, 2024 and 2025 limits.',
     pages: [{ path: '/methodology', label: 'How We Calculate' }],
   },
 ];

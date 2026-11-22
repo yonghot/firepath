@@ -103,7 +103,6 @@ export function swrBacktestDatasetJsonLd(options: { dateModified: string; descri
     name: 'FIREPath Safe Withdrawal Rate Backtest',
     description: options.description,
     url: abs('/safe-withdrawal-rate-backtest'),
-    license: 'https://creativecommons.org/licenses/by/4.0/',
     isAccessibleForFree: true,
     creator: publisherJsonLd(),
     dateModified: options.dateModified,

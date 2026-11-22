@@ -132,6 +132,7 @@ describe('FIRE-29: the open data and the embed are permitted by the Terms', () =
     const terms = text(await renderPage('/terms'));
     expect(terms).toContain('/data.json');
     expect(terms).toContain('/data.csv');
+    expect(terms).toContain('/swr-backtest.csv');
     expect(terms).toContain('CC BY 4.0');
     expect(terms).toMatch(/embed/i);
   });

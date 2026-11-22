@@ -44,6 +44,7 @@
  * without adding data, never generate new thin spokes to fill a hub.
  */
 
+import { DEPLOY_DAY } from '@/lib/data/deploy-day';
 import { EXPENSE_MULTIPLE_FACTS } from '@/lib/seo/fire-type-facts';
 import { SWR_BACKTEST, backtestDescription, backtestFacts } from '@/lib/data/swr-backtest';
 import { newestUpdateDate } from '@/lib/data/updates';
@@ -327,7 +328,7 @@ export const CORE_PAGES: ContentPage[] = [
     fireType: null,
     hasUniqueData: true,
     kind: 'core',
-    lastModified: '2026-11-22',
+    lastModified: DEPLOY_DAY,
   },
   {
     path: '/guide',
@@ -337,7 +338,7 @@ export const CORE_PAGES: ContentPage[] = [
     fireType: null,
     hasUniqueData: true,
     kind: 'hub',
-    lastModified: '2026-11-22',
+    lastModified: DEPLOY_DAY,
   },
   {
     path: '/fire-types',
@@ -347,7 +348,7 @@ export const CORE_PAGES: ContentPage[] = [
     fireType: null,
     hasUniqueData: true,
     kind: 'hub',
-    lastModified: '2026-11-22',
+    lastModified: DEPLOY_DAY,
   },
   {
     path: '/healthcare-bridge',
@@ -369,11 +370,11 @@ export const CORE_PAGES: ContentPage[] = [
     path: '/fire-statistics',
     canonicalPath: '/fire-statistics',
     title: 'FIRE Target Scenarios',
-    description: 'Calculated FIRE target amounts ranked by type and compared across retirement ages (scenario figures, not survey data).',
+    description: 'Calculated FIRE target amounts by type and across retirement ages (scenario figures, not survey data).',
     fireType: null,
     hasUniqueData: true,
     kind: 'spoke',
-    lastModified: '2026-11-22',
+    lastModified: DEPLOY_DAY,
     differentiatingFacts: [
       'Ranked table of all 5 FIRE-type targets at default inputs — distinct aggregation not shown on any single-type page',
       'Cross-scenario table of FIRE targets across 5 retirement ages (40/45/50/55/60)',
@@ -387,11 +388,11 @@ export const CORE_PAGES: ContentPage[] = [
     path: '/fire-guide',
     canonicalPath: '/fire-guide',
     title: 'The Complete FIRE Guide',
-    description: '5 FIRE types, the 1994 origin of the 4% rule, and IRS, Social Security and healthcare figures, with cited sources.',
+    description: '5 FIRE types, the research cited for the 4% rule, and IRS, Social Security and healthcare figures, with cited sources.',
     fireType: null,
     hasUniqueData: true,
     kind: 'spoke',
-    lastModified: '2026-11-22',
+    lastModified: DEPLOY_DAY,
     differentiatingFacts: [
       '13 prose sections (>=3-6 sentences each) covering the 4% rule\'s 1994 Bengen origin and the 1998 Trinity Study — not duplicated on /methodology, /fire-types, or any /guide/[slug] article',
       'The only page site-wide citing IRS 401(k)/IRA/HSA contribution limits and the Social Security COLA/wage base',
@@ -418,7 +419,7 @@ export const CORE_PAGES: ContentPage[] = [
     fireType: null,
     hasUniqueData: true,
     kind: 'core',
-    lastModified: '2026-11-22',
+    lastModified: DEPLOY_DAY,
   },
   {
     path: '/updates',
@@ -438,7 +439,7 @@ export const CORE_PAGES: ContentPage[] = [
     fireType: null,
     hasUniqueData: true,
     kind: 'core',
-    lastModified: '2026-11-22',
+    lastModified: DEPLOY_DAY,
   },
 ];
 

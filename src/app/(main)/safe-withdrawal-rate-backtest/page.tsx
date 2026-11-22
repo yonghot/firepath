@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { methodLabel } from '@/lib/seo/source-log';
 import { LineChart } from 'lucide-react';
 import { AuthorByline } from '@/components/common/author-byline';
 import { Breadcrumbs } from '@/components/common/breadcrumbs';
@@ -71,7 +72,7 @@ export default function SafeWithdrawalRateBacktestPage() {
   const last = data.span.lastDataMonth;
   const jsonLd = safeJsonLd(
     swrBacktestDatasetJsonLd({
-      dateModified: data.generatedOn,
+      dateModified: lastModified,
       description: backtestLead(data),
       temporalCoverage: `${mainVariant.firstReturn}/${mainVariant.lastReturn}`,
     }),
@@ -153,7 +154,7 @@ export default function SafeWithdrawalRateBacktestPage() {
                   <td className="py-2 px-4 tabular-nums">
                     <time dateTime={s.retrievedOn}>{formatIsoDate(s.retrievedOn)}</time>
                   </td>
-                  <td className="py-2 px-4">{s.method}</td>
+                  <td className="py-2 px-4">{methodLabel(s.method)}</td>
                   <td className="py-2 px-4 font-mono text-xs break-all">{s.sha256}</td>
                 </tr>
               ))}
@@ -212,9 +213,7 @@ export default function SafeWithdrawalRateBacktestPage() {
       <section aria-labelledby="download-heading" className="rounded-xl border bg-card p-6 space-y-3">
         <h2 id="download-heading" className="text-xl font-semibold">Download the data</h2>
         <p className="text-sm text-muted-foreground">
-          Every cell above in one CSV file, with units in the column names. Free to reuse under{' '}
-          <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer" className="underline underline-offset-2">CC BY 4.0</a>{' '}
-          with credit to FIREPath.
+          Every cell above in one CSV file, with units in the column names. Free to cite with credit to FIREPath.
         </p>
         <a
           href="/swr-backtest.csv"

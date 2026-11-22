@@ -4,6 +4,8 @@ import type { Metadata } from 'next';
 import { buildMeta } from '@/lib/seo';
 import Link from 'next/link';
 import { Breadcrumbs } from '@/components/common/breadcrumbs';
+import { DEPLOY_DAY } from '@/lib/data/deploy-day';
+import { formatIsoDate } from '@/lib/utils/format';
 import { PUBLISHER } from '@/lib/site';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { isPremiumPurchasable } from '@/lib/premium-availability';
@@ -50,7 +52,7 @@ export default function TermsPage() {
       <div className="mb-8">
         <h1 className="text-4xl font-bold mb-2">Terms of Service</h1>
         <p className="text-sm text-muted-foreground">
-          Effective date: June 28, 2026 &mdash; Last updated: October 7, 2026
+          Effective date: June 28, 2026 &mdash; Last updated: {formatIsoDate(DEPLOY_DAY)}
         </p>
       </div>
 
@@ -230,14 +232,15 @@ export default function TermsPage() {
             our prior written consent, except as described in the next paragraph.
           </p>
           <p>
-            The exceptions are the open statistics dataset and the embeddable calculator.
+            The exceptions are the open statistics dataset, the backtest table and the embeddable calculator.
             The dataset published at <a href="/data.json">/data.json</a> and{' '}
             <a href="/data.csv">/data.csv</a> is licensed under{' '}
             <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer">
               CC BY 4.0
             </a>
             : you may copy, redistribute and adapt it, including by automated download,
-            if you credit FIREPath. The calculator may be embedded on your own website
+            if you credit FIREPath. The backtest table at <a href="/swr-backtest.csv">/swr-backtest.csv</a>{' '}
+            may be cited with credit to FIREPath. The calculator may be embedded on your own website
             with the snippet and attribution link provided on the{' '}
             <Link href="/embed-this">Embed the Calculator</Link> page.
           </p>

@@ -1,4 +1,4 @@
-export const DEPLOY_DAY = '2026-11-22';
+export { DEPLOY_DAY } from '@/lib/data/deploy-day';
 
 export const UPDATE_EVIDENCE: Record<string, string[]> = {
   'swr-backtest-published': ['e028c7c'],
