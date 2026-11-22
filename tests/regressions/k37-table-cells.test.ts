@@ -101,7 +101,7 @@ const dataMonths = raw.span.dataMonths;
 function guideSourceRows(ids: string[]): Rule {
   return ids.map((id) => {
     const row = SOURCE_LEDGER.find((x) => x.id === id)!;
-    return [row.claim, longDate(row.retrievedOn), row.method, row.valueRead];
+    return [row.claim, longDate(row.retrievedOn), methodLabel(row.method), row.valueRead];
   });
 }
 
@@ -231,7 +231,7 @@ const RULES: Record<string, Record<string, Rule>> = {
         return `${r.safemaxPct!.toFixed(2)}% worst start ${r.worstStart}`;
       }),
     ]),
-    'Data series, retrieval date, method and file checksum': (raw.sources as { series: string; coverage: string; retrievedOn: string; method: string; sha256: string }[]).map((s) => [`${s.series} ${s.coverage}`, longDate(s.retrievedOn), s.method, s.sha256]),
+    'Data series, retrieval date, method and file checksum': (raw.sources as { series: string; coverage: string; retrievedOn: string; method: string; sha256: string }[]).map((s) => [`${s.series} ${s.coverage}`, longDate(s.retrievedOn), methodLabel(s.method), s.sha256]),
     'Start months tested and non-overlapping windows by horizon': [30, 40, 50, 60].map((h) => {
       const windows = dataMonths - 1 - 12 * h + 1;
       return [`${h} years`, windows.toLocaleString('en-US'), months(2), months(1 + windows), String(Math.floor((dataMonths - 1) / (12 * h)))];

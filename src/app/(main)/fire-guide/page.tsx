@@ -27,7 +27,7 @@ import { SITE_URL } from '@/lib/site';
 const PAGE_PATH = '/fire-guide';
 const PAGE_UPDATED = getPageLastModified(PAGE_PATH);
 const TITLE = 'The Complete FIRE Guide: The 4% Rule and 5 FIRE Types';
-const DESCRIPTION = `What FIRE is, where the 4% rule comes from (Bengen, 1994), all 5 FIRE types, newer safe-withdrawal-rate research, sequence-of-returns risk, IRS and Social Security limits, and the healthcare bridge before Medicare, with ${GUIDE_SOURCES.length} cited sources.`;
+const DESCRIPTION = `What FIRE is, the research cited for the 4% rule (Bengen, 1994; Trinity Study, 1998), all 5 FIRE types, newer safe-withdrawal-rate research, sequence-of-returns risk, IRS and Social Security limits, and the healthcare bridge before Medicare, with ${GUIDE_SOURCES.length} cited sources.`;
 
 export const metadata: Metadata = buildMeta({
   title: TITLE,
@@ -204,7 +204,7 @@ function SectionLinkout({ sectionKey }: { sectionKey?: string }) {
     case 'methodology-link':
       return (
         <p className="mt-3 text-sm text-muted-foreground">
-          Full derivation of every default assumption on this site:{' '}
+          Derivation of the default assumptions:{' '}
           <Link href="/methodology" className="underline underline-offset-2 hover:text-primary transition-colors duration-150">
             How We Calculate
           </Link>
@@ -224,7 +224,7 @@ function SectionLinkout({ sectionKey }: { sectionKey?: string }) {
     case 'stats-link':
       return (
         <p className="mt-3 text-sm text-muted-foreground">
-          See a ranked, side-by-side comparison of all 5 FIRE-type targets on the{' '}
+          See the target amounts for all 5 FIRE types side by side on the{' '}
           <Link href="/fire-statistics" className="underline underline-offset-2 hover:text-primary transition-colors duration-150">
             FIRE Target Scenarios
           </Link>{' '}
@@ -255,8 +255,8 @@ export default function FireGuidePage() {
           <p className="mt-3 max-w-2xl text-lg text-muted-foreground">
             FIRE (financial independence, retire early) means saving and investing until your
             portfolio can pay your living costs. A common target is 25 times your yearly
-            spending, the 4% rule from William Bengen&apos;s 1994 study. This guide covers where
-            that rule comes from, all 5 FIRE types, newer withdrawal-rate research,
+            spending, the 4% rule. This guide covers the
+            research cited for that rule, all 5 FIRE types, newer withdrawal-rate research,
             sequence-of-returns risk, and the IRS, Social Security and healthcare numbers
             that change every FIRE plan&apos;s math.
           </p>

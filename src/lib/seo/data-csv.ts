@@ -25,7 +25,7 @@ export const CSV_TABLES = {
   reachGrid: 'regular_reach_age_grid',
 } as const;
 
-const REACH_MEANING = 'First age at which projected net worth reaches the Regular FIRE target (80+ = not reached by age 80)';
+const REACH_MEANING = 'First age at which projected net worth reaches the Regular FIRE target (80+ = not reached through age 80; 80 = reached at age 80)';
 
 function csvEscape(value: string | number): string {
   const s = String(value);

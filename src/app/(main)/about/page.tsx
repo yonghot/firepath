@@ -102,9 +102,9 @@ export default function AboutPage() {
             </div>
             <p className="text-sm text-muted-foreground">
               Default assumptions (4% SWR, 7% nominal return, 3% inflation) are
-              adjustable starting points based on publicly cited sources. See our{' '}
+              adjustable starting points. The source checks on record are listed on the{' '}
               <Link href="/methodology" className="underline underline-offset-4 hover:text-foreground transition-colors duration-200">
-                sources list
+                methodology page
               </Link>
               .
             </p>
@@ -116,7 +116,7 @@ export default function AboutPage() {
               Honest limits
             </div>
             <p className="text-sm text-muted-foreground">
-              When a FIRE target cannot be reached by age 80 under your inputs,
+              When a FIRE target is not reached through age 80 under your inputs,
               we show &ldquo;80+&rdquo; instead of a date. Projections are
               estimates, not guarantees.
             </p>

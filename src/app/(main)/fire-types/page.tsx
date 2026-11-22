@@ -142,7 +142,7 @@ const FIRE_TYPES_FAQ: FaqItem[] = [
   },
   {
     q: "What's the difference between Regular FIRE and Fat FIRE?",
-    a: `Regular FIRE covers ${FIRE_MULTIPLIERS.regular * 100}% of your current expenses (${fmt(defaultResults.regular.targetAmount)} at the defaults); Fat FIRE covers ${FIRE_MULTIPLIERS.fat * 100}% (${fmt(defaultResults.fat.targetAmount)}) for a larger cushion or higher discretionary spending. Fat FIRE's target is exactly ${FIRE_MULTIPLIERS.fat / FIRE_MULTIPLIERS.regular}× Regular FIRE's — same formula, different multiplier.`,
+    a: `Regular FIRE covers ${FIRE_MULTIPLIERS.regular * 100}% of your current expenses (${fmt(defaultResults.regular.targetAmount)} at the defaults); Fat FIRE covers ${FIRE_MULTIPLIERS.fat * 100}% (${fmt(defaultResults.fat.targetAmount)}). Fat FIRE's target is exactly ${FIRE_MULTIPLIERS.fat / FIRE_MULTIPLIERS.regular}× Regular FIRE's — same formula, different multiplier.`,
   },
   {
     q: "How is the Coast FIRE number different from the others?",
@@ -154,11 +154,11 @@ const FIRE_TYPES_FAQ: FaqItem[] = [
   },
   {
     q: "Which FIRE type should I aim for?",
-    a: "There's no universally \"right\" type — it depends on how much you want to cut spending (Lean), keep your lifestyle unchanged (Regular), add a safety buffer (Fat), stop contributing early while still working (Coast), or ease into part-time work (Barista). Try each on the calculator with your own numbers and compare the reach ages side by side.",
+    a: "The types differ in the spending they assume: reduced (Lean), unchanged (Regular), larger (Fat), a seed that grows to the Regular target (Coast), or part-time work covering the rest (Barista). Try each on the calculator with your own numbers and compare the reach ages side by side.",
   },
   {
     q: "Are these FIRE target formulas fixed, or can I adjust them?",
-    a: `The ${(safeWithdrawalRate * 100).toFixed(0)}% SWR is a widely used default (see Sources below), but every input — expenses, SWR, expected return, inflation — is a slider you control. The FIRE type multipliers (${(["lean", "regular", "fat", "barista"] as const).map((t) => `${FIRE_MULTIPLIERS[t].toFixed(1)}x`).join("/")}) are FIREPath's own modelling choices, fixed for each type and not adjustable, since changing them would make it a different FIRE type. They are not figures taken from the sources below, which define the types.`,
+    a: `The ${(safeWithdrawalRate * 100).toFixed(0)}% SWR is a FIREPath assumption, and the inputs expenses, SWR, expected return and inflation are sliders you control. The FIRE type multipliers (${(["lean", "regular", "fat", "barista"] as const).map((t) => `${FIRE_MULTIPLIERS[t].toFixed(1)}x`).join("/")}) are FIREPath's own modelling choices, fixed for each type and not adjustable, since changing them would make it a different FIRE type. They are not figures taken from the sources below, which define the types.`,
   },
 ];
 
@@ -327,8 +327,7 @@ export default function FireTypesPage() {
       >
         <p>
           <strong>Lean FIRE</strong> targets early retirement on <em>60% of your current annual
-          expenses</em>. It assumes you will significantly cut spending — eliminating discretionary
-          costs, downsizing, or moving to a lower cost-of-living area.
+          expenses</em>. It assumes you cut spending to 60% of your current level.
         </p>
         <p className="font-mono text-sm bg-muted/50 rounded px-3 py-2">
           Target = (annual expenses × 0.6) ÷ SWR
@@ -347,8 +346,8 @@ export default function FireTypesPage() {
           The{" "}
           <Link href="/fire-types#regular">Regular FIRE</Link> target is the{" "}
           baseline; Lean FIRE is 60% of that. If 60% of your current expenses is still enough to
-          cover housing, food, healthcare, and essential needs, Lean FIRE is achievable significantly
-          earlier than Regular FIRE.
+          cover housing, food, healthcare, and essential needs, Lean FIRE is the type to compare
+          with Regular FIRE.
         </p>
       </FireTypeCard>
 
@@ -456,8 +455,7 @@ export default function FireTypesPage() {
         )}
         <p>
           Once you hit your Coast FIRE number, you can stop making new investment contributions —
-          your portfolio coasts to the finish line on its own. Many people continue working
-          part-time or in a less stressful role during this phase.
+          your portfolio coasts to the finish line on its own.
           See also: <Link href="/fire-types#barista">Barista FIRE</Link>.
         </p>
         <p>
@@ -498,8 +496,7 @@ export default function FireTypesPage() {
           will still need some earned income in early retirement.
         </p>
         <p>
-          Healthcare note: part-time work is often chosen specifically for employer-sponsored
-          health benefits, which can significantly reduce the{" "}
+          Healthcare note: see the{" "}
           <Link href="/healthcare-bridge">healthcare bridge cost</Link>{" "}
           before Medicare at 65.
         </p>

@@ -45,13 +45,11 @@ describe('K31: the season badge is driven by data state, not by the clock', () =
     expect(new Set(texts).size).toBe(1);
   });
 
-  it('says "typically" and names the next unpublished limits year, never a calendar year of announcement', async () => {
+  it('names the current limits year and predicts no announcement date', async () => {
     const { getRetirementLimitsState } = await import(MODULE);
     const text = badgeText();
-    expect(text).toContain('typically announces');
-    expect(text).toContain(`${getRetirementLimitsState().irs.next.year} retirement limits`);
-    expect(text).not.toMatch(/Nov 20\d\d/);
-    expect(text).toMatch(/October or November/);
+    expect(text).toContain(`${getRetirementLimitsState().irs.current.year} figures`);
+    expect(text).not.toMatch(/typically|Nov 20\d\d|October or November/);
   });
 });
 
@@ -97,16 +95,16 @@ describe('K31: /fire-guide strings derive from the module', () => {
     const all = guideStrings(content);
     for (const expected of [
       "Social Security's 2027 COLA is 3.6%; the taxable wage base is $192,300",
-      'The Social Security Administration announced a 3.6% cost-of-living adjustment for benefits payable starting January 2027 (published in the Federal Register Oct. 26, 2026), and the taxable wage base — the income ceiling for the 12.4% Social Security payroll tax — rose to $192,300.',
-      "2027 COLA: 3.6% benefit increase, effective for benefits payable starting January 2027.",
+      'The Social Security Administration announced a 3.6% cost-of-living adjustment effective December 2026 (published in the Federal Register Oct. 26, 2026), and the taxable wage base — the income ceiling for the 12.4% Social Security payroll tax — rose to $192,300.',
+      "2027 COLA: 3.6% benefit increase, effective December 2026 per the Federal Register notice.",
       '2027 taxable wage base: $192,300 — the income ceiling for the 12.4% Social Security payroll tax.',
       'Federal Register — SSA notice: Cost-of-Living Increase and Other Determinations for 2027 (3.6 percent COLA)',
       'Federal Register — SSA notice: 2027 contribution and benefit base $192,300',
-      "Social Security's 3.6% COLA and $192,300 wage base apply to 2027 only; the SSA recalculates both every year — reverify at ssa.gov for any year other than 2027.",
+      "Social Security's 3.6% COLA and $192,300 wage base apply to 2027 only; verify at ssa.gov for any other year.",
     ]) {
       expect(all.includes(expected), expected).toBe(true);
     }
-    expect(all.some((s) => /the cost-of-living adjustment [(]COLA[)], which raised benefits 3[.]6% for 2027, and the taxable wage base [(][$]192,300 for 2027[)]/.test(s))).toBe(true);
+    expect(all.some((s) => /Two Social Security figures are set for each year: the cost-of-living adjustment [(]COLA[)], which raised benefits 3[.]6% for 2027, and the taxable wage base [(][$]192,300 for 2027[)]/.test(s))).toBe(true);
   });
 
   it('real module: source URLs on the page are the module URLs', async () => {

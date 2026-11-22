@@ -125,7 +125,7 @@ describe('K37 /guide tables recompute from independent engine calls', () => {
     expect(rows.length).toBe(6);
     for (const r of rows) {
       expect(r[1]).toMatch(/^[A-Z][a-z]+ \d{1,2}, \d{4}$/);
-      expect(r[2]).toMatch(/^read-/);
+      expect(r[2]).toMatch(/^read from the /);
     }
   });
 });

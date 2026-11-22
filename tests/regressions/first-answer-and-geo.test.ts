@@ -119,7 +119,7 @@ describe('K23: FAQ answers are in the server HTML, with no FAQ schema', () => {
 
   it('answer text is present in the HTML text of the home page', () => {
     const text = visibleText(rendered['/']);
-    expect(text).toContain('The 4% rule suggests you can withdraw 4% of your portfolio annually');
+    expect(text).toContain('The 4% rule is a guideline of withdrawing 4% of your portfolio annually');
     expect(text).toContain('FIRE is a financial movement focused on aggressive saving');
     expect(text).toContain('Clear my saved calculator data');
   });
@@ -181,12 +181,12 @@ describe('K24: no orphan pages', () => {
 describe('K17: /fire-guide first screen states the answer and the source count is true', () => {
   const guide = rendered['/fire-guide'];
 
-  it('the first 100 words define FIRE, give the 25x target and name the 4% rule origin', () => {
+  it('the first 100 words define FIRE, give the 25x target and name the 4% rule', () => {
     const lead = firstWords(guide, 100);
     expect(lead).toMatch(/financial independence, retire early/i);
     expect(lead).toMatch(/25 times/i);
     expect(lead).toMatch(/4% rule/);
-    expect(lead).toMatch(/Bengen/);
+    expect(lead).not.toMatch(/Bengen/);
   });
 
   it('the meta description counts the cited sources from the list and does not call them all official', () => {

@@ -275,7 +275,7 @@ export const SOURCE_LEDGER: readonly LedgerRow[] = [
     sourceUrl: KFF_2025,
     retrievedOn: D_RE_READ,
     method: 'read-html',
-    valueRead: 'Same sentence as kff-2025-single-coverage-cost.',
+    valueRead: 'Same sentence: "$9,325 for single coverage and $26,993 for family coverage" in 2025.',
   },
   {
     id: 'kff-2026-single-coverage-cost',
@@ -295,7 +295,7 @@ export const SOURCE_LEDGER: readonly LedgerRow[] = [
     sourceUrl: KFF_2026,
     retrievedOn: D_RE_READ,
     method: 'read-html',
-    valueRead: 'Same sentence as kff-2026-single-coverage-cost.',
+    valueRead: 'Same sentence: "$9,804 for single coverage and $28,303 for family coverage" in 2026.',
   },
   {
     id: 'morningstar-2026-swr',
@@ -436,7 +436,7 @@ export const SOURCE_LEDGER: readonly LedgerRow[] = [
     sourceUrl: KFF_2025,
     retrievedOn: D_PRIOR,
     method: 'http-status-only',
-    valueRead: 'HTTP 200 on 2026-10-07. The values were read on 2026-11-22 (rows kff-2025-single-coverage-cost and kff-2025-family-coverage-cost).',
+    valueRead: 'HTTP 200 on 2026-10-07. The 2025 single and family coverage costs were read on 2026-11-22.',
   },
   {
     id: 'irs-announced-2022',

@@ -23,7 +23,7 @@ describe('SeasonBadge — text from the data state', () => {
     const { irs } = getRetirementLimitsState();
     expect(irs.next.status).toBe('unpublished');
     expect(irs.next.data).toBeNull();
-    expect(text).toBe(`IRS typically announces ${irs.next.year} retirement limits in October or November — bookmark your plan`);
+    expect(text).toBe(`Retirement limits shown are the ${irs.current.year} figures`);
   });
 
   it('forwards className to the pill', () => {
@@ -40,8 +40,8 @@ describe('SeasonBadge — token styling and honest framing (부속U §7: no fabr
     expect(src.replace(/\/\*[\s\S]*?\*\//g, '')).not.toMatch(/border-dashed/);
   });
 
-  it('frames the future announcement as an expectation ("typically") rather than asserting a confirmed IRS date', () => {
-    expect(src).toMatch(/typically announces/i);
+  it('states which year the shown limits belong to, with no predicted announcement date', () => {
+    expect(src).toMatch(/limits shown are the/i);
   });
 });
 

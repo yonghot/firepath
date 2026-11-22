@@ -36,7 +36,7 @@ import { buildSynthesisSentence } from "@/lib/content-pages";
 export const metadata: Metadata = buildMeta({
   title: "FIRE Target Scenarios: Amounts by Type and Retirement Age",
   description:
-    "Calculated FIRE target amounts at default inputs, ranked by FIRE type and compared across retirement ages. Scenario figures, not survey data, with JSON and CSV downloads.",
+    "Calculated FIRE target amounts at default inputs, by FIRE type and across retirement ages. Scenario figures, not survey data, with JSON and CSV downloads.",
   path: "/fire-statistics",
   ogType: "article",
 });
@@ -89,7 +89,7 @@ export default function FireStatisticsPage() {
         </div>
         <AuthorByline lastUpdated={dataset.lastUpdated} className="mb-4" />
         <p className="text-muted-foreground">
-          Target amounts for each FIRE type at the default inputs, ranked and compared across
+          Target amounts for each FIRE type at the default inputs and across
           retirement ages. Every figure is calculated with the same formulas as the interactive
           calculator, so these are calculated scenarios, not survey data.
         </p>
@@ -252,7 +252,9 @@ export default function FireStatisticsPage() {
         </h2>
         <p className="text-sm text-muted-foreground">
           Cross-scenario comparison across {STATISTICS_RETIREMENT_AGE_SCENARIOS.length} retirement
-          ages, holding all other inputs at their defaults. {dataset.retirementAgeNote}
+          ages, holding all other inputs at their defaults. {dataset.retirementAgeNote} The Coast column is the seed needed today at
+          age {dataset.coastSeed.basis.currentAge} for each retirement age; it is a different quantity from the Coast-ready threshold above, which fixes
+          retirement at age {dataset.coastSeed.basis.retirementAge}.
         </p>
         <div className="overflow-x-auto rounded-xl border bg-card">
           <table className="w-full text-sm border-collapse">

@@ -114,7 +114,7 @@ const HEALTHCARE_BRIDGE_ANSWER: GeoAnswerEntity | null = exampleResult
         "Your annual health insurance premium (you enter it; the tool does not estimate one)",
         "Annual premium growth rate — an adjustable assumption (the worked example uses 5%/yr; premiums are not guaranteed to follow it)",
         "Number of bridge years between your retirement age and Medicare eligibility at 65",
-        "Whether you have access to COBRA continuation coverage (18-36 months, employer-specific)",
+        "Whether you have access to COBRA continuation coverage (terms are employer-specific)",
         "ACA marketplace subsidy eligibility, which depends on income and household size (not modeled here)",
         "State of residence, which affects marketplace plan pricing",
       ],
@@ -197,7 +197,7 @@ export default function HealthcareBridgePage() {
         </div>
         <AuthorByline lastUpdated={PAGE_UPDATED} className="mb-4" />
         <p className="text-muted-foreground">
-          One of the biggest hidden costs in early retirement is health insurance. If you retire
+          Health insurance is a cost to plan for in early retirement. If you retire
           before 65, you need private coverage until Medicare kicks in. This tool helps you estimate
           that bridge cost using <strong>your own premium figures</strong>. It does not estimate
           ACA subsidies.
@@ -314,8 +314,7 @@ export default function HealthcareBridgePage() {
             .
           </li>
           <li>
-            <strong>No COBRA cost modeling.</strong> COBRA is a short-term option (up to 18–36
-            months) with amounts specific to your employer plan.
+            <strong>No COBRA cost modeling.</strong> COBRA amounts are specific to your employer plan.
           </li>
           <li>
             <strong>No HSA strategy modeling.</strong> Health Savings Accounts can offset premium

@@ -10,17 +10,17 @@ export interface SourceLogRow {
 }
 
 const METHOD_LABELS: Record<LedgerMethod, string> = {
-  'read-html': 'read (HTML)',
-  'read-pdf': 'read (PDF)',
-  'read-text': 'read (text)',
-  'read-csv': 'read (CSV)',
-  'read-xls': 'read (XLS)',
-  'http-status-only': 'HTTP status only, value not read',
+  'read-html': 'read from the web page',
+  'read-pdf': 'read from the PDF file',
+  'read-text': 'read from the text file',
+  'read-csv': 'read from the CSV file',
+  'read-xls': 'read from the spreadsheet file',
+  'http-status-only': 'page reachable, value not read',
   'not-read': 'not read',
 };
 
-export function methodLabel(method: LedgerMethod): string {
-  return METHOD_LABELS[method];
+export function methodLabel(method: string): string {
+  return METHOD_LABELS[method as LedgerMethod] ?? method;
 }
 
 export function sourceLogRows(rows: readonly LedgerRow[] = SOURCE_LEDGER): SourceLogRow[] {

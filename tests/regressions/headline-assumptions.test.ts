@@ -67,9 +67,10 @@ describe('K4: headline assumptions say what the cited sources support', () => {
     expect(text).not.toMatch(/2024 low of 3\.7%/);
   });
 
-  it('/about calls the defaults adjustable and based on publicly cited sources', async () => {
+  it('/about calls the defaults adjustable starting points and does not claim a source basis', async () => {
     const text = visibleText(await renderPage('/about'));
-    expect(text).toMatch(/based on publicly cited sources/);
+    expect(text).toMatch(/adjustable starting points. The source checks on record/);
+    expect(text).not.toMatch(/publicly cited sources/);
   });
 
   it('the home explainer compounds at the real return, matching the engine and the methodology', async () => {

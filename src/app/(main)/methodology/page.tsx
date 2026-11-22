@@ -54,13 +54,13 @@ const METHODOLOGY_SOURCES: MethodologySource[] = [
     id: 2,
     label: 'Bankrate — The Revised 4% Rule',
     url: 'https://www.bankrate.com/retirement/revised-4-percent-rule/',
-    note: 'Overview of the 4% safe withdrawal rate, its Bengen origin, and current research.',
+    note: 'Overview of the 4% safe withdrawal rate and current research.',
   },
   {
     id: 3,
     label: 'Retirement Researcher — Safe Withdrawal Rates and the Trinity Study',
     url: 'https://retirementresearcher.com/safe-withdrawal-rates-for-retirement-and-the-trinity-study/',
-    note: 'Detailed analysis of Bengen (1994) and the Trinity Study (1998) origins.',
+    note: 'Discussion of the Bengen (1994) and Trinity Study (1998) research.',
   },
   {
     id: 4,
@@ -184,9 +184,9 @@ export default function MethodologyPage() {
         <h2>1. The FIRE number (4% rule / Safe Withdrawal Rate)</h2>
         <p>
           Each FIRE target is your annual expenses divided by your Safe Withdrawal
-          Rate (SWR). The default SWR is <strong>4%</strong>, a FIREPath assumption
-          that follows the historical withdrawal-rate research of financial planner
-          William Bengen (1994) and the <em>Trinity Study</em> (1998). FIREPath has
+          Rate (SWR). The default SWR is <strong>4%</strong>, a FIREPath assumption,
+          not a figure read from the withdrawal-rate research of financial planner
+          William Bengen (1994) or the <em>Trinity Study</em> (1998). FIREPath has
           not re-read the success tables of either study, so no result from them is
           quoted here. You can adjust the SWR slider (2%–6%) to match your own
           risk tolerance. For example, at a 4% SWR, $40,000 of annual expenses
@@ -235,7 +235,7 @@ export default function MethodologyPage() {
           (annual income × savings rate) and grow the balance by the real return.
           We project from your current age through age 80 and find the first age at
           which your net worth reaches each FIRE target. If a target isn&apos;t
-          reached by age 80, the result shows &quot;80+&quot; instead of a date.
+          reached through age 80, the result shows &quot;80+&quot; instead of a date.
         </p>
         <p className="font-mono text-sm">
           Next year&apos;s net worth = this year&apos;s net worth × (1 + real return) + annual savings
@@ -309,7 +309,7 @@ export default function MethodologyPage() {
               <tr>
                 <th scope="row">Safe withdrawal rate</th>
                 <td>4%</td>
-                <td>Bengen (1994) and the Trinity Study (1998).</td>
+                <td>FIREPath assumption; not read from Bengen (1994) or the Trinity Study (1998).</td>
                 <td>
                   Checked against Morningstar on{' '}
                   <time dateTime={SOURCE_CHECKS['morningstar-finding-swr'].date}>

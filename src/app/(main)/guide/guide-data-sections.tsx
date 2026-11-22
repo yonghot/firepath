@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { methodLabel } from '@/lib/seo/source-log';
 import { DEFAULT_INPUT } from '@/constants/fire-defaults';
 import { formatCurrencyFull, formatIsoDate } from '@/lib/utils/format';
 import {
@@ -130,7 +131,7 @@ export function GuideDataSections() {
           Worked calculations
         </h2>
         <p className="text-sm text-muted-foreground">
-          Every intermediate value below is produced by the same functions as the calculator. Intermediate values are shown rounded; the
+          Every intermediate value below uses the same formulas as the calculator. Intermediate values are shown rounded; the
           final amounts are rounded to whole dollars.
         </p>
         {worked.map((calc) => (
@@ -225,7 +226,7 @@ export function GuideDataSections() {
                     </a>
                   </th>
                   <td className={TD}>{formatIsoDate(s.retrievedOn)}</td>
-                  <td className={TD}>{s.method}</td>
+                  <td className={TD}>{methodLabel(s.method)}</td>
                   <td className="py-2 px-3 align-top">{s.valueRead}</td>
                 </tr>
               ))}
@@ -233,8 +234,7 @@ export function GuideDataSections() {
           </table>
         </div>
         <p className="text-xs text-muted-foreground">
-          The default return, inflation and withdrawal-rate inputs are FIREPath assumptions with no source check on record; the calculator
-          accepts other values. Coast thresholds are shown for ages {GUIDE_COAST_AGES[0]} to {GUIDE_COAST_AGES[GUIDE_COAST_AGES.length - 1]}.
+          The calculator accepts other values for the default return, inflation and withdrawal-rate inputs. Coast thresholds are shown for ages {GUIDE_COAST_AGES[0]} to {GUIDE_COAST_AGES[GUIDE_COAST_AGES.length - 1]}.
         </p>
       </section>
     </div>

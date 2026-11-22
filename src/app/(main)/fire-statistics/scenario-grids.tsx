@@ -98,7 +98,7 @@ export function ScenarioGrids({ dataset, backtestLine }: { dataset: FireStatisti
         </h2>
         <p className="text-sm text-muted-foreground">
           First age at which projected net worth reaches the Regular FIRE target, at {formatCurrencyFull(reach.annualIncome)}/yr income and the other
-          default inputs. 80+ means the target is not reached by age 80.
+          default inputs. 80+ means the target is not reached through age 80; a cell showing 80 means it is reached at age 80.
         </p>
         <div className={WRAP}>
           <table className="w-full text-sm border-collapse">
