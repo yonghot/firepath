@@ -1,5 +1,12 @@
 # FIREPath — Development Progress Log
 
+### [2026-11-22] 후속 배포: 홈 본문 → 백테스트·시나리오·가이드 허브 링크 (리더 지시, AppFarm 3)
+- **원인**: 홈 HTML에 `/safe-withdrawal-rate-backtest`로 가는 링크가 0건이었다(색인된 5쪽 중 하나인 홈에서 새 자산으로 가는 경로 없음).
+- **조치**: `src/lib/home-explore.ts` + `src/components/common/home-explore.tsx` — AnswerBlock 아래 "Data and guides" 3카드. 백테스트 카드 문장은 `backtestSafemaxLine()`(표 50% 주식 행: 30년 3.67%, 60년 3.09%), 나머지 두 카드는 content-pages 등록 제목·설명 그대로(새 문장 없음). 로더·ConsentDefault·layout head 불변.
+- **회귀 테스트**: tests/regressions/home-explore-links.test.ts(대상별 링크 1개, 카드 수치 = 표 셀 2개뿐, 제목·설명 = 등록값).
+- **라이브**: 440d407, dpl_C6jwSTQiUbuQDDvv1W7rWJCcPnNK (13:12 KST), 롤백 dpl_BQTkziaRDtEafKGob81F2uB1eVov. 게이트 eslint 0 · tsc 0 · vitest 1,749 · build 0 · builthtml 0 · 글루 0 · head 11/11. live-check 실패 0, 홈 href 3종 확인.
+- **감사 도구**: scripts/portfolio.json thinUtility에 "/updates"(firepath·SaaS·legal, 커밋 75d0726) — D1 무로더가 오류로 뜨지 않는다.
+
 ### [2026-11-22] 배포 기록: 실질 보강 + K35-b (AppFarm 3 ship)
 - **라이브**: 9d6870f, dpl_BQTkziaRDtEafKGob81F2uB1eVov (12:56 KST, git archive → git 메타 없는 폴더에서 `vercel --prod`). 롤백 대상 dpl_7aWLoby97LdRq8ZkQi5WLYi2xHy8(a83a038).
 - **r6(최종 리뷰 CRITICAL 3·WARNING 8, 커밋 2fcffc8·9d6870f)**: 원장 행 없는 IRS 고시 PDF 출처 삭제(출처 10 → 9), HSA 세제 문장 2곳·Marketplace 문장 4곳을 원장 valueRead 범위로 축소, /fire-types의 "sources … define the types"·Fat FIRE 서술·별칭 삭제, 홈 SeasonBadge 제거(홈에는 한도 표시 없음), "is does" 수정, /updates "marked not re-checked" 삭제, 백테스트 저자명·"monthly averages" 삭제, /fire-statistics OG alt. 회귀: tests/regressions/k38-source-lists-have-ledger.test.ts(가이드 출처·사실별 링크는 판독 방법이 있는 원장 URL만).
