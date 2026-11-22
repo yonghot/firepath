@@ -11,6 +11,7 @@ import { HowItWorksFire } from '@/components/common/how-it-works-fire';
 import { RecentCalculations } from '@/components/common/recent-calculations';
 import { EmbedSnippet } from '@/components/common/embed-snippet';
 import { AnswerBlock } from '@/components/common/answer-block';
+import { HomeExplore } from '@/components/common/home-explore';
 import { HOME_ANSWER_LEAD, MAIN_CALCULATOR_ANSWER } from '@/lib/seo/geo-entities';
 import { getPremiumStatus } from '@/lib/subscription/premium';
 import { isPremiumPurchasable } from '@/lib/premium-availability';
@@ -112,6 +113,7 @@ export default async function CalculatorPage() {
           HowItWorksFire prose) so it stays a high, extractable passage. */}
       <div className="mx-auto max-w-7xl px-4">
         <AnswerBlock entity={MAIN_CALCULATOR_ANSWER} idPrefix="home-geo" className="mb-8" />
+        <HomeExplore className="mb-8" />
       </div>
 
       {/* 부속M K01 — on-page editorial depth (how-it-works + worked example),
