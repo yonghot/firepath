@@ -89,6 +89,17 @@ export const UPDATES: readonly UpdateEvent[] = [
     summary: 'The COBRA continuation month range was removed from the healthcare bridge page and its introduction was rewritten.',
     pages: [{ path: '/healthcare-bridge', label: 'Healthcare Bridge Estimator' }],
   },
+  {
+    id: 'attributions-and-source-notes-removed',
+    date: DEPLOY_DAY,
+    title: 'Study attributions and unread source notes removed',
+    summary: 'The 4% default is stated as a FIREPath assumption. Statements that attributed the 4% to the Bengen and Trinity Study texts, and descriptions of sources that were not read, were removed.',
+    pages: [
+      { path: '/fire-guide', label: 'The Complete FIRE Guide' },
+      { path: '/fire-types', label: 'FIRE Types Explained' },
+      { path: '/methodology', label: 'How We Calculate' },
+    ],
+  },
   ...SIGN_IN_REMOVED,
   {
     id: 'privacy-consent-wording',

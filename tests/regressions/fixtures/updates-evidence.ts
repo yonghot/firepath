@@ -11,4 +11,5 @@ export const UPDATE_EVIDENCE: Record<string, string[]> = {
   'scenario-figures-corrected': ['9a184e7', '95b1edc', '86667b1'],
   'source-checks-recorded': ['5c3a9ed', '031b8e0'],
   'healthcare-bridge-text-changed': ['3f49906'],
+  'attributions-and-source-notes-removed': ['36eb950'],
 };

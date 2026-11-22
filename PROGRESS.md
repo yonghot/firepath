@@ -2150,3 +2150,9 @@ postbuild (simulated prod) — [indexnow] submitted 18 urls — verified end-to-
 - gate1 수정: /methodology 렌더에 "premium" 단어가 남아 K5 2건 실패 → 원장 id 4개를 kff-*-coverage-cost 로 개명, claim·valueRead 문구에서 해당 단어 삭제(값·출처 불변), docs/source-checks.md 재생성. 전체 vitest 136 파일 1632 통과.
 - 감사 수정: 독자 노출 스크립트 경로·리포 용어·원장 id 삭제(K2), /updates 로그인 항목에서 /privacy 제거(K36 테스트 추가), 근거 없는 30-50% 주식 비중 삭제(K38), fire-guide 연도 표기 제거, 방법론 Coast 예시 이율 3.8835%로 정정, 백테스트 교차검증 문장을 데이터의 최대 차이값으로 교체, 4%·25배 규칙의 Trinity 출처 표기 삭제(FIREPath 가정으로 표기), 근거 없는 최상급 문장 삭제와 테스트 정규식 확장. 전체 vitest 1637 통과, tsc 통과.
 - gate3 수정: swr-backtest-render.test.ts 161행 any 캐스트를 구조 타입으로 교체(eslint no-explicit-any 해소). eslint·tsc·해당 테스트 통과.
+
+### [2026-11-22] r5 수정 (F1-F5, 클래스 (a)-(h) 전수 점검)
+- **원인**: r4 검증기가 닫힌 문구 목록이어서 같은 부류의 새 문장(4% 귀속, 원장 없는 출처 주석, 보편·비교 표현, 날짜)이 통과했다. 렌더 숫자는 fire-guide 문자열의 $만 원장과 대조했다.
+- **조치**: 4%를 FIREPath 기본 가정으로만 서술하고 Bengen·Trinity는 서지 정보(발행 시점·설계)만 남김(홈 FAQ·fire-guide 본문/메타/JSON-LD·다음 단계 카드). 원장에 없는 출처(Bankrate·CNBC·KFF FAQ·Investor.gov·Wikipedia·CFI·ProjectionLab·Motley Fool·White Coat·Retirement Researcher·T. Rowe·Boldin)와 그 주석 삭제. every/always/only/indefinitely/unique/sooner/solid/exactly/common 등 보편·비교 문장 삭제 또는 중립 문구로 환원. /healthcare-bridge 날짜를 DEPLOY_DAY로, 백테스트 페이지 날짜도 DEPLOY_DAY로, 10월 7일 이벤트 문장을 원장 행에서 생성, 헬스케어·귀속 제거 이벤트 추가. fire-guide 도달 나이 표에 80+ 범례 추가. 방법론 기본가정 표의 손으로 쓴 "근거 없음" 문장 제거.
+- **회귀 테스트**: no-unsupported-superlatives(단어 부류 정규식 + 페이지·메타·JSON-LD·data.json·csv 스캔 + 단어별 양성 대조), k38-rendered-numbers(12개 페이지와 파일의 $·%·나이·개월 범위·½ 를 원장/엔진/백테스트 표 값과 대조, 양성 대조), r4-reader-text(개발자 단어·4% 귀속 문장을 메타와 JSON-LD 까지, 원장 날짜 <= DEPLOY_DAY), headline-assumptions(7% < NYU 원장 값).
+- **보류**: privacy·terms·embed-this·contact·premium 은 법적 고지 문구라 보편 표현 스캔에서 제외(약관 문구는 별도 법률 검토 대상). 숫자 스캔은 $·%·나이·범위만 대조하고 연도는 대조하지 않는다.

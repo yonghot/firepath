@@ -21,6 +21,7 @@ const WORDS = [
   'widely', 'famous', 'common', 'commonly', 'popular', 'guaranteed', 'guarantee', 'safest', 'cheapest', 'easiest', 'simplest',
   'unlike', 'whereas', 'costs more', 'more than', 'less than', 'lower than', 'higher than', 'greater than', 'all five', 'all 5',
   'matters more', 'matters most', 'trade full retirement', 'good news', 'surest',
+  'employer-subsidized', 'core original', 'more margin', 'many people', 'practical habit', 'typically announces', 'ranked comparison',
 ];
 const SUPERLATIVE = new RegExp(String.raw`\b(${WORDS.map((w) => w.replace(/ /g, String.raw`\s+`)).join('|')})\b`, 'gi');
 
@@ -86,7 +87,7 @@ describe('the scanner sees page content and the non-page files', () => {
     for (const w of WORDS) expect(superlativeHits(`Alpha ${w} beta`), w).toHaveLength(1);
     expect(superlativeHits('numbers that change every FIRE plan')).toHaveLength(1);
     expect(superlativeHits('cover your living expenses indefinitely')).toHaveLength(1);
-    expect(superlativeHits('the employer-subsidized rate; buying it costs more')).toHaveLength(1);
+    expect(superlativeHits('the employer-subsidized rate; buying it costs more')).toHaveLength(2);
   });
 
   it('/fire-guide renders its section prose, so the scan reads it', async () => {
