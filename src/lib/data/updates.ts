@@ -64,7 +64,7 @@ export const UPDATES: readonly UpdateEvent[] = [
     date: DEPLOY_DAY,
     title: '2027 limits and 2026 premiums read from primary publishers',
     summary:
-      'IRS 2027 contribution limits, SSA 2027 cost-of-living adjustment and wage base, and KFF 2026 employer premiums were read from the IRS, the Federal Register and KFF. Values that could not be read from a primary publisher were removed or marked not re-checked.',
+      'IRS 2027 contribution limits, SSA 2027 cost-of-living adjustment and wage base, and KFF 2026 employer premiums were read from the IRS, the Federal Register and KFF. Values that could not be read from a primary publisher were removed.',
     pages: [
       { path: '/fire-guide', label: 'The Complete FIRE Guide' },
       { path: '/methodology', label: 'How We Calculate' },

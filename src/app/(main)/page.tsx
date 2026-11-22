@@ -8,7 +8,6 @@ import { ResultMonetization } from '@/components/monetization/ResultMonetization
 import { parseFeaturedPartners } from '@/lib/monetization';
 import { EmailMyResultsGate } from '@/components/features/calculator/email-my-results-gate';
 import { HowItWorksFire } from '@/components/common/how-it-works-fire';
-import { SeasonBadge } from '@/components/common/season-badge';
 import { RecentCalculations } from '@/components/common/recent-calculations';
 import { EmbedSnippet } from '@/components/common/embed-snippet';
 import { AnswerBlock } from '@/components/common/answer-block';
@@ -112,7 +111,6 @@ export default async function CalculatorPage() {
           after the calculator/monetization block (before the longer-form
           HowItWorksFire prose) so it stays a high, extractable passage. */}
       <div className="mx-auto max-w-7xl px-4">
-        <SeasonBadge className="mb-6" />
         <AnswerBlock entity={MAIN_CALCULATOR_ANSWER} idPrefix="home-geo" className="mb-8" />
       </div>
 

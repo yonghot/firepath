@@ -126,7 +126,7 @@ export default function SafeWithdrawalRateBacktestPage() {
           <li>Initial balance 1. The annual withdrawal equals the withdrawal rate times the initial balance and stays constant in real (inflation-adjusted) terms.</li>
           <li>One twelfth of the annual withdrawal is taken at the start of each month, then the remainder earns that month&apos;s return.</li>
           <li>The mix is rebalanced to the stated stock share every month; the remainder is a constant-maturity 10-year Treasury bond.</li>
-          <li>Stock return per month = (price + dividend / 12) / previous price, divided by the CPI change. Prices are monthly averages of daily closes.</li>
+          <li>Stock return per month = (price + dividend / 12) / previous price, divided by the CPI change.</li>
           <li>Bond return per month = price of a 10-year par bond bought at the previous month&apos;s yield and repriced at the current yield with 9 years 11 months left, plus one twelfth of the coupon, divided by the CPI change.</li>
           <li>A start date succeeds when the balance stays above zero at every withdrawal. No terminal balance is required.</li>
           <li>Every start month that fits the horizon is tested, from {mainVariant.firstReturn}. The last return month is {mainVariant.lastReturn}.</li>
@@ -187,8 +187,8 @@ export default function SafeWithdrawalRateBacktestPage() {
       <section aria-labelledby="published-heading" className="space-y-4">
         <h2 id="published-heading" className="text-2xl font-bold">Comparison windows used in earlier studies</h2>
         <p className="text-sm leading-relaxed">
-          Bengen published withdrawal-rate research in the October 1994 issue of the Journal of Financial Planning [3]. Cooley, Hubbard and
-          Walz published the Trinity study in the AAII Journal in February 1998 [4]; its design was returns {String(aaiiDesign.value)}.
+          Bengen published withdrawal-rate research in the October 1994 issue of the Journal of Financial Planning [3]. The Trinity
+          study was published in the AAII Journal in February 1998 [4]; its design was returns {String(aaiiDesign.value)}.
           Neither study&apos;s success rates or withdrawal rates are reprinted here. The tables below are FIREPath&apos;s own recomputation
           over windows of those years.
         </p>

@@ -17,7 +17,7 @@ import { getPageLastModified } from '@/lib/content-pages';
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 export const runtime = 'edge';
-export const alt = 'FIRE Target Scenarios — calculated FIRE target amounts compared across all 5 FIRE types';
+export const alt = 'FIRE Target Scenarios — calculated FIRE target amounts by FIRE type';
 
 export default async function Image() {
   const dataset = buildFireStatisticsDataset();

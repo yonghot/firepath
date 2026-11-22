@@ -61,7 +61,7 @@ export const GUIDE_FACTS: GuideFact[] = [
   {
     fact: `${HSA.year} HSA limits are ${$(HSA.selfOnly)} self-only / ${$(HSA.family)} family`,
     detail:
-      `IRS ${HSA.revProc} set the ${HSA.year} HSA contribution limits at ${$(HSA.selfOnly)} for self-only coverage and ${$(HSA.family)} for family coverage. HSAs are triple-tax-advantaged (pre-tax in, tax-free growth, tax-free for medical costs).`,
+      `IRS ${HSA.revProc} set the ${HSA.year} HSA contribution limits at ${$(HSA.selfOnly)} for self-only coverage and ${$(HSA.family)} for family coverage.`,
     sourceUrl: HSA.sourceUrl,
   },
   {
@@ -76,9 +76,9 @@ export const GUIDE_FACTS: GuideFact[] = [
     sourceUrl: 'https://www.kff.org/health-costs/2026-employer-health-benefits-survey/',
   },
   {
-    fact: 'Early retirees can buy ACA Marketplace coverage and may qualify for subsidies',
+    fact: 'Losing job-based health coverage qualifies for a Marketplace Special Enrollment Period',
     detail:
-      "Leaving a job — even voluntarily, to retire early — triggers a Marketplace Special Enrollment Period. Premium tax credits depend on income and household size, but enrolling in an employer's retiree health plan instead makes you ineligible for Marketplace subsidies, so it's worth pricing both before deciding.",
+      "HealthCare.gov states that losing health coverage qualifies you for a Special Enrollment Period, and that enrolling in retiree coverage from a former employer rules out income-based Marketplace savings.",
     sourceUrl: 'https://www.healthcare.gov/retirees/',
   },
 ];
@@ -106,7 +106,7 @@ export const GUIDE_SECTIONS: GuideSection[] = [
   {
     heading: 'The 5 FIRE Types: Lean, Regular, Fat, Coast, and Barista',
     prose:
-      'FIRE targets use the same formula — annual expenses divided by a safe withdrawal rate — with a different multiplier applied to expenses depending on the lifestyle you\'re targeting. Lean FIRE targets 60% of your current expenses (a reduced spending assumption); Regular FIRE targets 100% (your current lifestyle, unchanged); Fat FIRE targets 150% (a larger spending assumption); Barista FIRE targets 50%, with part-time work covering the rest; and Coast FIRE is does not use an expense multiplier — it\'s the amount that, left untouched, compounds to your full Regular FIRE target by a chosen retirement age, at which point you can stop contributing new savings entirely.',
+      'FIRE targets use the same formula — annual expenses divided by a safe withdrawal rate — with a different multiplier applied to expenses depending on the lifestyle you\'re targeting. Lean FIRE targets 60% of your current expenses (a reduced spending assumption); Regular FIRE targets 100% (your current lifestyle, unchanged); Fat FIRE targets 150% (a larger spending assumption); Barista FIRE targets 50%, with part-time work covering the rest; and Coast FIRE does not use an expense multiplier — it\'s the amount that, left untouched, compounds to your full Regular FIRE target by a chosen retirement age, at which point you can stop contributing new savings entirely.',
     bullets: [
       'Lean FIRE — 60% of expenses. Regular FIRE — 100%. Fat FIRE — 150%. Barista FIRE — 50% plus part-time income.',
       'Coast FIRE — a discounted "seed" amount computed from the Fisher real-return formula, not a flat multiplier.',
@@ -175,11 +175,11 @@ export const GUIDE_SECTIONS: GuideSection[] = [
   {
     heading: 'The Healthcare Bridge: Paying for Insurance Before Medicare',
     prose:
-      `Leaving a job can end employer-sponsored coverage years before Medicare eligibility at 65. KFF's 2026 Employer Health Benefits Survey found average annual premiums of ${KFF_SINGLE} for single coverage and ${KFF_FAMILY} for family coverage — survey averages for employer-sponsored plans. Losing job-based coverage qualifies for an ACA Marketplace Special Enrollment Period, and depending on income and household size, early retirees may qualify for premium tax credits — though enrolling in an employer's retiree health plan instead, if offered, makes you ineligible for Marketplace subsidies, so it's worth comparing the two before choosing.`,
+      `Leaving a job can end employer-sponsored coverage years before Medicare eligibility at 65. KFF's 2026 Employer Health Benefits Survey found average annual premiums of ${KFF_SINGLE} for single coverage and ${KFF_FAMILY} for family coverage — survey averages for employer-sponsored plans. Losing job-based coverage qualifies for an ACA Marketplace Special Enrollment Period, and enrolling in retiree coverage from a former employer rules out income-based Marketplace savings.`,
     bullets: [
       `2026 average employer premiums: ${KFF_SINGLE}/year single, ${KFF_FAMILY}/year family (KFF survey).`,
-      'Leaving a job triggers an ACA Marketplace Special Enrollment Period — coverage can start without waiting for open enrollment.',
-      "Marketplace subsidies depend on income/household size and are unavailable if you instead enroll in an employer retiree plan.",
+      'Losing job-based coverage qualifies for an ACA Marketplace Special Enrollment Period.',
+      'Enrolling in retiree coverage from a former employer rules out income-based Marketplace savings.',
       "Use the dedicated Healthcare Bridge Estimator to project your specific pre-Medicare coverage cost by retirement age.",
     ],
     key: 'healthcare-link',
@@ -234,10 +234,6 @@ export const GUIDE_SOURCES: GuideSource[] = [
     url: IRS.sourceUrl,
   },
   {
-    name: `IRS — ${IRS.noticeNumber} (${IRS_YEAR} retirement plan limits, technical guidance)`,
-    url: IRS.noticeUrl,
-  },
-  {
     name: `IRS — Internal Revenue Bulletin 2025-21, ${HSA.revProc} (${HSA.year} HSA limits)`,
     url: HSA.sourceUrl,
   },
@@ -258,9 +254,6 @@ export const GUIDE_SOURCES: GuideSource[] = [
     url: 'https://www.healthcare.gov/retirees/',
   },
 ];
-
-/**
- * Volatile-fact];
 
 /**
  * Volatile-fact verify notes (부속U §7 — "변동 사항은 verify at official source로

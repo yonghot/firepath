@@ -128,7 +128,7 @@ const FIRE_TYPES_FAQ: FaqItem[] = [
   },
   {
     q: "Are these FIRE target formulas fixed, or can I adjust them?",
-    a: `The ${(safeWithdrawalRate * 100).toFixed(0)}% SWR is a FIREPath assumption, and the inputs expenses, SWR, expected return and inflation are sliders you control. The FIRE type multipliers (${(["lean", "regular", "fat", "barista"] as const).map((t) => `${FIRE_MULTIPLIERS[t].toFixed(1)}x`).join("/")}) are FIREPath's own modelling choices, fixed for each type and not adjustable, since changing them would make it a different FIRE type. They are not figures taken from the sources below, which define the types.`,
+    a: `The ${(safeWithdrawalRate * 100).toFixed(0)}% SWR is a FIREPath assumption, and the inputs expenses, SWR, expected return and inflation are sliders you control. The FIRE type multipliers (${(["lean", "regular", "fat", "barista"] as const).map((t) => `${FIRE_MULTIPLIERS[t].toFixed(1)}x`).join("/")}) are FIREPath's own modelling choices, fixed for each type and not adjustable, since changing them would make it a different FIRE type.`,
   },
 ];
 
@@ -329,7 +329,7 @@ export default function FireTypesPage() {
         reachAge={defaultResults.regular.reachAge}
       >
         <p>
-          <strong>Regular FIRE</strong>{" "}(also called &quot;Traditional FIRE&quot;) covers your current
+          <strong>Regular FIRE</strong>{" "}covers your current
           lifestyle — 100% of your annual expenses drawn from your portfolio.
           It is the <em>baseline</em> against which Lean, Fat, Coast, and Barista are all
           defined.
@@ -383,11 +383,6 @@ export default function FireTypesPage() {
           </span>
           . This is 1.5× the{" "}
           <Link href="/fire-types#regular">Regular FIRE</Link> target.
-        </p>
-        <p>
-          Fat FIRE is pursued by people who prefer not to cut spending in retirement — or who want
-          a buffer for unexpected costs (medical, family support). The higher target generally means
-          a longer accumulation phase.
         </p>
       </FireTypeCard>
 
@@ -444,7 +439,7 @@ export default function FireTypesPage() {
         reachAge={defaultResults.barista.reachAge}
       >
         <p>
-          <strong>Barista FIRE</strong>{" "}(sometimes called &quot;Semi-FIRE&quot;) is a hybrid: your portfolio
+          <strong>Barista FIRE</strong>{" "}is a hybrid: your portfolio
           covers <em>50% of your expenses</em>, and part-time work or a side income covers the
           rest.
         </p>

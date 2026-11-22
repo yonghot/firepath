@@ -71,11 +71,9 @@ describe('UX P0-1 / D3: H1 question, then a one-line answer, then the tool', () 
     expect(aboveTool.match(/<time\b/g) ?? []).toHaveLength(1);
   });
 
-  it('the season pill is not shown above the tool', () => {
-    expect(textOf(aboveTool)).not.toMatch(/Retirement limits shown are/);
-    expect(textOf(home)).toMatch(/Retirement limits shown are/);
-    const afterTool = home.indexOf('Retirement limits shown are');
-    expect(afterTool).toBeGreaterThan(home.indexOf('id="results-disclaimer"'));
+  it('the season pill is not on the home page, which shows no retirement limits', () => {
+    expect(textOf(home)).not.toMatch(/Retirement limits shown are/);
+    expect(home).toContain('id="results-disclaimer"');
   });
 });
 
