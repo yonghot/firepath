@@ -6,6 +6,7 @@ import { updateSession } from '@/lib/supabase/middleware';
 const COUNTRY_COOKIE = 'visitor_country';
 
 const ADSENSE_CRAWLER = /Mediapartners-Google|AdsBot-Google/i;
+const SEARCH_CRAWLER = /Googlebot|bingbot|Google-InspectionTool|GoogleOther/i;
 
 export async function middleware(request: NextRequest) {
   const ua = request.headers.get('user-agent') ?? '';
@@ -16,6 +17,15 @@ export async function middleware(request: NextRequest) {
           p: request.nextUrl.pathname,
           d: process.env.VERCEL_DEPLOYMENT_ID ?? null,
           ua: /Mediapartners-Google/i.test(ua) ? 'mp' : 'adsbot',
+        }),
+    );
+  } else if (SEARCH_CRAWLER.test(ua)) {
+    console.log(
+      'search-crawl ' +
+        JSON.stringify({
+          p: request.nextUrl.pathname,
+          d: process.env.VERCEL_DEPLOYMENT_ID ?? null,
+          ua: /bingbot/i.test(ua) ? 'bing' : 'google',
         }),
     );
   }
