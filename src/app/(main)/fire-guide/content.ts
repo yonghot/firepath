@@ -154,7 +154,7 @@ export const GUIDE_SECTIONS: GuideSection[] = [
   {
     heading: `Where to Put Your Money: ${IRS_YEAR} Retirement Account Limits`,
     prose:
-      `For ${IRS_YEAR}, the IRS set the 401(k)/403(b)/governmental 457/TSP employee deferral limit at ${$(IRS.deferralLimit)} and the IRA limit at ${$(IRS.iraLimit)}. Workers turning 60-63 in a given year can use a higher catch-up: instead of the standard ${$(IRS.catchUp50)} catch-up, they get a "super catch-up" of ${$(IRS.superCatchUp6063)} for ${IRS_YEAR}. HSAs — technically a healthcare account, not a retirement account — carry their own ${HSA.year} limits of ${$(HSA.selfOnly)} (self-only) / ${$(HSA.family)} (family) and are triple-tax-advantaged (pre-tax contributions, tax-free growth, tax-free withdrawals for qualified medical expenses).`,
+      `For ${IRS_YEAR}, the IRS set the 401(k)/403(b)/governmental 457/TSP employee deferral limit at ${$(IRS.deferralLimit)} and the IRA limit at ${$(IRS.iraLimit)}. Workers turning 60-63 in a given year can use a higher catch-up: instead of the standard ${$(IRS.catchUp50)} catch-up, they get a "super catch-up" of ${$(IRS.superCatchUp6063)} for ${IRS_YEAR}. HSAs carry their own ${HSA.year} limits of ${$(HSA.selfOnly)} (self-only) / ${$(HSA.family)} (family).`,
     bullets: [
       `${IRS_YEAR}: 401(k)/403(b)/457/TSP limit ${$(IRS.deferralLimit)}; standard 50+ catch-up up to ${$(IRS.catchUp50)}; ages 60-63 "super catch-up" ${$(IRS.superCatchUp6063)}.`,
       `${IRS_YEAR}: Traditional/Roth IRA limit ${$(IRS.iraLimit)}; 50+ catch-up adds ${$(IRS.iraCatchUp50)}.`,
