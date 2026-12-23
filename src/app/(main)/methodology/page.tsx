@@ -12,20 +12,25 @@ import { isPremiumPurchasable } from '@/lib/premium-availability';
 import { getPageLastModified } from '@/lib/content-pages';
 import { SOURCE_CHECKS } from '@/lib/figures';
 import { ledgerRead } from '@/lib/data/source-ledger';
+import { MAIN_VARIANT, SWR_BACKTEST, horizonsOf, pct2, successCell } from '@/lib/data/swr-backtest';
 import { sourceLogRows } from '@/lib/seo/source-log';
 import { formatIsoDate, formatCurrencyFull, formatPercent } from '@/lib/utils/format';
 import { calculateFIRE } from '@/lib/engine/fire-calculator';
-import { calculateHealthcareBridge } from '@/lib/engine/healthcare-bridge';
+import { HEALTHCARE_EXAMPLE, calculateHealthcareBridge } from '@/lib/engine/healthcare-bridge';
 import { coastThresholdAtAge, realReturnOf } from '@/lib/engine/coast-threshold';
-import { DEFAULT_INPUT } from '@/constants/fire-defaults';
+import { DEFAULT_INPUT, SLIDER_CONFIGS } from '@/constants/fire-defaults';
 
 const DEFAULTS = calculateFIRE(DEFAULT_INPUT).results;
 const YEARS_TO_RETIREMENT = DEFAULT_INPUT.retirementAge - DEFAULT_INPUT.currentAge;
-const BRIDGE_EXAMPLE = { currentAge: DEFAULT_INPUT.currentAge, retirementAge: 50, annualPremium: 7200, annualGrowthRate: 0.05 };
-const bridge = calculateHealthcareBridge(BRIDGE_EXAMPLE);
+const bridge = calculateHealthcareBridge({ ...HEALTHCARE_EXAMPLE, priceByAge: true });
 const REAL_RETURN_TEXT = `${(realReturnOf(DEFAULT_INPUT) * 100).toFixed(4)}%`;
-const bridgeFlat = calculateHealthcareBridge({ ...BRIDGE_EXAMPLE, annualGrowthRate: 0 });
+const bridgeNoAge = calculateHealthcareBridge(HEALTHCARE_EXAMPLE);
 const coastReachAge = DEFAULTS.coast.reachAge;
+const swrRange = SLIDER_CONFIGS.find((s) => s.key === 'safeWithdrawalRate')!;
+const RULE = SWR_BACKTEST.fixedRate.ratePct;
+const BACKTEST_STOCKS = 75;
+const HORIZONS = horizonsOf();
+const lasted = (years: number) => pct2(successCell(SWR_BACKTEST, MAIN_VARIANT, years, BACKTEST_STOCKS, RULE).successPct);
 
 export const metadata: Metadata = buildMeta({
   title: 'How We Calculate: FIRE Formulas and Cited Data Sources',
@@ -51,16 +56,10 @@ const METHODOLOGY_SOURCES: MethodologySource[] = [
     note: 'The reprint states the research was published in the October 1994 issue of the Journal of Financial Planning.',
   },
   {
-    id: 4,
-    label: 'NAPA Net — Morningstar Revises Safe Starting Withdrawal Rate',
-    url: 'https://www.napa-net.org/news/2024/12/morningstar-revises-safe-starting-withdrawal-rate/',
-    note: 'Listed by title only. Not read in the last check (HTTP 403); no figure is attributed to it.',
-  },
-  {
-    id: 5,
-    label: 'Morningstar — Finding Your Safe Withdrawal Rate',
-    url: 'https://www.morningstar.com/retirement/morningstars-retirement-income-research-finding-your-safe-withdrawal-rate',
-    note: 'Morningstar\'s State of Retirement Income research: 4.0% (2023), 3.7% (2024), 3.9% (2025/2026).',
+    id: 2,
+    label: 'Robert Shiller — U.S. Stock Markets 1871-Present',
+    url: ledgerRead('shiller-ie-data').sourceUrl,
+    note: 'Monthly prices, dividends, consumer prices and bond yields behind the withdrawal-rate backtest, computed by FIREPath.',
   },
   {
     id: 6,
@@ -69,14 +68,8 @@ const METHODOLOGY_SOURCES: MethodologySource[] = [
     note: 'Long-run U.S. stock returns. The 7% nominal return default is a FIREPath assumption set below these returns; you can change it.',
   },
   {
-    id: 7,
-    label: 'J.P. Morgan Asset Management — Long-Term Capital Market Assumptions',
-    url: 'https://am.jpmorgan.com/us/en/asset-management/institutional/insights/portfolio-insights/ltcma/',
-    note: 'Listed for context only. No assumption was read from the page; no figure is attributed to it.',
-  },
-  {
     id: 8,
-    label: 'FRED — Consumer Price Index for All Urban Consumers (CPIAUCNS)',
+    label: 'U.S. Bureau of Labor Statistics — Consumer Price Index for All Urban Consumers (CPIAUCNS), via FRED',
     url: 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCNS',
     note: 'U.S. CPI-U data. The 3% inflation default is a FIREPath assumption, not a figure from this source.',
   },
@@ -91,6 +84,18 @@ const METHODOLOGY_SOURCES: MethodologySource[] = [
     label: 'AAII Journal, February 1998 — Retirement Savings: Choosing a Withdrawal Rate That Is Sustainable',
     url: 'https://www.aaii.com/journal/article/retirement-savings-choosing-a-withdrawal-rate-that-is-sustainable',
     note: 'The Trinity Study article: payout periods of 15 to 30 years, U.S. data for 1926 to 1995. Its success table is an image and was not read.',
+  },
+  {
+    id: 13,
+    label: 'KFF — Average Monthly Marketplace Premiums by Metal Tier',
+    url: ledgerRead('kff-2027-bronze-premium').sourceUrl,
+    note: 'The 2027 average behind the first-year premium in the healthcare example.',
+  },
+  {
+    id: 14,
+    label: 'Centers for Medicare & Medicaid Services — State Specific Age Curve Variations',
+    url: ledgerRead('cms-age-curve').sourceUrl,
+    note: 'The federal curve that raises a health insurance price with age.',
   },
 ];
 
@@ -122,22 +127,15 @@ export default function MethodologyPage() {
         <h2>1. The FIRE number (4% rule / Safe Withdrawal Rate)</h2>
         <p>
           Each FIRE target is your annual expenses divided by your Safe Withdrawal
-          Rate (SWR). The default SWR is <strong>4%</strong>, a FIREPath assumption,
-          not a figure read from the withdrawal-rate research of financial planner
-          William Bengen (1994) or the <em>Trinity Study</em> (1998). FIREPath has
-          not re-read the success tables of either study, so no result from them is
-          quoted here. You can adjust the SWR slider (2%–6%) to match your own
-          risk tolerance. For example, at a 4% SWR, $40,000 of annual expenses
-          implies a $1,000,000 target.
+          Rate (SWR). The default SWR is <strong>{formatPercent(DEFAULT_INPUT.safeWithdrawalRate)}</strong>, known as the 4% rule. It is a
+          FIREPath assumption, not a figure taken from the research of William Bengen (1994) or the{' '}
+          <em>Trinity Study</em>{' '}(1998). You can set it from {formatPercent(swrRange.min)} to {formatPercent(swrRange.max)}. At{' '}
+          {formatPercent(DEFAULT_INPUT.safeWithdrawalRate)}, {formatCurrencyFull(DEFAULT_INPUT.annualExpenses)} of annual expenses gives a{' '}
+          {formatCurrencyFull(DEFAULTS.regular.targetAmount)} target.
         </p>
-        <p className="text-sm text-muted-foreground">
-          Morningstar starting withdrawal rate series, percent: {String(ledgerRead('morningstar-finding-swr').value)}.
-          Base case: 30-year horizon, 90% probability of success.
-        </p>
-        <p className="text-sm text-muted-foreground">
-          FIREPath&apos;s own historical test of withdrawal rates, with its method, data series and
-          retrieval dates:{' '}
-          <Link href="/safe-withdrawal-rate-backtest">Safe Withdrawal Rate Backtest</Link>.
+        <p>
+          The <Link href="/safe-withdrawal-rate-backtest">Safe Withdrawal Rate Backtest</Link> tests the rate on U.S. data since{' '}
+          {SWR_BACKTEST.span.firstDataMonth.slice(0, 4)} and explains its method.
         </p>
 
         <h2>2. FIRE-type multipliers</h2>
@@ -213,17 +211,17 @@ export default function MethodologyPage() {
 
         <h2>7. Healthcare bridge estimate</h2>
         <p className="font-mono text-sm">
-          Bridge years = max(0, 65 − retirement age); total cost = yearly insurance cost × ((1 + g)^years − 1) ÷ g
-          (yearly insurance cost × years when g = 0)
+          Bridge years = max(0, 65 − retirement age); premium in year n = first-year premium × (age curve that year ÷ age curve at
+          retirement) × (1 + g)^(n − 1); total cost = the sum of those premiums
         </p>
-        {bridge.ok && bridgeFlat.ok && (
+        {bridge.ok && bridgeNoAge.ok && (
           <p>
-            Worked example: current age {BRIDGE_EXAMPLE.currentAge}, retirement age {BRIDGE_EXAMPLE.retirementAge}, yearly insurance cost{' '}
-            {formatCurrencyFull(BRIDGE_EXAMPLE.annualPremium)} entered by the user, g ={' '}
-            {formatPercent(BRIDGE_EXAMPLE.annualGrowthRate)}: {bridge.result.bridgeYears} bridge years,{' '}
-            {formatCurrencyFull(bridge.result.totalEstimatedCost)} in total, against{' '}
-            {formatCurrencyFull(bridgeFlat.result.totalEstimatedCost)} at g = 0. The yearly cost and g are inputs, not published
-            figures.
+            Worked example: retirement at {HEALTHCARE_EXAMPLE.retirementAge}, a first-year premium of{' '}
+            {formatCurrencyFull(HEALTHCARE_EXAMPLE.annualPremium)} and g = {formatPercent(HEALTHCARE_EXAMPLE.annualGrowthRate)} give{' '}
+            {bridge.result.bridgeYears} bridge years and {formatCurrencyFull(bridge.result.totalEstimatedCost)} in total. With the age curve
+            switched off the total is {formatCurrencyFull(bridgeNoAge.result.totalEstimatedCost)}. The first-year premium is KFF&apos;s 2027
+            average for a bronze plan moved to age {HEALTHCARE_EXAMPLE.retirementAge} on the federal age curve; g is an assumption. You can
+            change both.
           </p>
         )}
 
@@ -246,14 +244,11 @@ export default function MethodologyPage() {
             <tbody>
               <tr>
                 <th scope="row">Safe withdrawal rate</th>
-                <td>4%</td>
-                <td>FIREPath assumption; not read from Bengen (1994) or the Trinity Study (1998).</td>
+                <td>{formatPercent(DEFAULT_INPUT.safeWithdrawalRate)}</td>
+                <td>A FIREPath assumption.</td>
                 <td>
-                  Checked against Morningstar on{' '}
-                  <time dateTime={SOURCE_CHECKS['morningstar-finding-swr'].date}>
-                    {formatIsoDate(SOURCE_CHECKS['morningstar-finding-swr'].date)}
-                  </time>
-                  : latest base case {String(ledgerRead('morningstar-2026-swr').value)}% for a 30-year horizon.
+                  FIREPath backtest: with {BACKTEST_STOCKS}% stocks, {RULE}% lasted {HORIZONS[0]} years from {lasted(HORIZONS[0])} of start
+                  months and {HORIZONS[HORIZONS.length - 1]} years from {lasted(HORIZONS[HORIZONS.length - 1])}.
                 </td>
               </tr>
               <tr>

@@ -1,0 +1,199 @@
+// @vitest-environment happy-dom
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { act, createElement, useState, type ReactElement } from 'react';
+import { hydrateRoot, type Root } from 'react-dom/client';
+import { renderToString } from 'react-dom/server';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import LoginPage from '@/app/(auth)/login/page';
+import SignupPage from '@/app/(auth)/signup/page';
+import { CalculatorClient } from '@/components/features/calculator/calculator-client';
+import { ContactForm } from '@/components/features/contact/contact-form';
+import { HealthcareBridgeCalculator } from '@/components/features/healthcare/healthcare-bridge-calculator';
+import { TooltipProvider } from '@/components/ui/tooltip';
+import { DEFAULT_INPUT } from '@/constants/fire-defaults';
+import { ageRatio } from '@/lib/engine/age-rating';
+import { encodeState } from '@/lib/engine/url-state';
+import { useCalculatorStore } from '@/stores/calculator.store';
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
+  usePathname: () => '/',
+  useSearchParams: () => new URLSearchParams(),
+}));
+
+const calculator = () => createElement(QueryClientProvider, { client: new QueryClient() }, createElement(TooltipProvider, null, createElement(CalculatorClient)));
+
+let root: Root | undefined;
+let host: HTMLElement;
+let events: string[];
+
+beforeAll(() => {
+  (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+});
+beforeEach(() => {
+  events = [];
+  window.localStorage.clear();
+  window.history.replaceState(null, '', '/');
+  vi.stubGlobal('gtag', (_command: string, name: string) => void events.push(name));
+  useCalculatorStore.setState(useCalculatorStore.getInitialState(), true);
+});
+afterEach(async () => {
+  await act(async () => root?.unmount());
+  root = undefined;
+  document.body.replaceChildren();
+  vi.unstubAllGlobals();
+});
+
+/** The server's HTML in a page, what the visitor does to it before any script runs, then hydration. */
+async function open(element: ReactElement, early?: () => void): Promise<void> {
+  host = document.createElement('div');
+  host.innerHTML = renderToString(element);
+  document.body.append(host);
+  early?.();
+  await act(async () => {
+    root = hydrateRoot(host, element);
+  });
+}
+
+const field = (selector: string) => host.querySelector<HTMLInputElement>(selector)!;
+const labelled = (label: string) => field(`input[aria-label="${label} value"]`);
+const text = () => host.textContent!.replace(/\s+/g, ' ');
+const press = (label: string) => act(async () => [...host.querySelectorAll('button')].find((b) => b.textContent!.trim() === label)!.click());
+const tick = (el: HTMLInputElement) => void (el.checked = !el.checked);
+const input = () => useCalculatorStore.getState().input;
+
+describe('what a visitor enters before the script has loaded', () => {
+  it('positive control: a field without the hook goes back to its starting value at the next render', async () => {
+    function Plain() {
+      const [value, setValue] = useState('30');
+      const [, again] = useState(0);
+      return createElement('div', null, createElement('input', { value, onChange: (e: { target: { value: string } }) => setValue(e.target.value) }), createElement('button', { onClick: () => again((n) => n + 1) }, 'Again'));
+    }
+    await open(createElement(Plain), () => void (field('input').value = '44'));
+    await press('Again');
+    expect(field('input').value).toBe('30');
+  });
+
+  it('reaches the calculator, with fields in dollars, percent and years', async () => {
+    await open(calculator(), () => {
+      labelled('Current Age').value = '44';
+      labelled('Annual Expenses').value = '$52,000';
+      labelled('Savings Rate').value = '35';
+    });
+    expect(input()).toMatchObject({ currentAge: 44, annualExpenses: 52_000, savingsRate: 0.35, annualIncome: DEFAULT_INPUT.annualIncome });
+    expect(labelled('Current Age').value).toBe('44');
+    expect(events).toContain('calc_input_start');
+  });
+
+  it('counts for a field the visitor is still in, at the moment the visitor leaves it', async () => {
+    await open(calculator(), () => {
+      labelled('Current Age').focus();
+      labelled('Current Age').value = '44';
+    });
+    expect(labelled('Current Age').value).toBe('44');
+    expect(input().currentAge).toBe(DEFAULT_INPUT.currentAge);
+    await act(async () => labelled('Current Age').blur());
+    expect(input().currentAge).toBe(44);
+  });
+
+  it('wins over the numbers in a shared address, which fill the other fields', async () => {
+    window.history.replaceState(null, '', `/#${encodeState({ ...DEFAULT_INPUT, currentAge: 51, annualIncome: 95_000 })}`);
+    await open(calculator(), () => void (labelled('Current Age').value = '44'));
+    expect(input()).toMatchObject({ currentAge: 44, annualIncome: 95_000 });
+  });
+
+  it('no tick on the terms is still no agreement', async () => {
+    await open(calculator());
+    await press('Agree and view results');
+    expect(host.querySelector('#terms-consent-alert')!.textContent).not.toBe('');
+  });
+
+  it('a tick on the terms counts at the first press', async () => {
+    await open(calculator(), () => tick(field('#terms-gate-checkbox')));
+    expect(field('#terms-gate-checkbox').checked).toBe(true);
+    await press('Agree and view results');
+    expect(host.querySelector('#terms-consent')).toBeNull();
+  });
+
+  it('gives the health insurance estimate for the numbers typed, the age box cleared and the terms ticked', async () => {
+    await open(createElement(HealthcareBridgeCalculator), () => {
+      field('#hb-current-age').value = '40';
+      field('#hb-retirement-age').value = '60';
+      field('#hb-annual-premium').value = '10000';
+      field('#hb-growth-rate').value = '0';
+      tick(field('#hb-price-by-age'));
+      tick(field('#hb-terms-checkbox'));
+    });
+    expect([field('#hb-price-by-age').checked, field('#hb-terms-checkbox').checked]).toEqual([false, true]);
+    await press('Estimate Bridge Cost');
+    expect(host.querySelector('#hb-terms-alert')!.textContent).toBe('');
+    expect(text()).toContain('$50,000');
+  });
+
+  it('leaves the age box ticked when the visitor did not touch it', async () => {
+    await open(createElement(HealthcareBridgeCalculator), () => {
+      field('#hb-retirement-age').value = '63';
+      field('#hb-annual-premium').value = '10000';
+      field('#hb-growth-rate').value = '0';
+      tick(field('#hb-terms-checkbox'));
+    });
+    await press('Estimate Bridge Cost');
+    const total = Math.round(10_000 * (1 + ageRatio(64) / ageRatio(63)));
+    expect(text()).toContain(`$${total.toLocaleString('en-US')}`);
+  });
+
+  it('sends the message as typed', async () => {
+    const sent: unknown[] = [];
+    vi.stubGlobal('fetch', async (_url: string, init: { body: string }) => {
+      sent.push(JSON.parse(init.body));
+      return { ok: true, json: async () => ({ ok: true }) };
+    });
+    const message = { name: 'A reader', email: 'reader@example.com', message: 'A correction for the guide.' };
+    await open(createElement(ContactForm), () => {
+      for (const [key, value] of Object.entries(message)) field(`#contact-${key}`).value = value;
+    });
+    await act(async () => void host.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })));
+    expect(sent).toEqual([message]);
+  });
+
+  it.each([
+    ['sign-in', LoginPage, { email: 'reader@example.com', password: 'not-a-real-one' }],
+    ['sign-up', SignupPage, { name: 'A reader', email: 'reader@example.com', password: 'not-a-real-one' }],
+  ])('stays in the %s form', async (_name, Page, typed) => {
+    await open(createElement(Page), () => {
+      for (const [key, value] of Object.entries(typed)) field(`#${key}`).value = value;
+    });
+    await act(async () => root!.render(createElement(Page)));
+    for (const [key, value] of Object.entries(typed)) expect(field(`#${key}`).value, key).toBe(value);
+  });
+
+  it('nothing entered changes nothing and reports nothing', async () => {
+    for (const element of [calculator(), createElement(HealthcareBridgeCalculator), createElement(ContactForm)]) {
+      await open(element);
+      await act(async () => root!.unmount());
+      document.body.replaceChildren();
+    }
+    expect(input()).toEqual(DEFAULT_INPUT);
+    expect(events).toEqual([]);
+  });
+
+  it('every component with a field uses the hook, or its fields are not in the page before the script', () => {
+    const WITHOUT_IT: Record<string, string> = {
+      'src/components/common/email-result-capture.tsx': 'switched off',
+      'src/components/common/feedback-widget.tsx': 'opens on a press',
+      'src/components/features/calculator/email-my-results-form.tsx': 'switched off',
+      'src/components/features/calculator/save-calculation-button.tsx': 'needs an account',
+      'src/components/features/calculator/slider-input.tsx': 'covered by calculator-panel',
+      'src/components/features/scenario/scenario-manager.tsx': 'opens on a press',
+    };
+    const walk = (dir: string): string[] =>
+      readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name).replace(/\\/g, '/')]));
+    const withFields = ['src/app', 'src/components']
+      .flatMap(walk)
+      .filter((f) => f.endsWith('.tsx') && !f.startsWith('src/components/ui/') && /^\s*<(input|select|textarea|Input|SliderInput)\b/m.test(readFileSync(f, 'utf8')));
+    expect(withFields.length).toBeGreaterThanOrEqual(11);
+    expect(withFields.filter((f) => !readFileSync(f, 'utf8').includes('useEarlyInput(')).sort()).toEqual(Object.keys(WITHOUT_IT).sort());
+  });
+});

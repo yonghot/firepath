@@ -17,6 +17,7 @@
  */
 
 import type { Metadata } from 'next';
+import { chartImage, fireTypesChart } from '@/lib/seo/charts';
 import { SITE_URL } from '@/lib/site';
 
 const SITE_NAME = 'FIREPath';
@@ -30,6 +31,8 @@ export interface BuildMetaOptions {
   path: string;
   /** 'website' for tools/hubs, 'article' for guide/methodology-style content. Defaults to 'website'. */
   ogType?: 'website' | 'article';
+  /** The chart shown on the page; pages without one share the FIRE types chart. */
+  image?: ReturnType<typeof chartImage>;
   /**
    * Explicit robots override — defaults to index:true, follow:true. Use for
    * T09 thin-page gating. Object form only (never the raw-string robots
@@ -57,7 +60,9 @@ export function titleLeadPhrase(title: string): string {
   return (match ? match[1] : title).trim();
 }
 
-export function buildMeta({ title, description, path, ogType = 'website', robots }: BuildMetaOptions): Metadata {
+const DEFAULT_IMAGE = chartImage(fireTypesChart());
+
+export function buildMeta({ title, description, path, ogType = 'website', image = DEFAULT_IMAGE, robots }: BuildMetaOptions): Metadata {
   const canonicalPath = path.startsWith('/') ? path : `/${path}`;
   const absoluteUrl = `${SITE_URL}${canonicalPath}`;
 
@@ -81,11 +86,13 @@ export function buildMeta({ title, description, path, ogType = 'website', robots
       type: ogType,
       url: absoluteUrl,
       siteName: SITE_NAME,
+      images: [image],
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
+      images: [image],
     },
   };
 }

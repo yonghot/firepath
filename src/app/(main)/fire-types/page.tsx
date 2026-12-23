@@ -1,499 +1,232 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { Calculator, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AuthorByline } from "@/components/common/author-byline";
 import { DisclaimerBanner } from "@/components/common/disclaimer-banner";
 import { AdvisorCta } from "@/components/common/advisor-cta";
-import { SourcesReferences, type SourceItem } from "@/components/common/sources-references";
+import { SourcesReferences } from "@/components/common/sources-references";
 import { FAQSection, type FaqItem } from "@/components/common/faq-section";
-import { safeJsonLd } from "@/lib/utils/json-ld";
-import { publisherJsonLd } from "@/components/common/json-ld";
-import { calculateFIRE } from "@/lib/engine/fire-calculator";
-import { coastThresholdAtAge } from "@/lib/engine/coast-threshold";
-import { DEFAULT_INPUT, FIRE_MULTIPLIERS } from "@/constants/fire-defaults";
-import { FIRE_COLORS, FIRE_LABELS } from "@/constants/fire-colors";
-import { formatCurrencyFull, formatPercent } from "@/lib/utils/format";
-import { buildMeta } from "@/lib/seo";
+import { articleJsonLd } from "@/components/common/json-ld";
+import { AnswerBlock } from "@/components/common/answer-block";
+import { ChartFigure } from "@/components/common/chart-figure";
 import { Breadcrumbs } from "@/components/common/breadcrumbs";
 import { NextStep } from "@/components/common/next-step";
-import { fireTypesNextSteps } from "@/lib/next-steps";
-import { AnswerBlock } from "@/components/common/answer-block";
-import { buildAnswerBlock, type GeoAnswerEntity } from "@/lib/seo/geo";
-import { describeRankAmongExpenseMultiples } from "@/lib/seo/fire-type-facts";
+import { DEFAULT_INPUT, FIRE_MULTIPLIERS } from "@/constants/fire-defaults";
+import { FIRE_COLORS, FIRE_LABELS } from "@/constants/fire-colors";
+import { sourceList } from "@/lib/data/source-list";
+import { ledgerNumber } from "@/lib/data/source-ledger";
+import { SWR_BACKTEST, pct2 } from "@/lib/data/swr-backtest";
+import { calculateFIRE } from "@/lib/engine/fire-calculator";
+import { coastThresholdAtAge } from "@/lib/engine/coast-threshold";
 import { EXPECTED_RETURN_STAT, SWR_STAT } from "@/lib/figures";
+import { fireTypesNextSteps } from "@/lib/next-steps";
+import { buildMeta } from "@/lib/seo";
+import { chartImage, fireTypesChart } from "@/lib/seo/charts";
+import { buildAnswerBlock, type GeoAnswerEntity } from "@/lib/seo/geo";
+import { incomeRows } from "@/lib/seo/healthcare-facts";
 import { getPageLastModified } from "@/lib/content-pages";
-import { SITE_URL } from "@/lib/site";
+import { formatCurrencyFull, formatPercent } from "@/lib/utils/format";
+import { safeJsonLd } from "@/lib/utils/json-ld";
 
-export const metadata: Metadata = buildMeta({
-  title: "FIRE Types Explained: Lean, Regular, Fat, Coast, Barista",
-  description:
-    "Understand all 5 FIRE types — Lean, Regular, Fat, Coast, Barista — with formulas, worked examples, and target amounts at default inputs.",
-  path: "/fire-types",
-  ogType: "article",
-});
+const PATH = "/fire-types";
+const TITLE = "FIRE Types Explained: Lean, Regular, Fat, Coast, Barista";
+const DESCRIPTION =
+  "What Lean, Regular, Fat, Coast and Barista FIRE mean, the formula for each, the amount you need, and how each one affects health insurance before 65.";
+const PAGE_UPDATED = getPageLastModified(PATH);
+const IMAGE = chartImage(fireTypesChart());
 
-const PAGE_UPDATED = getPageLastModified("/fire-types");
+export const metadata: Metadata = buildMeta({ title: TITLE, description: DESCRIPTION, path: PATH, ogType: "article", image: IMAGE });
 
-/** Computed from default inputs so all figures on this page are real engine outputs. */
-const defaultOutput = calculateFIRE(DEFAULT_INPUT);
-const defaultResults = defaultOutput.results;
-const { annualExpenses, safeWithdrawalRate, currentAge, retirementAge } = DEFAULT_INPUT;
+const usd = formatCurrencyFull;
+const { results } = calculateFIRE(DEFAULT_INPUT);
+const { annualExpenses, safeWithdrawalRate, currentAge, retirementAge, expectedReturn, inflation } = DEFAULT_INPUT;
+const swrText = `${safeWithdrawalRate * 100}%`;
+const share = (type: keyof typeof FIRE_MULTIPLIERS) => `${Math.round(FIRE_MULTIPLIERS[type] * 100)}%`;
+const LINK = "underline underline-offset-2";
 
-/**
- * 부속P CODE-01 — GEO answer block, the FIRST content block on this page.
- * Query-phrased H2 + 40-60 word answer paragraph + data table + factor list
- * + >=2 source-attributed stats, all built from the SAME defaultResults
- * engine output the rest of this page (and its FAQ/cards) already uses.
- */
+const TYPES = ["lean", "regular", "fat", "coast", "barista"] as const;
+type FireType = (typeof TYPES)[number];
+
 const FIRE_TYPES_ANSWER: GeoAnswerEntity = buildAnswerBlock({
   query: "How much do you need to retire early with each FIRE type?",
   answer:
-    `At the default inputs (age ${currentAge}, $${annualExpenses.toLocaleString('en-US')}/yr expenses, ` +
-    `${formatPercent(safeWithdrawalRate)} SWR), Lean FIRE needs ${fmtShort(defaultResults.lean.targetAmount)}, ` +
-    `Regular FIRE needs ${fmtShort(defaultResults.regular.targetAmount)}, Fat FIRE needs ` +
-    `${fmtShort(defaultResults.fat.targetAmount)}, Coast FIRE needs a ${fmtShort(defaultResults.coast.targetAmount)} seed today, ` +
-    `and Barista FIRE needs ${fmtShort(defaultResults.barista.targetAmount)}. As of ${PAGE_UPDATED}, the Lean, Regular, Fat and Barista targets are annual expenses times the type's multiplier, divided by the SWR; the Coast FIRE seed is the Regular FIRE target discounted to today.`,
+    `If you spend ${usd(annualExpenses)} a year and withdraw ${swrText}, Regular FIRE needs ${usd(results.regular.targetAmount)}, ` +
+    `Lean FIRE ${usd(results.lean.targetAmount)}, Fat FIRE ${usd(results.fat.targetAmount)} and Barista FIRE ${usd(results.barista.targetAmount)}. ` +
+    `Coast FIRE needs ${usd(results.coast.targetAmount)} today for a ${currentAge}-year-old who retires at ${retirementAge}. ` +
+    `The Lean, Regular, Fat and Barista targets are annual expenses times the type's multiplier, divided by the withdrawal rate; the Coast FIRE seed is the Regular FIRE target discounted to today.`,
   lastUpdated: PAGE_UPDATED,
-  tableHeaders: ["FIRE Type", "Multiplier", "Target Amount", "Monthly Income"],
-  tableRows: (["lean", "regular", "fat", "coast", "barista"] as const).map((type) => ({
-    label: type === "coast" ? `${FIRE_LABELS[type]} (seed needed today)` : FIRE_LABELS[type],
-    values: [
-      type === "coast" ? "discounted seed" : `${(FIRE_MULTIPLIERS[type] * 100).toFixed(0)}%`,
-      formatCurrencyFull(defaultResults[type].targetAmount),
-      `${formatCurrencyFull(defaultResults[type].monthlyPassiveIncome)}/mo${type === "coast" ? " at retirement" : ""}`,
-    ],
-  })),
+  tableHeaders: ["FIRE type", "Share of spending", "Target", "Reached at default inputs"],
+  tableRows: TYPES.map((type) => {
+    const { targetAmount, reachAge } = results[type];
+    const at = reachAge === null ? "after 80" : `age ${reachAge}`;
+    return type === "coast"
+      ? { label: `${FIRE_LABELS.coast} (seed needed today)`, values: ["discounted seed", usd(targetAmount), `Coast-ready at ${at}`] }
+      : { label: FIRE_LABELS[type], values: [share(type), usd(targetAmount), at === "after 80" ? "After 80" : `Age ${reachAge}`] };
+  }),
   factors: [
-    "Annual living expenses used as the base for the multiplier",
-    "Safe withdrawal rate (SWR) — the percentage drawn from the portfolio each year",
-    "Expected annual investment return (nominal)",
-    "Expected annual inflation rate, which sets the real (inflation-adjusted) return",
-    "Current age and target retirement age, which set the Coast FIRE discount period",
-    "The FIRE type's fixed expense multiplier (0.5x-1.5x)",
-    "Current net worth and annual savings rate, which drive how fast the timeline reaches each target",
+    "Your yearly spending, the base for each target",
+    "The share of spending each type covers",
+    "The withdrawal rate, the part of the portfolio you take out in the first year",
+    "For Coast FIRE, the years until you retire and your return after inflation",
+    `For the age reached, what you have now and what you add each year. The ages in the table are for a ${currentAge}-year-old with ${usd(DEFAULT_INPUT.currentNetWorth)} invested who saves ${usd(DEFAULT_INPUT.annualIncome * DEFAULT_INPUT.savingsRate)} a year out of ${usd(DEFAULT_INPUT.annualIncome)} before tax`,
   ],
-  stats: [
-    SWR_STAT,
-    EXPECTED_RETURN_STAT,
-  ],
+  stats: [SWR_STAT, EXPECTED_RETURN_STAT],
 });
 
-/** Format a dollar amount as a short label for the answer paragraph (e.g. "$625K"). */
-function fmtShort(n: number): string {
-  return n >= 1_000_000 ? `$${(n / 1_000_000).toFixed(2)}M` : `$${Math.round(n / 1000)}K`;
-}
-
-/** Helper: format a dollar amount for body text */
-function fmt(n: number) {
-  return formatCurrencyFull(n);
-}
-
-const SOURCES: SourceItem[] = [
-  {
-    id: 1,
-    label: "AAII Journal (Feb. 1998) — Retirement Savings: Choosing a Withdrawal Rate That Is Sustainable",
-    url: "https://www.aaii.com/journal/article/retirement-savings-choosing-a-withdrawal-rate-that-is-sustainable",
-    note: "Study design: payout periods of 15 to 30 years, U.S. data for 1926 to 1995. The default SWR is a FIREPath assumption.",
-  },
-];
-
-/**
- * Entity-level FAQ (부속M K01) — one dedicated question per FIRE type plus
- * one comparison question, each answer citing the REAL computed figure from
- * defaultResults (calculateFIRE(DEFAULT_INPUT)) above. Never a noun-swapped
- * template: every answer states that type's own multiplier and dollar
- * target, derived from the SAME engine output the cards on this page show.
- */
 const FIRE_TYPES_FAQ: FaqItem[] = [
   {
-    q: "How much do I need for Lean FIRE?",
-    a: `Lean FIRE targets ${FIRE_MULTIPLIERS.lean * 100}% of your annual expenses divided by your SWR. At the default $${annualExpenses.toLocaleString('en-US')}/yr expenses and ${(safeWithdrawalRate * 100).toFixed(0)}% SWR, that works out to ${fmt(defaultResults.lean.targetAmount)}. It's ${describeRankAmongExpenseMultiples("lean")}, because it assumes you cut spending to essentials in retirement. Coast FIRE is left out of that ranking because its figure is a discounted seed, not an expense multiple.`,
+    q: "What is the difference between Coast FIRE and Barista FIRE?",
+    a: "Coast FIRE is about when you can stop saving. You keep working to pay your bills, and the invested money grows untouched. Barista FIRE is about when you can cut back work. You start taking money out, and part-time pay covers the other half of your spending.",
   },
   {
-    q: "What's the difference between Regular FIRE and Fat FIRE?",
-    a: `Regular FIRE covers ${FIRE_MULTIPLIERS.regular * 100}% of your current expenses (${fmt(defaultResults.regular.targetAmount)} at the defaults); Fat FIRE covers ${FIRE_MULTIPLIERS.fat * 100}% (${fmt(defaultResults.fat.targetAmount)}). Fat FIRE's target is ${FIRE_MULTIPLIERS.fat / FIRE_MULTIPLIERS.regular}× Regular FIRE's — same formula, different multiplier.`,
+    q: "Do the targets include health insurance?",
+    a: "They include it if your spending figure does. If your employer pays part of your premium now, replace your own share with the full price of a plan before you compare the types.",
   },
   {
-    q: "How is the Coast FIRE number different from the others?",
-    a: `Coast FIRE isn't a percentage of expenses — it's the amount that, left untouched, compounds at your real (inflation-adjusted) return to reach the full Regular FIRE target by your retirement age. At the defaults (retire at ${retirementAge}), that seed amount is ${fmt(defaultResults.coast.targetAmount)}, discounted back from the ${fmt(defaultResults.regular.targetAmount)} Regular FIRE target.`,
-  },
-  {
-    q: "Does Barista FIRE mean I have to work at a coffee shop?",
-    a: `No — "Barista FIRE" is the name of the strategy. It means your portfolio covers ${FIRE_MULTIPLIERS.barista * 100}% of expenses (${fmt(defaultResults.barista.targetAmount)} at the defaults) while any part-time job covers the rest — the job can be anything.`,
-  },
-  {
-    q: "Which FIRE type should I aim for?",
-    a: "The types differ in the spending they assume: reduced (Lean), unchanged (Regular), larger (Fat), a seed that grows to the Regular target (Coast), or part-time work covering the rest (Barista). Try each on the calculator with your own numbers and compare the reach ages side by side.",
-  },
-  {
-    q: "Are these FIRE target formulas fixed, or can I adjust them?",
-    a: `The ${(safeWithdrawalRate * 100).toFixed(0)}% SWR is a FIREPath assumption, and the inputs expenses, SWR, expected return and inflation are sliders you control. The FIRE type multipliers (${(["lean", "regular", "fat", "barista"] as const).map((t) => `${FIRE_MULTIPLIERS[t].toFixed(1)}x`).join("/")}) are FIREPath's own modelling choices, fixed for each type and not adjustable, since changing them would make it a different FIRE type.`,
+    q: "Can I change the percentages?",
+    a: `No. The shares (${(["lean", "regular", "fat", "barista"] as const).map((t) => `${FIRE_LABELS[t]} ${share(t)}`).join(", ")}) are FIREPath's own modelling choices and are fixed. Spending, withdrawal rate, return and inflation are yours to set in the calculator.`,
   },
 ];
 
+const SOURCES = sourceList([
+  ["shiller-ie-data", "Robert Shiller: U.S. stock market data", "Monthly data behind the Coast FIRE history, computed by FIREPath."],
+  ["hhs-2026-poverty-line-1", "HealthCare.gov: Federal poverty level", "Income lines for 2027 Medicaid and Marketplace savings."],
+  ["irs-ptc-income-range", "IRS: Eligibility for the premium tax credit", "Income range for Marketplace savings."],
+  ["cms-medicaid-work-income", "CMS: Medicaid work requirement fact sheet", "Monthly income that meets the requirement."],
+  ["aaii-1998-payout-study-design", "AAII Journal, February 1998", "Design of the Trinity Study: payout periods of 15 to 30 years, U.S. data for 1926 to 1995."],
+]);
 
-const pageJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  name: "FIREPath FIRE Types Sub-Calculator",
-  url: `${SITE_URL}/fire-types`,
-  applicationCategory: "FinanceApplication",
-  operatingSystem: "Web",
-  description:
-    "Explains and illustrates all five FIRE types (Lean, Regular, Fat, Coast, Barista) with real formula derivations and interactive calculator links.",
-  offers: {
-    "@type": "Offer",
-    price: "0",
-    priceCurrency: "USD",
-  },
-  publisher: publisherJsonLd(),
-};
+const pageJson = safeJsonLd(
+  articleJsonLd({ headline: TITLE, description: DESCRIPTION, path: PATH, image: IMAGE.url, datePublished: "2026-07-01", dateModified: PAGE_UPDATED }),
+);
 
-/**
- * Reusable FIRE-type card.
- */
-interface FireTypeCardProps {
-  type: "lean" | "regular" | "fat" | "coast" | "barista";
-  targetAmount: number;
-  monthlyPassiveIncome: number;
-  reachAge: number | null;
-  children: React.ReactNode;
-}
-
-function FireTypeCard({
-  type,
-  targetAmount,
-  monthlyPassiveIncome,
-  reachAge,
-  children,
-}: FireTypeCardProps) {
-  const color = FIRE_COLORS[type];
-  const label = FIRE_LABELS[type];
-
+function TypeCard({ type, formula, children }: { type: FireType; formula: string; children: ReactNode }) {
   return (
     <article
       id={type}
-      className="scroll-mt-20 rounded-xl border bg-card shadow-sm"
-      style={{ borderLeftWidth: 4, borderLeftColor: color }}
+      className="scroll-mt-20 space-y-3 rounded-xl border bg-card p-6 text-base leading-relaxed shadow-sm"
+      style={{ borderLeftWidth: 4, borderLeftColor: FIRE_COLORS[type] }}
       aria-labelledby={`${type}-heading`}
     >
-      <div className="p-6 space-y-4">
-        <div className="flex items-start justify-between gap-4 flex-wrap">
-          <div>
-            <span
-              className="text-xs font-semibold uppercase tracking-wider"
-              style={{ color }}
-            >
-              {label}
-            </span>
-            <h2 id={`${type}-heading`} className="text-2xl font-bold mt-0.5">
-              {label}
-            </h2>
-          </div>
-
-          {/* Key metrics from engine with default inputs */}
-          <div className="flex gap-6 text-right">
-            <div>
-              <p className="text-xs text-muted-foreground uppercase tracking-wide">{type === "coast" ? "Seed needed today" : "Target"}</p>
-              <p className="text-xl font-bold tabular-nums">{fmt(targetAmount)}</p>
-            </div>
-            <div>
-              <p className="text-xs text-muted-foreground uppercase tracking-wide">{type === "coast" ? "Monthly at retirement" : "Monthly"}</p>
-              <p className="text-xl font-bold tabular-nums">{fmt(monthlyPassiveIncome)}/mo</p>
-            </div>
-            <div>
-              <p className="text-xs text-muted-foreground uppercase tracking-wide">{type === "coast" ? "Coast-ready at age" : "Reach Age"}</p>
-              <p className="text-xl font-bold tabular-nums">
-                {reachAge !== null ? reachAge : "80+"}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <p className="text-xs text-muted-foreground italic">
-          Values shown use default inputs: age {currentAge}, ${annualExpenses.toLocaleString('en-US')}/yr
-          expenses, {(safeWithdrawalRate * 100).toFixed(0)}% SWR.{" "}
-          <Link href="/" className="underline underline-offset-2 hover:text-primary transition-colors duration-150">
-            Adjust in the calculator
-          </Link>{" "}
-          to see your numbers.
-        </p>
-
-        <div className="prose prose-neutral dark:prose-invert max-w-none text-sm">{children}</div>
-
-        <div className="flex items-center gap-2 pt-2">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-medium underline underline-offset-2 hover:text-primary transition-colors duration-150"
-            aria-label={`Open the calculator to compare ${label} with the other types`}
-          >
-            <Calculator className="h-3.5 w-3.5" aria-hidden="true" />
-            Open the calculator
-          </Link>
-        </div>
-      </div>
+      <h2 id={`${type}-heading`} className="text-2xl font-bold">
+        {FIRE_LABELS[type]}
+      </h2>
+      <p className="rounded bg-muted/50 px-3 py-2 font-mono text-sm">{formula}</p>
+      {children}
     </article>
   );
 }
 
 export default function FireTypesPage() {
-  // safeJsonLd escapes </> characters — same developer-authored (not
-  // user-supplied) JSON-LD pattern already used across this codebase (home,
-  // healthcare-bridge, guide). 부속P CODE-02: FAQPage JSON-LD is no longer
-  // emitted here (deprecated for SERP display in 2026) — the FAQSection
-  // below still renders the same Q&A as on-page H2/H3 text for GEO.
-  const pageJson = safeJsonLd(pageJsonLd);
+  const single = incomeRows()[0];
+  const years = retirementAge - currentAge;
+  const history = (stocks: number) =>
+    SWR_BACKTEST.coast.rows.find((r) => r.fromAge === currentAge && r.stocksPct === stocks)!.reachedPct;
+  const real = (1 + expectedReturn) / (1 + inflation) - 1;
+  const multipleAt = (rate: number) => `${Math.round((1 / rate) * 10) / 10}×`;
+  const fatBudget = annualExpenses * FIRE_MULTIPLIERS.fat;
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8 space-y-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: pageJson }} />
 
-      <Breadcrumbs items={[{ name: "FIRE Types", path: "/fire-types" }]} />
+      <Breadcrumbs items={[{ name: "FIRE Types", path: PATH }]} />
 
-      {/* Header */}
       <div>
         <h1 className="text-4xl font-bold mb-2">FIRE Types Explained</h1>
         <AuthorByline lastUpdated={PAGE_UPDATED} className="mb-4" />
         <p className="text-muted-foreground">
-          &quot;FIRE&quot; stands for Financial Independence, Retire Early. The five variants — Lean,
-          Regular, Fat, Coast, and Barista — each target a different lifestyle and spending level.
-          This page explains each type, shows the formula behind it, and surfaces the computed
-          target so you can see how the numbers connect.
+          FIRE stands for financial independence, retire early. The five types use the same idea with a different answer to one question: how much
+          of your spending does the portfolio have to pay?
         </p>
       </div>
 
-      {/* 부속P CODE-01 — GEO answer block, FIRST content block after the
-          header/breadcrumb chrome: query-phrased H2, 40-60 word answer,
-          data table, factor list, and >=2 sourced stats — server-rendered. */}
       <AnswerBlock entity={FIRE_TYPES_ANSWER} idPrefix="fire-types-geo" />
 
-      {/* Quick-navigation */}
-      <nav aria-label="FIRE type sections" className="rounded-xl border bg-card p-4">
-        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">
-          Jump to
-        </p>
-        <div className="flex flex-wrap gap-2">
-          {(["lean", "regular", "fat", "coast", "barista"] as const).map((type) => (
-            <a
-              key={type}
-              href={`#${type}`}
-              className="inline-flex items-center gap-1 rounded-md border px-3 py-1.5 text-xs font-medium hover:shadow-md transition-shadow duration-150 focus-visible:ring-2 focus-visible:ring-ring"
-              style={{ borderLeftWidth: 3, borderLeftColor: FIRE_COLORS[type] }}
-            >
-              {FIRE_LABELS[type]}
-              <ArrowRight className="h-3 w-3" aria-hidden="true" />
-            </a>
-          ))}
-        </div>
+      <ChartFigure chart={fireTypesChart()} />
+
+      <nav aria-label="FIRE type sections" className="flex flex-wrap gap-2">
+        {TYPES.map((type) => (
+          <a
+            key={type}
+            href={`#${type}`}
+            className="inline-flex items-center gap-1 rounded-md border bg-card px-3 py-1.5 text-xs font-medium hover:shadow-md transition-shadow duration-150 focus-visible:ring-2 focus-visible:ring-ring"
+            style={{ borderLeftWidth: 3, borderLeftColor: FIRE_COLORS[type] }}
+          >
+            {FIRE_LABELS[type]}
+            <ArrowRight className="h-3 w-3" aria-hidden="true" />
+          </a>
+        ))}
       </nav>
 
-      {/* ── Lean FIRE ── */}
-      <FireTypeCard
-        type="lean"
-        targetAmount={defaultResults.lean.targetAmount}
-        monthlyPassiveIncome={defaultResults.lean.monthlyPassiveIncome}
-        reachAge={defaultResults.lean.reachAge}
-      >
+      <TypeCard type="lean" formula={`Target = annual expenses × ${FIRE_MULTIPLIERS.lean} ÷ withdrawal rate`}>
         <p>
-          <strong>Lean FIRE</strong> targets early retirement on <em>60% of your current annual
-          expenses</em>. It assumes you cut spending to 60% of your current level.
-        </p>
-        <p className="font-mono text-sm bg-muted/50 rounded px-3 py-2">
-          Target = (annual expenses × 0.6) ÷ SWR
+          Lean FIRE pays for {share("lean")} of what you spend now. It suits people whose costs will fall for good, for example when a mortgage is
+          paid off.
         </p>
         <p>
-          At the default {(safeWithdrawalRate * 100).toFixed(0)}% SWR and{" "}
-          ${annualExpenses.toLocaleString('en-US')}/yr in expenses, the multiplier is{" "}
-          {FIRE_MULTIPLIERS.lean}:{" "}
-          <span className="font-mono text-sm">
-            ${(annualExpenses * FIRE_MULTIPLIERS.lean).toLocaleString('en-US')} ÷{" "}
-            {safeWithdrawalRate} = {fmt(defaultResults.lean.targetAmount)}
-          </span>
-          .
+          A small budget also changes your health insurance. For one person in the 48 states and D.C., an income of{" "}
+          {usd(annualExpenses * FIRE_MULTIPLIERS.lean)} is above {usd(single.medicaidLine)}, the Medicaid line on the 2026 poverty figures where
+          the state expanded it, and inside the range for Marketplace savings.{" "}
+          <Link href="/healthcare-bridge#income-heading" className={LINK}>See the 2027 income lines</Link>.
         </p>
-        <p>
-          The{" "}
-          <Link href="/fire-types#regular">Regular FIRE</Link> target is the{" "}
-          baseline; Lean FIRE is 60% of that. If 60% of your current expenses is still enough to
-          cover housing, food, healthcare, and essential needs, Lean FIRE is the type to compare
-          with Regular FIRE.
-        </p>
-      </FireTypeCard>
+      </TypeCard>
 
-      {/* ── Regular FIRE ── */}
-      <FireTypeCard
-        type="regular"
-        targetAmount={defaultResults.regular.targetAmount}
-        monthlyPassiveIncome={defaultResults.regular.monthlyPassiveIncome}
-        reachAge={defaultResults.regular.reachAge}
-      >
+      <TypeCard type="regular" formula="Target = annual expenses ÷ withdrawal rate">
+        <p>Regular FIRE pays for all of your current spending, so your way of life stays the same. The other types are measured against it.</p>
         <p>
-          <strong>Regular FIRE</strong>{" "}covers your current
-          lifestyle — 100% of your annual expenses drawn from your portfolio.
-          It is the <em>baseline</em> against which Lean, Fat, Coast, and Barista are all
-          defined.
+          The withdrawal rate sets the multiple: {multipleAt(0.04)} yearly spending at 4%, {multipleAt(0.035)} at 3.5% and {multipleAt(0.03)} at
+          3%. The <Link href="/safe-withdrawal-rate-backtest" className={LINK}>backtest</Link> shows how long each rate has lasted.
         </p>
-        <p className="font-mono text-sm bg-muted/50 rounded px-3 py-2">
-          Target = annual expenses ÷ SWR
-        </p>
-        <p>
-          This is the &quot;{1 / safeWithdrawalRate}× rule&quot; at a {(safeWithdrawalRate * 100).toFixed(0)}% SWR: spend {fmt(annualExpenses)}/yr → need {fmt(defaultResults.regular.targetAmount)}.
-        </p>
-        <p>
-          At the defaults:{" "}
-          <span className="font-mono text-sm">
-            ${annualExpenses.toLocaleString('en-US')} ÷ {safeWithdrawalRate} ={" "}
-            {fmt(defaultResults.regular.targetAmount)}
-          </span>
-          . Monthly passive income at retirement:{" "}
-          <span className="font-mono text-sm">
-            {fmt(defaultResults.regular.monthlyPassiveIncome)}/mo
-          </span>
-          .
-        </p>
-        <p>
-          Related types: <Link href="/fire-types#lean">Lean FIRE</Link> (60% of this),{" "}
-          <Link href="/fire-types#fat">Fat FIRE</Link> (150%),{" "}
-          <Link href="/fire-types#coast">Coast FIRE</Link> (discounted seed amount),{" "}
-          <Link href="/fire-types#barista">Barista FIRE</Link> (50%).
-        </p>
-      </FireTypeCard>
+      </TypeCard>
 
-      {/* ── Fat FIRE ── */}
-      <FireTypeCard
-        type="fat"
-        targetAmount={defaultResults.fat.targetAmount}
-        monthlyPassiveIncome={defaultResults.fat.monthlyPassiveIncome}
-        reachAge={defaultResults.fat.reachAge}
-      >
+      <TypeCard type="fat" formula={`Target = annual expenses × ${FIRE_MULTIPLIERS.fat} ÷ withdrawal rate`}>
+        <p>Fat FIRE pays for {share("fat")} of your current spending. The extra half can go to travel, help at home or a bad year in the market.</p>
         <p>
-          <strong>Fat FIRE</strong> is retirement with <em>150% of your current annual expenses</em>
-          , providing room for higher discretionary spending, travel, healthcare costs, or simply
-          a larger safety margin.
+          Watch the point where Marketplace savings stop. For 2027 that is {usd(single.creditLimit)} of yearly income for one person in the 48
+          states and D.C. An income that covers a Fat FIRE budget of {usd(fatBudget)}{" "}
+          {fatBudget < single.creditLimit ? "is still under it, and a larger one can pass it" : "is past it"}.
         </p>
-        <p className="font-mono text-sm bg-muted/50 rounded px-3 py-2">
-          Target = (annual expenses × 1.5) ÷ SWR
-        </p>
-        <p>
-          At the defaults:{" "}
-          <span className="font-mono text-sm">
-            ${(annualExpenses * FIRE_MULTIPLIERS.fat).toLocaleString('en-US')} ÷ {safeWithdrawalRate} ={" "}
-            {fmt(defaultResults.fat.targetAmount)}
-          </span>
-          . This is 1.5× the{" "}
-          <Link href="/fire-types#regular">Regular FIRE</Link> target.
-        </p>
-      </FireTypeCard>
+      </TypeCard>
 
-      {/* ── Coast FIRE ── */}
-      <FireTypeCard
-        type="coast"
-        targetAmount={defaultResults.coast.targetAmount}
-        monthlyPassiveIncome={defaultResults.coast.monthlyPassiveIncome}
-        reachAge={defaultResults.coast.reachAge}
-      >
+      <TypeCard type="coast" formula="Coast seed = Regular FIRE target ÷ (1 + real return)^(years to retirement)">
         <p>
-          <strong>Coast FIRE</strong> differs from the others: you do not need to accumulate the full Regular
-          FIRE target now — you need to reach the amount that, <em>left untouched</em>, will
-          compound to the Regular FIRE target by your chosen retirement age.
-        </p>
-        <p className="font-mono text-sm bg-muted/50 rounded px-3 py-2">
-          Coast target = Regular FIRE target ÷ (1 + real return)^(years to retirement)
+          Coast FIRE is the amount that, left untouched, grows into the Regular target by the age you plan to retire. You still work to pay
+          today&apos;s bills, but you no longer have to save for retirement.
         </p>
         <p>
-          In the default scenario (retire at {retirementAge}, real return ≈{" "}
-          {((((1 + DEFAULT_INPUT.expectedReturn) / (1 + DEFAULT_INPUT.inflation) - 1) * 100)).toFixed(1)}
-          %):{" "}
-          <span className="font-mono text-sm">
-            {fmt(defaultResults.regular.targetAmount)} ÷ (1 + real return)^
-            {retirementAge - currentAge} = {fmt(defaultResults.coast.targetAmount)}
-          </span>
-          .
-        </p>
-        {defaultResults.coast.reachAge !== null && (
-          <p>
-            The {fmt(defaultResults.coast.targetAmount)} seed is the value at age {currentAge}. Coast-ready at age{" "}
-            {defaultResults.coast.reachAge}: net worth of at least{" "}
-            {fmt(Math.round(coastThresholdAtAge(DEFAULT_INPUT, defaultResults.coast.reachAge)))}, the threshold at that age.
-          </p>
-        )}
-        <p>
-          Once you hit your Coast FIRE number, you can stop making new investment contributions —
-          your portfolio coasts to the finish line on its own.
-          See also: <Link href="/fire-types#barista">Barista FIRE</Link>.
+          The amount rises as you get closer to retirement.
+          {results.coast.reachAge !== null
+            ? ` Coast-ready at age ${results.coast.reachAge}: net worth of at least ${usd(Math.round(coastThresholdAtAge(DEFAULT_INPUT, results.coast.reachAge)))}, the threshold at that age.`
+            : null}
         </p>
         <p>
-          The monthly passive income shown ({fmt(defaultResults.coast.monthlyPassiveIncome)}/mo)
-          reflects the income your <em>full Regular FIRE portfolio</em> would generate at
-          retirement — not the smaller Coast seed amount — since the portfolio grows to that level
-          by design.
+          The default real return is {pct2(real * 100)} a year, a {formatPercent(expectedReturn)} return adjusted for {formatPercent(inflation)} inflation. In U.S.
+          data since {SWR_BACKTEST.span.firstDataMonth.slice(0, 4)}, money left alone for {years} years grew at least that fast from{" "}
+          {pct2(history(75))} of start months with 75% stocks and {pct2(history(50))} with 50%.{" "}
+          <Link href="/fire-statistics#coast-history-heading" className={LINK}>Compare other ages and stock shares</Link>.
         </p>
-      </FireTypeCard>
+      </TypeCard>
 
-      {/* ── Barista FIRE ── */}
-      <FireTypeCard
-        type="barista"
-        targetAmount={defaultResults.barista.targetAmount}
-        monthlyPassiveIncome={defaultResults.barista.monthlyPassiveIncome}
-        reachAge={defaultResults.barista.reachAge}
-      >
+      <TypeCard type="barista" formula={`Target = annual expenses × ${FIRE_MULTIPLIERS.barista} ÷ withdrawal rate`}>
+        <p>Barista FIRE pays for half of your spending from the portfolio. Part-time work or a side income pays the other half.</p>
         <p>
-          <strong>Barista FIRE</strong>{" "}is a hybrid: your portfolio
-          covers <em>50% of your expenses</em>, and part-time work or a side income covers the
-          rest.
+          The pay also counts for Medicaid. If your state expanded it and your whole income, withdrawals included, is under the line, at least{" "}
+          {usd(ledgerNumber("cms-medicaid-work-income"))} a month (2026 figure) meets the{" "}
+          <Link href="/healthcare-bridge#work-rule-heading" className={LINK}>work requirement</Link> that starts in 2027.
         </p>
-        <p className="font-mono text-sm bg-muted/50 rounded px-3 py-2">
-          Target = (annual expenses × 0.5) ÷ SWR
-        </p>
-        <p>
-          At the defaults:{" "}
-          <span className="font-mono text-sm">
-            ${(annualExpenses * FIRE_MULTIPLIERS.barista).toLocaleString('en-US')} ÷ {safeWithdrawalRate}{" "}
-            = {fmt(defaultResults.barista.targetAmount)}
-          </span>
-          .
-        </p>
-        <p>
-          Barista FIRE targets {FIRE_MULTIPLIERS.barista * 100}% of expenses and{" "}
-          <Link href="/fire-types#lean">Lean FIRE</Link>{" "}
-          targets {FIRE_MULTIPLIERS.lean * 100}%. Barista FIRE assumes you still have some earned income in early retirement.
-        </p>
-        <p>
-          Healthcare note: see the{" "}
-          <Link href="/healthcare-bridge">healthcare bridge cost</Link>{" "}
-          before Medicare at 65.
-        </p>
-      </FireTypeCard>
+      </TypeCard>
 
-      {/* Methodology note */}
-      <p className="text-xs text-muted-foreground border-t border-border pt-4">
-        <strong>Methodology note:</strong> All targets use the
-        formula <span className="font-mono">(expenses × multiplier) ÷ SWR</span>, with Coast FIRE
-        discounted by the Fisher real return over years to retirement. The multipliers (Lean 60%,
-        Fat 150% and Barista 50% of Regular spending) are FIREPath&apos;s own modelling choices, fixed
-        in the calculator. Monthly income ={" "}
-        <span className="font-mono">(target × SWR) ÷ 12</span> for Lean, Regular, Fat and Barista; for Coast FIRE the Regular FIRE target is used, because the seed grows to that target by retirement. The full derivation is on{" "}
-        <Link href="/methodology" className="underline underline-offset-2">
-          the methodology page
-        </Link>
-        . The{" "}
-        <Link href="/guide" className="underline underline-offset-2">
-          FIRE guides
-        </Link>{" "}
-        hub lists the site&apos;s guides.
+      <p className="text-sm text-muted-foreground">
+        The full derivation is on <Link href="/methodology" className={LINK}>the methodology page</Link>, and the{" "}
+        <Link href="/guide" className={LINK}>FIRE guides</Link> hub lists the site&apos;s guides.
       </p>
 
       <NextStep items={fireTypesNextSteps()} />
 
-      {/* 부속M K01 — entity-level FAQ, one question per FIRE type citing that
-          type's own computed target (see FIRE_TYPES_FAQ above). */}
-      <FAQSection
-        items={FIRE_TYPES_FAQ}
-        title="FIRE Types FAQ"
-        idPrefix="fire-types-faq"
-        className="pt-2"
-      />
+      <FAQSection items={FIRE_TYPES_FAQ} title="FIRE Types FAQ" idPrefix="fire-types-faq" className="pt-2" />
 
       <DisclaimerBanner />
 
@@ -503,9 +236,7 @@ export default function FireTypesPage() {
 
       <div className="p-6 rounded-xl bg-primary/5 border border-primary/20 text-center">
         <h2 className="text-2xl font-semibold mb-2">See all 5 types on one chart</h2>
-        <p className="text-sm text-muted-foreground mb-4">
-          Adjust the sliders and watch all five FIRE timelines update in real time.
-        </p>
+        <p className="text-sm text-muted-foreground mb-4">Adjust the sliders and watch all five FIRE timelines update in real time.</p>
         <Link href="/">
           <Button>
             <Calculator className="h-4 w-4 mr-2" />

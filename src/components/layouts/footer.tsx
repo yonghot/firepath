@@ -26,7 +26,7 @@ export function Footer({ premiumAvailable = false, cmpAvailable = false }: { pre
 
           <div className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-4 md:gap-x-8 lg:flex lg:gap-12">
             <div className="min-w-0 space-y-2">
-              <h4 className="text-sm font-semibold">Product</h4>
+              <h2 className="text-sm font-semibold">Product</h2>
               <nav className="flex flex-col">
                 <Link href="/" className={LINK}>Calculator</Link>
                 {premiumAvailable && (
@@ -36,7 +36,7 @@ export function Footer({ premiumAvailable = false, cmpAvailable = false }: { pre
               </nav>
             </div>
             <div className="min-w-0 space-y-2">
-              <h4 className="text-sm font-semibold">Guides</h4>
+              <h2 className="text-sm font-semibold">Guides</h2>
               <nav className="flex flex-col">
                 <Link href="/fire-guide" className={LINK}>The Complete FIRE Guide</Link>
                 <Link href="/guide" className={LINK}>All Guides</Link>
@@ -47,7 +47,7 @@ export function Footer({ premiumAvailable = false, cmpAvailable = false }: { pre
               </nav>
             </div>
             <div className="min-w-0 space-y-2">
-              <h4 className="text-sm font-semibold">Company</h4>
+              <h2 className="text-sm font-semibold">Company</h2>
               <nav className="flex flex-col">
                 <Link href="/about" className={LINK}>About</Link>
                 <Link href="/updates" className={LINK}>Updates</Link>
@@ -56,7 +56,7 @@ export function Footer({ premiumAvailable = false, cmpAvailable = false }: { pre
               </nav>
             </div>
             <div className="min-w-0 space-y-2">
-              <h4 className="text-sm font-semibold">Legal</h4>
+              <h2 className="text-sm font-semibold">Legal</h2>
               <nav className="flex flex-col">
                 <Link href="/privacy" className={LINK}>Privacy Policy</Link>
                 <Link href="/terms" className={LINK}>Terms of Service</Link>

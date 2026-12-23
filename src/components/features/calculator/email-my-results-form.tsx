@@ -84,6 +84,7 @@ export function EmailMyResultsForm({ postalAddress }: EmailMyResultsFormProps) {
 
   return (
     <form
+      method="dialog"
       onSubmit={handleSubmit}
       aria-label="Email my results"
       className="rounded-xl border bg-card p-4"

@@ -4,6 +4,7 @@ import { useRef, useState } from 'react';
 import Link from 'next/link';
 import { ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useEarlyInput } from '@/hooks/use-early-input';
 import { useTermsConsent } from '@/hooks/use-terms-consent';
 import { acceptTerms, evaluateAgreeAttempt } from '@/lib/terms-consent';
 
@@ -18,6 +19,8 @@ function TermsConsentRow() {
   const [checked, setChecked] = useState(false);
   const [alert, setAlert] = useState<string | null>(null);
   const checkboxRef = useRef<HTMLInputElement>(null);
+  const rowRef = useRef<HTMLElement>(null);
+  useEarlyInput(rowRef);
 
   const handleAgree = () => {
     const attempt = evaluateAgreeAttempt(checked);
@@ -31,6 +34,7 @@ function TermsConsentRow() {
 
   return (
     <section
+      ref={rowRef}
       id="terms-consent"
       aria-labelledby="terms-consent-heading"
       className="scroll-mt-20 mb-28 min-h-[18rem] rounded-xl border border-border bg-card p-4 md:min-h-[16rem] md:p-6"

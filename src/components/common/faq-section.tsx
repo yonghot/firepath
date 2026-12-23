@@ -17,7 +17,7 @@ const FAQ_ITEMS = [
   },
   {
     q: 'What are the different types of FIRE?',
-    a: 'There are five main types: Lean FIRE (retiring on a minimal budget, ~60% of current expenses), Regular FIRE (maintaining your current lifestyle), Fat FIRE (retiring with a more luxurious lifestyle, ~150% of expenses), Coast FIRE (saving enough early so compound growth reaches your goal without additional contributions), and Barista FIRE (semi-retiring with part-time work covering ~50% of expenses).',
+    a: 'FIREPath compares five types. Lean FIRE plans for 60% of current expenses, Regular FIRE for 100% and Fat FIRE for 150%. Coast FIRE means having enough invested that growth alone reaches the Regular target by retirement. Barista FIRE plans for part-time work to cover half of expenses and the portfolio the other half.',
   },
   {
     q: 'How is the FIRE number calculated?',
@@ -25,7 +25,7 @@ const FAQ_ITEMS = [
   },
   {
     q: 'What is the 4% rule?',
-    a: 'The 4% rule is a guideline of withdrawing 4% of your portfolio annually in retirement. FIREPath uses 4% as its default Safe Withdrawal Rate and lets you change it.',
+    a: 'The 4% rule is a guideline of withdrawing 4% of your portfolio in the first year of retirement, then raising that dollar amount with inflation each year. It turns into a target of 25 times yearly expenses. FIREPath uses 4% as its default safe withdrawal rate and lets you change it.',
   },
   {
     q: 'How accurate is the FIRE calculator?',
@@ -68,7 +68,7 @@ export function FAQSection({
               {item.q}
             </AccordionTrigger>
             <AccordionContent className="text-muted-foreground leading-relaxed">
-              {item.a}
+              <p>{item.a}</p>
             </AccordionContent>
           </AccordionItem>
         ))}

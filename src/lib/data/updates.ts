@@ -1,8 +1,6 @@
-import { DEPLOY_DAY } from '@/lib/data/deploy-day';
+import { DEPLOY_DAY, NOVEMBER_RELEASE } from '@/lib/data/deploy-day';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
-import { SOURCE_LEDGER } from '@/lib/data/source-ledger';
-import { formatIsoDate } from '@/lib/utils/format';
-import { SWR_BACKTEST, allocationsOf, horizonsOf, ratesOf } from '@/lib/data/swr-backtest';
+import { SWR_BACKTEST, allocationsOf, horizonsOf, pct2, ratesOf } from '@/lib/data/swr-backtest';
 
 export interface UpdateEvent {
   id: string;
@@ -16,15 +14,12 @@ const list = (xs: number[]): string => `${xs.slice(0, -1).join(', ')} and ${xs[x
 const rates = ratesOf();
 const span = SWR_BACKTEST.span;
 
-const PRIOR_CHECK_DATE = '2026-10-07';
-const priorChecks = SOURCE_LEDGER.filter((r) => r.retrievedOn === PRIOR_CHECK_DATE).map((r) => r.claim);
-
 const SIGN_IN_REMOVED: UpdateEvent[] = isSupabaseConfigured()
   ? []
   : [
       {
         id: 'sign-in-pages-removed',
-        date: DEPLOY_DAY,
+        date: NOVEMBER_RELEASE,
         title: 'Sign-in pages removed',
         summary:
           'The sign-in, sign-up and saved-calculations pages return not found because saving calculations is not offered. Calculator inputs stay in the browser.',
@@ -34,15 +29,62 @@ const SIGN_IN_REMOVED: UpdateEvent[] = isSupabaseConfigured()
 
 export const UPDATES: readonly UpdateEvent[] = [
   {
-    id: 'swr-backtest-published',
+    id: 'health-insurance-page-rebuilt',
     date: DEPLOY_DAY,
+    title: 'Health insurance page rebuilt with 2027 rules',
+    summary:
+      'The estimate can raise the premium with age, and its example starts from the KFF 2027 average instead of a round figure. The page adds 2027 income lines, the Medicaid work requirement, sign-up dates and the COBRA and HSA rules. A sentence that said an HSA can offset premiums was replaced: before 65 that is allowed for a few kinds of coverage, which the page lists.',
+    pages: [{ path: '/healthcare-bridge', label: 'Healthcare Bridge Estimator' }],
+  },
+  {
+    id: 'withdrawal-figures-from-own-backtest',
+    date: DEPLOY_DAY,
+    title: 'Withdrawal-rate figures now come from our own backtest',
+    summary:
+      'Figures quoted from Morningstar were removed. How often a 4% withdrawal lasted, the years in which it ran out and how often Coast FIRE amounts were met are computed from the U.S. data behind the backtest. The backtest page gained a section on 40 to 60 year retirements.',
+    pages: [
+      { path: '/safe-withdrawal-rate-backtest', label: 'Safe Withdrawal Rate Backtest' },
+      { path: '/fire-guide', label: 'The Complete FIRE Guide' },
+      { path: '/methodology', label: 'How We Calculate' },
+    ],
+  },
+  {
+    id: 'backtest-descriptions-corrected',
+    date: DEPLOY_DAY,
+    title: 'Two descriptions on the backtest page corrected',
+    summary: `The page said our monthly bond returns differed from the published bond column by up to 11.4% in a month. The two columns had been compared one month apart; lined up, the difference is up to ${pct2(Number(SWR_BACKTEST.checks.bondMonthlyFactorMaxAbsDiffVsShillerColumn) * 100)}. The page now also says that the calendar-year rows take the withdrawal on January 1 and rebalance once a year. The success rates did not change.`,
+    pages: [{ path: '/safe-withdrawal-rate-backtest', label: 'Safe Withdrawal Rate Backtest' }],
+  },
+  {
+    id: 'guide-covers-early-access-and-2027-limits',
+    date: DEPLOY_DAY,
+    title: 'FIRE guide rewritten',
+    summary:
+      'The guide now covers using a 401(k) or IRA before 59½, 2027 contribution limits and Social Security, and shows the years to Regular FIRE by savings rate.',
+    pages: [{ path: '/fire-guide', label: 'The Complete FIRE Guide' }],
+  },
+  {
+    id: 'type-scenario-and-hub-pages-shortened',
+    date: DEPLOY_DAY,
+    title: 'FIRE types, scenarios and guide hub shortened',
+    summary:
+      'Rankings and differences worked out from a table on the same page were removed. The scenarios page gained a table of how often Coast FIRE amounts were met since 1871 and marks savings rates that do not fit the income. The guide hub now gives short answers. data.json and data.csv carry the revised tables.',
+    pages: [
+      { path: '/fire-types', label: 'FIRE Types Explained' },
+      { path: '/fire-statistics', label: 'FIRE Target Scenarios' },
+      { path: '/guide', label: 'FIRE Guides' },
+    ],
+  },
+  {
+    id: 'swr-backtest-published',
+    date: NOVEMBER_RELEASE,
     title: 'Safe withdrawal rate backtest published',
     summary: `Historical success rates for ${list(horizonsOf())} year horizons, ${list(allocationsOf())} percent stocks and withdrawal rates of ${rates[0].toFixed(2)}% to ${rates[rates.length - 1].toFixed(2)}%, computed from U.S. data from ${span.firstDataMonth} to ${span.lastDataMonth}. The page lists the data series, retrieval dates and a CSV download.`,
     pages: [{ path: '/safe-withdrawal-rate-backtest', label: 'Safe Withdrawal Rate Backtest' }],
   },
   {
     id: 'guide-and-scenario-tables',
-    date: DEPLOY_DAY,
+    date: NOVEMBER_RELEASE,
     title: 'Guide and scenario tables added',
     summary:
       'The guide gained a decision-criteria table, a one-input-at-a-time sensitivity table, three worked calculations and a withdrawal-rate table from the backtest. The scenarios page gained target-by-withdrawal-rate, Coast seed and Regular FIRE reach-age grids. data.json and data.csv carry the new tables.',
@@ -53,7 +95,7 @@ export const UPDATES: readonly UpdateEvent[] = [
   },
   {
     id: 'methodology-formulas-and-log',
-    date: DEPLOY_DAY,
+    date: NOVEMBER_RELEASE,
     title: 'Methodology formulas and source check log added',
     summary:
       'The methodology page gained the Coast seed formula, the Coast-ready rule, the healthcare bridge formula with worked numbers, and a source check log that lists each source check with its date, method and value read.',
@@ -61,7 +103,7 @@ export const UPDATES: readonly UpdateEvent[] = [
   },
   {
     id: 'limits-and-premiums-reread',
-    date: DEPLOY_DAY,
+    date: NOVEMBER_RELEASE,
     title: '2027 limits and 2026 premiums read from primary publishers',
     summary:
       'IRS 2027 contribution limits, SSA 2027 cost-of-living adjustment and wage base, and KFF 2026 employer premiums were read from the IRS, the Federal Register and KFF. Values that could not be read from a primary publisher were removed.',
@@ -72,7 +114,7 @@ export const UPDATES: readonly UpdateEvent[] = [
   },
   {
     id: 'statements-corrected',
-    date: DEPLOY_DAY,
+    date: NOVEMBER_RELEASE,
     title: 'Statements corrected to match the calculator',
     summary:
       'The Coast FIRE seed is shown with its age and inputs instead of in the table of expense-multiple targets; the Coast increment is printed as $6,589; titles that listed four types now name all five types; sentences that the data did not support were removed.',
@@ -84,14 +126,14 @@ export const UPDATES: readonly UpdateEvent[] = [
   },
   {
     id: 'healthcare-bridge-text-changed',
-    date: DEPLOY_DAY,
+    date: NOVEMBER_RELEASE,
     title: 'Healthcare bridge page text changed',
     summary: 'The COBRA continuation month range was removed from the healthcare bridge page and its introduction was rewritten.',
     pages: [{ path: '/healthcare-bridge', label: 'Healthcare Bridge Estimator' }],
   },
   {
     id: 'attributions-and-source-notes-removed',
-    date: DEPLOY_DAY,
+    date: NOVEMBER_RELEASE,
     title: 'Study attributions and unread source notes removed',
     summary: 'The 4% default is stated as a FIREPath assumption. Statements that attributed the 4% to the Bengen and Trinity Study texts, and descriptions of sources that were not read, were removed.',
     pages: [
@@ -122,10 +164,9 @@ export const UPDATES: readonly UpdateEvent[] = [
   },
   {
     id: 'source-checks-recorded',
-    date: PRIOR_CHECK_DATE,
+    date: '2026-10-07',
     title: 'Source checks recorded',
-    summary:
-      `The methodology page began listing source checks with their dates. The checks dated ${formatIsoDate(PRIOR_CHECK_DATE)} are: ${priorChecks.join('; ')}.`,
+    summary: 'The methodology page began listing source checks with their dates.',
     pages: [{ path: '/methodology', label: 'How We Calculate' }],
   },
 ];

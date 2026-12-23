@@ -49,7 +49,9 @@ const PATH_ALLOWED: Record<string, RegExp[]> = {
   '/fire-types': [/\b(second-lowest|lowest|highest|ranking)\b/i],
 };
 
-PATH_ALLOWED['/safe-withdrawal-rate-backtest'] = [/every (month|start month|withdrawal)/i];
+PATH_ALLOWED['/safe-withdrawal-rate-backtest'] = [/every (month|start month|withdrawal)/i, /highest first-year withdrawal rate that lasted|the lowest points are/i];
+PATH_ALLOWED['/healthcare-bridge'] = [/\blowest-cost bronze plan/i];
+PATH_ALLOWED['/methodology'] = [/\blowest-cost (bronze|silver)\b/i, /not less than 80 hours|not more than 400 percent|vary by more than 3:1/];
 
 const LEGAL_PATHS = new Set(['/privacy', '/terms', '/embed-this', '/contact', '/premium']);
 
@@ -92,8 +94,8 @@ describe('the scanner sees page content and the non-page files', () => {
 
   it('/fire-guide renders its section prose, so the scan reads it', async () => {
     const text = visibleText(await renderPage('/fire-guide'));
-    expect(text).toContain('Sequence-of-returns risk is the risk that');
-    expect(text).toContain('FIREPath\'s default safe withdrawal rate is 4%');
+    expect(text).toContain('It is the risk that bad years come right after you retire');
+    expect(text).toContain('FIREPath starts at 4%, which is an assumption you can set');
   });
 
   for (const [name, get] of [

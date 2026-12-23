@@ -22,7 +22,7 @@ const GUIDE_ITEM: NextStepItem = {
   href: '/fire-guide',
   path: '/fire-guide',
   title: 'Read the Complete FIRE Guide',
-  reason: 'The 4% default, Morningstar withdrawal-rate figures and sequence-of-returns risk, with cited sources.',
+  reason: 'How long 4% has lasted, using a 401(k) before 59½, 2027 limits and Social Security, with cited sources.',
 };
 
 const HEALTHCARE_ITEM: NextStepItem = {
@@ -30,7 +30,7 @@ const HEALTHCARE_ITEM: NextStepItem = {
   href: '/healthcare-bridge',
   path: '/healthcare-bridge',
   title: 'Estimate your health insurance before Medicare',
-  reason: 'Retiring before 65 means paying for private coverage. Enter your own premium to see the cost.',
+  reason: 'Add up the premiums until 65, with 2027 income limits and sign-up dates.',
 };
 
 const TYPES_ITEM: NextStepItem = {
@@ -55,14 +55,14 @@ function healthcareItemForScenario(input: FIREInput, output: FIREOutput): NextSt
   if (age === null) {
     return {
       ...HEALTHCARE_ITEM,
-      reason: `Medicare starts at ${MEDICARE_ELIGIBILITY_AGE}. Estimate what private coverage costs if you retire earlier.`,
+      reason: `Medicare starts at ${MEDICARE_ELIGIBILITY_AGE}. Estimate what health insurance costs if you retire earlier.`,
     };
   }
   const lead = age === reach ? `Reaching Regular FIRE at ${age}` : `Retiring at ${age}`;
   return {
     ...HEALTHCARE_ITEM,
     href: healthcareBridgeHref(input.currentAge, age),
-    reason: `${lead} leaves ${years(MEDICARE_ELIGIBILITY_AGE - age)} before Medicare at ${MEDICARE_ELIGIBILITY_AGE}. Estimate what private coverage could cost.`,
+    reason: `${lead} leaves ${years(MEDICARE_ELIGIBILITY_AGE - age)} before Medicare at ${MEDICARE_ELIGIBILITY_AGE}. Estimate what health insurance could cost.`,
   };
 }
 
@@ -88,10 +88,7 @@ export function healthcareNextSteps(): NextStepItem[] {
       'Your retirement age sets the bridge years. The calculator shows the age each of the five FIRE types reaches its target.',
     ),
     TYPES_ITEM,
-    {
-      ...GUIDE_ITEM,
-      reason: 'The healthcare bridge before Medicare, withdrawal-rate figures and sequence-of-returns risk, with cited sources.',
-    },
+    GUIDE_ITEM,
   ];
 }
 

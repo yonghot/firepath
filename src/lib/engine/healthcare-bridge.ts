@@ -1,42 +1,11 @@
-/**
- * Healthcare Bridge Estimator — pure, server/client-agnostic calculation.
- *
- * Estimates the total cost of bridging private health insurance from an
- * early-retirement date to Medicare eligibility at age 65.
- *
- * IMPORTANT DISCLAIMER: This is an INFORMATIONAL ESTIMATE ONLY.
- * - Annual premiums are user-supplied; we do NOT fabricate ACA subsidy figures.
- * - Actual premiums, subsidies, and eligibility depend on income, household
- *   size, plan choice, and state — check healthcare.gov for real quotes.
- * - Medicare eligibility is set by law at age 65 (Social Security Act §226).
- *   Source: https://www.medicare.gov/basics/get-started-with-medicare/sign-up/when-does-medicare-coverage-start
- *
- * Formula:
- *   bridgeYears = max(0, 65 - retirementAge)
- *   totalCost   = annualPremium × Σ (1 + growthRate)^i for i = 0..bridgeYears-1
- *               = annualPremium × ((1+g)^n - 1) / g   when g ≠ 0
- *               = annualPremium × n                    when g = 0
- *
- * Input validation:
- *   - All inputs must be finite numbers (no NaN, no Infinity).
- *   - currentAge: 0–120 (integer check not required by spec; clamped to realistic range)
- *   - retirementAge: 0–120 and >= currentAge
- *   - annualPremium: 0–10_000_000 (must be non-negative)
- *   - growthRate: -1 to 5 (fraction, e.g. 0.05 for 5 %)
- *
- * All edge cases that would produce negative/NaN results return an error.
- */
+import { ageRatio } from '@/lib/engine/age-rating';
 
 export interface HealthcareBridgeInput {
   /** Your current age (years, ≥ 0) */
   currentAge: number;
   /** The age at which you plan to stop earning full-time income (≥ currentAge) */
   retirementAge: number;
-  /**
-   * Your estimated annual health-insurance premium in today's dollars.
-   * USER-PROVIDED — we do not synthesize or adjust for ACA subsidies.
-   * Reference: healthcare.gov or your insurer for real quotes.
-   */
+  /** Yearly premium in the first year of retirement, supplied by the user and never adjusted for Marketplace savings. */
   annualPremium: number;
   /**
    * Optional annual growth rate for premiums (fraction, e.g. 0.05 = 5 %).
@@ -44,16 +13,17 @@ export interface HealthcareBridgeInput {
    * adjustable assumption, not a published statistic.
    */
   annualGrowthRate?: number;
+  /** Also raise the premium with age along the federal age curve, as individual plans do in most states. */
+  priceByAge?: boolean;
 }
 
 export interface HealthcareBridgeResult {
   /** Number of years you need private coverage before Medicare at 65 */
   bridgeYears: number;
-  /**
-   * Total estimated cost in TODAY's dollars (not inflation-adjusted),
-   * compounded by your supplied growthRate if provided.
-   */
+  /** Sum of the yearly premiums from the first year of retirement to 64. */
   totalEstimatedCost: number;
+  /** Premium in the last year before Medicare; 0 when no bridge is needed. */
+  lastYearPremium: number;
   /** The age at which Medicare coverage begins (always 65 per US law) */
   medicareEligibilityAge: 65;
   /** True when retirementAge >= 65 — no bridge period needed */
@@ -67,6 +37,9 @@ export interface HealthcareBridgeError {
 
 /** Medicare eligibility age under US law (Social Security Act §226). */
 export const MEDICARE_ELIGIBILITY_AGE = 65 as const;
+
+/** The figures the calculator opens with. The premium is KFF's 2027 average for the lowest-cost bronze plan (age 40) moved to age 50 on the federal age curve, to the nearest $100. */
+export const HEALTHCARE_EXAMPLE = { currentAge: 35, retirementAge: 50, annualPremium: 8600, annualGrowthRate: 0.05 };
 
 /**
  * Validates inputs and returns either a list of errors or the calculation result.
@@ -139,22 +112,18 @@ export function calculateHealthcareBridge(
   const bridgeYears = Math.max(0, MEDICARE_ELIGIBILITY_AGE - input.retirementAge);
   const noGapNeeded = bridgeYears === 0;
 
-  let totalEstimatedCost: number;
-  if (bridgeYears === 0) {
-    totalEstimatedCost = 0;
-  } else if (growthRate === 0) {
-    totalEstimatedCost = input.annualPremium * bridgeYears;
-  } else {
-    // Geometric series: P × ((1+g)^n - 1) / g
-    totalEstimatedCost =
-      input.annualPremium * (Math.pow(1 + growthRate, bridgeYears) - 1) / growthRate;
-  }
+  const premiums = Array.from({ length: Math.ceil(bridgeYears) }, (_, year) => {
+    const byAge = input.priceByAge ? ageRatio(input.retirementAge + year) / ageRatio(input.retirementAge) : 1;
+    return input.annualPremium * byAge * (1 + growthRate) ** year;
+  });
+  const total = premiums.reduce((sum, premium, year) => sum + premium * Math.min(1, bridgeYears - year), 0);
 
   return {
     ok: true,
     result: {
       bridgeYears,
-      totalEstimatedCost: Math.round(totalEstimatedCost),
+      totalEstimatedCost: Math.round(total),
+      lastYearPremium: Math.round(premiums[premiums.length - 1] ?? 0),
       medicareEligibilityAge: MEDICARE_ELIGIBILITY_AGE,
       noGapNeeded,
     },

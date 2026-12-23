@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import { buildMeta } from '@/lib/seo';
 import Link from 'next/link';
 import { Breadcrumbs } from '@/components/common/breadcrumbs';
-import { DEPLOY_DAY } from '@/lib/data/deploy-day';
+import { NOVEMBER_RELEASE } from '@/lib/data/deploy-day';
 import { formatIsoDate } from '@/lib/utils/format';
 import { PUBLISHER } from '@/lib/site';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
@@ -52,7 +52,7 @@ export default function TermsPage() {
       <div className="mb-8">
         <h1 className="text-4xl font-bold mb-2">Terms of Service</h1>
         <p className="text-sm text-muted-foreground">
-          Effective date: June 28, 2026 &mdash; Last updated: {formatIsoDate(DEPLOY_DAY)}
+          Effective date: June 28, 2026 &mdash; Last updated: {formatIsoDate(NOVEMBER_RELEASE)}
         </p>
       </div>
 

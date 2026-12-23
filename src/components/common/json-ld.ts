@@ -32,6 +32,29 @@ export function organizationJsonLd() {
   };
 }
 
+export function articleJsonLd(options: {
+  headline: string;
+  description: string;
+  path: string;
+  image: string;
+  datePublished: string;
+  dateModified: string;
+}) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: options.headline,
+    description: options.description,
+    image: abs(options.image),
+    datePublished: options.datePublished,
+    dateModified: options.dateModified,
+    author: publisherJsonLd(),
+    publisher: publisherJsonLd(),
+    mainEntityOfPage: abs(options.path),
+    isAccessibleForFree: true,
+  };
+}
+
 /**
  * SoftwareApplication for the main calculator tool. No aggregateRating.
  *
@@ -69,13 +92,14 @@ export function calculatorAppJsonLd(options?: { dateModified?: string }) {
  * aggregate figures exposed as /data.json and /data.csv, so every surface
  * (page prose, JSON-LD, downloadable feeds) draws from one dataset.
  */
-export function fireStatisticsDatasetJsonLd(options: { dateModified: string; description: string; variableMeasured?: string[] }) {
+export function fireStatisticsDatasetJsonLd(options: { dateModified: string; description: string; image: string; variableMeasured?: string[] }) {
   return {
     '@context': 'https://schema.org',
     '@type': 'Dataset',
     name: 'FIREPath FIRE Target Scenarios',
     description: options.description,
     url: abs('/fire-statistics'),
+    image: abs(options.image),
     license: 'https://creativecommons.org/licenses/by/4.0/',
     isAccessibleForFree: true,
     creator: publisherJsonLd(),
@@ -96,13 +120,14 @@ export function fireStatisticsDatasetJsonLd(options: { dateModified: string; des
   };
 }
 
-export function swrBacktestDatasetJsonLd(options: { dateModified: string; description: string; temporalCoverage: string }) {
+export function swrBacktestDatasetJsonLd(options: { dateModified: string; description: string; image: string; temporalCoverage: string }) {
   return {
     '@context': 'https://schema.org',
     '@type': 'Dataset',
     name: 'FIREPath Safe Withdrawal Rate Backtest',
     description: options.description,
     url: abs('/safe-withdrawal-rate-backtest'),
+    image: abs(options.image),
     isAccessibleForFree: true,
     creator: publisherJsonLd(),
     dateModified: options.dateModified,

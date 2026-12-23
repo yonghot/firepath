@@ -4,6 +4,7 @@ import { methodLabel } from '@/lib/seo/source-log';
 import { LineChart } from 'lucide-react';
 import { AuthorByline } from '@/components/common/author-byline';
 import { Breadcrumbs } from '@/components/common/breadcrumbs';
+import { ChartFigure } from '@/components/common/chart-figure';
 import { DisclaimerBanner } from '@/components/common/disclaimer-banner';
 import { SourcesReferences, type SourceItem } from '@/components/common/sources-references';
 import { swrBacktestDatasetJsonLd } from '@/components/common/json-ld';
@@ -17,19 +18,26 @@ import {
   backtestLead,
   backtestTitle,
   horizonsOf,
+  longRetirementAnswer,
+  longRetirementHeading,
   ratesOf,
+  safemaxCell,
 } from '@/lib/data/swr-backtest';
 import { buildMeta } from '@/lib/seo';
+import { chartImage, chartPath, longRetirementChart } from '@/lib/seo/charts';
 import { PUBLISHER, SITE_URL } from '@/lib/site';
 import { formatIsoDate } from '@/lib/utils/format';
 import { safeJsonLd } from '@/lib/utils/json-ld';
-import { SafemaxTable, SameWindowSafemaxTable, SameWindowSuccessTable, SampleTable, SuccessTable } from './tables';
+import { FailedStartsTable, SafemaxTable, SameWindowSafemaxTable, SameWindowSuccessTable, SampleTable, SuccessTable } from './tables';
+
+const chart = longRetirementChart();
 
 export const metadata: Metadata = buildMeta({
   title: backtestTitle(data),
   description: backtestDescription(data),
   path: '/safe-withdrawal-rate-backtest',
   ogType: 'article',
+  image: chartImage(chart),
 });
 
 const PATH = '/safe-withdrawal-rate-backtest';
@@ -39,6 +47,8 @@ const rates = ratesOf(data);
 const mainVariant = data.variants.find((v) => v.id === MAIN_VARIANT)!;
 const aaiiDesign = ledgerRead('aaii-1998-payout-study-design');
 const sameWindowFull = SAME_WINDOW_VARIANTS.filter((id) => id.endsWith('1995'));
+const longHorizon = data.highestRateByStart.horizonYears;
+const separatePeriods = safemaxCell(data, MAIN_VARIANT, longHorizon, data.highestRateByStart.series[0].stocksPct).nonOverlappingWindows;
 
 const SOURCES: SourceItem[] = [
   {
@@ -49,7 +59,7 @@ const SOURCES: SourceItem[] = [
   },
   {
     id: 2,
-    label: 'FRED, Federal Reserve Bank of St. Louis: GS10 and CPIAUCNS',
+    label: 'Board of Governors of the Federal Reserve System (GS10) and U.S. Bureau of Labor Statistics (CPIAUCNS), via FRED',
     url: 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=GS10',
     note: 'Cross-check of the 10-year rate and CPI columns.',
   },
@@ -74,6 +84,7 @@ export default function SafeWithdrawalRateBacktestPage() {
     swrBacktestDatasetJsonLd({
       dateModified: lastModified,
       description: backtestLead(data),
+      image: chartPath(chart),
       temporalCoverage: `${mainVariant.firstReturn}/${mainVariant.lastReturn}`,
     }),
   );
@@ -95,6 +106,21 @@ export default function SafeWithdrawalRateBacktestPage() {
           results, and they are not personalized advice.
         </p>
       </header>
+
+      <section aria-labelledby="long-retirement-heading" className="space-y-4">
+        <h2 id="long-retirement-heading" className="text-2xl font-bold">{longRetirementHeading(data)}</h2>
+        <p className="text-base leading-relaxed">{longRetirementAnswer(data)}</p>
+        <p className="text-sm text-muted-foreground">
+          Many of those start months share the same years: the data hold {separatePeriods} separate {longHorizon}-year periods.
+        </p>
+        <ChartFigure chart={chart} />
+        <h3 className="text-lg font-semibold">Start years that ran out of money at {data.fixedRate.ratePct}%</h3>
+        <p className="text-sm text-muted-foreground">
+          The number in brackets is how many months of those years were a failing start. The last column is the start month whose
+          money ran out soonest and how long the withdrawals were paid in full.
+        </p>
+        <FailedStartsTable data={data} />
+      </section>
 
       <section aria-labelledby="success-heading" className="space-y-6">
         <h2 id="success-heading" className="text-2xl font-bold">Success rate by withdrawal rate</h2>
@@ -127,7 +153,7 @@ export default function SafeWithdrawalRateBacktestPage() {
           <li>One twelfth of the annual withdrawal is taken at the start of each month, then the remainder earns that month&apos;s return.</li>
           <li>The mix is rebalanced to the stated stock share every month; the remainder is a constant-maturity 10-year Treasury bond.</li>
           <li>Stock return per month = (price + dividend / 12) / previous price, divided by the CPI change.</li>
-          <li>Bond return per month = price of a 10-year par bond bought at the previous month&apos;s yield and repriced at the current yield with 9 years 11 months left, plus one twelfth of the coupon, divided by the CPI change.</li>
+          <li>Bond return per month = price of a 10-year par bond bought at the previous month&apos;s yield and repriced at the current yield with 9 years 11 months left, plus one twelfth of the coupon, divided by the CPI change. The price compounds twice a year: half the coupon and half the yield over 19 5/6 half-years.</li>
           <li>A start date succeeds when the balance stays above zero at every withdrawal. No terminal balance is required.</li>
           <li>Every start month that fits the horizon is tested, from {mainVariant.firstReturn}. The last return month is {mainVariant.lastReturn}.</li>
           <li>Fees, taxes and spending changes are not modelled.</li>
@@ -166,7 +192,8 @@ export default function SafeWithdrawalRateBacktestPage() {
           precision. Against FRED GS10 over {int2(data.checks, 'gs10VsFred', 'months')} overlapping months, the largest difference in the 10-year rate
           is {fixed(data.checks, 'gs10VsFred', 'maxAbsDiffPctPoints', 2)} percentage points. Against FRED CPIAUCNS over{' '}
           {int2(data.checks, 'cpiVsFredCpiaucns', 'months')} overlapping months, the largest relative difference in the CPI is{' '}
-          {pct2(data.checks, 'cpiVsFredCpiaucns', 'maxRelDiff')}. The bond monthly factor differs from Shiller&apos;s bond column by up to{' '}
+          {pct2(data.checks, 'cpiVsFredCpiaucns', 'maxRelDiff')}, in {monthName(data.checks, 'cpiVsFredCpiaucns', 'maxRelDiffMonth')}.
+          Shiller&apos;s own bond column compounds monthly, and the bond monthly factor differs from it by up to{' '}
           {pct1(data.checks, 'bondMonthlyFactorMaxAbsDiffVsShillerColumn')} in a single month.
         </p>
       </section>
@@ -179,6 +206,7 @@ export default function SafeWithdrawalRateBacktestPage() {
         <SampleTable data={data} />
         <ul className="list-disc pl-5 space-y-2 text-sm leading-relaxed">
           <li>The data are U.S. market data.</li>
+          <li>Shiller&apos;s stock price is the average of a month&apos;s daily closing prices, not the price on a day you could buy or sell. His monthly dividends are interpolated from quarterly totals, and from yearly ones before 1926.</li>
           <li>The bond series is a constant-maturity 10-year proxy with no credit risk and no transaction costs.</li>
           <li>Withdrawals are fixed in real terms; no spending rule adjusts to market results.</li>
         </ul>
@@ -187,10 +215,15 @@ export default function SafeWithdrawalRateBacktestPage() {
       <section aria-labelledby="published-heading" className="space-y-4">
         <h2 id="published-heading" className="text-2xl font-bold">Comparison windows used in earlier studies</h2>
         <p className="text-sm leading-relaxed">
-          Bengen published withdrawal-rate research in the October 1994 issue of the Journal of Financial Planning [3]. The Trinity
-          study was published in the AAII Journal in February 1998 [4]; its design was returns {String(aaiiDesign.value)}.
-          Neither study&apos;s success rates or withdrawal rates are reprinted here. The tables below are FIREPath&apos;s own recomputation
-          over windows of those years.
+          Bengen published withdrawal-rate research in the October 1994 issue of the Journal of Financial Planning [3]. It used yearly
+          returns from 1926 in the 1992 Ibbotson yearbook, with intermediate-term Treasury notes as the bonds. The Trinity study was
+          published in the AAII Journal in February 1998 [4]; its design was returns {String(aaiiDesign.value)}, with long-term
+          corporate bonds. Neither study&apos;s success rates or withdrawal rates are reprinted here.
+        </p>
+        <p className="text-sm leading-relaxed">
+          The tables below are FIREPath&apos;s own calculation over 1926 to 1995 and 1926 to 1992. They use the 10-year Treasury series
+          described above, so they do not repeat either study. Rows with calendar-year start dates take the whole year&apos;s withdrawal on
+          January 1 and rebalance once a year. Rows with monthly start dates follow the method above.
         </p>
         {sameWindowFull.map((id) => {
           const v = data.variants.find((x) => x.id === id)!;
@@ -212,7 +245,8 @@ export default function SafeWithdrawalRateBacktestPage() {
       <section aria-labelledby="download-heading" className="rounded-xl border bg-card p-6 space-y-3">
         <h2 id="download-heading" className="text-xl font-semibold">Download the data</h2>
         <p className="text-sm text-muted-foreground">
-          The cells above in one CSV file, with units in the column names. Free to cite with credit to FIREPath.
+          The success rates and highest rates above in one CSV file, with units in the column names and the withdrawal frequency of each row.
+          Free to cite with credit to FIREPath.
         </p>
         <a
           href="/swr-backtest.csv"
@@ -244,6 +278,11 @@ function fixed(checks: Record<string, unknown>, key: string, field: string, digi
 
 function pct2(checks: Record<string, unknown>, key: string, field: string): string {
   return `${((checks[key] as Record<string, number>)[field] * 100).toFixed(2)}%`;
+}
+
+function monthName(checks: Record<string, unknown>, key: string, field: string): string {
+  const [year, month] = (checks[key] as Record<string, string>)[field].split('-').map(Number);
+  return new Date(Date.UTC(year, month - 1, 1)).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 }
 
 function pct1(checks: Record<string, unknown>, key: string): string {

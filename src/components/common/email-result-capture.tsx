@@ -80,6 +80,7 @@ export function EmailResultCapture({ postalAddress }: EmailResultCaptureProps) {
 
   return (
     <form
+      method="dialog"
       onSubmit={handleSubmit}
       aria-label="Email my FIRE result"
       className="rounded-xl border bg-card p-4"

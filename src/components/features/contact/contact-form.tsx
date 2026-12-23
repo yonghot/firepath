@@ -1,10 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Send, CheckCircle, AlertCircle } from 'lucide-react';
+import { useEarlyInput } from '@/hooks/use-early-input';
 import { PUBLISHER } from '@/lib/site';
 
 /** Minimal validation helper — mirrors the server-side rules. */
@@ -38,6 +39,8 @@ export function ContactForm() {
   const [message, setMessage] = useState('');
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [statusMessage, setStatusMessage] = useState('');
+  const formRef = useRef<HTMLFormElement>(null);
+  useEarlyInput(formRef);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -76,7 +79,7 @@ export function ContactForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-5">
+    <form ref={formRef} method="dialog" onSubmit={handleSubmit} noValidate className="space-y-5">
       {/* Name */}
       <div className="space-y-1.5">
         <Label htmlFor="contact-name">Name</Label>

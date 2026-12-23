@@ -31,16 +31,7 @@ export async function generateStaticParams() {
   }
 }
 
-/**
- * 부속I T09 — hasUniqueData gate. Guide content is DB-authored (title/
- * description come from Supabase, not this codebase), so buildMeta() cannot
- * enforce the 50-60 char title-length contract on it the way it does for
- * hardcoded static routes — that enforcement lives in seo.test.ts for the
- * routes this repo controls directly. What this DOES enforce: any slug not
- * present in the static GUIDE_PAGES registry (src/lib/content-pages.ts) is
- * robots-noindexed, so a DB-added guide can never silently bypass the
- * quality gate that T06/T07 link modules already respect.
- */
+// A database guide whose slug is not in GUIDE_PAGES stays noindex, so a new row cannot add an indexed page.
 function isQualityGatedSlug(slug: string): boolean {
   return GUIDE_PAGES.some((p) => p.canonicalPath === `/guide/${slug}`);
 }

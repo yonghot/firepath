@@ -22,6 +22,8 @@ describe('swr-backtest.csv', () => {
     rows.forEach((row, i) => {
       const j = SWR_BACKTEST.rows[i];
       expect(row.variant).toBe(j.variant);
+      expect(row.withdrawal_frequency).toBe(j.variant.startsWith('annual') ? 'annual' : 'monthly');
+      expect(row.first_return_period).toMatch(j.variant.startsWith('annual') ? /^\d{4}$/ : /^\d{4}-\d{2}$/);
       expect(Number(row.horizon_years)).toBe(j.horizonYears);
       expect(Number(row.stocks_pct)).toBe(j.stocksPct);
       expect(Number(row.bonds_pct)).toBe(100 - j.stocksPct);

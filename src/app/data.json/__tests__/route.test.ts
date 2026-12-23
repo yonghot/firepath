@@ -1,37 +1,21 @@
-/**
- * GET /data.json — unit tests (부속P CODE-04 acceptance criteria)
- *
- * "working /data.json ... exports containing the same figures" as the
- * /fire-statistics page and no fabricated numbers.
- */
-
-import { describe, it, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { GET } from '../route';
+import { DEFAULT_INPUT } from '@/constants/fire-defaults';
 import { buildFireStatisticsDataset } from '@/lib/seo/statistics';
 
 describe('GET /data.json', () => {
-  it('returns 200 with application/json content-type', async () => {
+  it('returns 200 as JSON', () => {
     const res = GET();
     expect(res.status).toBe(200);
     expect(res.headers.get('content-type')).toContain('application/json');
   });
 
-  it('body contains the same figures as buildFireStatisticsDataset() — never a separate/inconsistent copy', async () => {
-    const res = GET();
-    const body = await res.json();
-    const dataset = buildFireStatisticsDataset();
-
-    expect(body.lastUpdated).toBe(dataset.lastUpdated);
-    expect(body.headline.value).toBe(dataset.headline.value);
-    expect(body.rankedFireTypes).toEqual(dataset.rankedFireTypes);
-    expect(body.scenarios).toEqual(dataset.scenarios);
-    expect(body.findings).toEqual(dataset.findings);
-  });
-
-  it('has no aggregateRating/review fields', async () => {
-    const res = GET();
-    const body = await res.json();
-    expect(body).not.toHaveProperty('aggregateRating');
-    expect(body).not.toHaveProperty('review');
+  it('carries the dataset of the page and nothing else, with its inputs and basis', async () => {
+    const { source, basis, defaultInputs, license, ...rest } = await GET().json();
+    expect(rest).toEqual(JSON.parse(JSON.stringify(buildFireStatisticsDataset())));
+    expect(defaultInputs).toEqual(DEFAULT_INPUT);
+    expect(new URL(source).pathname).toBe('/fire-statistics');
+    expect(basis).toContain('not survey data');
+    expect(license).toContain('creativecommons.org');
   });
 });

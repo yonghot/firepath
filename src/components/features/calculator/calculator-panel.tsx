@@ -1,9 +1,11 @@
 'use client';
 
+import { useRef } from 'react';
 import { SliderInput } from './slider-input';
 import { Button } from '@/components/ui/button';
 import { ChevronRight, RotateCcw, Share2 } from 'lucide-react';
 import { useCalculatorStore } from '@/stores/calculator.store';
+import { useEarlyInput } from '@/hooks/use-early-input';
 import { useTermsConsent } from '@/hooks/use-terms-consent';
 import { SLIDER_CONFIGS } from '@/constants/fire-defaults';
 import { encodeState } from '@/lib/engine/url-state';
@@ -17,6 +19,8 @@ export function CalculatorPanel() {
   const { input, updateInput, resetToDefaults, advancedOpen, setAdvancedOpen } = useCalculatorStore();
   const accepted = useTermsConsent();
   const changedAdvanced = countChangedAdvanced(input);
+  const rootRef = useRef<HTMLDivElement>(null);
+  useEarlyInput(rootRef);
 
   const handleShare = async () => {
     const hash = encodeState(input);
@@ -30,7 +34,7 @@ export function CalculatorPanel() {
   };
 
   return (
-    <div className="space-y-5">
+    <div ref={rootRef} className="space-y-5">
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-semibold">Parameters</h2>
         <div className="flex gap-2">

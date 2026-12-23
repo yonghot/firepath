@@ -100,21 +100,43 @@ const IRS_PUBLISHED: Record<number, IrsLimits> = {
   },
 };
 
-const HSA_PUBLISHED: HsaLimits = {
-  year: 2026,
-  revProc: 'Rev. Proc. 2025-19',
-  selfOnly: ledgerNumber('irs-2026-hsa-self-only-limit'),
-  family: ledgerNumber('irs-2026-hsa-family-limit'),
-  catchUp55: ledgerNumber('usc-26-223-hsa-catch-up'),
-  sourceUrl: 'https://www.irs.gov/irb/2025-21_IRB',
+const HSA_PUBLISHED: Record<number, HsaLimits> = {
+  2026: {
+    year: 2026,
+    revProc: 'Rev. Proc. 2025-19',
+    selfOnly: ledgerNumber('irs-2026-hsa-self-only-limit'),
+    family: ledgerNumber('irs-2026-hsa-family-limit'),
+    catchUp55: ledgerNumber('usc-26-223-hsa-catch-up'),
+    sourceUrl: 'https://www.irs.gov/irb/2025-21_IRB',
+  },
+  2027: {
+    year: 2027,
+    revProc: 'Rev. Proc. 2026-24',
+    selfOnly: ledgerNumber('irs-2027-hsa-self-only-limit'),
+    family: ledgerNumber('irs-2027-hsa-family-limit'),
+    catchUp55: ledgerNumber('usc-26-223-hsa-catch-up'),
+    sourceUrl: 'https://www.irs.gov/pub/irs-drop/rp-26-24.pdf',
+  },
 };
 
-export function getHsaLimits(): HsaLimits {
-  return HSA_PUBLISHED;
+const latestYear = (published: Record<number, unknown>): number => Math.max(...Object.keys(published).map(Number));
+
+function publishedYear<T>(published: Record<number, T>, year: number, what: string): T {
+  const data = published[year];
+  if (!data) throw new Error(`no published ${what} limits for ${year}`);
+  return data;
+}
+
+export function getHsaLimits(year = latestYear(HSA_PUBLISHED)): HsaLimits {
+  return publishedYear(HSA_PUBLISHED, year, 'HSA');
+}
+
+export function getIrsLimits(year = latestYear(IRS_PUBLISHED)): IrsLimits {
+  return publishedYear(IRS_PUBLISHED, year, 'IRS');
 }
 
 function stateOf<T>(published: Record<number, T>): AgencyState<T> {
-  const year = Math.max(...Object.keys(published).map(Number));
+  const year = latestYear(published);
   return {
     current: { year, status: 'published', data: published[year] },
     next: { year: year + 1, status: 'unpublished', data: null },

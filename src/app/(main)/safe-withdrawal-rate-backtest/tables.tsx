@@ -2,15 +2,20 @@ import {
   MAIN_VARIANT,
   SAME_WINDOW_VARIANTS,
   allocationsOf,
+  failedStarts,
   horizonsOf,
   int,
+  paidFor,
   pct2,
   ratesOf,
   safemaxCell,
+  shortestRun,
+  spanText,
   startRange,
   stocksLabel,
   successCell,
   variantRows,
+  yearSpans,
   type BacktestDataset,
 } from '@/lib/data/swr-backtest';
 
@@ -61,6 +66,49 @@ export function SuccessTable({ data, horizon }: { data: BacktestDataset; horizon
       id={`success-${horizon}`}
       caption={`Historical success rate by withdrawal rate and stock/bond mix over ${horizon} years`}
     />
+  );
+}
+
+export function FailedStartsTable({ data }: { data: BacktestDataset }) {
+  const horizons = [horizonsOf(data)[0], data.highestRateByStart.horizonYears];
+  return (
+    <div className={WRAP}>
+      <table className="w-full text-sm border-collapse" data-swr-table="failed-starts">
+        <caption className="sr-only">Start years in which a {data.fixedRate.ratePct}% withdrawal ran out of money, by stock/bond mix</caption>
+        <thead>
+          <tr className="border-b border-border">
+            <th scope="col" className={TH}>Stocks/bonds</th>
+            {horizons.map((h) => (
+              <th key={h} scope="col" className={TH}>Empty within {h} years</th>
+            ))}
+            <th scope="col" className={TH}>Shortest run</th>
+          </tr>
+        </thead>
+        <tbody>
+          {allocationsOf(data).map((a) => {
+            const shortest = shortestRun(data, a);
+            return (
+              <tr key={a} className="border-b border-border/60 align-top">
+                <th scope="row" className="text-left font-medium py-2 px-4 tabular-nums">{stocksLabel(a)}</th>
+                {horizons.map((h) => {
+                  const failed = failedStarts(data, h, a);
+                  return (
+                    <td key={h} className="py-2 px-4 tabular-nums">
+                      <span className="font-medium">{int(failed.failures)} start months</span>
+                      <span className="block text-xs text-muted-foreground">{yearSpans(failed.years).map(spanText).join(', ')}</span>
+                    </td>
+                  );
+                })}
+                <td className="py-2 px-4 tabular-nums">
+                  <span className="font-medium">{paidFor(shortest)}</span>
+                  <span className="block text-xs text-muted-foreground">from {shortest.start}</span>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
   );
 }
 

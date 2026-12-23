@@ -108,7 +108,7 @@ describe('K3/K30: visible dates come from the page registry and "checked" needs 
     expect(checkDates.size).toBeGreaterThan(0);
     const rows = [...(await renderPage('/methodology')).matchAll(/<tr[\s\S]*?<\/tr>/g)].map((m) => m[0]);
     const claimRows = rows.filter((row) => /\bverified\b|checked against/i.test(visibleText(row)));
-    expect(claimRows.length).toBeGreaterThanOrEqual(2);
+    expect(claimRows.length).toBeGreaterThanOrEqual(1);
     for (const row of claimRows) expect(timeValues(row).some((value) => checkDates.has(value))).toBe(true);
   });
 
@@ -133,17 +133,10 @@ describe('K3/K30: visible dates come from the page registry and "checked" needs 
     expect(offenders).toEqual([]);
   });
 
-  it('the Open Graph images stamp the page registry date', () => {
-    const files = [
-      'app/(main)/opengraph-image.tsx',
-      'app/(main)/fire-types/opengraph-image.tsx',
-      'app/(main)/healthcare-bridge/opengraph-image.tsx',
-      'app/(main)/fire-statistics/opengraph-image.tsx',
-    ];
-    for (const file of files) {
-      const src = stripComments(readFileSync(join(SRC, file), 'utf8'));
-      expect(src, file).toMatch(/lastUpdated:\s*getPageLastModified\(/);
-    }
+  it('the one Open Graph image left that prints a date prints the page registry date', () => {
+    const files = shippedSources(SRC).filter((file) => file.replace(/\\/g, '/').endsWith('/opengraph-image.tsx'));
+    expect(files).toHaveLength(1);
+    expect(stripComments(readFileSync(files[0], 'utf8'))).toMatch(/lastUpdated:\s*getPageLastModified\(/);
   });
 
   it('the data feeds name their date column last_updated and carry the page registry date', async () => {

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
+import { useEarlyInput } from '@/hooks/use-early-input';
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/client';
 import { toast } from 'sonner';
 
@@ -17,6 +18,8 @@ export default function SignupPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
+  useEarlyInput(formRef);
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -80,7 +83,7 @@ export default function SignupPage() {
           </span>
         </div>
 
-        <form onSubmit={handleSignup} className="space-y-3">
+        <form ref={formRef} method="dialog" onSubmit={handleSignup} className="space-y-3">
           <div className="space-y-1.5">
             <Label htmlFor="name">Display Name</Label>
             <Input

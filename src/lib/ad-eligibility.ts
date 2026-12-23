@@ -1,4 +1,4 @@
-import { GUIDE_PAGES } from '@/lib/content-pages';
+import { GUIDE_PAGES } from '@/lib/guide-pages';
 
 export type AdEligibilityRules = { staticPaths: string[]; guidePaths: string[] };
 

@@ -98,6 +98,32 @@ export function windowSucceeds(
   return true;
 }
 
+/** Number of the withdrawal the portfolio could not pay in full, or null when it paid them all. */
+export function firstUnpaidWithdrawal(
+  r: RealReturns,
+  start: number,
+  periods: number,
+  periodsPerYear: number,
+  stockShare: number,
+  ratePct: number,
+): number | null {
+  const withdrawal = ratePct / 100 / periodsPerYear;
+  let balance = 1;
+  for (let k = 0; k < periods; k++) {
+    balance -= withdrawal;
+    if (balance <= 0) return k + 1;
+    balance *= 1 + stockShare * r.stock[start + k] + (1 - stockShare) * r.bond[start + k];
+  }
+  return null;
+}
+
+/** What 1 invested at the start is worth after the window, after inflation, with nothing added or withdrawn. */
+export function untouchedGrowth(r: RealReturns, start: number, periods: number, stockShare: number): number {
+  let balance = 1;
+  for (let k = 0; k < periods; k++) balance *= 1 + stockShare * r.stock[start + k] + (1 - stockShare) * r.bond[start + k];
+  return balance;
+}
+
 export function maxSustainableRate(
   r: RealReturns,
   start: number,

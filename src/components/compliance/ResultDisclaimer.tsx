@@ -19,9 +19,10 @@
  */
 
 import { AlertTriangle } from 'lucide-react';
-import { getFiguresPrimarySource } from '@/lib/figures';
 import { formatIsoDate } from '@/lib/utils/format';
 import { embedLinkProps } from '@/lib/embed-links';
+
+const METHODOLOGY = { label: 'Methodology & sources', url: '/methodology' };
 
 interface ResultDisclaimerProps {
   className?: string;
@@ -31,8 +32,6 @@ interface ResultDisclaimerProps {
 }
 
 export function ResultDisclaimer({ className, lastUpdated, embedded }: ResultDisclaimerProps) {
-  const primarySource = getFiguresPrimarySource();
-
   return (
     <div
       id="results-disclaimer"
@@ -65,11 +64,11 @@ export function ResultDisclaimer({ className, lastUpdated, embedded }: ResultDis
               </>
             ) : null}
             <a
-              href={primarySource.url}
+              href={METHODOLOGY.url}
               {...embedLinkProps(embedded)}
               className="underline underline-offset-2 hover:text-amber-900 dark:hover:text-amber-100 focus-visible:outline-none focus-visible:underline"
             >
-              {primarySource.label}
+              {METHODOLOGY.label}
             </a>
           </p>
         </div>

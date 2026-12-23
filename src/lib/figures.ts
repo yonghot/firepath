@@ -75,9 +75,9 @@ export const CORE_FIGURES: Record<string, FigureMeta> = {
     value: 0.04,
     asOf: CORE_ASSUMPTIONS_AS_OF,
     source: 'https://www.aaii.com/journal/article/retirement-savings-choosing-a-withdrawal-rate-that-is-sustainable',
-    ledgerIds: ['aaii-1998-payout-study-design', 'bengen-1994-jfp-publication', 'morningstar-finding-swr'],
+    ledgerIds: ['aaii-1998-payout-study-design', 'bengen-1994-jfp-publication', 'shiller-ie-data'],
     note:
-      'FIREPath assumption, adjustable; it is not a source finding. The ledger holds the study design of the AAII Journal (Feb. 1998) article, the Bengen publication date and the Morningstar series. The study success tables were not read.',
+      'FIREPath assumption, adjustable; it is not a source finding. The ledger holds the study design of the AAII Journal (Feb. 1998) article and the Bengen publication date; the study success tables were not read. FIREPath tests the rate itself on the Shiller data at /safe-withdrawal-rate-backtest.',
   },
   monteCarloVolatility: {
     label: 'Market volatility assumption (Monte Carlo)',
@@ -146,11 +146,3 @@ export const UNSOURCED_FIGURES: FigureMeta[] = [
     note: 'CORRELATIONS matrix in portfolio-optimizer.ts is labeled "simplified" — no citation in repo docs/tests.',
   },
 ];
-
-/** Link to the sources and methodology page shown beside the result disclaimer. */
-export function getFiguresPrimarySource(): { label: string; url: string } {
-  return {
-    label: 'Methodology & sources',
-    url: '/methodology',
-  };
-}

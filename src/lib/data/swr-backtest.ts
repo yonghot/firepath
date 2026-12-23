@@ -40,6 +40,36 @@ export interface BacktestSource {
   coverage: string;
 }
 
+export interface StartYear {
+  year: number;
+  months: number;
+}
+
+export interface FailedStarts {
+  horizonYears: number;
+  stocksPct: number;
+  failures: number;
+  years: StartYear[];
+}
+
+export interface ShortestRun {
+  stocksPct: number;
+  unpaidWithdrawal: number;
+  start: string;
+}
+
+export interface CoastHistoryRow {
+  fromAge: number;
+  years: number;
+  stocksPct: number;
+  windows: number;
+  nonOverlappingWindows: number;
+  reached: number;
+  reachedPct: number;
+  leastPctOfTarget: number;
+  leastStart: string;
+}
+
 export interface BacktestDataset {
   generatedOn: string;
   span: { firstDataMonth: string; lastDataMonth: string; dataMonths: number };
@@ -47,6 +77,9 @@ export interface BacktestDataset {
   checks: Record<string, unknown>;
   variants: BacktestVariant[];
   rows: (SuccessRow | SafemaxRow)[];
+  fixedRate: { ratePct: number; failedStarts: FailedStarts[]; soonest: ShortestRun[] };
+  highestRateByStart: { horizonYears: number; firstStart: string; series: { stocksPct: number; ratePct: number[] }[] };
+  coast: { nominalReturn: number; inflation: number; retireAt: number; fromAges: number[]; realReturnPct: number; rows: CoastHistoryRow[] };
 }
 
 export const SWR_BACKTEST = raw as unknown as BacktestDataset;
@@ -102,16 +135,17 @@ export const pct2 = (n: number): string => `${n.toFixed(2)}%`;
 export const int = (n: number): string => n.toLocaleString('en-US');
 export const stocksLabel = (stocks: number): string => `${stocks}/${100 - stocks}`;
 
+const listed = (xs: readonly (string | number)[]): string =>
+  xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`;
+
 export function backtestTitle(data: BacktestDataset = SWR_BACKTEST): string {
-  return `Safe Withdrawal Rate Backtest: U.S. Data From ${data.span.firstDataMonth.slice(0, 4)}`;
+  const h = horizonsOf(data);
+  return `Safe Withdrawal Rate Backtest: ${data.fixedRate.ratePct}% Rule, ${h[0]} to ${h[h.length - 1]} Years`;
 }
 
 export function backtestDescription(data: BacktestDataset = SWR_BACKTEST): string {
   const rates = ratesOf(data);
-  const h = horizonsOf(data);
-  const a = allocationsOf(data);
-  const list = (xs: number[]) => `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`;
-  return `Historical success rates for withdrawal rates of ${rates[0].toFixed(2)}% to ${rates[rates.length - 1].toFixed(2)}% over ${list(h)} years at ${list(a)}% stocks, from U.S. monthly data ${data.span.firstDataMonth.slice(0, 4)} to ${data.span.lastDataMonth.slice(0, 4)}, with CSV download.`;
+  return `How often the ${data.fixedRate.ratePct}% rule and other rates from ${rates[0].toFixed(2)}% to ${rates[rates.length - 1].toFixed(2)}% lasted ${listed(horizonsOf(data))} years in U.S. data since ${data.span.firstDataMonth.slice(0, 4)}, by stock share, with a CSV.`;
 }
 
 export function backtestLead(data: BacktestDataset = SWR_BACKTEST): string {
@@ -123,8 +157,82 @@ export function backtestLead(data: BacktestDataset = SWR_BACKTEST): string {
   return `At a ${rate.toFixed(2)}% withdrawal rate over ${horizon} years with ${stocks}% stocks, ${int(cell.successes)} of ${int(cell.windows)} historical monthly start dates from ${range.first} to ${range.last} succeeded (${pct2(cell.successPct)}).`;
 }
 
+export interface YearSpan {
+  first: number;
+  last: number;
+  months: number;
+}
+
+export function yearSpans(years: readonly StartYear[]): YearSpan[] {
+  const spans: YearSpan[] = [];
+  for (const { year, months } of years) {
+    const open = spans[spans.length - 1];
+    if (open && year === open.last + 1) {
+      open.last = year;
+      open.months += months;
+    } else spans.push({ first: year, last: year, months });
+  }
+  return spans;
+}
+
+export const spanText = ({ first, last, months }: YearSpan): string =>
+  `${first === last ? first : `${first} to ${last}`} (${months})`;
+
+export function failedStarts(data: BacktestDataset, horizon: number, stocks: number): FailedStarts {
+  const row = data.fixedRate.failedStarts.find((r) => r.horizonYears === horizon && r.stocksPct === stocks);
+  if (!row) throw new Error(`swr backtest: no failed starts for ${horizon}y ${stocks}%`);
+  return row;
+}
+
+export function shortestRun(data: BacktestDataset, stocks: number): ShortestRun {
+  const row = data.fixedRate.soonest.find((r) => r.stocksPct === stocks);
+  if (!row) throw new Error(`swr backtest: no shortest run for ${stocks}%`);
+  return row;
+}
+
+const counted = (n: number, unit: string): string => `${n} ${unit}${n === 1 ? '' : 's'}`;
+
+/** How long the withdrawals were paid in full: "16 years 6 months". */
+export function paidFor(run: ShortestRun): string {
+  const months = run.unpaidWithdrawal - 1;
+  return [months >= 12 ? counted(Math.floor(months / 12), 'year') : '', months % 12 ? counted(months % 12, 'month') : '']
+    .filter(Boolean)
+    .join(' ');
+}
+
+export function longRetirementHeading(data: BacktestDataset = SWR_BACKTEST): string {
+  return `Does the ${data.fixedRate.ratePct}% rule hold for a ${data.highestRateByStart.horizonYears}-year retirement?`;
+}
+
+export function longRetirementAnswer(data: BacktestDataset = SWR_BACKTEST): string {
+  const { ratePct } = data.fixedRate;
+  const { horizonYears, series } = data.highestRateByStart;
+  const [a, b] = series.map(({ stocksPct }) => ({
+    stocksPct,
+    cell: successCell(data, MAIN_VARIANT, horizonYears, stocksPct, ratePct),
+    highest: safemaxCell(data, MAIN_VARIANT, horizonYears, stocksPct).safemaxPct,
+  }));
+  const always = a.cell.successes === a.cell.windows && b.cell.successes === b.cell.windows;
+  return (
+    `${always ? 'Yes, from every start month tested.' : 'Not from every start month.'} With ${a.stocksPct}% stocks, a ${ratePct}% first-year withdrawal that then rises with inflation lasted ${horizonYears} years from ${int(a.cell.successes)} of ${int(a.cell.windows)} start months (${pct2(a.cell.successPct)}). ` +
+    `With ${b.stocksPct}% stocks it lasted from ${int(b.cell.successes)} (${pct2(b.cell.successPct)}). ` +
+    `The highest rate that lasted from all of them was ${pct2(a.highest)} with ${a.stocksPct}% stocks and ${pct2(b.highest)} with ${b.stocksPct}%.`
+  );
+}
+
+/** Success of the fixed rate at one stock share over every horizon, for pages that link here. */
+export function fixedRateByHorizon(stocks: number, data: BacktestDataset = SWR_BACKTEST): string {
+  const { ratePct } = data.fixedRate;
+  const cells = horizonsOf(data).map((h) => {
+    const c = successCell(data, MAIN_VARIANT, h, stocks, ratePct);
+    return `${h} years from ${pct2(c.successPct)}`;
+  });
+  return `With ${stocks}% stocks, a ${ratePct}% first-year withdrawal that then rises with inflation lasted ${listed(cells)} of start months since ${data.span.firstDataMonth.slice(0, 4)}`;
+}
+
 export const CSV_HEADER = [
   'variant',
+  'withdrawal_frequency',
   'record_type',
   'horizon_years',
   'stocks_pct',
@@ -136,15 +244,15 @@ export const CSV_HEADER = [
   'safemax_pct',
   'non_overlapping_windows',
   'worst_start',
-  'first_return_month',
-  'last_return_month',
+  'first_return_period',
+  'last_return_period',
   'generated_on',
 ] as const;
 
 export function backtestCsvRows(data: BacktestDataset = SWR_BACKTEST): string[][] {
   return data.rows.map((r) => {
     const v = data.variants.find((x) => x.id === r.variant)!;
-    const common = [r.variant, r.kind === 'success' ? 'success_rate' : 'safemax', String(r.horizonYears), String(r.stocksPct), String(100 - r.stocksPct)];
+    const common = [r.variant, v.frequency, r.kind === 'success' ? 'success_rate' : 'safemax', String(r.horizonYears), String(r.stocksPct), String(100 - r.stocksPct)];
     const tail = [v.firstReturn, v.lastReturn, data.generatedOn];
     return r.kind === 'success'
       ? [...common, String(r.ratePct), String(r.windows), String(r.successes), String(r.successPct), '', '', '', ...tail]
@@ -154,23 +262,6 @@ export function backtestCsvRows(data: BacktestDataset = SWR_BACKTEST): string[][
 
 export function backtestCsv(data: BacktestDataset = SWR_BACKTEST): string {
   return `${[CSV_HEADER.join(','), ...backtestCsvRows(data).map((row) => row.join(','))].join('\n')}\n`;
-}
-
-export function backtestFacts(data: BacktestDataset = SWR_BACKTEST): string[] {
-  const horizons = horizonsOf(data);
-  const allocations = allocationsOf(data);
-  const rates = ratesOf(data);
-  const short = horizons[0];
-  const long = horizons[horizons.length - 1];
-  const balanced = safemaxCell(data, MAIN_VARIANT, short, 50);
-  const longBalanced = safemaxCell(data, MAIN_VARIANT, long, 50);
-  const cells = variantRows(MAIN_VARIANT, 'success', data).length;
-  return [
-    `${cells} success-rate cells: ${horizons.length} horizons (${horizons.join('/')} years) x ${allocations.length} stock shares (${allocations.join('/')}%) x ${rates.length} withdrawal rates (${rates[0].toFixed(2)}% to ${rates[rates.length - 1].toFixed(2)}%)`,
-    `Highest withdrawal rate with no failed start date at 50% stocks: ${pct2(balanced.safemaxPct)} over ${short} years, ${pct2(longBalanced.safemaxPct)} over ${long} years`,
-    `${int(balanced.windows)} monthly start dates tested for ${short} years and ${int(longBalanced.windows)} for ${long} years, which hold ${balanced.nonOverlappingWindows} and ${longBalanced.nonOverlappingWindows} non-overlapping windows`,
-    `Computed from U.S. monthly data ${data.span.firstDataMonth} to ${data.span.lastDataMonth} (Shiller, cross-checked against FRED), downloadable as CSV`,
-  ];
 }
 
 export function backtestCardDescription(data: BacktestDataset = SWR_BACKTEST): string {

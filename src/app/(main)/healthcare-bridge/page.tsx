@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { AuthorByline } from "@/components/common/author-byline";
 import { DisclaimerBanner } from "@/components/common/disclaimer-banner";
 import { AdvisorCta } from "@/components/common/advisor-cta";
-import { SourcesReferences, type SourceItem } from "@/components/common/sources-references";
+import { SourcesReferences } from "@/components/common/sources-references";
 import { HealthcareBridgeCalculator } from "@/components/features/healthcare/healthcare-bridge-calculator";
 import { FAQSection, type FaqItem } from "@/components/common/faq-section";
 import { publisherJsonLd } from "@/components/common/json-ld";
@@ -14,150 +14,105 @@ import { buildMeta } from "@/lib/seo";
 import { Breadcrumbs } from "@/components/common/breadcrumbs";
 import { NextStep } from "@/components/common/next-step";
 import { healthcareNextSteps } from "@/lib/next-steps";
-import { calculateHealthcareBridge, MEDICARE_ELIGIBILITY_AGE } from "@/lib/engine/healthcare-bridge";
+import { HEALTHCARE_EXAMPLE, MEDICARE_ELIGIBILITY_AGE } from "@/lib/engine/healthcare-bridge";
+import { ledgerNumber, ledgerRead } from "@/lib/data/source-ledger";
+import { sourceList } from "@/lib/data/source-list";
+import { chartImage, insuranceChart } from "@/lib/seo/charts";
+import { SURVEY_AGE, bridgeScenarios } from "@/lib/seo/healthcare-facts";
 import { formatCurrencyFull } from "@/lib/utils/format";
 import { AnswerBlock } from "@/components/common/answer-block";
+import { ChartFigure } from "@/components/common/chart-figure";
 import { buildAnswerBlock, type GeoAnswerEntity } from "@/lib/seo/geo";
 import { getPageLastModified } from "@/lib/content-pages";
 import { SITE_URL } from "@/lib/site";
+import { InsuranceFacts } from "./facts";
 
 export const metadata: Metadata = buildMeta({
   title: "Healthcare Bridge Estimator: Your Cost Before Medicare",
   description:
-    "Estimate private health insurance cost from early retirement to Medicare at 65. Enter your own premium; ACA subsidies are not estimated.",
+    "What health insurance costs from early retirement to Medicare at 65, with prices that rise with age, 2027 income limits, Medicaid rules and sign-up dates.",
   path: "/healthcare-bridge",
+  image: chartImage(insuranceChart()),
 });
 
 const PAGE_UPDATED = getPageLastModified("/healthcare-bridge");
 
-const SOURCES: SourceItem[] = [
-  {
-    id: 1,
-    label: "Medicare.gov — When Does Medicare Coverage Start?",
-    url: "https://www.medicare.gov/basics/get-started-with-medicare/sign-up/when-does-medicare-coverage-start",
-    note: "Official Medicare source: you can generally sign up when you turn 65.",
-  },
-  {
-    id: 2,
-    label: "Social Security Act §226 (42 U.S.C. §426) — Entitlement to Hospital Insurance Benefits",
-    url: "https://www.govinfo.gov/content/pkg/USCODE-2023-title42/html/USCODE-2023-title42-chap7-subchapII-sec426.htm",
-    note: "Statutory basis for Medicare hospital insurance at age 65 (U.S. Code text from the Government Publishing Office).",
-  },
-  {
-    id: 3,
-    label: "HealthCare.gov — Health Care Coverage for Retirees",
-    url: "https://www.healthcare.gov/retirees/",
-    note: "Losing job-based coverage qualifies for a Special Enrollment Period.",
-  },
-  {
-    id: 4,
-    label: "KFF — 2025 Employer Health Benefits Survey",
-    url: "https://www.kff.org/health-costs/2025-employer-health-benefits-survey/",
-    note: "Context on employer health plan premiums. It does not measure the individual plans an early retiree buys, and the 5% growth used here is an adjustable assumption, not a KFF figure.",
-  },
-];
+const chart = insuranceChart();
 
-/**
- * Worked example (부속M K01) — uses the SAME default values the
- * HealthcareBridgeCalculator form pre-fills (see DEFAULT_FORM in
- * healthcare-bridge-calculator.tsx: age 35, retire 50, $7,200/yr premium,
- * 5% growth), run through the identical calculateHealthcareBridge() engine
- * the live tool calls. Nothing here is a separately hand-typed figure.
- */
-const EXAMPLE_INPUT = {
-  currentAge: 35,
-  retirementAge: 50,
-  annualPremium: 7200,
-  annualGrowthRate: 0.05,
-};
-const exampleComputed = calculateHealthcareBridge(EXAMPLE_INPUT);
-const exampleResult = exampleComputed.ok ? exampleComputed.result : null;
+const SOURCES = sourceList([
+  ["kff-2027-bronze-premium", "KFF: Average Monthly Marketplace Premiums by Metal Tier", "2027 averages for a 40-year-old, before savings."],
+  ["cms-age-curve", "CMS: State Specific Age Curve Variations", "The federal price-by-age curve and the places with their own."],
+  ["ecfr-age-rating-limit", "45 CFR 147.102", "Limits the price difference between adults of different ages to 3 to 1."],
+  ["hhs-2026-poverty-line-1", "HealthCare.gov: Federal poverty level", "2026 poverty line used for 2027 plans, and the 138% Medicaid line."],
+  ["irs-ptc-income-range", "IRS: Eligibility for the premium tax credit", "Income range and repayment of excess credit."],
+  ["cms-medicaid-work-hours", "CMS: Medicaid work requirement fact sheet", "Who has to meet the requirement, what counts and who is exempt."],
+  ["fr-medicaid-work-income-kind", "Federal Register: Medicaid community engagement rule, 42 CFR 435.552", "Which income counts toward the monthly amount."],
+  ["cms-medicaid-hold-harmless", "CMS: Medicaid hold harmless period", "Optional for states, through June 30, 2027."],
+  ["healthcare-gov-roth-income", "HealthCare.gov: What to include as income", "Retirement withdrawals that count, and Roth ones that do not."],
+  ["cms-open-enrollment-2027", "CMS bulletin, December 15, 2026", "Sign-up dates for 2027 plans on HealthCare.gov."],
+  ["healthcare-gov-retirees", "HealthCare.gov: Health coverage for retirees", "Special sign-up window, retiree coverage and withdrawals as income."],
+  ["ecfr-sep-coverage-end", "45 CFR 155.420", "The special sign-up window and the day it is counted from."],
+  ["healthcare-gov-cobra-switch", "HealthCare.gov: COBRA coverage", "When you can move from COBRA to a Marketplace plan."],
+  ["irs-p969-premiums", "IRS Publication 969", "Premiums an HSA can pay and who can pay into one."],
+  ["irs-2027-hsa-self-only-limit", "IRS Revenue Procedure 2026-24", "2027 HSA limits."],
+  ["irs-n-26-05-bronze-hsa", "IRS Notice 2026-5", "Bronze and catastrophic plans as HSA plans."],
+  ["medicare-gov-start", "Medicare.gov: When does Medicare coverage start?", "Sign-up around age 65."],
+  ["ussc-426-ssa-226", "42 U.S.C. 426", "Medicare hospital insurance from age 65."],
+  ["cms-2027-part-b-premium", "CMS: 2027 Medicare Part B premium", "Standard monthly premium."],
+]);
 
-/**
- * 부속P CODE-01 — GEO answer block scenarios. Same $7,200/yr example premium
- * and 5% growth rate as EXAMPLE_INPUT/exampleResult above, run through the
- * SAME calculateHealthcareBridge() engine at five different retirement ages
- * so the table shows real per-scenario totals, not template substitution.
- */
-const BRIDGE_SCENARIO_AGES = [45, 50, 55, 60, 64] as const;
-const bridgeScenarios = BRIDGE_SCENARIO_AGES.map((retirementAge) => {
-  const computed = calculateHealthcareBridge({
-    currentAge: EXAMPLE_INPUT.currentAge,
-    retirementAge,
-    annualPremium: EXAMPLE_INPUT.annualPremium,
-    annualGrowthRate: EXAMPLE_INPUT.annualGrowthRate,
-  });
-  return { retirementAge, result: computed.ok ? computed.result : null };
+const usd = formatCurrencyFull;
+const { annualPremium, annualGrowthRate, retirementAge } = HEALTHCARE_EXAMPLE;
+const scenarios = bridgeScenarios();
+const totalAt = (age: number) => usd(scenarios.find((s) => s.retirementAge === age)!.total);
+
+const HEALTHCARE_BRIDGE_ANSWER: GeoAnswerEntity = buildAnswerBlock({
+  query: "How much does health insurance cost if you retire before 65?",
+  answer:
+    `A plan that costs ${usd(annualPremium)} a year at ${retirementAge} adds up to ${totalAt(50)} by ${MEDICARE_ELIGIBILITY_AGE} if you retire at 50, or ${totalAt(60)} if you retire at 60. ` +
+    `That is before Marketplace savings, with prices rising with age and by ${annualGrowthRate * 100}% a year. The ${usd(annualPremium)} is KFF's 2027 average for the lowest-cost bronze plan, moved from age ${SURVEY_AGE} to ${retirementAge} on the federal age curve.`,
+  lastUpdated: PAGE_UPDATED,
+  tableHeaders: ["Retire at", "First-year premium", "Years to cover", "Total premiums"],
+  tableRows: scenarios.map((s) => ({
+    label: String(s.retirementAge),
+    values: [usd(s.firstYear), String(s.bridgeYears), usd(s.total)],
+  })),
+  factors: [
+    "The premium you are quoted for the age at which you retire",
+    "The number of years between retirement and 65",
+    "Your age each year, because the price can rise with each birthday",
+    "Yearly price increases, an assumption you can change",
+    "Your state and county, which set the local price",
+    "Your household income, which decides whether you get savings or Medicaid",
+  ],
+  stats: [
+    {
+      text: `${usd(ledgerNumber("kff-2027-benchmark-premium"))} a month: 2027 U.S. average for the benchmark silver plan at age ${SURVEY_AGE}, before savings`,
+      sourceLabel: "KFF",
+      sourceUrl: ledgerRead("kff-2027-benchmark-premium").sourceUrl,
+    },
+    {
+      text: `${ledgerNumber("ecfr-age-rating-limit")} to 1: how far age alone can raise the price of a plan above what a 21-year-old pays`,
+      sourceLabel: "45 CFR 147.102",
+      sourceUrl: ledgerRead("ecfr-age-rating-limit").sourceUrl,
+    },
+  ],
 });
-
-const HEALTHCARE_BRIDGE_ANSWER: GeoAnswerEntity | null = exampleResult
-  ? buildAnswerBlock({
-      query: "How much do you need to retire early with a healthcare bridge before Medicare?",
-      answer:
-        `At a $${EXAMPLE_INPUT.annualPremium.toLocaleString('en-US')}/yr premium with ${(EXAMPLE_INPUT.annualGrowthRate * 100).toFixed(0)}% ` +
-        `annual growth, retiring at ${EXAMPLE_INPUT.retirementAge} means ${exampleResult.bridgeYears} bridge years and ` +
-        `${formatCurrencyFull(exampleResult.totalEstimatedCost)} total before Medicare at ${MEDICARE_ELIGIBILITY_AGE}. ` +
-        `As of ${PAGE_UPDATED}, later retirement ages shorten the bridge and lower the total — retiring at 64 needs just 1 year of coverage.`,
-      lastUpdated: PAGE_UPDATED,
-      tableHeaders: ["Retirement Age", "Bridge Years", "Total Estimated Cost", "Medicare At"],
-      tableRows: bridgeScenarios
-        .filter((s) => s.result)
-        .map((s) => ({
-          label: `Retire at ${s.retirementAge}`,
-          values: [
-            `${s.result!.bridgeYears} yrs`,
-            formatCurrencyFull(s.result!.totalEstimatedCost),
-            `${MEDICARE_ELIGIBILITY_AGE}`,
-          ],
-        })),
-      factors: [
-        "Your annual health insurance premium (you enter it; the tool does not estimate one)",
-        "Annual premium growth rate — an adjustable assumption (the worked example uses 5%/yr; premiums are not guaranteed to follow it)",
-        "Number of bridge years between your retirement age and Medicare eligibility at 65",
-        "Whether you have access to COBRA continuation coverage (terms are employer-specific)",
-        "ACA marketplace subsidy eligibility, which depends on income and household size (not modeled here)",
-        "State of residence, which affects marketplace plan pricing",
-      ],
-      stats: [
-        {
-          text: `Medicare eligibility begins at age ${MEDICARE_ELIGIBILITY_AGE}`,
-          sourceLabel: "Social Security Act §226",
-          sourceUrl: "https://www.govinfo.gov/content/pkg/USCODE-2023-title42/html/USCODE-2023-title42-chap7-subchapII-sec426.htm",
-        },
-        {
-          text: "5%/yr premium growth in the worked example (an adjustable assumption, not a published figure)",
-          sourceLabel: "KFF 2025 Employer Health Benefits Survey (context on employer premiums)",
-          sourceUrl: "https://www.kff.org/health-costs/2025-employer-health-benefits-survey/",
-        },
-      ],
-    })
-  : null;
 
 const HEALTHCARE_BRIDGE_FAQ: FaqItem[] = [
   {
-    q: "At what age does Medicare start?",
-    a: `Medicare eligibility generally begins at age ${MEDICARE_ELIGIBILITY_AGE}, under the Social Security Act §226. If your planned retirement age is ${MEDICARE_ELIGIBILITY_AGE} or later, this tool shows "no healthcare bridge needed".`,
+    q: "What premium should I enter?",
+    a: "The price for someone your age at retirement, from HealthCare.gov, your state's marketplace or a COBRA notice. With a price from today, the total is what those years would cost someone who is that age and retires now. Prices in your own year may differ.",
   },
   {
-    q: "Does this tool calculate my ACA subsidy?",
-    a: "No. ACA subsidies depend on your Modified Adjusted Gross Income, household size, plan tier, and state, so a figure guessed from age and income alone would not be reliable. Get a real subsidy quote at healthcare.gov.",
+    q: "What if I retire at 65 or later?",
+    a: `Medicare can start at ${MEDICARE_ELIGIBILITY_AGE}, so the tool shows no bridge. Medicare has its own premium: the standard Part B amount is $${ledgerNumber("cms-2027-part-b-premium").toFixed(2)} a month in 2027.`,
   },
   {
-    q: "What premium number should I enter?",
-    a: exampleResult
-      ? `Use a real quote from healthcare.gov, your COBRA notice, or a current private plan — not a guess. In the worked example above, a $${EXAMPLE_INPUT.annualPremium.toLocaleString('en-US')}/yr premium at age ${EXAMPLE_INPUT.currentAge} retiring at ${EXAMPLE_INPUT.retirementAge} produces a ${exampleResult.bridgeYears}-year bridge totaling ${formatCurrencyFull(exampleResult.totalEstimatedCost)} — swap in your own premium to get your own total.`
-      : "Use a real quote from healthcare.gov, your COBRA notice, or a current private plan — not a guess.",
-  },
-  {
-    q: "Why does the estimate include a growth rate?",
-    a: "Health insurance premiums tend to rise over time, but how fast depends on your plan, age and state. The growth rate is an adjustable assumption: the worked example uses 5%/yr, which is not a published statistic, and you can enter your own. Adding a growth rate compounds your premium forward year by year using a geometric series, instead of assuming a flat cost for each bridge year, which would understate the total for longer bridges.",
-  },
-  {
-    q: "What if I plan to retire after 65?",
-    a: `Then you don't need this calculator at all — Medicare eligibility starts at ${MEDICARE_ELIGIBILITY_AGE}, so there's no private-insurance bridge period. Entering a retirement age of ${MEDICARE_ELIGIBILITY_AGE} or higher returns "no healthcare bridge needed."`,
+    q: "Does the tool work out my Marketplace savings?",
+    a: "No. They depend on your household, income, plan and address. HealthCare.gov or your state's marketplace works them out when you apply.",
   },
 ];
-
 
 const toolJsonLd = {
   "@context": "https://schema.org",
@@ -167,7 +122,7 @@ const toolJsonLd = {
   applicationCategory: "FinanceApplication",
   operatingSystem: "Web",
   description:
-    "Informational tool to estimate the cost of bridging private health insurance from early retirement to Medicare eligibility at age 65. User-supplied premiums; ACA subsidies are not estimated.",
+    "Adds up health insurance premiums from early retirement to Medicare eligibility at age 65, with prices that rise with age. Uses a premium you enter; Marketplace savings are not estimated.",
   offers: {
     "@type": "Offer",
     price: "0",
@@ -177,11 +132,6 @@ const toolJsonLd = {
 };
 
 export default function HealthcareBridgePage() {
-  // safeJsonLd escapes </> characters. Content is developer-authored structured data,
-  // not user-supplied — safe for script injection into JSON-LD blocks (same pattern
-  // used across /methodology, /guide, and home page in this codebase). 부속P
-  // CODE-02: FAQPage JSON-LD is no longer emitted (deprecated for SERP display
-  // in 2026) — the FAQSection below still renders the same Q&A as on-page text.
   const toolJson = safeJsonLd(toolJsonLd);
 
   return (
@@ -197,21 +147,14 @@ export default function HealthcareBridgePage() {
         </div>
         <AuthorByline lastUpdated={PAGE_UPDATED} className="mb-4" />
         <p className="text-muted-foreground">
-          Health insurance is a cost to plan for in early retirement. If you retire
-          before 65, you need private coverage until Medicare kicks in. This tool helps you estimate
-          that bridge cost using <strong>your own premium figures</strong>. It does not estimate
-          ACA subsidies.
+          If you stop working before 65, you need another source of health coverage until Medicare starts. This tool adds up the
+          premiums for those years from <strong>your own quote</strong>, and the sections below cover the rules that can lower them.
         </p>
       </div>
 
-      {/* 부속P CODE-01 — GEO answer block, FIRST content block after the
-          header/breadcrumb chrome: query-phrased H2, 40-60 word answer,
-          data table of real per-retirement-age scenarios, factor list, and
-          >=2 sourced stats — server-rendered. Absent only if the example
-          computation somehow errors (defensive; not expected at build time). */}
-      {HEALTHCARE_BRIDGE_ANSWER && (
-        <AnswerBlock entity={HEALTHCARE_BRIDGE_ANSWER} idPrefix="healthcare-bridge-geo" />
-      )}
+      <AnswerBlock entity={HEALTHCARE_BRIDGE_ANSWER} idPrefix="healthcare-bridge-geo" />
+
+      <ChartFigure chart={chart} />
 
       <section aria-labelledby="calculator-heading">
         <h2 id="calculator-heading" className="text-2xl font-semibold mb-4">
@@ -222,122 +165,8 @@ export default function HealthcareBridgePage() {
 
       <NextStep items={healthcareNextSteps()} />
 
-      <section
-        aria-labelledby="how-it-works-heading"
-        className="prose prose-neutral dark:prose-invert max-w-none"
-      >
-        <h2 id="how-it-works-heading">How the estimate works</h2>
-        <p>
-          Medicare eligibility in the United States begins at age 65, as set by the{" "}
-          <a
-            href="https://www.govinfo.gov/content/pkg/USCODE-2023-title42/html/USCODE-2023-title42-chap7-subchapII-sec426.htm"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Social Security Act §226
-          </a>
-          . If you retire earlier, you need private coverage for each year between your
-          early-retirement date and 65.
-        </p>
-        <p>
-          The calculation: multiply your annual premium by the number of bridge
-          years. If you supply a growth rate, the tool applies a geometric series to account for
-          compounding annual increases:
-        </p>
-        <p className="font-mono text-sm">
-          Total cost = premium × ((1 + growth rate)^(bridge years) − 1) ÷ growth rate
-        </p>
-        <p>
-          When no growth rate is provided (or it is 0%), the formula simplifies to{" "}
-          <span className="font-mono text-sm">premium × bridge years</span>.
-        </p>
-        <p>All computation happens entirely in your browser — no data is sent to a server.</p>
+      <InsuranceFacts />
 
-        <h3>Worked example</h3>
-        {exampleResult && !exampleResult.noGapNeeded ? (
-          <>
-            <p>
-              Say you&apos;re {EXAMPLE_INPUT.currentAge} years old, planning to retire early at{" "}
-              {EXAMPLE_INPUT.retirementAge}, with a real quote of{" "}
-              ${EXAMPLE_INPUT.annualPremium.toLocaleString('en-US')}/yr for private coverage and an
-              assumed {(EXAMPLE_INPUT.annualGrowthRate * 100).toFixed(0)}% annual premium growth
-              rate (an adjustable assumption, not a published statistic). Here is the exact
-              calculation:
-            </p>
-            <ol>
-              <li>
-                Bridge years = {MEDICARE_ELIGIBILITY_AGE} − {EXAMPLE_INPUT.retirementAge} ={" "}
-                <span className="font-mono text-sm">{exampleResult.bridgeYears} years</span> of
-                private coverage needed before Medicare.
-              </li>
-              <li>
-                Since the growth rate is non-zero, the tool applies the geometric series:{" "}
-                <span className="font-mono text-sm">
-                  ${EXAMPLE_INPUT.annualPremium.toLocaleString('en-US')} × ((1.05)^
-                  {exampleResult.bridgeYears} − 1) / 0.05
-                </span>
-                .
-              </li>
-              <li>
-                Total estimated bridge cost ={" "}
-                <span className="font-mono text-sm">
-                  {formatCurrencyFull(exampleResult.totalEstimatedCost)}
-                </span>{" "}
-                across all {exampleResult.bridgeYears} years — this is the number the result
-                cards above would show for these exact inputs.
-              </li>
-            </ol>
-            <p>
-              That total is about{" "}
-              {(
-                exampleResult.totalEstimatedCost /
-                (EXAMPLE_INPUT.annualPremium * exampleResult.bridgeYears)
-              ).toFixed(2)}
-              × the naive flat estimate ($
-              {(EXAMPLE_INPUT.annualPremium * exampleResult.bridgeYears).toLocaleString('en-US')}) you&apos;d
-              get by ignoring premium growth.
-            </p>
-          </>
-        ) : null}
-
-        <h2>What this tool does NOT do</h2>
-        <ul>
-          <li>
-            <strong>No ACA subsidy calculations.</strong> Subsidy amounts depend on your Modified
-            Adjusted Gross Income, household size, plan tier, and state. A figure generated from
-            age and income alone would be a guess, so this tool does not produce one. Get
-            real quotes at{" "}
-            <a href="https://www.healthcare.gov" target="_blank" rel="noopener noreferrer">
-              healthcare.gov
-            </a>
-            .
-          </li>
-          <li>
-            <strong>No COBRA cost modeling.</strong> COBRA amounts are specific to your employer plan.
-          </li>
-          <li>
-            <strong>No HSA strategy modeling.</strong> Health Savings Accounts can offset premium
-            costs, but the right strategy depends on your individual tax situation.
-          </li>
-        </ul>
-      </section>
-
-      <p className="text-xs text-muted-foreground border-t border-border pt-4">
-        <strong>Methodology note:</strong> Bridge-years formula uses the publicly defined Medicare
-        eligibility age (65) per{" "}
-        <a
-          href="https://www.govinfo.gov/content/pkg/USCODE-2023-title42/html/USCODE-2023-title42-chap7-subchapII-sec426.htm"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="underline underline-offset-2"
-        >
-          Social Security Act §226
-        </a>
-        . No government-benefit amounts are synthesized or implied.
-      </p>
-
-      {/* 부속M K01 — entity-level FAQ citing this tool's own worked-example
-          figures (see HEALTHCARE_BRIDGE_FAQ above). */}
       <FAQSection
         items={HEALTHCARE_BRIDGE_FAQ}
         title="Healthcare Bridge FAQ"

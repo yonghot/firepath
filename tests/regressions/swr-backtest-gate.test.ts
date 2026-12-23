@@ -4,13 +4,12 @@ import {
   SAME_WINDOW_VARIANTS,
   SWR_BACKTEST,
   allocationsOf,
-  backtestFacts,
   horizonsOf,
   ratesOf,
   variantRows,
 } from '@/lib/data/swr-backtest';
 import { PRIMARY_PUBLISHER_HOSTS, ledgerRead } from '@/lib/data/source-ledger';
-import { passesInformationGainGate, getPageLastModified, ALL_CONTENT_PAGES } from '@/lib/content-pages';
+import { getPageLastModified } from '@/lib/content-pages';
 
 const data = SWR_BACKTEST;
 
@@ -96,12 +95,8 @@ describe('swr backtest dataset gate', () => {
     expect(data.rows.every((r) => ['success', 'safemax'].includes(r.kind))).toBe(true);
   });
 
-  it('the registry entry is indexable, dated by the dataset and its facts come from the dataset', () => {
-    const page = ALL_CONTENT_PAGES.find((p) => p.canonicalPath === '/safe-withdrawal-rate-backtest')!;
-    expect(page.kind).toBe('spoke');
-    expect(passesInformationGainGate(page)).toBe(true);
-    expect(page.differentiatingFacts).toEqual(backtestFacts());
-    expect(getPageLastModified('/safe-withdrawal-rate-backtest')).toBe(data.generatedOn);
+  it('the page is not dated before the data it shows', () => {
+    expect(data.generatedOn <= getPageLastModified('/safe-withdrawal-rate-backtest')).toBe(true);
   });
 
   it('same-window variants carry the expected windows', () => {

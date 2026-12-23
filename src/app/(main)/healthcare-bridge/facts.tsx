@@ -1,0 +1,150 @@
+import { ArticleSection, Cite, FactTable } from '@/components/common/article-section';
+import { getHsaLimits } from '@/lib/data/retirement-limits';
+import { ledgerNumber, ledgerRead } from '@/lib/data/source-ledger';
+import { ageRatio } from '@/lib/engine/age-rating';
+import { HEALTHCARE_EXAMPLE, MEDICARE_ELIGIBILITY_AGE } from '@/lib/engine/healthcare-bridge';
+import { CREDIT_LIMIT_PCT, SURVEY_AGE, bridgeScenario, incomeRows, premiumRows } from '@/lib/seo/healthcare-facts';
+import { formatCurrencyFull, formatIsoDate } from '@/lib/utils/format';
+
+export const FACT_HEADINGS = {
+  price: 'What does a Marketplace plan cost at 50, 55 and 60?',
+  income: 'What income qualifies for savings on a 2027 plan?',
+  work: 'Do early retirees have to work to get Medicaid?',
+  dates: 'When can you sign up?',
+  employer: 'Can you stay on your employer’s plan?',
+  hsa: 'Can an HSA pay the premiums?',
+  method: 'How is the estimate worked out?',
+} as const;
+
+const usd = formatCurrencyFull;
+const usdMonth = (n: number) => `${usd(n)} a month`;
+
+export function InsuranceFacts() {
+  const hsa = getHsaLimits(2027);
+  const example = bridgeScenario(HEALTHCARE_EXAMPLE.retirementAge);
+  const { annualPremium, annualGrowthRate, retirementAge } = HEALTHCARE_EXAMPLE;
+  const growth = `${annualGrowthRate * 100}%`;
+  const lastAge = MEDICARE_ELIGIBILITY_AGE - 1;
+  return (
+    <>
+      <ArticleSection id="price-by-age-heading" heading={FACT_HEADINGS.price}>
+        <p>
+          The lowest-cost bronze plan averages {usdMonth(ledgerNumber('kff-2027-bronze-premium'))} for a {SURVEY_AGE}-year-old in 2027, before
+          savings, according to <Cite id="kff-2027-bronze-premium">KFF</Cite>. Outside the places named below, insurers raise that price with
+          age along <Cite id="cms-age-curve">one federal curve</Cite>. The other rows apply that curve to KFF&apos;s two averages.
+        </p>
+        <FactTable
+          caption="2027 average Marketplace premium per month by age, before savings"
+          headers={['Age', 'Lowest-cost bronze plan', 'Benchmark silver plan']}
+          rows={premiumRows().map((r) => [String(r.age), usd(r.bronze), usd(r.benchmark)])}
+        />
+        <p>
+          New York and Vermont do not let the price differ by age. The District of Columbia, Massachusetts and Utah{' '}
+          <Cite id="cms-age-curve-states">use their own curves</Cite>.
+        </p>
+      </ArticleSection>
+
+      <ArticleSection id="income-heading" heading={FACT_HEADINGS.income}>
+        <p>
+          Household income from 100% to {CREDIT_LIMIT_PCT}% of the federal poverty line can qualify for the{' '}
+          <Cite id="irs-ptc-income-range">premium tax credit</Cite>. Above {CREDIT_LIMIT_PCT}% there is no credit. Plans for 2027 use the{' '}
+          <Cite id="hhs-2026-poverty-line-1">2026 poverty line</Cite>.
+        </p>
+        <FactTable
+          caption="Yearly household income lines for 2027 Marketplace savings, 48 states and D.C."
+          headers={['Household', 'Poverty line', `${ledgerNumber('healthcare-gov-medicaid-138')}% (Medicaid, if your state expanded it)`, `${CREDIT_LIMIT_PCT}% (credit ends)`]}
+          rows={incomeRows().map((r) => [r.people === 1 ? '1 person' : `${r.people} people`, usd(r.povertyLine), usd(r.medicaidLine), usd(r.creditLimit)])}
+        />
+        <p>
+          The lines are higher in Alaska and Hawaii. Medicaid looks at your monthly income and{' '}
+          <Cite id="healthcare-gov-fpl-years">uses the newest poverty line</Cite>, so its line changes when the 2027 figures arrive early in
+          2027.
+        </p>
+        <p>
+          Withdrawals from an IRA or 401(k) <Cite id="healthcare-gov-withdrawals-income">generally count as income</Cite>, so the amount you
+          take out in a year can change what you pay. Qualified withdrawals from a Roth account{' '}
+          <Cite id="healthcare-gov-roth-income">do not count</Cite>. If you were paid more credit in advance than your tax return allows, you{' '}
+          <Cite id="irs-ptc-repayment">repay all of the difference</Cite>.
+        </p>
+      </ArticleSection>
+
+      <ArticleSection id="work-rule-heading" heading={FACT_HEADINGS.work}>
+        <p>
+          Not necessarily. From January 1, 2027, adults aged 19 to 64 who get Medicaid on income alone have to show{' '}
+          <Cite id="cms-medicaid-work-hours">one of these</Cite> when they apply and when their coverage is renewed. Some states started
+          earlier, and a state <Cite id="fr-medicaid-later-start">can be allowed to start later</Cite>.
+        </p>
+        <ul className="list-disc pl-5 space-y-1">
+          <li>{ledgerNumber('cms-medicaid-work-hours')} hours a month of work, community service or a work program, or a mix of these with study</li>
+          <li>enrollment in school at least half-time</li>
+          <li>
+            a monthly income of at least {usd(ledgerNumber('cms-medicaid-work-income'))} (2026 figure), which{' '}
+            <Cite id="fr-medicaid-work-income-kind">can include unearned household income</Cite> as Medicaid counts it
+          </li>
+        </ul>
+        <p>
+          Some people are exempt, including parents and caregivers of a child aged 13 or younger or of a disabled person, and people who are
+          pregnant or medically frail. Through June 30, 2027, a state can choose{' '}
+          <Cite id="cms-medicaid-hold-harmless">not to refuse or remove anyone for missing this rule alone</Cite>. If you are refused Medicaid
+          for missing it, you can buy a Marketplace plan, but{' '}
+          <Cite id="healthcare-gov-work-requirement-savings">without savings</Cite>.
+        </p>
+      </ArticleSection>
+
+      <ArticleSection id="dates-heading" heading={FACT_HEADINGS.dates}>
+        <p>
+          For 2027, HealthCare.gov takes sign-ups through{' '}
+          <Cite id="cms-open-enrollment-2027">{formatIsoDate(String(ledgerRead('cms-open-enrollment-2027').value))}</Cite>, and a plan picked by
+          then starts February 1. If your state runs its own marketplace, check the dates there. Losing job coverage{' '}
+          <Cite id="healthcare-gov-sep-window">opens a separate window</Cite>, from {ledgerNumber('healthcare-gov-sep-window')} days before to{' '}
+          {ledgerNumber('healthcare-gov-sep-window')} days after <Cite id="ecfr-sep-coverage-end">the last day of that coverage</Cite>.
+        </p>
+      </ArticleSection>
+
+      <ArticleSection id="employer-heading" heading={FACT_HEADINGS.employer}>
+        <p>
+          For a while, if your former employer offers COBRA. The price is in your COBRA notice. Check the exit first: once{' '}
+          {ledgerNumber('healthcare-gov-sep-window')} days have passed since you lost the job coverage, stopping COBRA early means{' '}
+          <Cite id="healthcare-gov-cobra-switch">waiting for the next open enrollment</Cite> to get a Marketplace plan, unless another life
+          event such as a move or a marriage opens a window. If you are enrolled in retiree coverage from an employer, you{' '}
+          <Cite id="healthcare-gov-retirees">cannot get Marketplace savings</Cite>.
+        </p>
+      </ArticleSection>
+
+      <ArticleSection id="hsa-heading" heading={FACT_HEADINGS.hsa}>
+        <p>
+          Not for an ordinary plan before {MEDICARE_ELIGIBILITY_AGE}. Besides medical bills, HSA money can pay for{' '}
+          <Cite id="irs-p969-premiums">four kinds of coverage</Cite>: long-term care insurance, COBRA, a plan held while you receive
+          unemployment benefits, and Medicare or other health coverage from age {MEDICARE_ELIGIBILITY_AGE} (not Medigap).
+        </p>
+        <p>
+          You can still pay into one while you have an HSA plan and no other health coverage, are not enrolled in Medicare and are{' '}
+          <Cite id="irs-p969-hsa-eligible">not claimed as a dependent</Cite>. Bronze and catastrophic Marketplace plans{' '}
+          <Cite id="irs-n-26-05-bronze-hsa">count as HSA plans</Cite>. The{' '}
+          <Cite id="irs-2027-hsa-self-only-limit">2027 limit</Cite> is {usd(hsa.selfOnly)} if the plan covers one person or{' '}
+          {usd(hsa.family)} if it covers a family, plus {usd(hsa.catchUp55)} from age 55.
+        </p>
+      </ArticleSection>
+
+      <ArticleSection id="method-heading" heading={FACT_HEADINGS.method}>
+        <p>
+          The first-year premium is raised for each birthday on the federal curve and by the yearly increase you enter. The total is the sum of
+          those yearly premiums up to age {lastAge}.
+        </p>
+        <p className="font-mono text-sm bg-muted/50 rounded px-3 py-2">
+          Premium in year n = first-year premium × curve at that age ÷ curve at retirement age × (1 + yearly increase)^(n − 1)
+        </p>
+        <p>
+          In the example, {usd(annualPremium)} at {retirementAge} becomes {usd(example.lastYear)} at {lastAge}. The curve multiplies it by{' '}
+          {(ageRatio(lastAge) / ageRatio(retirementAge)).toFixed(2)}, and {example.bridgeYears - 1} yearly increases of {growth} multiply it by{' '}
+          {((1 + annualGrowthRate) ** (example.bridgeYears - 1)).toFixed(2)}. The {growth} is an assumption you can change, not a published
+          figure.
+        </p>
+        <p>
+          Left out: Marketplace savings, deductibles and copays, tobacco surcharges, and dental and vision plans. The sums run in your browser,
+          and nothing you enter is sent to a server.
+        </p>
+      </ArticleSection>
+    </>
+  );
+}

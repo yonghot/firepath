@@ -61,8 +61,6 @@ describe('K3: sitemap lastmod is a real per-page change date, never the build cl
       canonicalPath: path,
       title: path,
       description: path,
-      fireType: null,
-      hasUniqueData: true,
       kind: 'core',
       ...(lastModified ? { lastModified } : {}),
     });

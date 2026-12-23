@@ -10,6 +10,7 @@ export const COAST_GRID_YEARS = [10, 15, 20, 25, 30, 35, 40] as const;
 export const COAST_GRID_NOMINAL_RETURNS = [0.05, 0.06, 0.07, 0.08, 0.09] as const;
 export const REACH_GRID_EXPENSES = [30000, 40000, 50000, 60000] as const;
 export const REACH_GRID_SAVINGS_RATES = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6] as const;
+export const YEARS_BY_SAVINGS_RATES = [0.2, 0.3, 0.4, 0.5, 0.6, 0.7] as const;
 
 export interface SwrTargetRow {
   swr: number;
@@ -35,9 +36,13 @@ export interface CoastSeedGrid {
   rows: CoastGridRow[];
 }
 
+export const OVER_INCOME = 'over income';
+/** An age, "80+" when the target is not reached by 80, or OVER_INCOME when saving and spending add up to more than the income. */
+export type ReachCell = number | '80+' | typeof OVER_INCOME;
+
 export interface ReachGridRow {
   annualExpenses: number;
-  reachAges: (number | null)[];
+  reachAges: ReachCell[];
 }
 
 export interface RegularReachGrid {
@@ -82,15 +87,37 @@ export function coastSeedGrid(): CoastSeedGrid {
   };
 }
 
+export interface SavingsRateRow {
+  savingsRate: number;
+  years: number;
+}
+
+/** Years to the Regular FIRE target from nothing saved, when all take-home pay that is not saved is spent. The same at any pay. */
+export function yearsBySavingsRate(): SavingsRateRow[] {
+  return YEARS_BY_SAVINGS_RATES.map((savingsRate) => {
+    const { yearsToReach } = calculateFIRE({
+      ...DEFAULT_INPUT,
+      currentNetWorth: 0,
+      savingsRate,
+      annualExpenses: DEFAULT_INPUT.annualIncome * (1 - savingsRate),
+    }).results.regular;
+    if (yearsToReach === null) throw new Error(`savings rate ${savingsRate} does not reach the target`);
+    return { savingsRate, years: yearsToReach };
+  });
+}
+
 export function regularReachGrid(): RegularReachGrid {
+  const { annualIncome } = DEFAULT_INPUT;
+  const cell = (annualExpenses: number, savingsRate: number): ReachCell =>
+    annualExpenses + annualIncome * savingsRate > annualIncome
+      ? OVER_INCOME
+      : (calculateFIRE({ ...DEFAULT_INPUT, annualExpenses, savingsRate }).results.regular.reachAge ?? '80+');
   return {
     savingsRates: [...REACH_GRID_SAVINGS_RATES],
-    annualIncome: DEFAULT_INPUT.annualIncome,
+    annualIncome,
     rows: REACH_GRID_EXPENSES.map((annualExpenses) => ({
       annualExpenses,
-      reachAges: REACH_GRID_SAVINGS_RATES.map(
-        (savingsRate) => calculateFIRE({ ...DEFAULT_INPUT, annualExpenses, savingsRate }).results.regular.reachAge,
-      ),
+      reachAges: REACH_GRID_SAVINGS_RATES.map((savingsRate) => cell(annualExpenses, savingsRate)),
     })),
   };
 }

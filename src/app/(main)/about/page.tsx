@@ -4,6 +4,8 @@ import { Flame, BookOpen, Calculator, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { buildMeta } from '@/lib/seo';
 import { Breadcrumbs } from '@/components/common/breadcrumbs';
+import { UpdatedBadge } from '@/components/common/updated-badge';
+import { getPageLastModified } from '@/lib/content-pages';
 import { PUBLISHER } from '@/lib/site';
 
 export const metadata: Metadata = buildMeta({
@@ -28,9 +30,10 @@ export default function AboutPage() {
       <Breadcrumbs items={[{ name: 'About', path: '/about' }]} />
       {/* Header */}
       <div className="mb-10">
-        <div className="flex items-center gap-3 mb-4">
+        <div className="flex flex-wrap items-center gap-3 mb-4">
           <Flame className="h-8 w-8 text-[var(--fire-coast)]" aria-hidden="true" />
           <h1 className="text-4xl font-bold">About FIREPath</h1>
+          <UpdatedBadge lastUpdated={getPageLastModified('/about')} />
         </div>
         <p className="text-lg text-muted-foreground leading-relaxed">
           FIREPath is a free, open-access FIRE (Financial Independence, Retire Early)

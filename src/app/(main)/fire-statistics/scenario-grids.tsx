@@ -1,141 +1,133 @@
 import Link from 'next/link';
-import { formatCurrencyFull } from '@/lib/utils/format';
+import { ArticleSection, FactTable } from '@/components/common/article-section';
+import { ChartFigure } from '@/components/common/chart-figure';
 import { DEFAULT_INPUT } from '@/constants/fire-defaults';
+import { SWR_BACKTEST, int, pct2 } from '@/lib/data/swr-backtest';
+import { COAST_CHART_STOCKS, coastHistoryChart } from '@/lib/seo/charts';
+import { OVER_INCOME } from '@/lib/seo/scenario-tables';
 import type { FireStatisticsDataset } from '@/lib/seo/statistics';
+import { formatCurrencyFull } from '@/lib/utils/format';
 
-const TH = 'text-left font-semibold py-2 px-3 text-xs uppercase tracking-wide text-muted-foreground';
-const TD = 'py-2 px-3 tabular-nums';
-const WRAP = 'overflow-x-auto rounded-xl border bg-card';
-
-export const SCENARIO_GRID_HEADINGS = {
-  swr: 'Target amount by withdrawal rate',
-  coast: 'Coast FIRE seed by years to retirement and return',
-  reach: 'Regular FIRE reach age by expenses and savings rate',
+export const SCENARIO_HEADINGS = {
+  swr: 'How much do you need at each withdrawal rate?',
+  coast: 'How much do you need for Coast FIRE?',
+  history: 'How often has money grown fast enough for Coast FIRE?',
+  reach: 'At what age would you reach Regular FIRE?',
 } as const;
 
-const pct = (fraction: number, digits: number) => `${(fraction * 100).toFixed(digits)}%`;
+const usd = formatCurrencyFull;
+const percent = (fraction: number, digits = 0) => `${(fraction * 100).toFixed(digits)}%`;
 
-export function ScenarioGrids({ dataset, backtestLine }: { dataset: FireStatisticsDataset; backtestLine: string }) {
-  const grid = dataset.coastSeedGrid;
-  const reach = dataset.regularReachGrid;
+export function TargetsByRate({ dataset }: { dataset: FireStatisticsDataset }) {
+  const regular = (swr: number) => usd(dataset.swrTargets.find((r) => r.swr === swr)!.targets.regular);
+  const [low] = dataset.swrTargets;
   return (
-    <>
-      <section aria-labelledby="swr-grid-heading" className="space-y-3">
-        <h2 id="swr-grid-heading" className="text-2xl font-bold">
-          {SCENARIO_GRID_HEADINGS.swr}
-        </h2>
-        <p className="text-sm text-muted-foreground">
-          Target = annual expenses x multiplier / withdrawal rate, at {formatCurrencyFull(DEFAULT_INPUT.annualExpenses)}/yr expenses. Coast FIRE is not
-          an expense multiple and appears in the next table.
-        </p>
-        <div className={WRAP}>
-          <table className="w-full text-sm border-collapse">
-            <caption className="sr-only">Expense-multiple FIRE targets by withdrawal rate</caption>
-            <thead>
-              <tr className="border-b border-border">
-                <th scope="col" className={TH}>Withdrawal rate</th>
-                <th scope="col" className={TH}>Barista</th>
-                <th scope="col" className={TH}>Lean</th>
-                <th scope="col" className={TH}>Regular</th>
-                <th scope="col" className={TH}>Fat</th>
-              </tr>
-            </thead>
-            <tbody>
-              {dataset.swrTargets.map((row) => (
-                <tr key={row.swr} className="border-b border-border/60">
-                  <th scope="row" className="text-left font-medium py-2 px-3 tabular-nums">{pct(row.swr, 2)}</th>
-                  <td className={TD}>{formatCurrencyFull(row.targets.barista)}</td>
-                  <td className={TD}>{formatCurrencyFull(row.targets.lean)}</td>
-                  <td className={TD}>{formatCurrencyFull(row.targets.regular)}</td>
-                  <td className={TD}>{formatCurrencyFull(row.targets.fat)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+    <ArticleSection id="swr-grid-heading" heading={SCENARIO_HEADINGS.swr}>
+      <p>
+        If you spend {usd(DEFAULT_INPUT.annualExpenses)} a year, Regular FIRE needs {regular(DEFAULT_INPUT.safeWithdrawalRate)} at{' '}
+        {percent(DEFAULT_INPUT.safeWithdrawalRate)} and {regular(low.swr)} at {percent(low.swr)}. A lower rate needs a larger portfolio, because
+        you take out a smaller share each year.
+      </p>
+      <FactTable
+        caption="FIRE targets by withdrawal rate"
+        headers={['Withdrawal rate', 'Barista', 'Lean', 'Regular', 'Fat']}
+        rows={dataset.swrTargets.map(({ swr, targets }) => [
+          percent(swr, 2),
+          usd(targets.barista),
+          usd(targets.lean),
+          usd(targets.regular),
+          usd(targets.fat),
+        ])}
+      />
+      <p>
+        The <Link href="/safe-withdrawal-rate-backtest" className="underline underline-offset-2">Safe Withdrawal Rate Backtest</Link> shows how
+        often each of these rates lasted 30 to 60 years in U.S. data.
+      </p>
+    </ArticleSection>
+  );
+}
 
-      <section aria-labelledby="coast-grid-heading" className="space-y-3">
-        <h2 id="coast-grid-heading" className="text-2xl font-bold">
-          {SCENARIO_GRID_HEADINGS.coast}
-        </h2>
-        <p className="text-sm text-muted-foreground">
-          Seed = Regular FIRE target ({formatCurrencyFull(grid.regularTarget)}) / (1 + real return)^years. Real return = (1 + nominal return) / (1 + inflation) - 1, with
-          inflation at {pct(grid.inflation, 1)} and retirement at age {grid.retirementAge}.
-        </p>
-        <div className={WRAP}>
-          <table className="w-full text-sm border-collapse">
-            <caption className="sr-only">Coast FIRE seed by years to retirement and nominal return</caption>
-            <thead>
-              <tr className="border-b border-border">
-                <th scope="col" className={TH}>Years to retirement</th>
-                {grid.columns.map((c) => (
-                  <th key={c.nominalReturn} scope="col" className={TH}>
-                    {pct(c.nominalReturn, 0)} nominal ({pct(c.realReturn, 3)} real)
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {grid.rows.map((row) => (
-                <tr key={row.yearsToRetirement} className="border-b border-border/60">
-                  <th scope="row" className="text-left font-medium py-2 px-3 tabular-nums">
-                    {row.yearsToRetirement} years (age {row.startAge})
-                  </th>
-                  {row.seeds.map((seed, i) => (
-                    <td key={grid.columns[i].nominalReturn} className={TD}>{formatCurrencyFull(seed)}</td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+export function CoastAmounts({ dataset }: { dataset: FireStatisticsDataset }) {
+  const grid = dataset.coastSeedGrid;
+  const column = grid.columns.findIndex((c) => c.nominalReturn === DEFAULT_INPUT.expectedReturn);
+  const longest = grid.rows.find((r) => r.startAge === DEFAULT_INPUT.currentAge)!;
+  const [shortest] = grid.rows;
+  return (
+    <ArticleSection id="coast-grid-heading" heading={SCENARIO_HEADINGS.coast}>
+      <p>
+        It depends on how long the money has to grow. At a {percent(grid.columns[column].nominalReturn)} return and {percent(grid.inflation)}{' '}
+        inflation, {usd(longest.seeds[column])} grows into the {usd(grid.regularTarget)} Regular target in {longest.yearsToRetirement} years. With{' '}
+        {shortest.yearsToRetirement} years left you need {usd(shortest.seeds[column])}.
+      </p>
+      <FactTable
+        caption="Coast FIRE seed by years to retirement and nominal return"
+        headers={['Years until you retire', ...grid.columns.map((c) => `${percent(c.nominalReturn)} return (${percent(c.realReturn, 2)} after inflation)`)]}
+        rows={grid.rows.map((row) => [`${row.yearsToRetirement} years`, ...row.seeds.map(usd)])}
+      />
+      <p>
+        Coast FIRE seed = Regular FIRE target ÷ (1 + return after inflation)^years. Count the years to your own retirement age: someone who is 40
+        and plans to stop at 65 uses the 25-year row.
+      </p>
+    </ArticleSection>
+  );
+}
 
-      <section aria-labelledby="reach-grid-heading" className="space-y-3">
-        <h2 id="reach-grid-heading" className="text-2xl font-bold">
-          {SCENARIO_GRID_HEADINGS.reach}
-        </h2>
-        <p className="text-sm text-muted-foreground">
-          First age at which projected net worth reaches the Regular FIRE target, at {formatCurrencyFull(reach.annualIncome)}/yr income and the other
-          default inputs. 80+ means the target is not reached through age 80; a cell showing 80 means it is reached at age 80.
-        </p>
-        <div className={WRAP}>
-          <table className="w-full text-sm border-collapse">
-            <caption className="sr-only">Regular FIRE reach age by annual expenses and savings rate</caption>
-            <thead>
-              <tr className="border-b border-border">
-                <th scope="col" className={TH}>Annual expenses</th>
-                {reach.savingsRates.map((r) => (
-                  <th key={r} scope="col" className={TH}>{pct(r, 0)} saved</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {reach.rows.map((row) => (
-                <tr key={row.annualExpenses} className="border-b border-border/60">
-                  <th scope="row" className="text-left font-medium py-2 px-3 tabular-nums">{formatCurrencyFull(row.annualExpenses)}</th>
-                  {row.reachAges.map((age, i) => (
-                    <td key={reach.savingsRates[i]} className={TD}>{age ?? '80+'}</td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+export function CoastHistory() {
+  const { coast, span } = SWR_BACKTEST;
+  const stocks = [...new Set(coast.rows.map((r) => r.stocksPct))];
+  const at = (age: number, share: number) => coast.rows.find((r) => r.fromAge === age && r.stocksPct === share)!;
+  const first = coast.fromAges[0];
+  const last = coast.fromAges[coast.fromAges.length - 1];
+  const long = at(first, COAST_CHART_STOCKS);
+  const short = at(last, COAST_CHART_STOCKS);
+  return (
+    <ArticleSection id="coast-history-heading" heading={SCENARIO_HEADINGS.history}>
+      <p>
+        Often, if the money has decades to grow. Coast FIRE counts on {pct2(coast.realReturnPct)} a year after inflation. With{' '}
+        {COAST_CHART_STOCKS}% stocks, money left alone for {long.years} years grew at least that fast from {pct2(long.reachedPct)} of start months
+        since {span.firstDataMonth.slice(0, 4)}, and for {short.years} years from {pct2(short.reachedPct)}.
+      </p>
+      <ChartFigure chart={coastHistoryChart()} />
+      <FactTable
+        caption="How often a Coast FIRE amount reached its target by 65, by age and stock share"
+        headers={['Age now', 'Years to grow', ...stocks.map((s) => `${s}% stocks`), `Worst result, ${COAST_CHART_STOCKS}% stocks`]}
+        rows={coast.fromAges.map((age) => [
+          String(age),
+          String(at(age, stocks[0]).years),
+          ...stocks.map((s) => pct2(at(age, s).reachedPct)),
+          `${at(age, COAST_CHART_STOCKS).leastPctOfTarget.toFixed(1)}% of the target`,
+        ])}
+      />
+      <p>
+        The rest of the money is in 10-year Treasury bonds, and the mix is rebalanced monthly. Fees and taxes are left out. The start months overlap: the{' '}
+        {int(long.windows)} periods of {long.years} years hold {long.nonOverlappingWindows} that share no month.
+      </p>
+    </ArticleSection>
+  );
+}
 
-      <section aria-labelledby="backtest-link-heading" className="space-y-2">
-        <h2 id="backtest-link-heading" className="text-2xl font-bold">
-          Historical withdrawal-rate data
-        </h2>
-        <p className="text-sm">{backtestLine}</p>
-        <p className="text-sm">
-          <Link href="/safe-withdrawal-rate-backtest" className="underline underline-offset-2">
-            Safe Withdrawal Rate Backtest: success rates, method and CSV
-          </Link>
-        </p>
-      </section>
-    </>
+export function ReachAges({ dataset }: { dataset: FireStatisticsDataset }) {
+  const { annualIncome, rows, savingsRates } = dataset.regularReachGrid;
+  const { annualExpenses, savingsRate, currentAge, currentNetWorth, expectedReturn, inflation, safeWithdrawalRate } = DEFAULT_INPUT;
+  const at = rows.find((r) => r.annualExpenses === annualExpenses)!.reachAges[savingsRates.findIndex((r) => r === savingsRate)];
+  return (
+    <ArticleSection id="reach-grid-heading" heading={SCENARIO_HEADINGS.reach}>
+      <p>
+        At {at}, if you are {currentAge} now, earn {usd(annualIncome)} before tax, have {usd(currentNetWorth)} invested, spend{' '}
+        {usd(annualExpenses)} a year and save {percent(savingsRate)} of your income at the end of each year. The return is{' '}
+        {percent(expectedReturn)}, inflation {percent(inflation)} and the withdrawal rate {percent(safeWithdrawalRate)}. The table changes the
+        spending and the savings rate.
+      </p>
+      <FactTable
+        caption="Age at which the Regular FIRE target is reached, by yearly spending and savings rate"
+        headers={['Yearly spending', ...savingsRates.map((r) => `${percent(r)} saved`)]}
+        rows={rows.map((row) => [usd(row.annualExpenses), ...row.reachAges.map((age) => (age === OVER_INCOME ? '—' : String(age)))])}
+      />
+      <p>
+        A dash marks a mix that does not fit the income: the saving and the spending together come to over {usd(annualIncome)}. Tax has to come
+        out of the same income, so a mix that uses nearly all of it does not fit either.
+        {rows.some((r) => r.reachAges.includes('80+')) ? ' 80+ means the target is not reached by 80.' : ''}
+      </p>
+    </ArticleSection>
   );
 }

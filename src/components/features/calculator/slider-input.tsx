@@ -40,8 +40,8 @@ export function SliderInput({
   const inputId = useId();
   const [draft, setDraft] = useState<FieldDraft | null>(null);
 
-  const commit = () => {
-    const next = commitDraft(draft, value, unit, min, max);
+  const report = (typed: FieldDraft | null) => {
+    const next = commitDraft(typed, value, unit, min, max);
     setDraft(null);
     if (next !== null) onChange(next);
   };
@@ -68,12 +68,17 @@ export function SliderInput({
           inputMode={unit === 'year' ? 'numeric' : 'decimal'}
           value={fieldText(draft, value, unit)}
           onFocus={(e) => e.target.select()}
-          onChange={(e) => setDraft(startDraft(e.target.value, value))}
-          onBlur={commit}
+          onChange={(e) => {
+            const typed = startDraft(e.target.value, value);
+            // Without focus this is useEarlyInput replaying text the visitor has already left, so no blur will follow.
+            if (document.activeElement === e.target) setDraft(typed);
+            else report(typed);
+          }}
+          onBlur={() => report(draft)}
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
               e.preventDefault();
-              commit();
+              report(draft);
             } else if (e.key === 'Escape') {
               setDraft(null);
             }

@@ -1,27 +1,16 @@
 'use client';
 
-/**
- * HealthcareBridgeCalculator — interactive form for the Healthcare Bridge Estimator.
- *
- * INFORMATIONAL ONLY. This tool helps estimate the cost of bridging private
- * health insurance from early retirement to Medicare eligibility at 65.
- *
- * - Annual premiums are USER-SUPPLIED; we do NOT provide, adjust, or fabricate
- *   ACA subsidy figures. Users should obtain real quotes at healthcare.gov.
- * - All computation is client-side using the pure engine function in
- *   src/lib/engine/healthcare-bridge.ts.
- */
-
 import { useEffect, useRef, useState } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { calculateHealthcareBridge, MEDICARE_ELIGIBILITY_AGE } from '@/lib/engine/healthcare-bridge';
+import { calculateHealthcareBridge, HEALTHCARE_EXAMPLE, MEDICARE_ELIGIBILITY_AGE } from '@/lib/engine/healthcare-bridge';
 import { formatCurrencyFull } from '@/lib/utils/format';
 import { trackEvent, IS_SENSITIVE_SITE } from '@/lib/analytics';
 import { decodeAges } from '@/lib/engine/url-state';
 import { evaluateAgreeAttempt } from '@/lib/terms-consent';
+import { useEarlyInput } from '@/hooks/use-early-input';
 
 /** Stable calc_type slug for this calculator (부속I T03). */
 const CALC_TYPE = 'healthcare_bridge';
@@ -42,13 +31,15 @@ interface FormState {
   retirementAge: string;
   annualPremium: string;
   annualGrowthRate: string;
+  priceByAge: boolean;
 }
 
 const DEFAULT_FORM: FormState = {
-  currentAge: '35',
-  retirementAge: '50',
-  annualPremium: '7200',
-  annualGrowthRate: '5',
+  currentAge: String(HEALTHCARE_EXAMPLE.currentAge),
+  retirementAge: String(HEALTHCARE_EXAMPLE.retirementAge),
+  annualPremium: String(HEALTHCARE_EXAMPLE.annualPremium),
+  annualGrowthRate: String(HEALTHCARE_EXAMPLE.annualGrowthRate * 100),
+  priceByAge: true,
 };
 
 /** Ages carried in the URL hash by the result module's healthcare link (the scenario's current and retirement age); anything else starts from the page defaults. */
@@ -98,6 +89,7 @@ export function HealthcareBridgeCalculator() {
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [agreeAlert, setAgreeAlert] = useState<string | null>(null);
   const checkboxRef = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
 
   // 부속I T03 — hasUserInteracted guard: calc_input_start fires once on the
   // first real field edit; calculator_complete fires only when a result
@@ -114,14 +106,17 @@ export function HealthcareBridgeCalculator() {
       if (carried !== DEFAULT_FORM) setForm(carried);
     });
   }, []);
+  useEarlyInput(formRef);
 
-  const handleChange = (field: keyof FormState) => (e: React.ChangeEvent<HTMLInputElement>) => {
+  const edit = (change: Partial<FormState>) => {
     if (!hasStartedRef.current) {
       hasStartedRef.current = true;
       trackEvent('calc_input_start', { calc_type: CALC_TYPE });
     }
-    setForm((prev) => ({ ...prev, [field]: e.target.value }));
+    setForm((prev) => ({ ...prev, ...change }));
   };
+  const handleChange = (field: Exclude<keyof FormState, 'priceByAge'>) => (e: React.ChangeEvent<HTMLInputElement>) =>
+    edit({ [field]: e.target.value });
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -134,6 +129,7 @@ export function HealthcareBridgeCalculator() {
       retirementAge: Number(form.retirementAge),
       annualPremium: Number(form.annualPremium),
       annualGrowthRate: form.annualGrowthRate === '' ? 0 : Number(form.annualGrowthRate) / 100,
+      priceByAge: form.priceByAge,
     };
     const computed = calculateHealthcareBridge(parsed);
     setResult(computed);
@@ -180,7 +176,13 @@ export function HealthcareBridgeCalculator() {
       </div>
 
       {/* Form */}
-      <form onSubmit={handleSubmit} aria-label="Healthcare bridge cost estimator" className="space-y-4">
+      <form
+        ref={formRef}
+        method="dialog"
+        onSubmit={handleSubmit}
+        aria-label="Healthcare bridge cost estimator"
+        className="space-y-4"
+      >
         <div className="grid gap-4 sm:grid-cols-2">
           {/* Current Age */}
           <div className="space-y-1">
@@ -221,7 +223,7 @@ export function HealthcareBridgeCalculator() {
           {/* Annual Premium */}
           <div className="space-y-1">
             <Label htmlFor="hb-annual-premium">
-              Estimated Annual Premium (USD)
+              Annual Premium in Your First Year of Retirement (USD)
             </Label>
             <Input
               id="hb-annual-premium"
@@ -232,12 +234,12 @@ export function HealthcareBridgeCalculator() {
               required
               value={form.annualPremium}
               onChange={handleChange('annualPremium')}
-              aria-label="Your estimated annual health insurance premium in US dollars"
+              aria-label="Annual health insurance premium in your first year of retirement, in US dollars"
               className="font-mono"
-              placeholder="e.g. 7200"
+              placeholder={`e.g. ${HEALTHCARE_EXAMPLE.annualPremium}`}
             />
             <p className="text-[10px] text-muted-foreground">
-              User-supplied — obtain your quote at{' '}
+              Your own quote, for the age at which you retire. See plans at{' '}
               <a
                 href="https://www.healthcare.gov"
                 target="_blank"
@@ -246,6 +248,7 @@ export function HealthcareBridgeCalculator() {
               >
                 healthcare.gov
               </a>
+              .
             </p>
           </div>
 
@@ -267,9 +270,23 @@ export function HealthcareBridgeCalculator() {
               placeholder="e.g. 5"
             />
             <p className="text-[10px] text-muted-foreground">
-              Premiums tend to rise over time. 5 is an example assumption, not a published figure; use your own. Leave blank for 0%.
+              General price increases, apart from your age. 5 is an example assumption, not a published figure; use your own. Leave blank for 0%.
             </p>
           </div>
+        </div>
+
+        <div className="flex items-start gap-3">
+          <input
+            id="hb-price-by-age"
+            type="checkbox"
+            checked={form.priceByAge}
+            onChange={(e) => edit({ priceByAge: e.target.checked })}
+            className="mt-0.5 h-4 w-4 shrink-0 rounded border-input accent-[var(--brand-primary)] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          />
+          <label htmlFor="hb-price-by-age" className="text-sm leading-snug">
+            Raise the premium with age, as individual plans do outside New York and Vermont. Clear this for coverage with one
+            price for all ages.
+          </label>
         </div>
 
         <div className="flex items-start gap-3">
@@ -363,7 +380,9 @@ export function HealthcareBridgeCalculator() {
                     {formatCurrencyFull(result.result.totalEstimatedCost)}
                   </p>
                   <p className="text-xs text-muted-foreground mt-1">
-                    Cumulative premium estimate
+                    {result.result.bridgeYears > 1
+                      ? `Last year before Medicare: ${formatCurrencyFull(result.result.lastYearPremium)}`
+                      : 'One year of premiums'}
                   </p>
                 </div>
 
@@ -382,8 +401,9 @@ export function HealthcareBridgeCalculator() {
               </div>
 
               <p className="text-xs text-muted-foreground border-t pt-3">
-                <strong>Estimate only.</strong> Actual costs depend on your income, subsidies,
-                plan selection, and annual rate changes. Verify with{' '}
+                <strong>Estimate only.</strong> It adds up the premiums from your first year of retirement and leaves out
+                deductibles and copays. Actual costs depend on your income, subsidies, plan selection, and annual rate
+                changes. Verify with{' '}
                 <a
                   href="https://www.healthcare.gov"
                   target="_blank"

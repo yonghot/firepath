@@ -1,14 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
 import { SOURCE_LEDGER } from '@/lib/data/source-ledger';
 import { calculateFIRE } from '@/lib/engine/fire-calculator';
-import { calculateHealthcareBridge } from '@/lib/engine/healthcare-bridge';
+import { HEALTHCARE_EXAMPLE, calculateHealthcareBridge } from '@/lib/engine/healthcare-bridge';
 import { DEFAULT_INPUT, FIRE_MULTIPLIERS } from '@/constants/fire-defaults';
 import { coastThresholdAtAge } from '@/lib/engine/coast-threshold';
 import { SWR_BACKTEST, ratesOf } from '@/lib/data/swr-backtest';
 import { buildFireStatisticsDataset } from '@/lib/seo/statistics';
 import { regularReachSensitivity } from '@/lib/seo/reach-sensitivity';
-import { decisionCriteria, guideCoastThresholds, stepSensitivity, workedCalculations, guideSafemaxTable } from '@/lib/seo/guide-data';
-import { swrTargetTable, coastSeedGrid, regularReachGrid } from '@/lib/seo/scenario-tables';
+import { CREDIT_LIMIT_PCT, bridgeScenarios, incomeRows, premiumRows } from '@/lib/seo/healthcare-facts';
+import { swrTargetTable, coastSeedGrid, regularReachGrid, yearsBySavingsRate } from '@/lib/seo/scenario-tables';
 import { PAGE_LOADERS, preloadPages, renderPage } from './helpers/render-pages';
 import { GET as llms } from '@/app/llms.txt/route';
 import { GET as dataJson } from '@/app/data.json/route';
@@ -63,22 +63,21 @@ function pooled(): Set<number> {
     SWR_BACKTEST,
     buildFireStatisticsDataset(),
     regularReachSensitivity(),
-    decisionCriteria(),
-    guideCoastThresholds(),
-    stepSensitivity(),
-    workedCalculations(),
-    guideSafemaxTable(),
     swrTargetTable(),
     coastSeedGrid(),
     regularReachGrid(),
+    yearsBySavingsRate(),
+    HEALTHCARE_EXAMPLE,
+    calculateHealthcareBridge(HEALTHCARE_EXAMPLE),
+    CREDIT_LIMIT_PCT,
+    bridgeScenarios(),
+    incomeRows(),
+    premiumRows(),
   ];
   for (const s of sources) addAll(pool, numbersIn(JSON.stringify(s)));
-  for (let age = 36; age <= 64; age++) {
-    const r = calculateHealthcareBridge({ currentAge: 35, retirementAge: age, annualPremium: 7200, annualGrowthRate: 0.05 });
-    addAll(pool, numbersIn(JSON.stringify(r)));
-    addAll(pool, [7200 * (65 - age)]);
-  }
+  for (const m of JSON.stringify(SOURCE_LEDGER).matchAll(/(\d{2})½/g)) addAll(pool, [Number(m[1]) + 0.5]);
   for (let age = 20; age <= 80; age++) addAll(pool, [coastThresholdAtAge(DEFAULT_INPUT, age)]);
+  addAll(pool, [coastThresholdAtAge({ ...DEFAULT_INPUT, annualExpenses: 1000 }, DEFAULT_INPUT.currentAge)]);
   for (let i = 1; i <= 9; i++) addAll(pool, [DEFAULT_INPUT.annualIncome * (i / 10), DEFAULT_INPUT.annualExpenses * (i / 10)]);
   const rates = ratesOf();
   for (let i = 1; i < rates.length; i++) addAll(pool, [rates[i] - rates[i - 1]]);
