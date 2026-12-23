@@ -193,7 +193,7 @@ function FireTypeCard({
           </div>
 
           {/* Key metrics from engine with default inputs */}
-          <div className="flex gap-6 text-right">
+          <div className="flex flex-wrap justify-end gap-x-6 gap-y-2 text-right">
             <div>
               <p className="text-xs text-muted-foreground uppercase tracking-wide">{type === "coast" ? "Seed needed today" : "Target"}</p>
               <p className="text-xl font-bold tabular-nums">{fmt(targetAmount)}</p>
