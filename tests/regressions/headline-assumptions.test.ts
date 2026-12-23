@@ -68,7 +68,7 @@ describe('K4: headline assumptions say what the cited sources support', () => {
     for (const path of ['/fire-guide', '/methodology']) {
       const text = visibleText(await renderPage(path));
       expect(text, path).toContain(`${cell.successes!.toLocaleString('en-US')} of ${cell.windows.toLocaleString('en-US')} historical monthly start dates`);
-      expect(text, path).toContain(`succeeded (${share})`);
+      expect(text, path).toMatch(new RegExp(`succeeded \\(${share.replace('.', '\\.')}\\)\\. That is a past result before fees and taxes, (?:and it does not predict yours|not a forecast)\\.`));
       expect(text, path).not.toMatch(/morningstar|napa net|j\.p\. morgan|nearly 6%/i);
     }
   });

@@ -262,6 +262,7 @@ export function FeedbackWidget() {
           ) : (
             /* Form */
             <form
+              method="dialog"
               onSubmit={handleSubmit}
               noValidate
               className="px-4 pb-4 pt-3 flex flex-col gap-3"

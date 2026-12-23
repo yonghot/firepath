@@ -76,7 +76,7 @@ export function ContactForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-5">
+    <form method="dialog" onSubmit={handleSubmit} noValidate className="space-y-5">
       {/* Name */}
       <div className="space-y-1.5">
         <Label htmlFor="contact-name">Name</Label>

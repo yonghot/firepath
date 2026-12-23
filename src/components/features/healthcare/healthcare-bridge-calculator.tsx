@@ -180,7 +180,7 @@ export function HealthcareBridgeCalculator() {
       </div>
 
       {/* Form */}
-      <form onSubmit={handleSubmit} aria-label="Healthcare bridge cost estimator" className="space-y-4">
+      <form method="dialog" onSubmit={handleSubmit} aria-label="Healthcare bridge cost estimator" className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
           {/* Current Age */}
           <div className="space-y-1">

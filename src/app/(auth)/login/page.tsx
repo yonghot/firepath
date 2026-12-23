@@ -75,7 +75,7 @@ export default function LoginPage() {
           </span>
         </div>
 
-        <form onSubmit={handleLogin} className="space-y-3">
+        <form method="dialog" onSubmit={handleLogin} className="space-y-3">
           <div className="space-y-1.5">
             <Label htmlFor="email">Email</Label>
             <Input

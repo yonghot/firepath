@@ -228,7 +228,7 @@ export default function MethodologyPage() {
                 <td>4%</td>
                 <td>FIREPath assumption; not read from Bengen (1994) or the Trinity Study (1998).</td>
                 <td>
-                  FIREPath backtest: {backtestLead()}
+                  {`FIREPath backtest: ${backtestLead()} That is a past result before fees and taxes, not a forecast.`}
                 </td>
               </tr>
               <tr>

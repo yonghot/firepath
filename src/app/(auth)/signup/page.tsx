@@ -80,7 +80,7 @@ export default function SignupPage() {
           </span>
         </div>
 
-        <form onSubmit={handleSignup} className="space-y-3">
+        <form method="dialog" onSubmit={handleSignup} className="space-y-3">
           <div className="space-y-1.5">
             <Label htmlFor="name">Display Name</Label>
             <Input
