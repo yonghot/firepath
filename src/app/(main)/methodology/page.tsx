@@ -12,6 +12,7 @@ import { isPremiumPurchasable } from '@/lib/premium-availability';
 import { getPageLastModified } from '@/lib/content-pages';
 import { SOURCE_CHECKS } from '@/lib/figures';
 import { ledgerRead } from '@/lib/data/source-ledger';
+import { backtestLead } from '@/lib/data/swr-backtest';
 import { sourceLogRows } from '@/lib/seo/source-log';
 import { formatIsoDate, formatCurrencyFull, formatPercent } from '@/lib/utils/format';
 import { calculateFIRE } from '@/lib/engine/fire-calculator';
@@ -51,28 +52,10 @@ const METHODOLOGY_SOURCES: MethodologySource[] = [
     note: 'The reprint states the research was published in the October 1994 issue of the Journal of Financial Planning.',
   },
   {
-    id: 4,
-    label: 'NAPA Net — Morningstar Revises Safe Starting Withdrawal Rate',
-    url: 'https://www.napa-net.org/news/2024/12/morningstar-revises-safe-starting-withdrawal-rate/',
-    note: 'Listed by title only. Not read in the last check (HTTP 403); no figure is attributed to it.',
-  },
-  {
-    id: 5,
-    label: 'Morningstar — Finding Your Safe Withdrawal Rate',
-    url: 'https://www.morningstar.com/retirement/morningstars-retirement-income-research-finding-your-safe-withdrawal-rate',
-    note: 'Morningstar\'s State of Retirement Income research: 4.0% (2023), 3.7% (2024), 3.9% (2025/2026).',
-  },
-  {
     id: 6,
     label: 'NYU Stern — Historical Returns on Stocks, Bonds and Bills',
     url: 'https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html',
     note: 'Long-run U.S. stock returns. The 7% nominal return default is a FIREPath assumption set below these returns; you can change it.',
-  },
-  {
-    id: 7,
-    label: 'J.P. Morgan Asset Management — Long-Term Capital Market Assumptions',
-    url: 'https://am.jpmorgan.com/us/en/asset-management/institutional/insights/portfolio-insights/ltcma/',
-    note: 'Listed for context only. No assumption was read from the page; no figure is attributed to it.',
   },
   {
     id: 8,
@@ -129,10 +112,6 @@ export default function MethodologyPage() {
           quoted here. You can adjust the SWR slider (2%–6%) to match your own
           risk tolerance. For example, at a 4% SWR, $40,000 of annual expenses
           implies a $1,000,000 target.
-        </p>
-        <p className="text-sm text-muted-foreground">
-          Morningstar starting withdrawal rate series, percent: {String(ledgerRead('morningstar-finding-swr').value)}.
-          Base case: 30-year horizon, 90% probability of success.
         </p>
         <p className="text-sm text-muted-foreground">
           FIREPath&apos;s own historical test of withdrawal rates, with its method, data series and
@@ -249,11 +228,7 @@ export default function MethodologyPage() {
                 <td>4%</td>
                 <td>FIREPath assumption; not read from Bengen (1994) or the Trinity Study (1998).</td>
                 <td>
-                  Checked against Morningstar on{' '}
-                  <time dateTime={SOURCE_CHECKS['morningstar-finding-swr'].date}>
-                    {formatIsoDate(SOURCE_CHECKS['morningstar-finding-swr'].date)}
-                  </time>
-                  : latest base case {String(ledgerRead('morningstar-2026-swr').value)}% for a 30-year horizon.
+                  FIREPath backtest: {backtestLead()}
                 </td>
               </tr>
               <tr>

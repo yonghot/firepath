@@ -44,7 +44,7 @@
  * without adding data, never generate new thin spokes to fill a hub.
  */
 
-import { DEPLOY_DAY } from '@/lib/data/deploy-day';
+import { DEPLOY_DAY, NOVEMBER_RELEASE } from '@/lib/data/deploy-day';
 import { EXPENSE_MULTIPLE_FACTS } from '@/lib/seo/fire-type-facts';
 import { backtestDescription, backtestFacts } from '@/lib/data/swr-backtest';
 import { newestUpdateDate } from '@/lib/data/updates';
@@ -328,7 +328,7 @@ export const CORE_PAGES: ContentPage[] = [
     fireType: null,
     hasUniqueData: true,
     kind: 'core',
-    lastModified: DEPLOY_DAY,
+    lastModified: NOVEMBER_RELEASE,
   },
   {
     path: '/guide',
@@ -338,7 +338,7 @@ export const CORE_PAGES: ContentPage[] = [
     fireType: null,
     hasUniqueData: true,
     kind: 'hub',
-    lastModified: DEPLOY_DAY,
+    lastModified: NOVEMBER_RELEASE,
   },
   {
     path: '/fire-types',
@@ -348,7 +348,7 @@ export const CORE_PAGES: ContentPage[] = [
     fireType: null,
     hasUniqueData: true,
     kind: 'hub',
-    lastModified: DEPLOY_DAY,
+    lastModified: NOVEMBER_RELEASE,
   },
   {
     path: '/healthcare-bridge',
@@ -374,7 +374,7 @@ export const CORE_PAGES: ContentPage[] = [
     fireType: null,
     hasUniqueData: true,
     kind: 'spoke',
-    lastModified: DEPLOY_DAY,
+    lastModified: NOVEMBER_RELEASE,
     differentiatingFacts: [
       'Ranked table of all 5 FIRE-type targets at default inputs — distinct aggregation not shown on any single-type page',
       'Cross-scenario table of FIRE targets across 5 retirement ages (40/45/50/55/60)',
@@ -397,7 +397,7 @@ export const CORE_PAGES: ContentPage[] = [
       'Prose sections on the 4% default withdrawal rate, the 5 FIRE types, IRS, Social Security and healthcare figures',
       'IRS 401(k)/IRA/HSA contribution limits and the Social Security COLA and wage base, each with its source',
       'A live-computed savings-rate sensitivity table (Regular FIRE reach age at 10%-60% savings rates) calculated at build time — a unique computed dataset not shown on any sibling page',
-      'Cited sources include U.S. government agencies (IRS, SSA, HealthCare.gov) alongside Morningstar and KFF',
+      'Cited sources include U.S. government agencies (IRS, SSA, HealthCare.gov) alongside KFF',
     ],
   },
   {
@@ -408,7 +408,7 @@ export const CORE_PAGES: ContentPage[] = [
     fireType: null,
     hasUniqueData: true,
     kind: 'spoke',
-    lastModified: DEPLOY_DAY,
+    lastModified: NOVEMBER_RELEASE,
     differentiatingFacts: backtestFacts(),
   },
   {
@@ -439,7 +439,7 @@ export const CORE_PAGES: ContentPage[] = [
     fireType: null,
     hasUniqueData: true,
     kind: 'core',
-    lastModified: DEPLOY_DAY,
+    lastModified: NOVEMBER_RELEASE,
   },
 ];
 

@@ -316,8 +316,13 @@ export default function HealthcareBridgePage() {
             <strong>No COBRA cost modeling.</strong> COBRA amounts are specific to your employer plan.
           </li>
           <li>
-            <strong>No HSA strategy modeling.</strong> Health Savings Accounts can offset premium
-            costs, but the right strategy depends on your individual tax situation.
+            <strong>No HSA modeling.</strong> Before 65, HSA money cannot pay the premium of an ordinary
+            health plan. It can pay for COBRA coverage, a plan held while you receive unemployment
+            benefits and long-term care insurance, according to{" "}
+            <a href="https://www.irs.gov/publications/p969" target="_blank" rel="noopener noreferrer">
+              IRS Publication 969
+            </a>
+            .
           </li>
         </ul>
       </section>

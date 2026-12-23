@@ -22,7 +22,7 @@ const GUIDE_ITEM: NextStepItem = {
   href: '/fire-guide',
   path: '/fire-guide',
   title: 'Read the Complete FIRE Guide',
-  reason: 'The 4% default, Morningstar withdrawal-rate figures and sequence-of-returns risk, with cited sources.',
+  reason: 'The 4% default, how often it has lasted in U.S. data and sequence-of-returns risk, with cited sources.',
 };
 
 const HEALTHCARE_ITEM: NextStepItem = {

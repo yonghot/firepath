@@ -41,14 +41,17 @@ export function parseSitemap(raw) {
 
 const sameLastmod = (a, b) => a === b || (a !== "" && b !== "" && Date.parse(a) === Date.parse(b) && !Number.isNaN(Date.parse(a)));
 
-export function diffSitemaps(prev, next) {
+// A day-only date hides a second release on the same day, so a date less than 24 h old counts as changed.
+const recent = (d, now) => now - Date.parse(d) < 86_400_000;
+
+export function diffSitemaps(prev, next, now = Date.now()) {
   const before = new Map(prev.map((e) => [e.loc, e.lastmod]));
   const after = new Map(next.map((e) => [e.loc, e.lastmod]));
   const added = [];
   const changed = [];
   for (const [loc, lastmod] of after) {
     if (!before.has(loc)) added.push(loc);
-    else if (!sameLastmod(before.get(loc), lastmod)) changed.push(loc);
+    else if (!sameLastmod(before.get(loc), lastmod) || recent(lastmod, now)) changed.push(loc);
   }
   const removed = [...before.keys()].filter((loc) => !after.has(loc));
   return { added, removed, changed };

@@ -108,7 +108,7 @@ describe('K3/K30: visible dates come from the page registry and "checked" needs 
     expect(checkDates.size).toBeGreaterThan(0);
     const rows = [...(await renderPage('/methodology')).matchAll(/<tr[\s\S]*?<\/tr>/g)].map((m) => m[0]);
     const claimRows = rows.filter((row) => /\bverified\b|checked against/i.test(visibleText(row)));
-    expect(claimRows.length).toBeGreaterThanOrEqual(2);
+    expect(claimRows.length).toBeGreaterThanOrEqual(1);
     for (const row of claimRows) expect(timeValues(row).some((value) => checkDates.has(value))).toBe(true);
   });
 

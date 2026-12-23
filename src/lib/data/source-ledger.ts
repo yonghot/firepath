@@ -24,7 +24,6 @@ export const PRIMARY_PUBLISHER_HOSTS = [
   'federalregister.gov',
   'govinfo.gov',
   'kff.org',
-  'morningstar.com',
   'pages.stern.nyu.edu',
   'bls.gov',
   'federalreserve.gov',
@@ -40,19 +39,19 @@ const IRS = 'https://www.irs.gov/newsroom';
 const IRS_2026 = `${IRS}/401k-limit-increases-to-24500-for-2026-ira-limit-increases-to-7500`;
 const IRS_2027 = `${IRS}/401k-limit-increases-to-25500-for-2027-ira-limit-remains-7500`;
 const IRB_2025_21 = 'https://www.irs.gov/irb/2025-21_IRB';
+const RP_2026_24 = 'https://www.irs.gov/pub/irs-drop/rp-26-24.pdf';
+const P969 = 'https://www.irs.gov/publications/p969';
 const FR_2026 =
   'https://www.federalregister.gov/documents/2025/11/03/2025-19763/cost-of-living-increase-and-other-determinations-for-2026';
 const FR_2027 =
   'https://www.federalregister.gov/documents/2026/10/26/2026-21796/cost-of-living-increase-and-other-determinations-for-2027';
 const KFF_2025 = 'https://www.kff.org/health-costs/2025-employer-health-benefits-survey/';
 const KFF_2026 = 'https://www.kff.org/health-costs/2026-employer-health-benefits-survey/';
-const MS_2026 = 'https://www.morningstar.com/retirement/whats-safe-retirement-withdrawal-rate-2026';
-const MS_FINDING =
-  'https://www.morningstar.com/retirement/morningstars-retirement-income-research-finding-your-safe-withdrawal-rate';
 const NYU = 'https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html';
 const FRED_CPI = 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCNS';
 const GOVINFO_USC = 'https://www.govinfo.gov/content/pkg/USCODE-2023';
 
+const D_DECEMBER = '2026-12-23';
 const D_RE_READ = '2026-11-22';
 const D_PRIOR = '2026-10-07';
 
@@ -178,6 +177,36 @@ export const SOURCE_LEDGER: readonly LedgerRow[] = [
     valueRead: 'Internal Revenue Bulletin 2025-21, Rev. Proc. 2025-19 section 2.01(1): "family coverage ... is $8,750".',
   },
   {
+    id: 'irs-2027-hsa-self-only-limit',
+    claim: '2027 HSA annual contribution limit, self-only coverage',
+    value: 4500,
+    unit: 'USD',
+    sourceUrl: RP_2026_24,
+    retrievedOn: D_DECEMBER,
+    method: 'read-pdf',
+    valueRead: 'Rev. Proc. 2026-24 section 3(1), calendar year 2027: "self-only coverage under a high deductible health plan is $4,500".',
+  },
+  {
+    id: 'irs-2027-hsa-family-limit',
+    claim: '2027 HSA annual contribution limit, family coverage',
+    value: 9000,
+    unit: 'USD',
+    sourceUrl: RP_2026_24,
+    retrievedOn: D_DECEMBER,
+    method: 'read-pdf',
+    valueRead: 'Rev. Proc. 2026-24 section 3(1), calendar year 2027: "family coverage under a high deductible health plan is $9,000".',
+  },
+  {
+    id: 'irs-p969-premiums',
+    claim: 'Insurance premiums an HSA can pay',
+    value: 'long-term care insurance; continuation coverage such as COBRA; coverage while receiving unemployment compensation; Medicare and other coverage at 65 or older, except Medigap',
+    unit: 'text',
+    sourceUrl: P969,
+    retrievedOn: D_DECEMBER,
+    method: 'read-html',
+    valueRead: 'Publication 969, "Insurance premiums": "You may not use HSA funds to pay for insurance, except for the following", then the four kinds listed here.',
+  },
+  {
     id: 'usc-26-223-hsa-catch-up',
     claim: 'HSA additional contribution amount for individuals age 55 or older',
     value: 1000,
@@ -296,26 +325,6 @@ export const SOURCE_LEDGER: readonly LedgerRow[] = [
     retrievedOn: D_RE_READ,
     method: 'read-html',
     valueRead: 'Same sentence: "$9,804 for single coverage and $28,303 for family coverage" in 2026.',
-  },
-  {
-    id: 'morningstar-2026-swr',
-    claim: 'Morningstar base-case safe starting withdrawal rate, report published Dec. 2025',
-    value: 3.9,
-    unit: 'percent',
-    sourceUrl: MS_2026,
-    retrievedOn: D_RE_READ,
-    method: 'read-html',
-    valueRead: 'Article dated Dec 3, 2025. "Is 3.9% the New 4.0%?" Base case for a new retiree, 30-year horizon, 90% probability of success. "up slightly from the starting safe withdrawal percentage of 3.7% we estimated in last year\'s report" (3.3% in 2021, 3.8% in 2022, 4.0% in 2023). Spending flexibility: "can start with a withdrawal rate of nearly 6%".',
-  },
-  {
-    id: 'morningstar-finding-swr',
-    claim: 'Morningstar starting withdrawal rate series 2023, 2024 and latest',
-    value: '4.0 (2023), 3.7 (2024), 3.9 (latest)',
-    unit: 'percent',
-    sourceUrl: MS_FINDING,
-    retrievedOn: D_RE_READ,
-    method: 'read-html',
-    valueRead: 'Article dated Feb 18, 2026: "In 2022, we estimated a 3.8% starting withdrawal rate ... In 2023 ... 4.0%. In 2024, we estimated 3.7% ... Our latest estimate is a 3.9% starting withdrawal rate."',
   },
   {
     id: 'nyu-histretsp',
@@ -487,26 +496,6 @@ export const SOURCE_LEDGER: readonly LedgerRow[] = [
     retrievedOn: D_RE_READ,
     method: 'read-html',
     valueRead: 'Release line IR-2026-136, Nov. 12, 2026.',
-  },
-  {
-    id: 'napa-2024-swr',
-    claim: 'NAPA Net report on Morningstar 2024 revision (listed by title only)',
-    value: 'not read',
-    unit: 'text',
-    sourceUrl: 'https://www.napa-net.org/news/2024/12/morningstar-revises-safe-starting-withdrawal-rate/',
-    retrievedOn: D_RE_READ,
-    method: 'not-read',
-    valueRead: 'HTTP 403 (Cloudflare "Just a moment" challenge) to automated GET. No figure is attributed to this page.',
-  },
-  {
-    id: 'jpm-ltcma',
-    claim: 'J.P. Morgan Long-Term Capital Market Assumptions (listed for context only)',
-    value: 200,
-    unit: 'HTTP status',
-    sourceUrl: 'https://am.jpmorgan.com/us/en/asset-management/institutional/insights/portfolio-insights/ltcma/',
-    retrievedOn: D_RE_READ,
-    method: 'http-status-only',
-    valueRead: 'HTTP 200. No assumption was read from the page. No figure is attributed to this page.',
   },
   {
     id: 'shiller-ie-data',

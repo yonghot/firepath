@@ -9,7 +9,7 @@ import { ledgerNumber } from '@/lib/data/source-ledger';
 import { calculateFIRE } from '@/lib/engine/fire-calculator';
 import { DEFAULT_INPUT } from '@/constants/fire-defaults';
 import { savingsRateSentence } from '@/lib/seo/reach-sensitivity';
-import { backtestSafemaxLine } from '@/lib/data/swr-backtest';
+import { backtestLead, backtestSafemaxLine } from '@/lib/data/swr-backtest';
 
 const DEFAULT_RESULTS = calculateFIRE(DEFAULT_INPUT).results;
 const reach = (type: keyof typeof DEFAULT_RESULTS) => DEFAULT_RESULTS[type].reachAge ?? '80+';
@@ -45,12 +45,6 @@ export const GUIDE_FACTS: GuideFact[] = [
     detail:
       "FIREPath's default safe withdrawal rate is 4%, and it can be changed. Bengen's research was published in the October 1994 issue of the Journal of Financial Planning, and the Trinity Study in the AAII Journal in February 1998; FIREPath did not read a 4% figure from either text.",
     sourceUrl: 'https://www.financialplanningassociation.org/sites/default/files/2021-04/MAR04%20Determining%20Withdrawal%20Rates%20Using%20Historical%20Data.pdf',
-  },
-  {
-    fact: 'Updated research puts a base-case safe withdrawal rate at 3.9%, not 4%',
-    detail:
-      "Morningstar's latest State of Retirement Income research puts the base-case safe starting withdrawal rate at 3.9% (up from 3.7% in the previous year's report) for a 30-year horizon with a 90% probability of success. Retirees willing to tolerate some fluctuation in their spending can start with a withdrawal rate of nearly 6%.",
-    sourceUrl: 'https://www.morningstar.com/retirement/whats-safe-retirement-withdrawal-rate-2026',
   },
   {
     fact: `The ${IRS_YEAR} 401(k) limit is ${$(IRS.deferralLimit)}; the IRA limit is ${$(IRS.iraLimit)}`,
@@ -126,12 +120,9 @@ export const GUIDE_SECTIONS: GuideSection[] = [
     key: 'calc-link',
   },
   {
-    heading: 'Morningstar Base-Case Withdrawal Rates',
-    prose:
-      "Morningstar's State of Retirement Income research puts the base-case starting withdrawal rate at 4.0% in 2023, 3.7% in 2024 and 3.9% in its latest edition. That base case is for a new retiree with a 30-year horizon and a 90% probability of success. Morningstar's research says retirees willing to tolerate some fluctuation in their spending can start with a withdrawal rate of nearly 6%.",
+    heading: 'How the 4% Default Did in U.S. Data',
+    prose: `${backtestLead()} That is a past result before fees and taxes, and it does not predict yours.`,
     bullets: [
-      "Morningstar's base-case safe withdrawal rate: 4.0% (2023) → 3.7% (2024) → 3.9% (2025/2026) — not a fixed number.",
-      'Retirees willing to tolerate some fluctuation in spending can start with a withdrawal rate of nearly 6%, per the same research.',
       'The default SWR in this calculator is 4%, a FIREPath assumption; use the SWR slider (2%-6%) to model a more conservative or more flexible assumption.',
       backtestSafemaxLine(),
     ],
@@ -226,15 +217,11 @@ export const GUIDE_SOURCES: GuideSource[] = [
     url: 'https://www.aaii.com/journal/article/retirement-savings-choosing-a-withdrawal-rate-that-is-sustainable',
   },
   {
-    name: "Morningstar — What's a Safe Retirement Withdrawal Rate for 2026?",
-    url: 'https://www.morningstar.com/retirement/whats-safe-retirement-withdrawal-rate-2026',
-  },
-  {
     name: `IRS — ${IRS.pressRelease}: 401(k) limit ${$(IRS.deferralLimit)} for ${IRS_YEAR}, IRA limit ${$(IRS.iraLimit)}`,
     url: IRS.sourceUrl,
   },
   {
-    name: `IRS — Internal Revenue Bulletin 2025-21, ${HSA.revProc} (${HSA.year} HSA limits)`,
+    name: `IRS — ${HSA.revProc} (${HSA.year} HSA limits)`,
     url: HSA.sourceUrl,
   },
   {
@@ -263,7 +250,6 @@ export const GUIDE_SOURCES: GuideSource[] = [
  */
 export const GUIDE_VERIFY_NOTES: string[] = [
   `${IRS_YEAR} IRS contribution limits (401(k) ${$(IRS.deferralLimit)}, IRA ${$(IRS.iraLimit)}, catch-ups) are from ${IRS.noticeNumber}; ${HSA.year} HSA limits (${$(HSA.selfOnly)}/${$(HSA.family)}) are from ${HSA.revProc}. Verify at irs.gov before contributing in a future year.`,
-  "Morningstar's 3.9% base-case safe withdrawal rate is a research estimate that moves with market valuations and is republished annually (4.0% in 2023, 3.7% in 2024, 3.9% in 2025/2026) — re-check morningstar.com rather than treating 3.9% as fixed.",
   `Social Security's ${COLA} COLA and ${WAGE_BASE} wage base apply to ${SS_YEAR} only; verify at ssa.gov for any other year.`,
   `KFF's ${KFF_SINGLE} (single) / ${KFF_FAMILY} (family) average premiums are from the 2026 Employer Health Benefits Survey (that plan year); KFF publishes a new survey annually — reverify at kff.org for the current year's figures.`,
   'ACA Marketplace subsidy eligibility (federal poverty level thresholds, premium tax credit formulas) changes annually and can shift with federal legislation — reverify at healthcare.gov before enrolling.',

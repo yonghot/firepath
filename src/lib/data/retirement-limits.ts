@@ -101,12 +101,12 @@ const IRS_PUBLISHED: Record<number, IrsLimits> = {
 };
 
 const HSA_PUBLISHED: HsaLimits = {
-  year: 2026,
-  revProc: 'Rev. Proc. 2025-19',
-  selfOnly: ledgerNumber('irs-2026-hsa-self-only-limit'),
-  family: ledgerNumber('irs-2026-hsa-family-limit'),
+  year: 2027,
+  revProc: 'Rev. Proc. 2026-24',
+  selfOnly: ledgerNumber('irs-2027-hsa-self-only-limit'),
+  family: ledgerNumber('irs-2027-hsa-family-limit'),
   catchUp55: ledgerNumber('usc-26-223-hsa-catch-up'),
-  sourceUrl: 'https://www.irs.gov/irb/2025-21_IRB',
+  sourceUrl: 'https://www.irs.gov/pub/irs-drop/rp-26-24.pdf',
 };
 
 export function getHsaLimits(): HsaLimits {

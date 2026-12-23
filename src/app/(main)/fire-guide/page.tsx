@@ -27,7 +27,7 @@ import { SITE_URL } from '@/lib/site';
 const PAGE_PATH = '/fire-guide';
 const PAGE_UPDATED = getPageLastModified(PAGE_PATH);
 const TITLE = 'The Complete FIRE Guide: 5 FIRE Types and Withdrawal Rates';
-const DESCRIPTION = `What FIRE is, the 4% default withdrawal rate, all 5 FIRE types, newer safe-withdrawal-rate research, sequence-of-returns risk, IRS and Social Security limits, and the healthcare bridge before Medicare, with ${GUIDE_SOURCES.length} cited sources.`;
+const DESCRIPTION = `What FIRE is, the 4% default withdrawal rate, all 5 FIRE types, how often 4% lasted, sequence-of-returns risk, IRS and Social Security limits, and the healthcare bridge before Medicare, with ${GUIDE_SOURCES.length} cited sources.`;
 
 export const metadata: Metadata = buildMeta({
   title: TITLE,
@@ -255,7 +255,7 @@ export default function FireGuidePage() {
           <p className="mt-3 max-w-2xl text-lg text-muted-foreground">
             FIRE (financial independence, retire early) means saving and investing until your
             portfolio can pay your living costs. A target of 25 times your yearly
-            spending is the 4% rule, a 4% withdrawal rate. This guide covers the 4% default, all 5 FIRE types, Morningstar withdrawal-rate figures,
+            spending is the 4% rule, a 4% withdrawal rate. This guide covers the 4% default, all 5 FIRE types, how often 4% lasted in U.S. data,
             sequence-of-returns risk, and the IRS, Social Security and healthcare figures.
           </p>
           <AuthorByline lastUpdated={PAGE_UPDATED} className="mt-3" />
