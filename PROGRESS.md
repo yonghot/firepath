@@ -1,5 +1,10 @@
 # FIREPath — Development Progress Log
 
+### [2026-12-24] 배포 기록: 인출률 근거·2027 HSA·폼·휴대폰 폭 (AppFarm 3)
+- **라이브**: 2a383ae, dpl_6cygnj6xySJxArQtQttnbsQVTTvv (19:54 KST, git archive 폴더에서 `vercel --prod`). 롤백 dpl_C6jwSTQiUbuQDDvv1W7rWJCcPnNK(440d407).
+- **확인**: IndexNow 200(바뀐 주소 4개, 빌드 기록). 리더의 라이브 대조 10쪽 = 빌드와 글 같음, 검색용 태그 이상 0, 휴대폰 넘침 0. 사이트맵은 Search Console에 다시 제출함.
+- **함정**: 첫 배포 명령은 승인 창이 약 9시간 52분 떠 있는 사이 Vercel 로그인이 만료돼 "Not authorized"로 실패했다. 명령 맨 앞에 `vercel whoami;`를 둔다.
+
 ### [2026-12-24] 연말 소규모 수정: 인출률 근거·2027 HSA·폼 입력값·휴대폰 폭 (리더 지시, AppFarm 3)
 - **원인**: /fire-guide와 /methodology가 약관상 게시할 수 없는 Morningstar 수치(3.9%)와 그 2차 출처(NAPA, J.P. Morgan)를 근거로 썼고, HSA 문장은 2026 한도와 부정확한 보험료 규칙을 적고 있었다. method 없는 폼은 스크립트가 뜨기 전에 누르면 입력값이 주소에 남는다(계약 K50). /embed는 375px에서 425px, /fire-types는 320px에서 357px까지 넘쳤다(계약 K44).
 - **조치**: 인출률은 우리 백테스트 값으로 바꾸고 "앞날을 예측하지 않는다"를 같은 문단에 적음. HSA 2027 한도 $4,500/$9,000(Rev. Proc. 2026-24), 보험료 규칙(IRS Pub. 969). 폼 7곳 `method="dialog"`. /embed 바깥 칸 `w-full`(세로 flex 안에서 auto 여백이 폭을 내용만큼 늘림), /fire-types 카드 숫자 줄바꿈.
