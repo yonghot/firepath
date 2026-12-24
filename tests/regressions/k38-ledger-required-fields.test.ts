@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { DEPLOY_DAY } from '@/lib/data/deploy-day';
 import {
   PRIMARY_PUBLISHER_HOSTS,
   SOURCE_LEDGER,
@@ -14,7 +15,7 @@ import {
 } from '@/lib/data/source-ledger';
 
 const ROOT = join(__dirname, '..', '..');
-const BUILD_DAY = '2026-12-01';
+const BUILD_DAY = DEPLOY_DAY;
 
 function ledgerProblems(rows: readonly LedgerRow[]): string[] {
   const problems: string[] = [];
@@ -68,7 +69,7 @@ describe('K38: every ledger row carries URL, retrieval date, method and value re
 
   it('rows that were not read cannot feed a printed value', () => {
     const notRead = SOURCE_LEDGER.filter((r) => !isReadMethod(r.method));
-    expect(notRead.map((r) => r.id)).toEqual(expect.arrayContaining(['aaii-1998-table-1', 'napa-2024-swr', 'jpm-ltcma']));
+    expect(notRead.map((r) => r.id)).toEqual(['aaii-1998-table-1', 'kff-ehbs-2025-page']);
     for (const row of notRead) expect(() => ledgerRead(row.id), row.id).toThrow(/cannot feed/);
   });
 

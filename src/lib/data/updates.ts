@@ -1,4 +1,4 @@
-import { DEPLOY_DAY, NOVEMBER_RELEASE } from '@/lib/data/deploy-day';
+import { DEPLOY_DAY, NOVEMBER_RELEASE, RATES_HSA_RELEASE } from '@/lib/data/deploy-day';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { SWR_BACKTEST, allocationsOf, horizonsOf, pct2, ratesOf } from '@/lib/data/swr-backtest';
 
@@ -33,15 +33,15 @@ export const UPDATES: readonly UpdateEvent[] = [
     date: DEPLOY_DAY,
     title: 'Health insurance page rebuilt with 2027 rules',
     summary:
-      'The estimate can raise the premium with age, and its example starts from the KFF 2027 average instead of a round figure. The page adds 2027 income lines, the Medicaid work requirement, sign-up dates and the COBRA and HSA rules. A sentence that said an HSA can offset premiums was replaced: before 65 that is allowed for a few kinds of coverage, which the page lists.',
+      'The estimate can raise the premium with age, and its example starts from the KFF 2027 average instead of a round figure. The page adds 2027 income lines, the Medicaid work requirement, sign-up dates and the COBRA and HSA rules.',
     pages: [{ path: '/healthcare-bridge', label: 'Healthcare Bridge Estimator' }],
   },
   {
-    id: 'withdrawal-figures-from-own-backtest',
+    id: 'backtest-covers-longer-retirements',
     date: DEPLOY_DAY,
-    title: 'Withdrawal-rate figures now come from our own backtest',
+    title: 'Backtest extended to 40 to 60 year retirements',
     summary:
-      'Figures quoted from Morningstar were removed. How often a 4% withdrawal lasted, the years in which it ran out and how often Coast FIRE amounts were met are computed from the U.S. data behind the backtest. The backtest page gained a section on 40 to 60 year retirements.',
+      'The backtest page gained a section on 40 to 60 year retirements and lists the start years in which a 4% withdrawal ran out. How often Coast FIRE amounts were met is computed from the same U.S. data.',
     pages: [
       { path: '/safe-withdrawal-rate-backtest', label: 'Safe Withdrawal Rate Backtest' },
       { path: '/fire-guide', label: 'The Complete FIRE Guide' },
@@ -73,6 +73,18 @@ export const UPDATES: readonly UpdateEvent[] = [
       { path: '/fire-types', label: 'FIRE Types Explained' },
       { path: '/fire-statistics', label: 'FIRE Target Scenarios' },
       { path: '/guide', label: 'FIRE Guides' },
+    ],
+  },
+  {
+    id: 'withdrawal-rate-and-hsa-facts',
+    date: RATES_HSA_RELEASE,
+    title: 'Withdrawal-rate evidence, HSA premiums and 2027 HSA limits',
+    summary:
+      "The guide and the methodology page show the result of FIREPath's own backtest for the 4% default in place of a published estimate that had been replaced by a newer edition. The healthcare page names the insurance premiums an HSA can pay before 65; the earlier text said an HSA can offset premium costs. The guide shows the 2027 HSA limits.",
+    pages: [
+      { path: '/fire-guide', label: 'The Complete FIRE Guide' },
+      { path: '/healthcare-bridge', label: 'Healthcare Bridge Estimator' },
+      { path: '/methodology', label: 'How We Calculate' },
     ],
   },
   {

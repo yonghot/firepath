@@ -248,7 +248,7 @@ const RULES: Record<string, Record<string, Rule>> = {
   },
   '/methodology': {
     'Default assumptions, their basis and source checks': [
-      ['Safe withdrawal rate', pct0(SWR), null, (c: string) => c.includes(`${ledgerRead('morningstar-2026-swr').value}%`) && c.includes(longDate(ledgerRead('morningstar-finding-swr').retrievedOn))],
+      ['Safe withdrawal rate', pct0(SWR), null, (c: string) => { const r = rawRows.find((x) => x.variant === MAIN && x.kind === 'success' && x.horizonYears === 30 && x.stocksPct === 50 && x.ratePct === 4)!; return c.includes(`${r.successes!.toLocaleString('en-US')} of ${r.windows.toLocaleString('en-US')}`) && c.includes(`(${((r.successes! / r.windows) * 100).toFixed(2)}%)`); }],
       ['Expected return (nominal)', pct0(DEFAULT_INPUT.expectedReturn), null, (c: string) => c.includes(longDate(ledgerRead('nyu-histretsp').retrievedOn))],
       [
         'Inflation',

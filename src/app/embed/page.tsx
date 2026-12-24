@@ -31,7 +31,7 @@ export const metadata: Metadata = {
 
 export default function EmbedPage() {
   return (
-    <div className="mx-auto max-w-5xl px-4 py-4">
+    <div className="mx-auto w-full max-w-5xl px-4 py-4">
       <EmbedResizeScript />
       <CalculatorClient premiumAvailable={isPremiumPurchasable()} embedded />
       <AnswerBlock entity={MAIN_CALCULATOR_ANSWER} idPrefix="embed-geo" className="mt-6" />

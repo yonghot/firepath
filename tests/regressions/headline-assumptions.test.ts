@@ -2,10 +2,12 @@ import { describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { CORE_FIGURES } from '@/lib/figures';
+import raw from '@/lib/data/swr-backtest.json';
 import { PAGE_LOADERS, preloadPages, renderPage } from './helpers/render-pages';
 
 vi.mock('next/font/google', () => ({ Inter: () => ({ variable: 'font-sans', className: 'font-sans' }) }));
 
+type SuccessRow = { variant: string; kind: string; horizonYears: number; stocksPct: number; ratePct?: number; successes?: number; windows: number };
 const ROOT = join(__dirname, '..', '..');
 
 const decode = (s: string) =>
@@ -53,18 +55,30 @@ describe('K4: headline assumptions say what the cited sources support', () => {
     });
   }
 
-  it('/methodology presents the NYU Stern and J.P. Morgan sources as context, not as the origin of the 7%', async () => {
+  it('/methodology presents the NYU Stern source as context, not as the origin of the 7%', async () => {
     const text = visibleText(await renderPage('/methodology'));
     expect(text).not.toMatch(/basis for the 7%/);
     expect(text).not.toMatch(/corroborates nominal return/);
     expect(text).toMatch(/7% nominal return default is a FIREPath assumption set below/);
   });
 
-  it('/fire-guide reports the Morningstar flexible-spending finding as "nearly 6%" and the base case as 3.9%', async () => {
-    const text = visibleText(await renderPage('/fire-guide'));
-    expect(text).toContain('nearly 6%');
-    expect(text).toContain('3.9%');
-    expect(text).not.toMatch(/2024 low of 3\.7%/);
+  it('/fire-guide and /methodology back the 4% default with the backtest, and quote no outside withdrawal-rate estimate', async () => {
+    const cell = (raw.rows as unknown as SuccessRow[]).find((r) => r.variant === 'monthly_1871-2026' && r.kind === 'success' && r.horizonYears === 30 && r.stocksPct === 50 && r.ratePct === 4)!;
+    const share = `${((cell.successes! / cell.windows) * 100).toFixed(2)}%`;
+    for (const path of ['/fire-guide', '/methodology']) {
+      const text = visibleText(await renderPage(path));
+      expect(text, path).toContain(`${cell.successes!.toLocaleString('en-US')} of ${cell.windows.toLocaleString('en-US')} historical monthly start dates`);
+      expect(text, path).toMatch(new RegExp(`succeeded \\(${share.replace('.', '\\.')}\\)\\. That is a past result before fees and taxes, (?:and it does not predict yours|not a forecast)\\.`));
+      expect(text, path).not.toMatch(/morningstar|napa net|j\.p\. morgan|nearly 6%/i);
+    }
+  });
+
+  it('/healthcare-bridge names the premiums an HSA can pay before 65 and the guide shows the 2027 limits', async () => {
+    const text = visibleText(await renderPage('/healthcare-bridge'));
+    expect(text).toContain('Before 65, HSA money cannot pay the premium of an ordinary health plan');
+    expect(text).toMatch(/COBRA coverage, a plan held while you receive unemployment benefits and long-term care insurance/);
+    expect(text).not.toMatch(/HSAs?\b[^.]{0,40}can offset premium|Savings Accounts can offset/);
+    expect(visibleText(await renderPage('/fire-guide'))).toContain('2027 HSA limits are $4,500 self-only / $9,000 family');
   });
 
   it('/about calls the defaults adjustable starting points and does not claim a source basis', async () => {
@@ -93,10 +107,9 @@ describe('K4: headline assumptions say what the cited sources support', () => {
   it('docs/source-checks.md records URL, retrieval date and value for the sources the headline text cites', () => {
     const doc = readFileSync(join(ROOT, 'docs/source-checks.md'), 'utf8');
     expect(doc).toContain('https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html');
-    expect(doc).toContain('https://www.morningstar.com/retirement/whats-safe-retirement-withdrawal-rate-2026');
     expect(doc).toMatch(/\| nyu-histretsp \|[^\n]*\| 20\d\d-\d\d-\d\d \|/);
-    expect(doc).toMatch(/\| morningstar-2026-swr \|[^\n]*\| 20\d\d-\d\d-\d\d \|/);
-    expect(doc).toContain('nearly 6%');
+    expect(doc).toMatch(/\| irs-p969-premiums \|[^\n]*\| 20\d\d-\d\d-\d\d \|/);
+    expect(doc).not.toMatch(/morningstar|napa-net|jpmorgan/i);
   });
 });
 

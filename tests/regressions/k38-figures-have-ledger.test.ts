@@ -42,7 +42,7 @@ describe('K38: printed figures resolve to ledger rows that were read', () => {
     for (const [id, check] of Object.entries(SOURCE_CHECKS)) {
       expect(check.date).toBe(ledgerRead(id).retrievedOn);
     }
-    expect(Object.keys(SOURCE_CHECKS)).toEqual(expect.arrayContaining(['nyu-histretsp', 'morningstar-finding-swr']));
+    expect(Object.keys(SOURCE_CHECKS)).toEqual(expect.arrayContaining(['nyu-histretsp', 'irs-p969-premiums']));
   });
 
   it('every number in retirement-limits.ts equals its ledger row', () => {
@@ -52,7 +52,7 @@ describe('K38: printed figures resolve to ledger rows that were read', () => {
     expect(irs.current.data.deferralLimit).toBe(ledgerNumber('irs-2027-401k-deferral-limit'));
     expect(irs.current.data.superCatchUp6063).toBe(ledgerNumber('irs-2027-401k-super-catch-up-limit'));
     const hsa = getHsaLimits();
-    expect([hsa.selfOnly, hsa.family, hsa.catchUp55]).toEqual([4400, 8750, 1000]);
+    expect([hsa.selfOnly, hsa.family, hsa.catchUp55]).toEqual([4500, 9000, 1000]);
     expect(ledgerRead('irs-announced-2026').value).toBe(irs.current.data.announcedOn);
     expect(ledgerRead('irs-announced-2025').value).toBe('2025-11-13');
   });

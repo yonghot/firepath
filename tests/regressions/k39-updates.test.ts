@@ -22,14 +22,17 @@ const visible = (h: string) => decode(h.replace(/<script[\s\S]*?<\/script>/g, ' 
 const HASH_LIKE = /(?<![A-Za-z0-9])[0-9a-f]{7,40}(?![A-Za-z0-9])/;
 const CADENCE = /\b(weekly|monthly|regularly|every|daily|quarterly|annually|biweekly|frequently)\b/i;
 
-function commitDate(sha: string): string | null {
+// One git process for every commit: a process per commit ran past the 5 s limit on a busy machine.
+const commits = (() => {
+  const shas = Object.values(UPDATE_EVIDENCE).flat();
   try {
-    return execFileSync('git', ['log', '-1', '--format=%ad', '--date=short', sha], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() || null;
+    return execFileSync('git', ['log', '--no-walk', '--ignore-missing', '--format=%H %ad', '--date=short', 'HEAD', ...shas], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim().split('\n');
   } catch {
-    return null;
+    return [];
   }
-}
-const haveGit = commitDate('HEAD') !== null;
+})();
+const commitDate = (sha: string): string | null => commits.find((line) => line.startsWith(sha))?.split(' ')[1] ?? null;
+const haveGit = commits.length > 0;
 
 describe('K39 /updates and the Atom feed', () => {
   it('events are dated newest first, have unique ids and none is dated after the deploy day', () => {

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SOURCE_LEDGER } from '@/lib/data/source-ledger';
-import { DEPLOY_DAY } from '@/lib/data/deploy-day';
+import { DEPLOY_DAY, NOVEMBER_RELEASE } from '@/lib/data/deploy-day';
 import { formatIsoDate } from '@/lib/utils/format';
 import { GET as llms } from '@/app/llms.txt/route';
 import { GET as dataJson } from '@/app/data.json/route';
@@ -99,7 +99,7 @@ describe('r4 (h): dates derive from the deploy-day constant', () => {
   });
 
   it('Terms show the deploy day as their last-updated date', () => {
-    expect(all['/terms']).toContain(`Last updated: ${formatIsoDate(DEPLOY_DAY)}`);
+    expect(all['/terms']).toContain(`Last updated: ${formatIsoDate(NOVEMBER_RELEASE)}`);
   });
 
   it('the sign-in event exists exactly when the auth pages return not found', async () => {

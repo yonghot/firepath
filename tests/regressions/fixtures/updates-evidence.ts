@@ -1,6 +1,7 @@
 export { DEPLOY_DAY } from '@/lib/data/deploy-day';
 
 export const UPDATE_EVIDENCE: Record<string, string[]> = {
+  'withdrawal-rate-and-hsa-facts': ['8b22c10'],
   'swr-backtest-published': ['e028c7c'],
   'guide-and-scenario-tables': ['cdedff8'],
   'methodology-formulas-and-log': ['243f959', 'c529e79'],
