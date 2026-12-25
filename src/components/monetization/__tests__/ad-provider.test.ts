@@ -23,7 +23,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const SOURCE_PATH = join(__dirname, '..', 'AdProvider.tsx');
-const SOURCE = readFileSync(SOURCE_PATH, 'utf-8');
+const SOURCE = readFileSync(SOURCE_PATH, 'utf-8').replace(/\r\n/g, '\n');
 
 describe('AdProvider.tsx — journey provider branch (부속M K10)', () => {
   it('resolves PROVIDER from resolveAdProvider(NEXT_PUBLIC_AD_PROVIDER) exactly once at module scope', () => {

@@ -22,7 +22,7 @@ describe('UX P1-4: the inputs are on the page, with nothing pinned over them', (
   });
 
   it('sticks the input column only from 1024px, in a tall window, with More options closed (W9)', () => {
-    const column = client.match(/data-calculator-form="true"\s*className="([^"]*)"/)![1].split(' ');
+    const column = client.match(/data-calculator-form="true"[^>]*?className="([^"]*)"/)![1].split(' ');
     const sticky = column.filter((token) => token.endsWith('sticky'));
     expect(sticky).toEqual(['lg:[@media(min-height:54rem)]:not-has-[details[open]]:sticky']);
   });

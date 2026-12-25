@@ -175,11 +175,11 @@ describe('UX P1-1: the component uses the draft model, not the per-keystroke ran
     const html = field({ label: 'Income before tax', value: 80000, min: income.min, max: income.max, step: income.step, unit: 'dollar' });
     expect(html).toContain('value="80,000"');
     expect(html).toMatch(/inputMode="decimal"|inputmode="decimal"/);
-    const id = html.match(/<label for="([^"]+)"[^>]*>Income before tax<\/label>/)![1];
+    const [, labelId, id] = html.match(/<label id="([^"]+)" for="([^"]+)"[^>]*>Income before tax<\/label>/)!;
     expect(html).toContain(`<input id="${id}"`);
     expect(html).toMatch(/<span aria-hidden="true"[^>]*>\$<\/span>/);
     expect(html).toContain('>dollars</span>');
-    expect(html).toContain('aria-label="Income before tax"');
+    expect(html).toContain(`aria-labelledby="${labelId}"`);
   });
 
   it('whole-number fields ask for the digit keypad', () => {

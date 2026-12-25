@@ -56,7 +56,7 @@ describe('Marketplace premiums, worked out from the CMS price file', () => {
     expect(page).toContain(`In the ${market.states.length} states that use HealthCare.gov`);
     expect(page).toContain('States that run their own marketplace, such as California and New York, are not included.');
     expect(page).toMatch(/in 2027, before savings/);
-    expect(page).toContain('Before Marketplace savings.');
+    expect(page).toMatch(/adds up to \$[\d,]+ by 65 if prices rise 5% a year, before Marketplace savings\./);
     expect(page).not.toMatch(/(national|nationwide|U\.S\.|country's) average/i);
   });
 });
