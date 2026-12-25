@@ -2,7 +2,7 @@ import type { FIREInput, FIREOutput } from '@/types/fire.types';
 import type { BridgeAges } from '@/lib/carried-ages';
 import { MEDICARE_ELIGIBILITY_AGE } from '@/lib/engine/healthcare-bridge';
 import { canCarryBridgeAge } from '@/lib/engine/url-state';
-import { formatCurrency, formatCurrencyFull, formatPercent } from '@/lib/utils/format';
+import { formatCurrencyFull, pointsText } from '@/lib/utils/format';
 
 export const NEXT_STEP_HEADING = 'Next steps';
 
@@ -78,7 +78,7 @@ export function resultNextSteps(input: FIREInput, output: FIREOutput): NextStepI
       href: '/fire-types#regular',
       path: '/fire-types#regular',
       title: 'See how the Regular FIRE target is built',
-      reason: `${formatCurrencyFull(input.annualExpenses)} a year ÷ ${formatPercent(input.safeWithdrawalRate)} withdrawal rate = ${formatCurrency(regular.targetAmount)}. The same page covers Lean, Fat, Coast and Barista.`,
+      reason: `${formatCurrencyFull(input.annualExpenses)} a year ÷ ${pointsText(input.safeWithdrawalRate)}% withdrawal rate = ${formatCurrencyFull(regular.targetAmount)}. The same page covers Lean, Fat, Coast and Barista.`,
     },
     GUIDE_ITEM,
   ];

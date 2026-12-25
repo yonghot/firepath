@@ -92,8 +92,7 @@ describe('UX P0-4 / K26-2: a server-rendered next-step block follows the home re
     expect(defaultReach).not.toBeNull();
     expect(text).toContain(`${65 - (defaultReach as number)} years before Medicare`);
     expect(text).toContain('$40,000 a year');
-    expect(text).toContain('4.0% withdrawal rate');
-    expect(text).toContain('$1.0M');
+    expect(text).toContain('4% withdrawal rate = $1,000,000.');
   });
 
   it('the button is at least 44px tall and the text links stand apart, one to a list item with its reason under it', () => {
