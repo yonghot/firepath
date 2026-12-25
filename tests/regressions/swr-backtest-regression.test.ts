@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { SAME_WINDOW_VARIANTS, SWR_BACKTEST, safemaxCell, successCell, variantRows } from '@/lib/data/swr-backtest';
-import { bondFactor, buildRealReturns, runGrid, windowSucceeds } from '@/lib/data/swr-backtest-engine';
+import { bondFactor, buildRealReturns, firstUnpaidWithdrawal, runGrid, untouchedGrowth, windowSucceeds } from '@/lib/data/swr-backtest-engine';
 import { ledgerRow } from '@/lib/data/source-ledger';
-import { fixtureDataset, syntheticRows } from './helpers/swr-fixture';
+import { fixtureDataset, independentGrowth, syntheticRows } from './helpers/swr-fixture';
 
 describe('engine behaves analytically', () => {
   const flat = (months: number) => ({
@@ -30,6 +30,30 @@ describe('engine behaves analytically', () => {
       { y: 2000, m: 2, price: 110, dividend: 0, cpi: 110, gs10: 5 },
     ];
     expect(buildRealReturns(rows).stock[1]).toBeCloseTo(0, 12);
+  });
+
+  it('the withdrawal that cannot be paid, and the growth of an untouched amount, match a formula worked out apart', () => {
+    const rows = syntheticRows(240);
+    const returns = buildRealReturns(rows);
+    const seen = new Set<number | null>();
+    for (const stocksPct of [100, 60, 0]) {
+      const growth = independentGrowth(rows, stocksPct);
+      for (let start = 1; start + 120 <= rows.length; start += 7) {
+        // The balance before withdrawal n is G × (1 − w × the sum of 1/G so far), so it is gone once w × that sum reaches 1.
+        let product = 1;
+        let sum = 0;
+        let unpaid: number | null = null;
+        for (let n = 1; n <= 120; n++) {
+          sum += 1 / product;
+          if (unpaid === null && (12 / 100 / 12) * sum >= 1) unpaid = n;
+          product *= growth[start + n - 1];
+        }
+        expect(firstUnpaidWithdrawal(returns, start, 120, 12, stocksPct / 100, 12), `${stocksPct}% from ${start}`).toBe(unpaid);
+        expect(untouchedGrowth(returns, start, 120, stocksPct / 100)).toBeCloseTo(product, 8);
+        seen.add(unpaid);
+      }
+    }
+    expect(seen.has(null) && seen.size > 5).toBe(true);
   });
 
   it('is deterministic over a synthetic series', () => {

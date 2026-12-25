@@ -45,7 +45,7 @@ describe('K39 /updates and the Atom feed', () => {
     }
   });
 
-  it('every event has evidence and its date is on or before every evidence commit date', () => {
+  it('every event has evidence, and none is dated before its work was committed', () => {
     const ids = UPDATES.map((e) => e.id);
     expect(Object.keys(UPDATE_EVIDENCE).filter((k) => k !== 'sign-in-pages-removed' || ids.includes(k)).sort()).toEqual([...ids].sort());
     if (!haveGit) return;
@@ -53,7 +53,7 @@ describe('K39 /updates and the Atom feed', () => {
       for (const sha of UPDATE_EVIDENCE[event.id]) {
         const date = commitDate(sha);
         expect(date, `${event.id} ${sha}`).not.toBeNull();
-        expect(event.date <= (date as string), `${event.id} ${sha}`).toBe(true);
+        expect(event.date >= (date as string), `${event.id} ${sha}`).toBe(true);
       }
     }
   });
