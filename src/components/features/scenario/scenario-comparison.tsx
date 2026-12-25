@@ -128,7 +128,7 @@ function ComparisonTable({ scenarios }: ComparisonPartProps) {
                   {result.reachAge === null ? 'Not reached' : `Age ${result.reachAge}`}{' '}
                   {i === 1 && <span className="block text-sm">{ageDifference(scenarios, type)}</span>}{' '}
                   <span className="block text-sm text-muted-foreground">{formatCurrencyFull(result.targetAmount)}</span>{' '}
-                  <span className="block text-sm text-muted-foreground">{formatCurrencyFull(result.monthlyPassiveIncome)} a month</span>
+                  <span className="block text-sm text-muted-foreground">{formatCurrencyFull(result.monthlyPassiveIncome)}/mo</span>
                 </td>
               );
             })}
