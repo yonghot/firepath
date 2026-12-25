@@ -25,9 +25,9 @@ export function unsourcedPolicyTokens(text: string): string[] {
 }
 
 describe('K38: ages, month ranges and law names printed on a page appear in a ledger row', () => {
-  it('positive control: COBRA months, age 62 and 59½ are flagged', () => {
+  it('positive control: COBRA months, age 62 and 70½ are flagged', () => {
     expect(unsourcedPolicyTokens('COBRA (18-36 months)')).toEqual(['18-36 months']);
-    expect(unsourcedPolicyTokens("can't be claimed before age 62 or before 59½")).toEqual(['age 62', '59½']);
+    expect(unsourcedPolicyTokens("can't be claimed before age 62 or before 70½")).toEqual(['age 62', '70½']);
   });
 
   for (const path of Object.keys(PAGE_LOADERS)) {

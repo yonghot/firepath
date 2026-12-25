@@ -51,9 +51,9 @@ describe('FIRE-26 (K4): healthcare-bridge figures and citations', () => {
   const html = rendered['/healthcare-bridge'];
   const text = visibleText(html);
 
-  it('the 5% premium growth is an assumption, not a KFF finding', () => {
+  it('the 5% premium growth is an assumption, not a published figure', () => {
     expect(text).toContain('The 5% is an assumption you can change, not a published figure.');
-    expect(text).not.toMatch(/KFF[- ]reported|historically ~?5|roughly 5%\/yr|found roughly/i);
+    expect(text).not.toMatch(/historically ~?5|roughly 5%\/yr|found roughly/i);
   });
 
   it('cites the current Medicare.gov page, and the statute on Medicare at 65', () => {

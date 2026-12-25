@@ -1,9 +1,11 @@
+import market from '@/lib/data/marketplace-premiums.json';
 import { ledgerNumber } from '@/lib/data/source-ledger';
 import { ageRatio } from '@/lib/engine/age-rating';
 import { HEALTHCARE_EXAMPLE, calculateHealthcareBridge } from '@/lib/engine/healthcare-bridge';
 
 export const SCENARIO_AGES = [45, 50, 55, 60, 64] as const;
-export const SURVEY_AGE = 40;
+export const PRICE_AGE = 40;
+export const PRICE_STATES = market.states.length;
 
 export interface BridgeScenario {
   retirementAge: number;
@@ -31,12 +33,17 @@ export interface PremiumRow {
   benchmark: number;
 }
 
-/** KFF's 2027 monthly averages for a 40-year-old, moved to each age on the federal age curve. */
+/** The 2027 monthly averages for a 40-year-old, moved to each age on the federal age curve. */
 export const premiumRows = (): PremiumRow[] =>
-  [SURVEY_AGE, ...SCENARIO_AGES].map((age) => {
-    const at = (id: string) => Math.round((ledgerNumber(id) * ageRatio(age)) / ageRatio(SURVEY_AGE));
-    return { age, bronze: at('kff-2027-bronze-premium'), benchmark: at('kff-2027-benchmark-premium') };
+  [PRICE_AGE, ...SCENARIO_AGES].map((age) => {
+    const at = (id: string) => Math.round((ledgerNumber(id) * ageRatio(age)) / ageRatio(PRICE_AGE));
+    return { age, bronze: at('cms-2027-bronze-premium'), benchmark: at('cms-2027-benchmark-premium') };
   });
+
+const yearly = (monthly: number) => Math.round((monthly * 12) / 100) * 100;
+
+/** Yearly averages of the lowest-cost bronze plan, from the age-50 and age-60 prices in the file. */
+export const statePremiumRows = () => market.states.map(({ state, bronze50, bronze60 }) => ({ state, at50: yearly(bronze50), at60: yearly(bronze60) }));
 
 const HOUSEHOLDS = [1, 2, 3, 4] as const;
 export const CREDIT_LIMIT_PCT = 400;

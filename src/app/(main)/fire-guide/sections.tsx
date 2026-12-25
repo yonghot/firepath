@@ -102,8 +102,8 @@ function WithdrawalSection() {
       />
       <p>
         These are past results before fees and taxes, and they do not predict yours. The{' '}
-        <Link href="/safe-withdrawal-rate-backtest" className={LINK}>Safe Withdrawal Rate Backtest</Link> has the method, the other rates and
-        stock shares, and the data to download. Earlier studies of the same question are William Bengen&apos;s in the{' '}
+        <Link href="/safe-withdrawal-rate-backtest" className={LINK}>Safe Withdrawal Rate Backtest</Link>{' '}
+        has the method, the other rates and stock shares, and the data to download. Earlier studies of the same question are William Bengen&apos;s in the{' '}
         <Cite id="bengen-1994-jfp-publication">Journal of Financial Planning</Cite> (October 1994) and the Trinity Study in the{' '}
         <Cite id="aaii-1998-payout-study-design">AAII Journal</Cite> (February 1998).
       </p>
@@ -233,9 +233,10 @@ function InsuranceSection() {
   return (
     <p>
       Until <Cite id="medicare-gov-start">Medicare starts at {MEDICARE_ELIGIBILITY_AGE}</Cite>, the choices include a Marketplace plan, a
-      spouse&apos;s plan, COBRA from a former employer and Medicaid. Employer coverage cost an average of{' '}
-      {usd(ledgerNumber('kff-2026-single-coverage-cost'))} a year for one person and {usd(ledgerNumber('kff-2026-family-coverage-cost'))} for a
-      family in 2026, <Cite id="kff-2026-single-coverage-cost">counting the part the employer paid</Cite>. The{' '}
+      spouse&apos;s plan, COBRA from a former employer and Medicaid. Coverage from a private employer cost an average of{' '}
+      {usd(ledgerNumber('ahrq-2025-single-premium'))} a year for one person and {usd(ledgerNumber('ahrq-2025-family-premium'))} for a family in
+      2025, <Cite id="ahrq-2025-single-premium">counting the part the employer paid</Cite>. Workers paid{' '}
+      {usd(ledgerNumber('ahrq-2025-single-worker-share'))} and {usd(ledgerNumber('ahrq-2025-family-worker-share'))} of that. The{' '}
       <Link href="/healthcare-bridge" className={LINK}>Healthcare Bridge Estimator</Link> adds up your own premium to{' '}
       {MEDICARE_ELIGIBILITY_AGE} and lists the 2027 rules for savings, Medicaid and sign-up.
     </p>

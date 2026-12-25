@@ -252,13 +252,17 @@ export function HealthcareBridgeCalculator() {
             inputMode="decimal"
             hint={
               <>
-                Your own quote for that age. See plans at{' '}
+                Before Marketplace savings. Use a quote for that age from{' '}
                 <a href="https://www.healthcare.gov" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
                   healthcare.gov
                 </a>
                 .
               </>
             }
+                </a>{' '}
+                or{' '}
+                <a href="#price-by-state-heading" className="underline underline-offset-2">
+                  the average in your state
           />
           <Entry
             {...entry('annualGrowthRate')}

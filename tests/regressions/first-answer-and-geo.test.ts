@@ -232,7 +232,7 @@ describe('X-W3: the methodology page contains the formulas the site says it docu
     expect(text).toContain('Coast seed = Regular FIRE target ÷ (1 + real return)^(retirement age − current age)');
     expect(text).toContain('Coast-ready rule');
     expect(text).toContain('Bridge years = max(0, 65 − retirement age)');
-    expect(text).toContain('Worked example: retirement at 50, a first-year premium of $8,600 and g = 5.0% give 15 bridge years');
+    expect(text).toContain('Worked example: retirement at 50, a first-year premium of $8,700 and g = 5.0% give 15 bridge years');
     for (const route of ['/', '/about']) {
       expect(visibleText(rendered[route]), route).not.toMatch(/for every figure|verify every number|Every formula is documented/);
     }

@@ -42,7 +42,7 @@ const datasetJson = safeJsonLd(
 const SOURCES = sourceList([
   ["shiller-ie-data", "Robert Shiller: U.S. stock market data", "Monthly stock, bond and price data behind the Coast FIRE history."],
   ["nyu-histretsp", "NYU Stern: Historical returns on stocks, bonds and bills", "Long-run U.S. stock return. The default return is a FIREPath assumption."],
-  ["fred-cpiaucns-cagr-1913-2026", "FRED: Consumer price index (CPIAUCNS)", "Long-run U.S. inflation. The default inflation rate is a FIREPath assumption."],
+  ["bls-cpi-u-cagr-1913-2026", "BLS: Consumer Price Index (CUUR0000SA0)", "Long-run U.S. inflation. The default inflation rate is a FIREPath assumption."],
 ]);
 
 export default function FireStatisticsPage() {

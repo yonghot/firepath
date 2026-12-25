@@ -15,7 +15,10 @@ import GuidesIndexPage, { metadata } from '@/app/(main)/guide/page';
 import GuidePage, { generateMetadata } from '@/app/(main)/guide/[slug]/page';
 import { GuideCardLink } from '@/app/(main)/guide/guide-card-link';
 import { getIndexablePages } from '@/lib/content-pages';
+import { DEFAULT_INPUT } from '@/constants/fire-defaults';
+import { calculateFIRE } from '@/lib/engine/fire-calculator';
 import { SITE_URL } from '@/lib/site';
+import { formatCurrencyFull } from '@/lib/utils/format';
 import { hasStaticRoute } from './helpers/app-routes';
 
 const trackEvent = vi.hoisted(() => vi.fn());
@@ -117,11 +120,10 @@ describe('public /guide pages — graceful degradation when Supabase env missing
     expect(html).not.toContain('Type Reference');
   });
 
-  it('keeps the one-paragraph answer with the three headline targets and no repeated five-type table', async () => {
+  it('answers with the Regular target at the default spending and repeats no table', async () => {
     const html = renderToStaticMarkup(await GuidesIndexPage());
-    expect(html.indexOf('<table')).toBeGreaterThan(html.indexOf('criteria-heading'));
-    const text = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
-    for (const type of ['Lean FIRE needs', 'Regular FIRE needs', 'Fat FIRE needs']) expect(text).toContain(type);
+    expect(html).not.toContain('<table');
+    expect(html).toContain(formatCurrencyFull(calculateFIRE(DEFAULT_INPUT).results.regular.targetAmount));
   });
 
   it('copy promises only what the destination pages hold', async () => {

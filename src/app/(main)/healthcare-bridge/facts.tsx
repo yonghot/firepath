@@ -4,11 +4,12 @@ import { getHsaLimits } from '@/lib/data/retirement-limits';
 import { ledgerNumber, ledgerRead } from '@/lib/data/source-ledger';
 import { ageRatio } from '@/lib/engine/age-rating';
 import { HEALTHCARE_EXAMPLE, MEDICARE_ELIGIBILITY_AGE } from '@/lib/engine/healthcare-bridge';
-import { CREDIT_LIMIT_PCT, SURVEY_AGE, bridgeScenario, incomeRows, premiumRows } from '@/lib/seo/healthcare-facts';
+import { CREDIT_LIMIT_PCT, PRICE_AGE, PRICE_STATES, SCENARIO_AGES, bridgeScenario, incomeRows, premiumRows, statePremiumRows } from '@/lib/seo/healthcare-facts';
 import { formatCurrencyFull, formatIsoDate } from '@/lib/utils/format';
 
 export const FACT_HEADINGS = {
   price: 'What does a Marketplace plan cost at 50, 55 and 60?',
+  states: 'What does a bronze plan cost in your state?',
   income: 'What income qualifies for savings on a 2027 plan?',
   work: 'Do early retirees have to work to get Medicaid?',
   dates: 'When can you sign up?',
@@ -30,18 +31,40 @@ export function InsuranceFacts() {
     <>
       <ArticleSection id="price-by-age-heading" heading={FACT_HEADINGS.price}>
         <p>
-          The lowest-cost bronze plan averages {usdMonth(ledgerNumber('kff-2027-bronze-premium'))} for a {SURVEY_AGE}-year-old in 2027, before
-          savings, according to <Cite id="kff-2027-bronze-premium">KFF</Cite>. Outside the places named below, insurers raise that price with
-          age along <Cite id="cms-age-curve">one federal curve</Cite>. The other rows apply that curve to KFF&apos;s two averages.
+          In the {PRICE_STATES} states that use HealthCare.gov, the lowest-cost bronze plan averages{' '}
+          {usdMonth(ledgerNumber('cms-2027-bronze-premium'))} for a {PRICE_AGE}-year-old in 2027, before savings. FIREPath worked out the
+          averages from <Cite id="cms-2027-bronze-premium">CMS plan prices</Cite>, weighting each county by{' '}
+          <Cite id="cms-2026-county-sign-ups">its 2026 sign-ups</Cite>. States that run their own marketplace, such as California and New
+          York, are not included.
+        </p>
+        <p>
+          Outside the places named below, insurers raise a price with age along <Cite id="cms-age-curve">one federal curve</Cite>. The rows
+          from {SCENARIO_AGES[0]} on apply that curve to the two averages.
         </p>
         <DataTable
-          caption="2027 average Marketplace premium per month by age, before savings"
+          caption={`2027 average Marketplace premium per month by age in ${PRICE_STATES} states, before savings`}
           headers={['Age', 'Lowest-cost bronze plan', 'Benchmark silver plan']}
           rows={premiumRows().map((r) => [String(r.age), usd(r.bronze), usd(r.benchmark)])}
         />
         <p>
           New York and Vermont do not let the price differ by age. The District of Columbia, Massachusetts and Utah{' '}
           <Cite id="cms-age-curve-states">use their own curves</Cite>.
+        </p>
+      </ArticleSection>
+
+      <ArticleSection id="price-by-state-heading" heading={FACT_HEADINGS.states}>
+        <p>
+          The rows give the average yearly price of the lowest-cost bronze plan in 2027, before savings and to the nearest $100. If you have
+          no quote yet, you can enter one in the calculator. A state that is not listed runs its own marketplace, which shows its prices.
+        </p>
+        <DataTable
+          caption="2027 average yearly premium of the lowest-cost bronze plan by state, before savings"
+          headers={['State', 'At age 50', 'At age 60']}
+          rows={statePremiumRows().map((r) => [r.state, usd(r.at50), usd(r.at60)])}
+        />
+        <p>
+          The file lists a plan under each county it serves, even in part, so the lowest-cost bronze plan there may not be sold at your
+          address.
         </p>
       </ArticleSection>
 

@@ -19,8 +19,9 @@ const FALSE_WHEN_NOTHING_IS_OFFERED = [
   /Supabase/,
   /create an account/i,
   /saved calculations/i,
-  /\bpremium\b/i,
 ];
+const ANY_PREMIUM = /\bpremium\b/i;
+const PRODUCT_PREMIUM = /\bpremium (subscri|feature|member|account|tier|user|version|access)|\b(free|upgrade to|go|try|our|FIREPath) premium\b/i;
 
 const text = (html: string) =>
   html
@@ -50,10 +51,16 @@ describe('K5: no statement about a product that cannot be bought or an account t
       it(`${path} (ads ${ads ? 'on' : 'off'}): premium, billing, account and Monte Carlo claims are absent`, async () => {
         offer({ accounts: false, premium: false, ads });
         const visible = text(await renderPage(path));
-        for (const pattern of FALSE_WHEN_NOTHING_IS_OFFERED) expect(visible, String(pattern)).not.toMatch(pattern);
+        const premium = path === '/methodology' ? PRODUCT_PREMIUM : ANY_PREMIUM;
+        for (const pattern of [...FALSE_WHEN_NOTHING_IS_OFFERED, premium]) expect(visible, String(pattern)).not.toMatch(pattern);
       });
     }
   }
+
+  it('positive control: the product sense is caught and an insurance premium is not', () => {
+    for (const claim of ['Upgrade to Premium', 'a Premium subscription', 'Free Premium trial']) expect(claim).toMatch(PRODUCT_PREMIUM);
+    expect('a first-year premium of $8,700 for a bronze plan').not.toMatch(PRODUCT_PREMIUM);
+  });
 
   it('Terms and Privacy meta descriptions do not mention premium or accounts', async () => {
     offer({ accounts: false, premium: false, ads: true });

@@ -38,8 +38,8 @@ export interface HealthcareBridgeError {
 /** Medicare eligibility age under US law (Social Security Act §226). */
 export const MEDICARE_ELIGIBILITY_AGE = 65 as const;
 
-/** The figures the calculator opens with. The premium is KFF's 2027 average for the lowest-cost bronze plan (age 40) moved to age 50 on the federal age curve, to the nearest $100. */
-export const HEALTHCARE_EXAMPLE = { currentAge: 35, retirementAge: 50, annualPremium: 8600, annualGrowthRate: 0.05 };
+/** The figures the calculator opens with. The premium is the 2027 average for the lowest-cost bronze plan at 50 (marketplace-premiums.json), to the nearest $100. */
+export const HEALTHCARE_EXAMPLE = { currentAge: 35, retirementAge: 50, annualPremium: 8700, annualGrowthRate: 0.05 };
 
 /** What is wrong with the inputs, in the order of the form. A blank or unreadable entry arrives here as NaN. */
 export function healthcareBridgeErrors(input: HealthcareBridgeInput): HealthcareBridgeError[] {

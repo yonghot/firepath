@@ -1,4 +1,4 @@
-// Run locally, never at build time: node scripts/swr-backtest-build.mjs <ie_data.xls> <GS10.csv> <CPIAUCNS.csv> <xlsx module dir> <out.json>
+// Run locally, never at build time: node scripts/swr-backtest-build.mjs <ie_data.xls> <Fed H.15 "Monthly Averages" csv> <BLS CUUR0000SA0 csv> <xlsx module dir> <out.json>
 // The Shiller workbook is read from disk and not committed (redistribution terms unconfirmed, ledger row shiller-redistribution-terms).
 import fs from 'node:fs';
 import crypto from 'node:crypto';
@@ -8,8 +8,8 @@ import { buildRealReturns, toAnnualReturns, runGrid, bondFactor, firstUnpaidWith
 const [xlsPath, gsPath, cpiPath, xlsxDir, outPath] = process.argv.slice(2);
 const XLSX = createRequire(import.meta.url)(xlsxDir);
 const sha = (p) => crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
-const RETRIEVED_ON = '2026-11-22';
-const GENERATED_ON = '2026-12-23';
+const GENERATED_ON = '2026-12-25';
+const FED_10_YEAR = 'RIFLGFCY10_N.M';
 
 const sheet = XLSX.utils.sheet_to_json(XLSX.readFile(xlsPath).Sheets['Data'], { header: 1, raw: true });
 const rows = [];
@@ -30,6 +30,7 @@ const mLabel = (i) => `${rows[i].y}-${String(rows[i].m).padStart(2, '0')}`;
 const yi = (y) => annual.years.indexOf(y);
 
 const checks = {};
+let coverage;
 {
   let maxd = 0;
   // Shiller's bond column in row t holds the return from month t to month t + 1.
@@ -40,17 +41,22 @@ const checks = {};
   for (let t = a + 1; t <= b; t++) mine *= 1 + monthly.stock[t];
   checks.stockRealTotalReturnGrowth1925_12To1995_12 = { computed: mine, shillerColumn: shiller[b].realTrPrice / shiller[a].realTrPrice };
   checks.bondMonthlyFactorMaxAbsDiffVsShillerColumn = maxd;
-  const rd = (p) => new Map(fs.readFileSync(p, 'utf8').trim().split(/\r?\n/).slice(1).map((l) => l.split(',')).filter((x) => x[1] && x[1] !== '.').map((x) => [x[0].slice(0, 7), +x[1]]));
-  const gs = rd(gsPath);
-  const cp = rd(cpiPath);
+  const rd = (p, name) => {
+    const lines = fs.readFileSync(p, 'utf8').trim().split(/\r?\n/).map((l) => l.replaceAll('"', '').split(','));
+    const col = lines.find((x) => x.includes(name)).indexOf(name);
+    return new Map(lines.filter((x) => /^\d{4}-\d{2}/.test(x[0]) && x[col] !== '' && Number.isFinite(+x[col])).map((x) => [x[0].slice(0, 7), +x[col]]));
+  };
+  const gs = rd(gsPath, FED_10_YEAR);
+  const cp = rd(cpiPath, 'CUUR0000SA0');
+  coverage = [gs, cp].map((m) => `${[...m.keys()][0]} to ${[...m.keys()].at(-1)}`);
   let mg = 0, ng = 0, mc = 0, nc = 0, mcMonth = '';
   for (const d of rows) {
     const k = `${d.y}-${String(d.m).padStart(2, '0')}`;
     if (gs.has(k)) { mg = Math.max(mg, Math.abs(gs.get(k) - d.gs10)); ng++; }
     if (cp.has(k)) { const diff = Math.abs(cp.get(k) / d.cpi - 1); if (diff > mc) { mc = diff; mcMonth = k; } nc++; }
   }
-  checks.gs10VsFred = { months: ng, maxAbsDiffPctPoints: mg };
-  checks.cpiVsFredCpiaucns = { months: nc, maxRelDiff: mc, maxRelDiffMonth: mcMonth };
+  checks.tenYearVsFed = { months: ng, maxAbsDiffPctPoints: mg };
+  checks.cpiVsBls = { months: nc, maxRelDiff: mc, maxRelDiffMonth: mcMonth };
 }
 
 const rates = [];
@@ -133,14 +139,14 @@ for (const from of COAST.fromAges) {
   }
 }
 
-const src = (id, series, url, p, coverage) => ({ id, series, url, retrievedOn: RETRIEVED_ON, method: id === 'shiller-ie-data' ? 'read-xls' : 'read-csv', sha256: sha(p), coverage });
+const src = (id, series, url, retrievedOn, method, p, coverage) => ({ id, series, url, retrievedOn, method, sha256: sha(p), coverage });
 const data = {
   generatedOn: GENERATED_ON,
   span: { firstDataMonth: `${rows[0].y}-${String(rows[0].m).padStart(2, '0')}`, lastDataMonth: mLabel(N - 1), dataMonths: N },
   sources: [
-    src('shiller-ie-data', 'Robert J. Shiller, U.S. stock market data (ie_data.xls): S&P Composite price, dividend, CPI, 10-year rate', 'https://shillerdata.com/', xlsPath, `${rows[0].y}-01 to ${mLabel(N - 1)} (rows with price, dividend, CPI and rate present)`),
-    src('fred-gs10-crosscheck', 'FRED GS10, 10-year Treasury constant maturity rate (cross-check only)', 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=GS10', gsPath, '1953-04 to 2026-10'),
-    src('fred-cpiaucns-crosscheck', 'FRED CPIAUCNS, CPI-U not seasonally adjusted (cross-check only)', 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCNS', cpiPath, '1913-01 to 2026-10'),
+    src('shiller-ie-data', 'Robert J. Shiller, U.S. stock market data (ie_data.xls): S&P Composite price, dividend, CPI, 10-year rate', 'https://shillerdata.com/', '2026-11-22', 'read-xls', xlsPath, `${rows[0].y}-01 to ${mLabel(N - 1)} (rows with price, dividend, CPI and rate present)`),
+    src('fed-h15-crosscheck', 'Federal Reserve H.15, market yield on 10-year Treasury securities at constant maturity, monthly (cross-check only)', 'https://www.federalreserve.gov/releases/h15/', '2026-12-25', 'read-csv', gsPath, coverage[0]),
+    src('bls-cpi-u-crosscheck', 'BLS CPI-U, all items, not seasonally adjusted, series CUUR0000SA0 (cross-check only)', 'https://data.bls.gov/timeseries/CUUR0000SA0', '2026-12-25', 'read-text', cpiPath, coverage[1]),
   ],
   checks,
   variants,

@@ -65,10 +65,10 @@ export const CORE_FIGURES: Record<string, FigureMeta> = {
     label: 'Expected annual inflation rate',
     value: 0.03,
     asOf: CORE_ASSUMPTIONS_AS_OF,
-    source: 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCNS',
-    ledgerIds: ['fred-cpiaucns-1913-01', 'fred-cpiaucns-2026-01', 'fred-cpiaucns-cagr-1913-2026', 'fed-longer-run-inflation-goal'],
+    source: 'https://data.bls.gov/timeseries/CUUR0000SA0',
+    ledgerIds: ['bls-cpi-u-1913-01', 'bls-cpi-u-2026-01', 'bls-cpi-u-cagr-1913-2026', 'fed-longer-run-inflation-goal'],
     note:
-      'FIREPath assumption, adjustable; it is not a source finding. The ledger holds FRED CPIAUCNS endpoints and the Federal Reserve longer-run goal as data.',
+      'FIREPath assumption, adjustable; it is not a source finding. The ledger holds BLS CPI-U endpoints and the Federal Reserve longer-run goal as data.',
   },
   safeWithdrawalRate: {
     label: 'Safe Withdrawal Rate (4% rule)',

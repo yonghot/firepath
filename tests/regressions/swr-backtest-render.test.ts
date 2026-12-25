@@ -163,10 +163,10 @@ describe('cross-check sentence prints the dataset differences, not a match claim
   it('prints the recorded maxima and never says matches', async () => {
     const html = await renderPage('/safe-withdrawal-rate-backtest');
     const text = html.replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/\s+/g, ' ');
-    const c = SWR_BACKTEST.checks as unknown as { gs10VsFred: { maxAbsDiffPctPoints: number }; cpiVsFredCpiaucns: { maxRelDiff: number }; bondMonthlyFactorMaxAbsDiffVsShillerColumn: number };
-    expect(text).toContain(`the largest difference in the 10-year rate is ${c.gs10VsFred.maxAbsDiffPctPoints.toFixed(2)} percentage points`);
-    expect(text).toContain(`the largest relative difference in the CPI is ${(c.cpiVsFredCpiaucns.maxRelDiff * 100).toFixed(2)}%`);
+    const c = SWR_BACKTEST.checks as unknown as { tenYearVsFed: { maxAbsDiffPctPoints: number }; cpiVsBls: { maxRelDiff: number }; bondMonthlyFactorMaxAbsDiffVsShillerColumn: number };
+    expect(text).toContain(`the largest difference in the 10-year rate is ${c.tenYearVsFed.maxAbsDiffPctPoints.toFixed(2)} percentage points`);
+    expect(text).toContain(`the largest relative difference in the CPI is ${(c.cpiVsBls.maxRelDiff * 100).toFixed(2)}%`);
     expect(text).toContain(`by up to ${(c.bondMonthlyFactorMaxAbsDiffVsShillerColumn * 100).toFixed(1)}% in a single month`);
-    expect(text).not.toMatch(/\bmatches (FRED|Shiller)/i);
+    expect(text).not.toMatch(/\bmatches (the Fed|BLS|Shiller)/i);
   });
 });

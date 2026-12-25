@@ -16,7 +16,7 @@ export const GUIDE_SOURCES = sourceList([
   ['irs-p590a-compensation', 'IRS Publication 590-A', 'Earnings needed for an IRA contribution.'],
   ['irs-2027-hsa-self-only-limit', 'IRS Revenue Procedure 2026-24', '2027 HSA limits.'],
   ['irs-p969-hsa-eligible', 'IRS Publication 969', 'Who can pay into an HSA.'],
-  ['kff-2026-single-coverage-cost', 'KFF: 2026 Employer Health Benefits Survey', 'Average premiums for employer coverage.'],
+  ['ahrq-2025-single-premium', 'AHRQ: MEPS Insurance Component, 2025 national tables', 'Average premiums at private employers and the part workers paid.'],
   ['medicare-gov-start', 'Medicare.gov: When does Medicare coverage start?', 'Medicare from 65.'],
   ['usc-42-415-computation-years', '42 U.S.C. 415', 'Years counted in a Social Security benefit.'],
   ['usc-42-416-retirement-age', '42 U.S.C. 416', 'Full retirement age.'],

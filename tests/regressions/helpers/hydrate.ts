@@ -55,8 +55,19 @@ function classify(modules: Modules, extraServer: Component[]) {
   return { server, clientRefs };
 }
 
+const store = (node: unknown) => (isValidElement(node) ? (node as unknown as { _store?: { validated: number } })._store : undefined);
+
 async function mapTree(node: ReactNode, visit: (element: React.ReactElement) => Promise<ReactNode | null>): Promise<ReactNode> {
-  if (Array.isArray(node)) return Promise.all(node.map((child) => mapTree(child, visit)));
+  if (Array.isArray(node)) {
+    return Promise.all(
+      node.map(async (child) => {
+        const mapped = await mapTree(child, visit);
+        // A clone loses React's mark for a child written in JSX, and React would then report a missing key.
+        if (store(child)?.validated && store(mapped)) store(mapped)!.validated = 1;
+        return mapped;
+      }),
+    );
+  }
   if (!isValidElement(node)) return node;
   const replaced = await visit(node);
   if (replaced !== null) return mapTree(replaced, visit);

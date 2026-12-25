@@ -1,5 +1,5 @@
 {
- "generatedOn": "2026-12-23",
+ "generatedOn": "2026-12-25",
  "span": {
   "firstDataMonth": "1871-01",
   "lastDataMonth": "2026-09",
@@ -16,22 +16,22 @@
    "coverage": "1871-01 to 2026-09 (rows with price, dividend, CPI and rate present)"
   },
   {
-   "id": "fred-gs10-crosscheck",
-   "series": "FRED GS10, 10-year Treasury constant maturity rate (cross-check only)",
-   "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=GS10",
-   "retrievedOn": "2026-11-22",
+   "id": "fed-h15-crosscheck",
+   "series": "Federal Reserve H.15, market yield on 10-year Treasury securities at constant maturity, monthly (cross-check only)",
+   "url": "https://www.federalreserve.gov/releases/h15/",
+   "retrievedOn": "2026-12-25",
    "method": "read-csv",
-   "sha256": "018e609eb98c52ec8d2cf0ea9f8e1450c24974c31cca455cc19717a77703af78",
-   "coverage": "1953-04 to 2026-10"
+   "sha256": "b9ae32b2ffe1ead34520e781c3dfc48d96b4e548d58de8b98b2a1967a057dc4e",
+   "coverage": "1953-04 to 2026-11"
   },
   {
-   "id": "fred-cpiaucns-crosscheck",
-   "series": "FRED CPIAUCNS, CPI-U not seasonally adjusted (cross-check only)",
-   "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCNS",
-   "retrievedOn": "2026-11-22",
-   "method": "read-csv",
-   "sha256": "0e1fc35d62c4b76698418b4e6a8f259ca23407a52bf3f5971597afe0388cadfc",
-   "coverage": "1913-01 to 2026-10"
+   "id": "bls-cpi-u-crosscheck",
+   "series": "BLS CPI-U, all items, not seasonally adjusted, series CUUR0000SA0 (cross-check only)",
+   "url": "https://data.bls.gov/timeseries/CUUR0000SA0",
+   "retrievedOn": "2026-12-25",
+   "method": "read-text",
+   "sha256": "323f1a8229245a49d42c9f535c68ad31b1508bc82a0364075f964523f0906bda",
+   "coverage": "1913-01 to 1942-12"
   }
  ],
  "checks": {
@@ -40,14 +40,14 @@
    "shillerColumn": 126.54823701660861
   },
   "bondMonthlyFactorMaxAbsDiffVsShillerColumn": 0.0012575988868275267,
-  "gs10VsFred": {
+  "tenYearVsFed": {
    "months": 882,
    "maxAbsDiffPctPoints": 0.43000000000000016
   },
-  "cpiVsFredCpiaucns": {
-   "months": 1364,
-   "maxRelDiff": 0.0016917967118109667,
-   "maxRelDiffMonth": "2026-09"
+  "cpiVsBls": {
+   "months": 360,
+   "maxRelDiff": 0,
+   "maxRelDiffMonth": ""
   }
  },
  "variants": [

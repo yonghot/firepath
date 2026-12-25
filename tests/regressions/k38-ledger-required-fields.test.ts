@@ -74,8 +74,8 @@ describe('K38: every ledger row carries URL, retrieval date, method and value re
   });
 
   it('derived rows recompute from their endpoint rows', () => {
-    const cagr = cagrPercent(ledgerNumber('fred-cpiaucns-1913-01'), ledgerNumber('fred-cpiaucns-2026-01'), 113);
-    expect(Math.round(cagr * 100) / 100).toBe(ledgerNumber('fred-cpiaucns-cagr-1913-2026'));
+    const cagr = cagrPercent(ledgerNumber('bls-cpi-u-1913-01'), ledgerNumber('bls-cpi-u-2026-01'), 113);
+    expect(Math.round(cagr * 100) / 100).toBe(ledgerNumber('bls-cpi-u-cagr-1913-2026'));
     expect(ledgerNumber('usc-26-3101-oasdi-employee-rate') + ledgerNumber('usc-26-3111-oasdi-employer-rate')).toBe(
       ledgerNumber('oasdi-combined-rate'),
     );

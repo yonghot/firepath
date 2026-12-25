@@ -7,7 +7,7 @@ import { coastThresholdAtAge } from '@/lib/engine/coast-threshold';
 import { SWR_BACKTEST, ratesOf } from '@/lib/data/swr-backtest';
 import { buildFireStatisticsDataset } from '@/lib/seo/statistics';
 import { regularReachSensitivity } from '@/lib/seo/reach-sensitivity';
-import { CREDIT_LIMIT_PCT, bridgeScenarios, incomeRows, premiumRows } from '@/lib/seo/healthcare-facts';
+import { CREDIT_LIMIT_PCT, bridgeScenarios, incomeRows, premiumRows, statePremiumRows } from '@/lib/seo/healthcare-facts';
 import { swrTargetTable, coastSeedGrid, regularReachGrid, yearsBySavingsRate } from '@/lib/seo/scenario-tables';
 import { PAGE_LOADERS, preloadPages, renderPage } from './helpers/render-pages';
 import { GET as llms } from '@/app/llms.txt/route';
@@ -73,6 +73,7 @@ function pooled(): Set<number> {
     bridgeScenarios(),
     incomeRows(),
     premiumRows(),
+    statePremiumRows(),
   ];
   for (const s of sources) addAll(pool, numbersIn(JSON.stringify(s)));
   for (const m of JSON.stringify(SOURCE_LEDGER).matchAll(/(\d{2})½/g)) addAll(pool, [Number(m[1]) + 0.5]);

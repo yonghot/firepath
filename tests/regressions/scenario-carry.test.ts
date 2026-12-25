@@ -23,7 +23,7 @@ const decode = (value: string) => value.replace(/&amp;/g, '&').replace(/&#x27;/g
 
 const SCENARIO = { ...DEFAULT_INPUT, currentAge: 41, retirementAge: 52, annualIncome: 123456, currentNetWorth: 777777 };
 
-const DEFAULT_FORM = { currentAge: '35', retirementAge: '50', annualPremium: '8600', annualGrowthRate: '5', priceByAge: true };
+const DEFAULT_FORM = { currentAge: '35', retirementAge: '50', annualPremium: '8700', annualGrowthRate: '5', priceByAge: true };
 
 function hrefsIn(html: string): string[] {
   return [...html.matchAll(/<a\s[^>]*?href="([^"]*)"/g)].map((m) => decode(m[1]));

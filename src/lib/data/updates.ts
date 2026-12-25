@@ -33,7 +33,7 @@ export const UPDATES: readonly UpdateEvent[] = [
     date: DEPLOY_DAY,
     title: 'Health insurance page rebuilt with 2027 rules',
     summary:
-      'The estimate can raise the premium with age, and its example starts from the KFF 2027 average instead of a round figure. The page adds 2027 income lines, the Medicaid work requirement, sign-up dates and the COBRA and HSA rules.',
+      'The estimate can raise the premium with age, and its example starts from the 2027 average in the states that use HealthCare.gov instead of a round figure. The page adds average prices by age and by state, 2027 income lines, the Medicaid work requirement, sign-up dates and the COBRA and HSA rules.',
     pages: [{ path: '/healthcare-bridge', label: 'Healthcare Bridge Estimator' }],
   },
   {

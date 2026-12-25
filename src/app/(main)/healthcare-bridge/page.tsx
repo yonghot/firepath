@@ -18,7 +18,7 @@ import { HEALTHCARE_EXAMPLE, MEDICARE_ELIGIBILITY_AGE } from "@/lib/engine/healt
 import { ledgerNumber, ledgerRead } from "@/lib/data/source-ledger";
 import { sourceList } from "@/lib/data/source-list";
 import { chartImage, insuranceChart } from "@/lib/seo/charts";
-import { SURVEY_AGE, bridgeScenarios } from "@/lib/seo/healthcare-facts";
+import { PRICE_AGE, PRICE_STATES, bridgeScenarios } from "@/lib/seo/healthcare-facts";
 import { formatCurrencyFull } from "@/lib/utils/format";
 import { AnswerBlock } from "@/components/common/answer-block";
 import { ArticleSection } from "@/components/common/article-section";
@@ -32,7 +32,7 @@ import { InsuranceFacts } from "./facts";
 export const metadata: Metadata = buildMeta({
   title: "Healthcare Bridge Estimator: Your Cost Before Medicare",
   description:
-    "What health insurance costs from early retirement to Medicare at 65, with prices that rise with age, 2027 income limits, Medicaid rules and sign-up dates.",
+    `What health insurance costs from early retirement to Medicare at 65, with 2027 averages for ${PRICE_STATES} states, income limits, Medicaid rules and sign-up dates.`,
   path: "/healthcare-bridge",
   image: chartImage(insuranceChart()),
 });
@@ -42,7 +42,8 @@ const PAGE_UPDATED = getPageLastModified("/healthcare-bridge");
 const chart = insuranceChart();
 
 const SOURCES = sourceList([
-  ["kff-2027-bronze-premium", "KFF: Average Monthly Marketplace Premiums by Metal Tier", "2027 averages for a 40-year-old, before savings."],
+  ["cms-2027-bronze-premium", "CMS: QHP Landscape, plan year 2027", "Plan prices by county in the states that use HealthCare.gov. FIREPath worked out the averages."],
+  ["cms-2026-county-sign-ups", "CMS: 2026 open enrollment public use files", "Sign-ups by county, used as weights."],
   ["cms-age-curve", "CMS: State Specific Age Curve Variations", "The federal price-by-age curve and the places with their own."],
   ["ecfr-age-rating-limit", "45 CFR 147.102", "Limits the price difference between adults of different ages to 3 to 1."],
   ["hhs-2026-poverty-line-1", "HealthCare.gov: Federal poverty level", "2026 poverty line used for 2027 plans, and the 138% Medicaid line."],
@@ -72,16 +73,16 @@ const HEALTHCARE_BRIDGE_ANSWER: GeoAnswerEntity = buildAnswerBlock({
   query: "How much does health insurance cost if you retire before 65?",
   answer:
     `A plan that costs ${usd(annualPremium)} a year at ${retirementAge} adds up to ${totalAt(50)} by ${MEDICARE_ELIGIBILITY_AGE} if you retire at 50, or ${totalAt(60)} if you retire at 60. ` +
-    `That is before Marketplace savings, with prices rising with age and by ${annualGrowthRate * 100}% a year. The ${usd(annualPremium)} is KFF's 2027 average for the lowest-cost bronze plan, moved from age ${SURVEY_AGE} to ${retirementAge} on the federal age curve.`,
+    `That is before Marketplace savings, with prices rising with age and by ${annualGrowthRate * 100}% a year. The ${usd(annualPremium)} is the 2027 average for the lowest-cost bronze plan at ${retirementAge} in the ${PRICE_STATES} states that use HealthCare.gov.`,
   lastUpdated: PAGE_UPDATED,
   tableHeaders: [],
   tableRows: [],
   factors: [],
   stats: [
     {
-      text: `${usd(ledgerNumber("kff-2027-benchmark-premium"))} a month: 2027 U.S. average for the benchmark silver plan at age ${SURVEY_AGE}, before savings`,
-      sourceLabel: "KFF",
-      sourceUrl: ledgerRead("kff-2027-benchmark-premium").sourceUrl,
+      text: `${usd(ledgerNumber("cms-2027-benchmark-premium"))} a month: 2027 average for the benchmark silver plan at age ${PRICE_AGE} in those ${PRICE_STATES} states, before savings`,
+      sourceLabel: "CMS plan prices, averaged by FIREPath",
+      sourceUrl: ledgerRead("cms-2027-benchmark-premium").sourceUrl,
     },
     {
       text: `${ledgerNumber("ecfr-age-rating-limit")} to 1: how far age alone can raise the price of a plan above what a 21-year-old pays`,

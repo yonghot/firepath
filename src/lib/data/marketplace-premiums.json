@@ -1,0 +1,47 @@
+{
+ "planYear": 2027,
+ "readOn": "2026-12-25",
+ "counties": 2019,
+ "sources": {
+  "cms-2027-bronze-premium": "25f9ed95f5b46d09c53c8d8f3c0a608225d9d273351a3842c0a3ee5d94b70dba",
+  "cms-2026-county-sign-ups": "2857e5932d4dbaf0d0985ad57470dda062666adc98c8e62cda540a98ceb31926"
+ },
+ "average": {
+  "signUps": 15653001,
+  "bronze40": 520.64,
+  "bronze50": 728.14,
+  "bronze60": 1104.39,
+  "benchmark40": 719.42
+ },
+ "states": [
+  { "state": "Alabama", "signUps": 455776, "bronze40": 463.15, "bronze50": 647.25, "bronze60": 983.56, "benchmark40": 711.73 },
+  { "state": "Alaska", "signUps": 26055, "bronze40": 795.5, "bronze50": 1111.75, "bronze60": 1689.19, "benchmark40": 1284.99 },
+  { "state": "Arizona", "signUps": 357144, "bronze40": 465.07, "bronze50": 649.93, "bronze60": 987.63, "benchmark40": 609.18 },
+  { "state": "Arkansas", "signUps": 160307, "bronze40": 449.84, "bronze50": 628.65, "bronze60": 955.3, "benchmark40": 756.55 },
+  { "state": "Delaware", "signUps": 44663, "bronze40": 663.05, "bronze50": 926.61, "bronze60": 1408.07, "benchmark40": 876.36 },
+  { "state": "Florida", "signUps": 4538772, "bronze40": 554.68, "bronze50": 775.16, "bronze60": 1177.93, "benchmark40": 739.53 },
+  { "state": "Hawaii", "signUps": 23380, "bronze40": 447.65, "bronze50": 625.58, "bronze60": 950.63, "benchmark40": 593.73 },
+  { "state": "Indiana", "signUps": 300049, "bronze40": 476.02, "bronze50": 665.24, "bronze60": 1010.9, "benchmark40": 544.72 },
+  { "state": "Iowa", "signUps": 123304, "bronze40": 370.83, "bronze50": 518.23, "bronze60": 787.5, "benchmark40": 528.47 },
+  { "state": "Kansas", "signUps": 192811, "bronze40": 582.28, "bronze50": 813.73, "bronze60": 1236.55, "benchmark40": 747.62 },
+  { "state": "Louisiana", "signUps": 296648, "bronze40": 502.45, "bronze50": 702.17, "bronze60": 1067.02, "benchmark40": 731.29 },
+  { "state": "Michigan", "signUps": 497064, "bronze40": 430.44, "bronze50": 601.53, "bronze60": 914.09, "benchmark40": 595.07 },
+  { "state": "Mississippi", "signUps": 313392, "bronze40": 700.23, "bronze50": 978.57, "bronze60": 1487.04, "benchmark40": 814.11 },
+  { "state": "Missouri", "signUps": 365734, "bronze40": 509.71, "bronze50": 712.32, "bronze60": 1082.44, "benchmark40": 675.76 },
+  { "state": "Montana", "signUps": 73255, "bronze40": 598.92, "bronze50": 836.99, "bronze60": 1271.89, "benchmark40": 888.99 },
+  { "state": "Nebraska", "signUps": 128492, "bronze40": 631.97, "bronze50": 883.17, "bronze60": 1342.07, "benchmark40": 779.6 },
+  { "state": "New Hampshire", "signUps": 66024, "bronze40": 384.14, "bronze50": 536.84, "bronze60": 815.77, "benchmark40": 486.16 },
+  { "state": "North Carolina", "signUps": 761457, "bronze40": 545.86, "bronze50": 762.83, "bronze60": 1159.2, "benchmark40": 659.82 },
+  { "state": "North Dakota", "signUps": 41014, "bronze40": 450.31, "bronze50": 629.32, "bronze60": 956.3, "benchmark40": 610.02 },
+  { "state": "Ohio", "signUps": 469616, "bronze40": 463.82, "bronze50": 648.19, "bronze60": 984.99, "benchmark40": 603.49 },
+  { "state": "Oklahoma", "signUps": 261887, "bronze40": 542.94, "bronze50": 758.75, "bronze60": 1153, "benchmark40": 685.65 },
+  { "state": "South Carolina", "signUps": 587567, "bronze40": 508.02, "bronze50": 709.95, "bronze60": 1078.84, "benchmark40": 702.84 },
+  { "state": "South Dakota", "signUps": 50951, "bronze40": 515.61, "bronze50": 720.56, "bronze60": 1094.97, "benchmark40": 704.38 },
+  { "state": "Tennessee", "signUps": 569310, "bronze40": 546.63, "bronze50": 763.92, "bronze60": 1160.84, "benchmark40": 796.27 },
+  { "state": "Texas", "signUps": 4172233, "bronze40": 485.33, "bronze50": 678.24, "bronze60": 1030.65, "benchmark40": 736.78 },
+  { "state": "Utah", "signUps": 387336, "bronze40": 536.21, "bronze50": 771.14, "bronze60": 1087.65, "benchmark40": 716.35 },
+  { "state": "West Virginia", "signUps": 55879, "bronze40": 867.54, "bronze50": 1212.38, "bronze60": 1842.34, "benchmark40": 1184.73 },
+  { "state": "Wisconsin", "signUps": 291336, "bronze40": 529.8, "bronze50": 740.39, "bronze60": 1125.1, "benchmark40": 720.73 },
+  { "state": "Wyoming", "signUps": 41545, "bronze40": 874.8, "bronze50": 1222.52, "bronze60": 1857.74, "benchmark40": 1190.11 }
+ ]
+}

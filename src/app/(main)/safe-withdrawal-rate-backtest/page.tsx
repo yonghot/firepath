@@ -60,18 +60,24 @@ const SOURCES: SourceItem[] = [
   },
   {
     id: 2,
-    label: 'Board of Governors of the Federal Reserve System (GS10) and U.S. Bureau of Labor Statistics (CPIAUCNS), via FRED',
-    url: 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=GS10',
-    note: 'Cross-check of the 10-year rate and CPI columns.',
+    label: 'Board of Governors of the Federal Reserve System, H.15 Selected Interest Rates',
+    url: 'https://www.federalreserve.gov/releases/h15/',
+    note: 'Cross-check of the 10-year rate column.',
   },
   {
     id: 3,
+    label: 'U.S. Bureau of Labor Statistics, Consumer Price Index (CUUR0000SA0)',
+    url: 'https://data.bls.gov/timeseries/CUUR0000SA0',
+    note: 'Cross-check of the CPI column.',
+  },
+  {
+    id: 4,
     label: 'Bengen, Journal of Financial Planning, October 1994 (FPA reprint)',
     url: 'https://www.financialplanningassociation.org/sites/default/files/2021-04/MAR04%20Determining%20Withdrawal%20Rates%20Using%20Historical%20Data.pdf',
     note: 'Cited by title only; its results are not reprinted.',
   },
   {
-    id: 4,
+    id: 5,
     label: 'AAII Journal, February 1998: Retirement Savings, Choosing a Withdrawal Rate That Is Sustainable',
     url: 'https://www.aaii.com/journal/article/retirement-savings-choosing-a-withdrawal-rate-that-is-sustainable',
     note: 'Study design read; its Table 1 is an image and was not read.',
@@ -118,7 +124,7 @@ export default function SafeWithdrawalRateBacktestPage() {
         <h3 className="text-lg font-semibold">Start years that ran out of money at {data.fixedRate.ratePct}%</h3>
         <p className="text-sm text-muted-foreground">
           The number in brackets is how many months of those years were a failing start. The last column is the start month whose
-          money ran out soonest and how long the withdrawals were paid in full.
+          money lasted the shortest time, and how long the withdrawals were paid in full.
         </p>
         <FailedStartsTable data={data} />
       </section>
@@ -173,10 +179,11 @@ export default function SafeWithdrawalRateBacktestPage() {
         />
         <p className="text-sm text-muted-foreground">
           The stock total-return series reproduces Shiller&apos;s own real total-return column for December 1925 to December 1995 at full
-          precision. Against FRED GS10 over {int2(data.checks, 'gs10VsFred', 'months')} overlapping months, the largest difference in the 10-year rate
-          is {fixed(data.checks, 'gs10VsFred', 'maxAbsDiffPctPoints', 2)} percentage points. Against FRED CPIAUCNS over{' '}
-          {int2(data.checks, 'cpiVsFredCpiaucns', 'months')} overlapping months, the largest relative difference in the CPI is{' '}
-          {pct2(data.checks, 'cpiVsFredCpiaucns', 'maxRelDiff')}, in {monthName(data.checks, 'cpiVsFredCpiaucns', 'maxRelDiffMonth')}.
+          precision. Against the Federal Reserve&apos;s H.15 release over {int2(data.checks, 'tenYearVsFed', 'months')} overlapping months, the largest
+          difference in the 10-year rate is {fixed(data.checks, 'tenYearVsFed', 'maxAbsDiffPctPoints', 2)} percentage points. Against the
+          index published by the Bureau of Labor Statistics over {int2(data.checks, 'cpiVsBls', 'months')} overlapping months, the largest
+          relative difference in the CPI is {pct2(data.checks, 'cpiVsBls', 'maxRelDiff')}, in{' '}
+          {monthName(data.checks, 'cpiVsBls', 'maxRelDiffMonth')}.
           Shiller&apos;s own bond column compounds monthly, and the bond monthly factor differs from it by up to{' '}
           {pct1(data.checks, 'bondMonthlyFactorMaxAbsDiffVsShillerColumn')} in a single month.
         </p>

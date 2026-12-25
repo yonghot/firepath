@@ -221,7 +221,8 @@ export default function FireTypesPage() {
 
       <p className="text-sm text-muted-foreground">
         The full derivation is on <Link href="/methodology" className={LINK}>the methodology page</Link>, and the{" "}
-        <Link href="/guide" className={LINK}>FIRE guides</Link> hub lists the site&apos;s guides.
+        <Link href="/guide" className={LINK}>FIRE guides</Link>{" "}
+        hub lists the site&apos;s guides.
       </p>
 
       <NextStep items={fireTypesNextSteps()} />

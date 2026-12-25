@@ -3,6 +3,7 @@ import { formatCurrencyFull as money } from '@/lib/utils/format';
 import { SOURCE_LEDGER, ledgerNumber, ledgerRead } from '@/lib/data/source-ledger';
 import { ageRatio } from '@/lib/engine/age-rating';
 import { methodLabel } from '@/lib/seo/source-log';
+import market from '@/lib/data/marketplace-premiums.json';
 import raw from '@/lib/data/swr-backtest.json';
 import { preloadPages, renderPage } from './helpers/render-pages';
 
@@ -126,8 +127,9 @@ function yearRuns(years: { year: number; months: number }[]): string {
     .join(', ');
 }
 
-const premium = ledgerNumber('kff-2027-bronze-premium');
-const EXAMPLE = { retireAt: 50, firstYear: 8600, growth: 1.05 };
+const premium = ledgerNumber('cms-2027-bronze-premium');
+const EXAMPLE = { retireAt: 50, firstYear: 8700, growth: 1.05 };
+const yearly = (monthly: number) => money(Math.round((monthly * 12) / 100) * 100);
 
 const RULES: Record<string, Record<string, Rule>> = {
   '/': {
@@ -192,10 +194,11 @@ const RULES: Record<string, Record<string, Rule>> = {
       const perYear = Array.from({ length: 65 - from }, (_, i) => (EXAMPLE.firstYear * ageRatio(from + i) * EXAMPLE.growth ** i) / ageRatio(EXAMPLE.retireAt));
       return [String(from), money(perYear[0]), String(65 - from), money(perYear.reduce((a, b) => a + b, 0))];
     }),
-    '2027 average Marketplace premium per month by age, before savings': [40, 45, 50, 55, 60, 64].map((age) => [
+    '2027 average Marketplace premium per month by age in 29 states, before savings': [40, 45, 50, 55, 60, 64].map((age) => [
       String(age),
-      ...[premium, ledgerNumber('kff-2027-benchmark-premium')].map((at40) => money((at40 * ageRatio(age)) / ageRatio(40))),
+      ...[premium, ledgerNumber('cms-2027-benchmark-premium')].map((at40) => money((at40 * ageRatio(age)) / ageRatio(40))),
     ]),
+    '2027 average yearly premium of the lowest-cost bronze plan by state, before savings': market.states.map((s) => [s.state, yearly(s.bronze50), yearly(s.bronze60)]),
     'Yearly household income lines for 2027 Marketplace savings, 48 states and D.C.': [1, 2, 3, 4].map((people) => {
       const line = ledgerNumber(`hhs-2026-poverty-line-${people}`);
       return [people === 1 ? '1 person' : `${people} people`, money(line), money(line * 1.38), money(line * 4)];
@@ -246,7 +249,7 @@ const RULES: Record<string, Record<string, Rule>> = {
         'Inflation',
         '3.0%',
         null,
-        (c: string) => c.includes(`${ledgerRead('fred-cpiaucns-cagr-1913-2026').value}%`) && c.includes(`${ledgerRead('fed-longer-run-inflation-goal').value}%`),
+        (c: string) => c.includes(`${ledgerRead('bls-cpi-u-cagr-1913-2026').value}%`) && c.includes(`${ledgerRead('fed-longer-run-inflation-goal').value}%`),
       ],
     ],
     'Source check log': [...SOURCE_LEDGER]

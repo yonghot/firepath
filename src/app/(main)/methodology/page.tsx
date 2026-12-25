@@ -15,6 +15,7 @@ import { getPageLastModified } from '@/lib/content-pages';
 import { SOURCE_CHECKS } from '@/lib/figures';
 import { ledgerRead } from '@/lib/data/source-ledger';
 import { MAIN_VARIANT, SWR_BACKTEST, horizonsOf, pct2, successCell } from '@/lib/data/swr-backtest';
+import { PRICE_STATES } from '@/lib/seo/healthcare-facts';
 import { sourceLogRows } from '@/lib/seo/source-log';
 import { formatIsoDate, formatCurrencyFull, formatPercent } from '@/lib/utils/format';
 import { calculateFIRE } from '@/lib/engine/fire-calculator';
@@ -71,8 +72,8 @@ const METHODOLOGY_SOURCES: MethodologySource[] = [
   },
   {
     id: 8,
-    label: 'U.S. Bureau of Labor Statistics — Consumer Price Index for All Urban Consumers (CPIAUCNS), via FRED',
-    url: 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCNS',
+    label: 'U.S. Bureau of Labor Statistics — Consumer Price Index for All Urban Consumers (CUUR0000SA0)',
+    url: ledgerRead('bls-cpi-u-cagr-1913-2026').sourceUrl,
     note: 'U.S. CPI-U data. The 3% inflation default is a FIREPath assumption, not a figure from this source.',
   },
   {
@@ -89,9 +90,9 @@ const METHODOLOGY_SOURCES: MethodologySource[] = [
   },
   {
     id: 13,
-    label: 'KFF — Average Monthly Marketplace Premiums by Metal Tier',
-    url: ledgerRead('kff-2027-bronze-premium').sourceUrl,
-    note: 'The 2027 average behind the first-year premium in the healthcare example.',
+    label: 'Centers for Medicare & Medicaid Services — QHP Landscape, plan year 2027',
+    url: ledgerRead('cms-2027-bronze-premium').sourceUrl,
+    note: 'Plan prices by county. FIREPath worked out the average behind the first-year premium in the healthcare example.',
   },
   {
     id: 14,
@@ -221,9 +222,9 @@ export default function MethodologyPage() {
             Worked example: retirement at {HEALTHCARE_EXAMPLE.retirementAge}, a first-year premium of{' '}
             {formatCurrencyFull(HEALTHCARE_EXAMPLE.annualPremium)} and g = {formatPercent(HEALTHCARE_EXAMPLE.annualGrowthRate)} give{' '}
             {bridge.result.bridgeYears} bridge years and {formatCurrencyFull(bridge.result.totalEstimatedCost)} in total. With the age curve
-            switched off the total is {formatCurrencyFull(bridgeNoAge.result.totalEstimatedCost)}. The first-year premium is KFF&apos;s 2027
-            average for a bronze plan moved to age {HEALTHCARE_EXAMPLE.retirementAge} on the federal age curve; g is an assumption. You can
-            change both.
+            switched off the total is {formatCurrencyFull(bridgeNoAge.result.totalEstimatedCost)}. The first-year premium is the 2027
+            average for the lowest-cost bronze plan at {HEALTHCARE_EXAMPLE.retirementAge} in the {PRICE_STATES} states that use HealthCare.gov,
+            before Marketplace savings; g is an assumption. You can change both.
           </p>
         )}
 
@@ -257,10 +258,10 @@ export default function MethodologyPage() {
               formatPercent(DEFAULT_INPUT.inflation),
               'A FIREPath assumption.',
               <Fragment key="check">
-                Source data read: FRED CPIAUCNS compound annual change, January 1913 to January 2026,{' '}
-                {String(ledgerRead('fred-cpiaucns-cagr-1913-2026').value)}%, read{' '}
-                <time dateTime={ledgerRead('fred-cpiaucns-cagr-1913-2026').retrievedOn}>
-                  {formatIsoDate(ledgerRead('fred-cpiaucns-cagr-1913-2026').retrievedOn)}
+                Source data read: BLS CPI-U compound annual change, January 1913 to January 2026,{' '}
+                {String(ledgerRead('bls-cpi-u-cagr-1913-2026').value)}%, read{' '}
+                <time dateTime={ledgerRead('bls-cpi-u-cagr-1913-2026').retrievedOn}>
+                  {formatIsoDate(ledgerRead('bls-cpi-u-cagr-1913-2026').retrievedOn)}
                 </time>
                 ; Federal Reserve longer-run goal, {String(ledgerRead('fed-longer-run-inflation-goal').value)}%.
               </Fragment>,
@@ -271,7 +272,7 @@ export default function MethodologyPage() {
         <h2>9. Source check log</h2>
         <p>
           Source checks on record, newest first: the date the page was read, the claim, the source, the method and the
-          value read. Rows marked not read feed no number on this site.
+          value read. Rows marked not read feed no number on this site. The publishers have not reviewed FIREPath&apos;s calculations.
         </p>
         <DataTable
           caption="Source check log"

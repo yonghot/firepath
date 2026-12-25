@@ -51,7 +51,7 @@ const PATH_ALLOWED: Record<string, RegExp[]> = {
 
 PATH_ALLOWED['/safe-withdrawal-rate-backtest'] = [/every (month|start month|withdrawal)/i, /highest first-year withdrawal rate that lasted|the lowest points are/i];
 PATH_ALLOWED['/healthcare-bridge'] = [/\blowest-cost bronze plan/i];
-PATH_ALLOWED['/methodology'] = [/\blowest-cost (bronze|silver)\b/i, /not less than 80 hours|not more than 400 percent|vary by more than 3:1/];
+PATH_ALLOWED['/methodology'] = [/\blowest-cost (bronze|silver)\b/i, /lowest age-40 premium among/i, /not less than 80 hours|not more than 400 percent|vary by more than 3:1/];
 
 const LEGAL_PATHS = new Set(['/privacy', '/terms', '/embed-this', '/contact', '/premium']);
 

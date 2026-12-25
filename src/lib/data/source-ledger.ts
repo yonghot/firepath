@@ -1,3 +1,5 @@
+import market from './marketplace-premiums.json';
+
 export type LedgerMethod =
   | 'read-html'
   | 'read-pdf'
@@ -23,17 +25,16 @@ export const PRIMARY_PUBLISHER_HOSTS = [
   'ssa.gov',
   'federalregister.gov',
   'govinfo.gov',
-  'kff.org',
   'pages.stern.nyu.edu',
   'bls.gov',
   'federalreserve.gov',
-  'fred.stlouisfed.org',
   'shillerdata.com',
   'financialplanningassociation.org',
   'aaii.com',
   'medicare.gov',
   'healthcare.gov',
   'cms.gov',
+  'ahrq.gov',
   'content.govdelivery.com',
   'ecfr.gov',
 ] as const;
@@ -52,8 +53,10 @@ const SEPP = 'https://www.irs.gov/retirement-plans/substantially-equal-periodic-
 const PTC = 'https://www.irs.gov/credits-deductions/individuals/premium-tax-credit-ptc-overview';
 const HC = 'https://www.healthcare.gov';
 const HC_FPL = `${HC}/glossary/federal-poverty-level-fpl/`;
-const KFF_2027_PREMIUMS =
-  'https://www.kff.org/affordable-care-act/state-indicator/average-marketplace-premiums-by-metal-tier/';
+const CMS_PLAN_PRICES = 'https://data.healthcare.gov/dataset/41dc577b-fb49-4281-82d7-864390197812';
+const CMS_SIGN_UPS =
+  'https://www.cms.gov/data-research/statistics-trends-reports/marketplace-products/2026-marketplace-open-enrollment-period-public-use-files';
+const MEPS_2025 = 'https://meps.ahrq.gov/data_stats/summ_tables/insr/national/series_1/2025/ic25_ia_g.pdf';
 const CMS_AGE_CURVE =
   'https://www.cms.gov/cciio/programs-and-initiatives/health-insurance-market-reforms/downloads/statespecagecrv053117.pdf';
 const CMS_WORK =
@@ -62,13 +65,14 @@ const FR_2026 =
   'https://www.federalregister.gov/documents/2025/11/03/2025-19763/cost-of-living-increase-and-other-determinations-for-2026';
 const FR_2027 =
   'https://www.federalregister.gov/documents/2026/10/26/2026-21796/cost-of-living-increase-and-other-determinations-for-2027';
-const KFF_2026 = 'https://www.kff.org/health-costs/2026-employer-health-benefits-survey/';
 const NYU = 'https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html';
-const FRED_CPI = 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCNS';
+const BLS_CPI = 'https://data.bls.gov/timeseries/CUUR0000SA0';
+const BLS_API = 'https://api.bls.gov/publicAPI/v1/timeseries/data/';
 const GOVINFO_USC = 'https://www.govinfo.gov/content/pkg/USCODE-2023';
 
 const D_RE_READ = '2026-11-22';
 const D_DECEMBER = '2026-12-23';
+const D_GOVERNMENT_FILES = '2026-12-25';
 const D_PRIOR = '2026-10-07';
 
 export const SOURCE_LEDGER: readonly LedgerRow[] = [
@@ -363,24 +367,34 @@ export const SOURCE_LEDGER: readonly LedgerRow[] = [
     valueRead: 'Publication 590-B: "A separate 5-year period applies to each conversion and rollover." It starts on the first day of the tax year of the conversion.',
   },
   {
-    id: 'kff-2027-bronze-premium',
-    claim: 'Average premium of the lowest-cost bronze Marketplace plan in 2027, age 40, United States',
-    value: 511,
+    id: 'cms-2027-bronze-premium',
+    claim: `Average premium of the lowest-cost bronze Marketplace plan in 2027, age 40, in the ${market.states.length} states that use HealthCare.gov, worked out by FIREPath`,
+    value: Math.round(market.average.bronze40),
     unit: 'USD per month',
-    sourceUrl: KFF_2027_PREMIUMS,
-    retrievedOn: D_DECEMBER,
-    method: 'read-html',
-    valueRead: 'State Health Facts table "Average Monthly Marketplace Premiums by Metal Tier", 2027, United States row, weighted by county plan selections. KFF corrected the 2027 data on November 6, 2026.',
+    sourceUrl: CMS_PLAN_PRICES,
+    retrievedOn: market.readOn,
+    method: 'read-xls',
+    valueRead: `QHP Landscape, plan year 2027, individual medical plans, data as of December 17, 2026. The lowest age-40 premium among the bronze and expanded bronze plans of each of ${market.counties.toLocaleString('en-US')} counties, averaged with each county weighted by its 2026 sign-ups: $${market.average.bronze40}. The separate CMS rate, plan and service area files for 2027 give the same price in each county.`,
   },
   {
-    id: 'kff-2027-benchmark-premium',
-    claim: 'Average benchmark (second-lowest-cost silver) Marketplace premium in 2027, age 40, United States',
-    value: 703,
+    id: 'cms-2027-benchmark-premium',
+    claim: `Average benchmark (second-lowest-cost silver) Marketplace premium in 2027, age 40, in the ${market.states.length} states that use HealthCare.gov, worked out by FIREPath`,
+    value: Math.round(market.average.benchmark40),
     unit: 'USD per month',
-    sourceUrl: KFF_2027_PREMIUMS,
-    retrievedOn: D_DECEMBER,
-    method: 'read-html',
-    valueRead: 'Same table and row, column "Average Benchmark Premium".',
+    sourceUrl: CMS_PLAN_PRICES,
+    retrievedOn: market.readOn,
+    method: 'read-xls',
+    valueRead: `Same file and weights, the second-lowest age-40 premium among the silver plans of each county: $${market.average.benchmark40}.`,
+  },
+  {
+    id: 'cms-2026-county-sign-ups',
+    claim: 'People who signed up for a 2026 Marketplace plan in those counties, used as weights',
+    value: market.average.signUps,
+    unit: 'people',
+    sourceUrl: CMS_SIGN_UPS,
+    retrievedOn: market.readOn,
+    method: 'read-csv',
+    valueRead: '2026 OEP County-Level Public Use File, consumers with a plan selection, summed here. Bristol Bay and Yakutat in Alaska and Kalawao in Hawaii have no published count and no weight.',
   },
   {
     id: 'irs-n-26-05-bronze-hsa',
@@ -753,24 +767,44 @@ export const SOURCE_LEDGER: readonly LedgerRow[] = [
     valueRead: 'Sum derived here: 6.2 (26 U.S.C. 3101(a)) + 6.2 (26 U.S.C. 3111(a)) = 12.4.',
   },
   {
-    id: 'kff-2026-single-coverage-cost',
-    claim: '2026 average annual cost of employer-sponsored health coverage, single coverage',
-    value: 9804,
-    unit: 'USD',
-    sourceUrl: KFF_2026,
-    retrievedOn: D_RE_READ,
-    method: 'read-html',
-    valueRead: '28th Employer Health Benefits Survey, page published 2026-10-22: "$9,804 for single coverage and $28,303 for family coverage" in 2026.',
+    id: 'ahrq-2025-single-premium',
+    claim: 'Average total premium for single coverage at private employers in 2025, employer and worker shares together',
+    value: 9025,
+    unit: 'USD per year',
+    sourceUrl: MEPS_2025,
+    retrievedOn: D_GOVERNMENT_FILES,
+    method: 'read-pdf',
+    valueRead: 'MEPS Insurance Component, Table I.C.1, "Average total single premium (in dollars) per enrolled employee at private-sector establishments that offer health insurance", United States, 2025: 9,025.',
   },
   {
-    id: 'kff-2026-family-coverage-cost',
-    claim: '2026 average annual cost of employer-sponsored health coverage, family coverage',
-    value: 28303,
-    unit: 'USD',
-    sourceUrl: KFF_2026,
-    retrievedOn: D_RE_READ,
-    method: 'read-html',
-    valueRead: 'Same sentence: "$9,804 for single coverage and $28,303 for family coverage" in 2026.',
+    id: 'ahrq-2025-family-premium',
+    claim: 'Average total premium for family coverage at private employers in 2025, employer and worker shares together',
+    value: 26281,
+    unit: 'USD per year',
+    sourceUrl: MEPS_2025,
+    retrievedOn: D_GOVERNMENT_FILES,
+    method: 'read-pdf',
+    valueRead: 'Same file, Table I.D.1, "Average total family premium", United States, 2025: 26,281.',
+  },
+  {
+    id: 'ahrq-2025-single-worker-share',
+    claim: 'Average part of the 2025 single premium paid by the worker at private employers',
+    value: 1817,
+    unit: 'USD per year',
+    sourceUrl: MEPS_2025,
+    retrievedOn: D_GOVERNMENT_FILES,
+    method: 'read-pdf',
+    valueRead: 'Same file, Table I.C.2, "Average total employee contribution", single coverage, United States, 2025: 1,817. Table I.C.3 gives it as 20.1% of the premium.',
+  },
+  {
+    id: 'ahrq-2025-family-worker-share',
+    claim: 'Average part of the 2025 family premium paid by the worker at private employers',
+    value: 7314,
+    unit: 'USD per year',
+    sourceUrl: MEPS_2025,
+    retrievedOn: D_GOVERNMENT_FILES,
+    method: 'read-pdf',
+    valueRead: 'Same file, Table I.D.2, "Average total employee contribution", family coverage, United States, 2025: 7,314. Table I.D.3 gives it as 27.8% of the premium.',
   },
   {
     id: 'nyu-histretsp',
@@ -783,33 +817,33 @@ export const SOURCE_LEDGER: readonly LedgerRow[] = [
     valueRead: 'Page marked "Updated: January 5, 2026". Cumulative value of $100 invested at the start of 1928 in S&P 500 including dividends: $1,157,598.95 at the end of 2025. Derived here: (1,157,598.95 / 100)^(1/98) - 1 = 10.02% a year, nominal, 98 years.',
   },
   {
-    id: 'fred-cpiaucns-1913-01',
+    id: 'bls-cpi-u-1913-01',
     claim: 'CPI-U, not seasonally adjusted, index level January 1913',
     value: 9.8,
     unit: 'index 1982-84=100',
-    sourceUrl: FRED_CPI,
-    retrievedOn: D_RE_READ,
-    method: 'read-csv',
-    valueRead: 'CPIAUCNS observation 1913-01-01 = 9.800 (series begins 1913-01, last observation 2026-10).',
+    sourceUrl: BLS_API,
+    retrievedOn: D_GOVERNMENT_FILES,
+    method: 'read-text',
+    valueRead: 'BLS public data API, series CUUR0000SA0 (all items, U.S. city average), 1913, January: 9.8. The series begins in that month.',
   },
   {
-    id: 'fred-cpiaucns-2026-01',
+    id: 'bls-cpi-u-2026-01',
     claim: 'CPI-U, not seasonally adjusted, index level January 2026',
     value: 325.252,
     unit: 'index 1982-84=100',
-    sourceUrl: FRED_CPI,
-    retrievedOn: D_RE_READ,
-    method: 'read-csv',
-    valueRead: 'CPIAUCNS observation 2026-01-01 = 325.252.',
+    sourceUrl: BLS_CPI,
+    retrievedOn: D_GOVERNMENT_FILES,
+    method: 'read-html',
+    valueRead: 'Series CUUR0000SA0, table of monthly values, January 2026: 325.252.',
   },
   {
-    id: 'fred-cpiaucns-cagr-1913-2026',
+    id: 'bls-cpi-u-cagr-1913-2026',
     claim: 'Compound annual U.S. consumer price change, January 1913 to January 2026',
     value: 3.15,
     unit: 'percent per year',
-    sourceUrl: FRED_CPI,
-    retrievedOn: D_RE_READ,
-    method: 'read-csv',
+    sourceUrl: BLS_CPI,
+    retrievedOn: D_GOVERNMENT_FILES,
+    method: 'read-html',
     valueRead: 'Derived here: (325.252 / 9.8)^(1/113) - 1 = 3.15% a year over 113 years.',
   },
   {
@@ -944,24 +978,24 @@ export const SOURCE_LEDGER: readonly LedgerRow[] = [
     valueRead: 'Coverage 1871-01 to 2026-09 (rows with price, dividend, CPI and rate present). Used by the safe withdrawal rate backtest.',
   },
   {
-    id: 'fred-gs10-crosscheck',
-    claim: 'FRED GS10, 10-year Treasury constant maturity rate (cross-check only)',
-    value: '018e609eb98c52ec8d2cf0ea9f8e1450c24974c31cca455cc19717a77703af78',
+    id: 'fed-h15-crosscheck',
+    claim: 'Federal Reserve H.15 release, 10-year Treasury constant maturity rate, monthly averages (cross-check only)',
+    value: 'b9ae32b2ffe1ead34520e781c3dfc48d96b4e548d58de8b98b2a1967a057dc4e',
     unit: 'sha256 of file read',
-    sourceUrl: 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=GS10',
-    retrievedOn: '2026-11-22',
+    sourceUrl: 'https://www.federalreserve.gov/releases/h15/',
+    retrievedOn: D_GOVERNMENT_FILES,
     method: 'read-csv',
-    valueRead: 'Coverage 1953-04 to 2026-10. Used by the safe withdrawal rate backtest.',
+    valueRead: 'Series RIFLGFCY10_N.M from the release\'s download program. Coverage 1953-04 to 2026-11. Used by the safe withdrawal rate backtest.',
   },
   {
-    id: 'fred-cpiaucns-crosscheck',
-    claim: 'FRED CPIAUCNS, CPI-U not seasonally adjusted (cross-check only)',
-    value: '0e1fc35d62c4b76698418b4e6a8f259ca23407a52bf3f5971597afe0388cadfc',
+    id: 'bls-cpi-u-crosscheck',
+    claim: 'BLS CPI-U, all items, not seasonally adjusted, series CUUR0000SA0 (cross-check only)',
+    value: 'PENDING',
     unit: 'sha256 of file read',
-    sourceUrl: 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCNS',
-    retrievedOn: '2026-11-22',
-    method: 'read-csv',
-    valueRead: 'Coverage 1913-01 to 2026-10. Used by the safe withdrawal rate backtest.',
+    sourceUrl: BLS_CPI,
+    retrievedOn: D_GOVERNMENT_FILES,
+    method: 'read-text',
+    valueRead: 'Read from the BLS public data API. Coverage 1913-01 to 2026-11, without October 2025, which BLS did not publish. Used by the safe withdrawal rate backtest.',
   },
   {
     id: 'shiller-redistribution-terms',
