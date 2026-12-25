@@ -169,8 +169,10 @@ function EarlyAccessSection() {
         <li>
           <strong>Leaving your job at {ledgerNumber('irs-separation-at-55')} or later.</strong> If you leave in or after{' '}
           <Cite id="irs-separation-at-55">the year you turn {ledgerNumber('irs-separation-at-55')}</Cite>, withdrawals from that employer&apos;s
-          plan are free of the additional tax. Leaving at 49 and waiting until 55 does not count, and the exception does not follow the money
-          into an IRA.
+          plan are free of the additional tax. For most workers, leaving at 49 and waiting until 55 does not count, and the exception does not
+          follow the money into an IRA. Police, firefighters and other qualified public safety workers in a government plan, and private-sector
+          firefighters, get it sooner: when they leave in or after the year they turn 50, or after 25 years of service under the plan,
+          whichever comes first.
         </li>
         <li>
           <strong>Substantially equal periodic payments.</strong> You take yearly amounts based on life expectancy for{' '}
@@ -201,7 +203,8 @@ function LimitsSection() {
       <p>
         Up to <Cite id="irs-2027-401k-deferral-limit">{usd(data.deferralLimit)}</Cite> of your pay in a 401(k) or similar workplace plan and{' '}
         {usd(data.iraLimit)} in an IRA. An HSA takes <Cite id="irs-2027-hsa-self-only-limit">{usd(hsa.selfOnly)}</Cite> if your health plan is an
-        HSA plan for one person and <Cite id="irs-p969-hsa-eligible">you are not enrolled in Medicare</Cite>. Older savers can add more.
+        HSA plan for one person, you have <Cite id="irs-p969-hsa-eligible">no other health coverage</Cite>, you are not enrolled in Medicare and
+        no one can claim you as a dependent. Older savers can add more.
       </p>
       <DataTable
         caption={`${irs.current.year} contribution limits by account and the extra amount by age`}

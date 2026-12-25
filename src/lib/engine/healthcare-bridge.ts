@@ -28,6 +28,8 @@ export interface HealthcareBridgeResult {
   medicareEligibilityAge: 65;
   /** True when retirementAge >= 65 — no bridge period needed */
   noGapNeeded: boolean;
+  /** The total if the premium is today's price: the yearly increase also applies to the years before retirement. */
+  totalFromTodaysPrice: number;
 }
 
 export interface HealthcareBridgeError {
@@ -40,6 +42,10 @@ export const MEDICARE_ELIGIBILITY_AGE = 65 as const;
 
 /** The figures the calculator opens with. The premium is the 2027 average for the lowest-cost bronze plan at 50 (marketplace-premiums.json), to the nearest $100. */
 export const HEALTHCARE_EXAMPLE = { currentAge: 35, retirementAge: 50, annualPremium: 8700, annualGrowthRate: 0.05 };
+
+/** The example plan at another retirement age, priced along the federal age curve. */
+export const examplePremium = (age: number): number =>
+  (HEALTHCARE_EXAMPLE.annualPremium * ageRatio(age)) / ageRatio(HEALTHCARE_EXAMPLE.retirementAge);
 
 /** What is wrong with the inputs, in the order of the form. A blank or unreadable entry arrives here as NaN. */
 export function healthcareBridgeErrors(input: HealthcareBridgeInput): HealthcareBridgeError[] {
@@ -122,6 +128,7 @@ export function calculateHealthcareBridge(
       lastYearPremium: Math.round(premiums[premiums.length - 1] ?? 0),
       medicareEligibilityAge: MEDICARE_ELIGIBILITY_AGE,
       noGapNeeded,
+      totalFromTodaysPrice: Math.round(total * (1 + growthRate) ** (input.retirementAge - input.currentAge)),
     },
   };
 }

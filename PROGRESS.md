@@ -1,5 +1,20 @@
 # FIREPath — Development Progress Log
 
+### [2026-12-25] 2027 수치와 의료보험 쪽 개편, 정부 자료로 교체, 주소에서 입력값 제거 (AppFarm 3)
+- **원인**:
+  - 의료보험 쪽은 예시 보험료가 어림수였고, 나이에 따라 오르는 보험료, 2027년 소득 기준, 메디케이드 근로 요건, 가입 기한이 없었다. 백테스트는 30년만 다뤘다.
+  - 보험료 평균(KFF)과 금리·물가의 받은 곳(FRED)은 약관이 상업적 이용을 막는다(계약 K55). AI·검색용으로 표 숫자를 문장으로 되풀이하던 생성기가 쪽을 서로 비슷하게 만들었다(K47).
+  - 공유 링크의 `#` 값이 광고 로더 첫 요청의 `url`과 GA `form_destination`에 실려 나갔다(K58). 하이드레이션 뒤에 지우는 것으로는 늦다.
+  - 뒤로 가기가 두 가지로 고장 나 있었다. Next는 `history.state`가 빈 기록으로 돌아오면 주소만 바꾸고 화면은 그대로 둔다. ① 홈이 첫 화면에서 `replaceState(null)`로 기록을 비웠다. ② 쪽 안의 `#` 링크는 브라우저가 빈 기록을 만든다(K59).
+- **조치**:
+  - `/healthcare-bridge`, `/fire-guide`, `/fire-types`, `/fire-statistics`, `/guide`, `/methodology`를 다시 썼다. 백테스트를 40·50·60년과 Coast 역사로 넓혔다. 차트 5장(휴대폰용 따로), 넓은 표는 휴대폰에서 쌓는다.
+  - 보험료는 CMS 2027 요금 파일(HealthCare.gov를 쓰는 29개 주, 2,019개 군)을 2026년 가입자 수로 가중해 `scripts/marketplace-premiums-build.mjs`가 계산한다. 자체 거래소 주는 들어 있지 않다고 화면에 적었다. 직장보험은 AHRQ MEPS-IC 2025년 총보험료. 금리 대조는 연준 H.15, 물가 대조는 BLS CUUR0000SA0.
+  - 입력값은 head의 스크립트가 광고 로더보다 먼저 `history.state`로 옮긴다. 링크 복사는 주소창에 값을 쓰지 않는다. `src/components/providers.tsx`가 `hashchange` 때 빈 기록을 Next 값으로 채운다.
+  - 개인정보 쪽: 거부한 뒤에도 쿠키 없는 측정과 IP가 간다고 적었다(K57). `/about`의 회사 문장(62509c8)은 따로 되돌릴 수 있다.
+- **회귀 테스트**: scenario-not-in-address, back-after-anchor, government-figures, healthcare-form, early-input, early-input-hook, tables-fit-a-phone, chart-images, type-and-scenario-pages, client-bundle-boundary, age-rating.
+- **지운 시험**: `k01-content-depth`(낱말 수를 강제), `k4a-ranking-claims`·`k4a-statistics-sentences`(없앤 문장 생성기를 강제), `ux-anchor-keeps-state`·`url-state-keeps-query`(주소에 값을 쓰던 옛 방식). 남은 뜻은 scenario-not-in-address와 share-url-no-crew가 지킨다.
+- **함정**: BLS API는 POST라야 연도 범위를 지키고 하루 25번까지다(미국 동부 자정에 풀림). `www.bls.gov`와 `download.bls.gov`는 403이라 쓰지 않는다. 받은 자료와 계산 스크립트는 `.claude/work/AppFarm3/fire/gov1225/`.
+
 ### [2026-12-24] 배포 기록: 인출률 근거·2027 HSA·폼·휴대폰 폭 (AppFarm 3)
 - **라이브**: 2a383ae, dpl_6cygnj6xySJxArQtQttnbsQVTTvv (19:54 KST, git archive 폴더에서 `vercel --prod`). 롤백 dpl_C6jwSTQiUbuQDDvv1W7rWJCcPnNK(440d407).
 - **확인**: IndexNow 200(바뀐 주소 4개, 빌드 기록). 리더의 라이브 대조 10쪽 = 빌드와 글 같음, 검색용 태그 이상 0, 휴대폰 넘침 0. 사이트맵은 Search Console에 다시 제출함.

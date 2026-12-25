@@ -33,7 +33,7 @@ import { safeJsonLd } from "@/lib/utils/json-ld";
 const PATH = "/fire-types";
 const TITLE = "FIRE Types Explained: Lean, Regular, Fat, Coast, Barista";
 const DESCRIPTION =
-  "What Lean, Regular, Fat, Coast and Barista FIRE mean, the formula for each, the amount you need, and how each one affects health insurance before 65.";
+  "What Lean, Regular, Fat, Coast and Barista FIRE mean, the formula for each, the amount you need, and what to check on health insurance before 65.";
 const PAGE_UPDATED = getPageLastModified(PATH);
 const IMAGE = chartImage(fireTypesChart());
 
@@ -169,7 +169,7 @@ export default function FireTypesPage() {
         <p>
           A small budget also changes your health insurance. For one person in the 48 states and D.C., an income of{" "}
           {usd(annualExpenses * FIRE_MULTIPLIERS.lean)} is above {usd(single.medicaidLine)}, the Medicaid line on the 2026 poverty figures where
-          the state expanded it, and inside the range for Marketplace savings.{" "}
+          the state expanded it, and in most states inside the range for Marketplace savings.{" "}
           <Link href="/healthcare-bridge#income-heading" className={LINK}>See the 2027 income lines</Link>.
         </p>
       </TypeCard>
@@ -186,8 +186,11 @@ export default function FireTypesPage() {
         <p>Fat FIRE pays for {share("fat")} of your current spending. The extra half can go to travel, help at home or a bad year in the market.</p>
         <p>
           Watch the point where Marketplace savings stop. For 2027 that is {usd(single.creditLimit)} of yearly income for one person in the 48
-          states and D.C. An income that covers a Fat FIRE budget of {usd(fatBudget)}{" "}
-          {fatBudget < single.creditLimit ? "is still under it, and a larger one can pass it" : "is past it"}.
+          states and D.C.{" "}
+          {fatBudget < single.creditLimit
+            ? `A Fat FIRE budget of ${usd(fatBudget)} is only ${usd(single.creditLimit - fatBudget)} under it. Tax on withdrawals from a traditional IRA or 401(k) comes on top of your spending, so the income you need can pass the line, and then there are no savings.`
+            : `An income that covers a Fat FIRE budget of ${usd(fatBudget)} is past it.`}{" "}
+          Qualified Roth withdrawals do not count as income.
         </p>
       </TypeCard>
 
@@ -213,8 +216,8 @@ export default function FireTypesPage() {
       <TypeCard type="barista" formula={`Target = annual expenses × ${FIRE_MULTIPLIERS.barista} ÷ withdrawal rate`}>
         <p>Barista FIRE pays for half of your spending from the portfolio. Part-time work or a side income pays the other half.</p>
         <p>
-          The pay also counts for Medicaid. If your state expanded it and your whole income, withdrawals included, is under the line, at least{" "}
-          {usd(ledgerNumber("cms-medicaid-work-income"))} a month (2026 figure) meets the{" "}
+          The pay also counts for Medicaid. If your state expanded it and your income, counting taxable withdrawals but not qualified Roth ones,
+          is under the line, pay of at least {usd(ledgerNumber("cms-medicaid-work-income"))} a month (2026 figure) meets the{" "}
           <Link href="/healthcare-bridge#work-rule-heading" className={LINK}>work requirement</Link> that starts in 2027.
         </p>
       </TypeCard>

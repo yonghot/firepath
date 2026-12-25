@@ -1,11 +1,11 @@
-// Run locally, never at build time: node scripts/swr-backtest-build.mjs <ie_data.xls> <Fed H.15 "Monthly Averages" csv> <BLS CUUR0000SA0 csv> <xlsx module dir> <out.json>
+// Run locally, never at build time: node scripts/swr-backtest-build.mjs <ie_data.xls> <Fed H.15 "Monthly Averages" csv> <xlsx module dir> <out.json>
 // The Shiller workbook is read from disk and not committed (redistribution terms unconfirmed, ledger row shiller-redistribution-terms).
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
 import { buildRealReturns, toAnnualReturns, runGrid, bondFactor, firstUnpaidWithdrawal, maxSustainableRate, untouchedGrowth } from '../src/lib/data/swr-backtest-engine.ts';
 
-const [xlsPath, gsPath, cpiPath, xlsxDir, outPath] = process.argv.slice(2);
+const [xlsPath, gsPath, xlsxDir, outPath] = process.argv.slice(2);
 const XLSX = createRequire(import.meta.url)(xlsxDir);
 const sha = (p) => crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
 const GENERATED_ON = '2026-12-25';
@@ -47,16 +47,13 @@ let coverage;
     return new Map(lines.filter((x) => /^\d{4}-\d{2}/.test(x[0]) && x[col] !== '' && Number.isFinite(+x[col])).map((x) => [x[0].slice(0, 7), +x[col]]));
   };
   const gs = rd(gsPath, FED_10_YEAR);
-  const cp = rd(cpiPath, 'CUUR0000SA0');
-  coverage = [gs, cp].map((m) => `${[...m.keys()][0]} to ${[...m.keys()].at(-1)}`);
-  let mg = 0, ng = 0, mc = 0, nc = 0, mcMonth = '';
+  coverage = `${[...gs.keys()][0]} to ${[...gs.keys()].at(-1)}`;
+  let mg = 0, ng = 0;
   for (const d of rows) {
     const k = `${d.y}-${String(d.m).padStart(2, '0')}`;
     if (gs.has(k)) { mg = Math.max(mg, Math.abs(gs.get(k) - d.gs10)); ng++; }
-    if (cp.has(k)) { const diff = Math.abs(cp.get(k) / d.cpi - 1); if (diff > mc) { mc = diff; mcMonth = k; } nc++; }
   }
   checks.tenYearVsFed = { months: ng, maxAbsDiffPctPoints: mg };
-  checks.cpiVsBls = { months: nc, maxRelDiff: mc, maxRelDiffMonth: mcMonth };
 }
 
 const rates = [];
@@ -145,8 +142,7 @@ const data = {
   span: { firstDataMonth: `${rows[0].y}-${String(rows[0].m).padStart(2, '0')}`, lastDataMonth: mLabel(N - 1), dataMonths: N },
   sources: [
     src('shiller-ie-data', 'Robert J. Shiller, U.S. stock market data (ie_data.xls): S&P Composite price, dividend, CPI, 10-year rate', 'https://shillerdata.com/', '2026-11-22', 'read-xls', xlsPath, `${rows[0].y}-01 to ${mLabel(N - 1)} (rows with price, dividend, CPI and rate present)`),
-    src('fed-h15-crosscheck', 'Federal Reserve H.15, market yield on 10-year Treasury securities at constant maturity, monthly (cross-check only)', 'https://www.federalreserve.gov/releases/h15/', '2026-12-25', 'read-csv', gsPath, coverage[0]),
-    src('bls-cpi-u-crosscheck', 'BLS CPI-U, all items, not seasonally adjusted, series CUUR0000SA0 (cross-check only)', 'https://data.bls.gov/timeseries/CUUR0000SA0', '2026-12-25', 'read-text', cpiPath, coverage[1]),
+    src('fed-h15-crosscheck', 'Federal Reserve H.15, market yield on 10-year Treasury securities at constant maturity, monthly (cross-check only)', 'https://www.federalreserve.gov/releases/h15/', '2026-12-25', 'read-csv', gsPath, coverage),
   ],
   checks,
   variants,

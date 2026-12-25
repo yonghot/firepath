@@ -12,6 +12,7 @@ interface FIREResultCardProps {
   isHighlighted: boolean;
   onHover: (type: FIREType | null) => void;
   coastThresholdAtReach?: number;
+  notReady?: string;
 }
 
 export function FIREResultCard({
@@ -21,6 +22,7 @@ export function FIREResultCard({
   isHighlighted,
   onHover,
   coastThresholdAtReach,
+  notReady,
 }: FIREResultCardProps) {
   const { reachAge, targetAmount, yearsToReach, monthlyPassiveIncome } = result;
   const isCoast = type === 'coast';
@@ -35,7 +37,7 @@ export function FIREResultCard({
       role="button"
       aria-label={
         isCoast
-          ? `${FIRE_LABELS[type]} — coast-ready at age ${reachAge ?? '80+'}, seed needed today ${formatCurrency(targetAmount)}`
+          ? `${FIRE_LABELS[type]} — ${reachAge === null && notReady ? `not coast-ready ${notReady}` : `coast-ready at age ${reachAge ?? '80+'}`}, seed needed today ${formatCurrency(targetAmount)}`
           : `${FIRE_LABELS[type]} — reach age ${reachAge ?? '80+'}, target ${formatCurrency(targetAmount)}`
       }
       onMouseEnter={() => onHover(type)}
@@ -58,7 +60,7 @@ export function FIREResultCard({
               {!isCoast && <span className="text-sm font-normal text-muted-foreground"> yrs</span>}
             </span>
           ) : (
-            <span className="text-lg text-muted-foreground">80+</span>
+            <span className="text-lg text-muted-foreground">{notReady ? `Not ${notReady}` : '80+'}</span>
           )}
         </div>
 

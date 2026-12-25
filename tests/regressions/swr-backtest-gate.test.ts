@@ -75,7 +75,7 @@ describe('swr backtest dataset gate', () => {
   });
 
   it('every source row exists in the K38 ledger with the same URL, date and checksum, on a primary host', () => {
-    expect(data.sources.map((s) => s.id).sort()).toEqual(['bls-cpi-u-crosscheck', 'fed-h15-crosscheck', 'shiller-ie-data']);
+    expect(data.sources.map((s) => s.id).sort()).toEqual(['fed-h15-crosscheck', 'shiller-ie-data']);
     for (const s of data.sources) {
       const row = ledgerRead(s.id);
       expect(row.sourceUrl).toBe(s.url);

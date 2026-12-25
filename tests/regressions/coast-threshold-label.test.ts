@@ -3,6 +3,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { calculateFIRE } from '@/lib/engine/fire-calculator';
 import { coastThresholdAtAge } from '@/lib/engine/coast-threshold';
+import { calculateFIRETargets } from '@/lib/engine/fire-targets';
 import { DEFAULT_INPUT } from '@/constants/fire-defaults';
 import { FIRE_COLORS } from '@/constants/fire-colors';
 import { FIREResultCards } from '@/components/features/calculator/fire-result-cards';
@@ -45,5 +46,29 @@ describe('X-W1: the Coast card separates the seed today from the threshold at th
   it('/fire-types prints the same threshold', async () => {
     const page = text(await renderPage('/fire-types'));
     expect(page).toContain(`Coast-ready at age ${reachAge}: net worth of at least ${formatCurrencyFull(threshold)}`);
+  });
+});
+
+describe('RG-1: a target retirement age that is not above the current age', () => {
+  const { regular } = calculateFIRETargets(DEFAULT_INPUT.annualExpenses, DEFAULT_INPUT.safeWithdrawalRate);
+  const cards = (change: Partial<typeof DEFAULT_INPUT>) => {
+    const input = { ...DEFAULT_INPUT, ...change };
+    const output = calculateFIRE(input);
+    return { coast: output.results.coast, page: text(renderToStaticMarkup(createElement(FIREResultCards, { results: output.results, input }))) };
+  };
+
+  it.each([65, 68])('at %i the seed is the whole Regular target, never more or less', (currentAge) => {
+    const enough = cards({ currentAge, currentNetWorth: regular });
+    expect(enough.coast).toMatchObject({ targetAmount: regular, reachAge: currentAge, yearsToReach: 0 });
+    expect(enough.page).toContain(`Threshold at age ${currentAge} ${formatCurrency(regular)}`);
+    const short = cards({ currentAge, currentNetWorth: regular - 1000 });
+    expect(short.coast).toMatchObject({ targetAmount: regular, reachAge: null, yearsToReach: null });
+    expect(short.page).toMatch(/Coast-ready at age\s+Not yet/);
+  });
+
+  it('before that age an unreached seed says how far it was looked for, not 80+', () => {
+    const { coast, page } = cards({ currentNetWorth: 0, savingsRate: 0 });
+    expect(coast.reachAge).toBeNull();
+    expect(page).toMatch(/Coast-ready at age\s+Not before 65/);
   });
 });

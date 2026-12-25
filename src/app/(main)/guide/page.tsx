@@ -48,7 +48,7 @@ const GUIDE_HUB_ANSWER: GeoAnswerEntity = buildAnswerBlock({
 
 const PUBLISHED_GUIDES = [
   { href: '/fire-guide', title: 'The Complete FIRE Guide', description: 'How long 4% has lasted, using a 401(k) before 59½, 2027 contribution limits, health insurance and Social Security.', fire_type: 'Guide' },
-  { href: '/fire-types', title: 'Compare the Five FIRE Types', description: 'The formula for each type, the amount it needs, and how it affects health insurance.', fire_type: 'Comparison' },
+  { href: '/fire-types', title: 'Compare the Five FIRE Types', description: 'The formula for each type, the amount it needs, and what to check on health insurance.', fire_type: 'Comparison' },
   { href: '/healthcare-bridge', title: 'Healthcare Before Medicare', description: 'Add up the premiums from the day you stop work to 65, with the 2027 rules for savings, Medicaid and sign-up.', fire_type: 'Healthcare' },
   { href: '/methodology', title: 'How We Calculate', description: 'The formulas, the default inputs, and the source behind each published figure.', fire_type: 'Methodology' },
   { href: '/safe-withdrawal-rate-backtest', title: 'Safe Withdrawal Rate Backtest', description: backtestCardDescription(), fire_type: 'Data' },

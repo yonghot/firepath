@@ -66,18 +66,12 @@ const SOURCES: SourceItem[] = [
   },
   {
     id: 3,
-    label: 'U.S. Bureau of Labor Statistics, Consumer Price Index (CUUR0000SA0)',
-    url: 'https://data.bls.gov/timeseries/CUUR0000SA0',
-    note: 'Cross-check of the CPI column.',
+    label: 'Bengen, Journal of Financial Planning, October 1994 (FPA reprint)',
+    url: 'https://www.financialplanningassociation.org/sites/default/files/2021-04/MAR04%20Determining%20Withdrawal%20Rates%20Using%20Historical%20Data.pdf',
+    note: 'Study design read; its results are not reprinted.',
   },
   {
     id: 4,
-    label: 'Bengen, Journal of Financial Planning, October 1994 (FPA reprint)',
-    url: 'https://www.financialplanningassociation.org/sites/default/files/2021-04/MAR04%20Determining%20Withdrawal%20Rates%20Using%20Historical%20Data.pdf',
-    note: 'Cited by title only; its results are not reprinted.',
-  },
-  {
-    id: 5,
     label: 'AAII Journal, February 1998: Retirement Savings, Choosing a Withdrawal Rate That Is Sustainable',
     url: 'https://www.aaii.com/journal/article/retirement-savings-choosing-a-withdrawal-rate-that-is-sustainable',
     note: 'Study design read; its Table 1 is an image and was not read.',
@@ -180,10 +174,7 @@ export default function SafeWithdrawalRateBacktestPage() {
         <p className="text-sm text-muted-foreground">
           The stock total-return series reproduces Shiller&apos;s own real total-return column for December 1925 to December 1995 at full
           precision. Against the Federal Reserve&apos;s H.15 release over {int2(data.checks, 'tenYearVsFed', 'months')} overlapping months, the largest
-          difference in the 10-year rate is {fixed(data.checks, 'tenYearVsFed', 'maxAbsDiffPctPoints', 2)} percentage points. Against the
-          index published by the Bureau of Labor Statistics over {int2(data.checks, 'cpiVsBls', 'months')} overlapping months, the largest
-          relative difference in the CPI is {pct2(data.checks, 'cpiVsBls', 'maxRelDiff')}, in{' '}
-          {monthName(data.checks, 'cpiVsBls', 'maxRelDiffMonth')}.
+          difference in the 10-year rate is {fixed(data.checks, 'tenYearVsFed', 'maxAbsDiffPctPoints', 2)} percentage points.
           Shiller&apos;s own bond column compounds monthly, and the bond monthly factor differs from it by up to{' '}
           {pct1(data.checks, 'bondMonthlyFactorMaxAbsDiffVsShillerColumn')} in a single month.
         </p>
@@ -265,15 +256,6 @@ export default function SafeWithdrawalRateBacktestPage() {
 
 function fixed(checks: Record<string, unknown>, key: string, field: string, digits: number): string {
   return (checks[key] as Record<string, number>)[field].toFixed(digits);
-}
-
-function pct2(checks: Record<string, unknown>, key: string, field: string): string {
-  return `${((checks[key] as Record<string, number>)[field] * 100).toFixed(2)}%`;
-}
-
-function monthName(checks: Record<string, unknown>, key: string, field: string): string {
-  const [year, month] = (checks[key] as Record<string, string>)[field].split('-').map(Number);
-  return new Date(Date.UTC(year, month - 1, 1)).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 }
 
 function pct1(checks: Record<string, unknown>, key: string): string {

@@ -57,19 +57,19 @@ export function guideAnswers(): GuideAnswer[] {
     },
     {
       question: 'Can you use a 401(k) before 59½?',
-      answer: `Yes, but the taxable part usually carries a ${ledgerNumber('irs-early-distribution-tax')}% additional tax. Four exceptions can help early retirees: leaving the job in or after the year you turn ${ledgerNumber('irs-separation-at-55')}, equal yearly payments, a government 457(b) plan, and your own Roth IRA contributions.`,
+      answer: `Yes, but the taxable part usually carries a ${ledgerNumber('irs-early-distribution-tax')}% additional tax. Four exceptions can help early retirees: leaving the job in or after the year you turn ${ledgerNumber('irs-separation-at-55')} (50 for many public safety workers), equal yearly payments, a government 457(b) plan, and your own Roth IRA contributions.`,
       href: '/fire-guide#early-access',
       page: 'The Complete FIRE Guide',
     },
     {
       question: `How much can you put into retirement accounts in ${year}?`,
-      answer: `${usd(limits.deferralLimit)} of pay in a 401(k) and ${usd(limits.iraLimit)} in an IRA, with more from age 50. An HSA takes ${usd(getHsaLimits().selfOnly)} if your HSA health plan covers one person.`,
+      answer: `${usd(limits.deferralLimit)} of pay in a 401(k) and ${usd(limits.iraLimit)} in an IRA, with more from age 50. An HSA takes ${usd(getHsaLimits().selfOnly)} if you qualify with an HSA health plan for one person.`,
       href: '/fire-guide#limits',
       page: 'The Complete FIRE Guide',
     },
     {
       question: `What does health insurance cost before Medicare?`,
-      answer: `In our example, someone who retires at ${bridge.retirementAge} and pays ${usd(bridge.firstYear)} in the first year pays ${usd(bridge.total)} in total by ${MEDICARE_ELIGIBILITY_AGE}, before any Marketplace savings. Enter your own quote to replace it.`,
+      answer: `In our example, someone who retires at ${bridge.retirementAge} and pays ${usd(bridge.firstYear)} in the first year pays ${usd(bridge.total)} in total by ${MEDICARE_ELIGIBILITY_AGE}, with prices rising with age and by an assumed ${whole(HEALTHCARE_EXAMPLE.annualGrowthRate)} a year, before any Marketplace savings. Enter your own quote to replace it.`,
       href: '/healthcare-bridge',
       page: 'Healthcare Bridge Estimator',
     },

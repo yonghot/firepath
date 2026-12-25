@@ -50,11 +50,15 @@ export function InsuranceFacts() {
           New York and Vermont do not let the price differ by age. The District of Columbia, Massachusetts and Utah{' '}
           <Cite id="cms-age-curve-states">use their own curves</Cite>.
         </p>
+        <p>
+          All prices here are for one person. A couple or family pays more: in most states each member is priced and{' '}
+          <Cite id="ecfr-family-premium">the prices are added</Cite>, counting no more than the three oldest children under 21.
+        </p>
       </ArticleSection>
 
       <ArticleSection id="price-by-state-heading" heading={FACT_HEADINGS.states}>
         <p>
-          The rows give the average yearly price of the lowest-cost bronze plan in 2027, before savings and to the nearest $100. If you have
+          The rows give the average yearly price of the lowest-cost bronze plan in 2027, before savings and to the nearest hundred dollars. If you have
           no quote yet, you can enter one in the calculator. A state that is not listed runs its own marketplace, which shows its prices.
         </p>
         <DataTable
@@ -79,6 +83,12 @@ export function InsuranceFacts() {
           headers={['Household', 'Poverty line', `${ledgerNumber('healthcare-gov-medicaid-138')}% (Medicaid, if your state expanded it)`, `${CREDIT_LIMIT_PCT}% (credit ends)`]}
           rows={incomeRows().map((r) => [r.people === 1 ? '1 person' : `${r.people} people`, usd(r.povertyLine), usd(r.medicaidLine), usd(r.creditLimit)])}
         />
+        <p>
+          In a state that does not give adults Medicaid for low income alone, an adult under {MEDICARE_ELIGIBILITY_AGE} with income below the
+          poverty line generally gets{' '}
+          <Cite id="healthcare-gov-coverage-gap">neither Medicaid on income nor savings on a Marketplace plan</Cite>. Check this before you plan
+          a very low income year, and apply anyway: children, pregnancy and disability have other rules.
+        </p>
         <p>
           The lines are higher in Alaska and Hawaii. Medicaid looks at your monthly income and{' '}
           <Cite id="healthcare-gov-fpl-years">uses the newest poverty line</Cite>, so its line changes when the 2027 figures arrive early in
@@ -105,6 +115,10 @@ export function InsuranceFacts() {
             a monthly income of at least {usd(ledgerNumber('cms-medicaid-work-income'))} (2026 figure), which{' '}
             <Cite id="fr-medicaid-work-income-kind">can include unearned household income</Cite> as Medicaid counts it
           </li>
+          <li>
+            for seasonal workers, income that averaged at least {usd(ledgerNumber('cms-medicaid-work-income'))} a month (2026 figure) over the
+            past 6 months
+          </li>
         </ul>
         <p>
           Some people are exempt, including parents and caregivers of a child aged 13 or younger or of a disabled person, and people who are
@@ -127,11 +141,17 @@ export function InsuranceFacts() {
 
       <ArticleSection id="employer-heading" heading={FACT_HEADINGS.employer}>
         <p>
-          For a while, if your former employer offers COBRA. The price is in your COBRA notice. Check the exit first: once{' '}
-          {ledgerNumber('healthcare-gov-sep-window')} days have passed since you lost the job coverage, stopping COBRA early means{' '}
-          <Cite id="healthcare-gov-cobra-switch">waiting for the next open enrollment</Cite> to get a Marketplace plan, unless another life
-          event such as a move or a marriage opens a window. If you are enrolled in retiree coverage from an employer, you{' '}
+          For a while, if your former employer offers COBRA. The price is in your COBRA notice. Check first how you could leave it. Outside
+          open enrollment you can still move to a Marketplace plan if your COBRA is running out, if your former employer stops paying toward it
+          altogether, or within {ledgerNumber('healthcare-gov-sep-window')} days of losing the job coverage. After those{' '}
+          {ledgerNumber('healthcare-gov-sep-window')} days, dropping COBRA by choice or not paying for it means{' '}
+          <Cite id="healthcare-gov-cobra-switch">waiting for the next open enrollment</Cite>, unless another life event such as a move or a
+          marriage opens a window. If you are enrolled in retiree coverage from an employer, you{' '}
           <Cite id="healthcare-gov-retirees">cannot get Marketplace savings</Cite>.
+        </p>
+        <p>
+          At {MEDICARE_ELIGIBILITY_AGE}, <Cite id="medicare-gov-cobra-at-65">sign up for Medicare</Cite> even if you have COBRA or retiree
+          coverage. COBRA does not extend the time to sign up, and signing up late can add a penalty to your Part B premium.
         </p>
       </ArticleSection>
 

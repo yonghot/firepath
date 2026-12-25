@@ -251,11 +251,11 @@ export default function PrivacyPage() {
             (opt-in required). For visitors elsewhere (e.g. the United States), analytics
             loads on your first visit under a notice-and-opt-out model; you may opt out at
             any time by choosing Decline in the notice opened from the footer link
-            ({UNKNOWN_COUNTRY}), clearing
-            your browser cookies, or using the{' '}
+            ({UNKNOWN_COUNTRY}) or using the{' '}
             <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener noreferrer">
               Google Analytics Opt-out Browser Add-on
-            </a>.
+            </a>. If you clear this site&apos;s data in your browser, your saved choice goes with
+            it, so choose Decline again on your next visit.
           </p>
 
           {ADS_ENABLED && (
@@ -366,7 +366,7 @@ export default function PrivacyPage() {
             )}
             <li>
               <strong>Google Analytics 4</strong> (<code>www.googletagmanager.com</code> and{' '}
-              <code>www.google-analytics.com</code>, or <code>www.google.com</code> if that
+              <code>www.google-analytics.com</code>, or <code>www.google.com</code>{' '}if that
               address cannot be reached) — traffic measurement, subject to the consent posture
               described in Section&nbsp;4b. The measurement tag is loaded only on the production
               gofirepath.com hostname, never on preview deployments. The page address in these

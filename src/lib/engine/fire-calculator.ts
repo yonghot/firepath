@@ -24,6 +24,9 @@ function findCoastFIREAge(
   retirementAge: number,
   currentAge: number
 ): { yearsToReach: number | null; reachAge: number | null } {
+  if (currentAge >= retirementAge) {
+    return timeline[0].netWorth >= regularTarget ? { yearsToReach: 0, reachAge: currentAge } : { yearsToReach: null, reachAge: null };
+  }
   for (const entry of timeline) {
     if (entry.age >= retirementAge) break;
     const yearsToRetirement = retirementAge - entry.age;
@@ -108,7 +111,7 @@ export function calculateFIRE(input: FIREInput): FIREOutput {
   const timeline = buildTimeline(currentAge, currentNetWorth, realReturn, annualSavings);
 
   const coastResult = findCoastFIREAge(timeline, targets.regular, realReturn, retirementAge, currentAge);
-  const yearsToRetirement = retirementAge - currentAge;
+  const yearsToRetirement = Math.max(0, retirementAge - currentAge);
   const coastTarget = targets.regular / Math.pow(1 + realReturn, yearsToRetirement);
 
   const results: Record<FIREType, FIREResult> = {

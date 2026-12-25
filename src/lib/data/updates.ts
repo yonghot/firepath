@@ -39,9 +39,9 @@ export const UPDATES: readonly UpdateEvent[] = [
   {
     id: 'backtest-covers-longer-retirements',
     date: DEPLOY_DAY,
-    title: 'Backtest extended to 40 to 60 year retirements',
+    title: 'Backtest page answers the 40-year question',
     summary:
-      'The backtest page gained a section on 40 to 60 year retirements and lists the start years in which a 4% withdrawal ran out. How often Coast FIRE amounts were met is computed from the same U.S. data.',
+      'The backtest page gained a section on whether 4% lasts a 40-year retirement, with a chart, and lists the start years in which a 4% withdrawal ran out within 30 and 40 years. The 40, 50 and 60 year success rates were already on the page. How often Coast FIRE amounts were met is computed from the same U.S. data.',
     pages: [
       { path: '/safe-withdrawal-rate-backtest', label: 'Safe Withdrawal Rate Backtest' },
       { path: '/fire-guide', label: 'The Complete FIRE Guide' },
@@ -68,7 +68,7 @@ export const UPDATES: readonly UpdateEvent[] = [
     date: DEPLOY_DAY,
     title: 'Job-coverage costs and backtest sources changed',
     summary:
-      "The guide now gives the average cost of job coverage from the 2025 employer survey of the Agency for Healthcare Research and Quality, with the part workers pay, instead of KFF's 2026 survey. The backtest reads 10-year Treasury yields from the Federal Reserve Board and checks consumer prices against the Bureau of Labor Statistics; both were read through FRED before. The success rates did not change.",
+      "The guide now gives the average cost of job coverage from the 2025 employer survey of the Agency for Healthcare Research and Quality, with the part workers pay, instead of KFF's 2026 survey. The backtest now checks Shiller's 10-year Treasury yields against the Federal Reserve Board's own release instead of FRED, and no longer checks his consumer prices against a second copy. The success rates did not change.",
     pages: [
       { path: '/fire-guide', label: 'The Complete FIRE Guide' },
       { path: '/safe-withdrawal-rate-backtest', label: 'Safe Withdrawal Rate Backtest' },

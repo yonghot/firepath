@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import type { FIREType, FIREResult, FIREInput } from '@/types/fire.types';
-import { coastThresholdAtAge } from '@/lib/engine/coast-threshold';
+import { coastNotReached, coastThresholdAtAge } from '@/lib/engine/coast-threshold';
 import { FIREResultCard } from './fire-result-card';
 import { FIRE_COLORS, FIRE_LABELS, FIRE_TYPES } from '@/constants/fire-colors';
 import { trackEvent } from '@/lib/analytics';
@@ -39,6 +39,7 @@ export function FIREResultCards({ results, input, onHighlight, embedded }: FIRER
                 ? Math.round(coastThresholdAtAge(input, results.coast.reachAge))
                 : undefined
             }
+            notReady={type === 'coast' && input ? coastNotReached(input) : undefined}
           />
           <Link
             href={`/fire-types#${type}`}

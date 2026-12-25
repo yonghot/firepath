@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
   calculateHealthcareBridge,
+  examplePremium,
   healthcareBridgeErrors,
   HEALTHCARE_EXAMPLE,
   MEDICARE_ELIGIBILITY_AGE,
@@ -99,6 +100,13 @@ type FieldName = HealthcareBridgeError['field'];
 const CHECKBOX =
   'mt-0.5 h-5 w-5 shrink-0 rounded border-input accent-[var(--brand-primary)] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none';
 
+function fromTodaysPrice(result: HealthcareBridgeResult & { currentAge: number; retirementAge: number; annualGrowthRate: number }): string {
+  const years = result.retirementAge - result.currentAge;
+  const rate = Number((result.annualGrowthRate * 100).toFixed(2));
+  const total = formatCurrencyFull(Math.round(result.totalFromTodaysPrice / 100) * 100);
+  return `If your price is from today, it also rises before you retire: with ${rate}% a year for ${years === 1 ? 'one year' : `${years} years`}, the total would be about ${total}.`;
+}
+
 const FIELD_IDS: Record<FieldName, string> = {
   currentAge: 'hb-current-age',
   retirementAge: 'hb-retirement-age',
@@ -149,7 +157,8 @@ function Entry({ id, label, value, onChange, inputMode = 'numeric', error, hint 
 
 export function HealthcareBridgeCalculator() {
   const [form, setForm] = useState<FormState>(DEFAULT_FORM);
-  const [result, setResult] = useState<(HealthcareBridgeResult & { retirementAge: number }) | null>(null);
+  const [premiumTyped, setPremiumTyped] = useState(false);
+  const [result, setResult] = useState<(HealthcareBridgeResult & { currentAge: number; retirementAge: number; annualGrowthRate: number }) | null>(null);
   const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({});
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [agreeAlert, setAgreeAlert] = useState<string | null>(null);
@@ -161,7 +170,7 @@ export function HealthcareBridgeCalculator() {
   // first real field edit; calculator_complete fires only when a result
   // renders AS A CONSEQUENCE of the user's own submit (never on load).
   const hasStartedRef = useRef(false);
-  const lastCompleteAtRef = useRef(0);
+  const lastCompleteAtRef = useRef(-Infinity);
 
   useLayoutEffect(() => {
     takeFromAddress();
@@ -175,16 +184,32 @@ export function HealthcareBridgeCalculator() {
       if (carried !== DEFAULT_FORM) setForm(carried);
     });
   }, []);
+  useEffect(() => {
+    const onHashChange = () => {
+      const pasted = takeFromAddress();
+      if (!pasted) return;
+      setForm((prev) => ({ ...prev, currentAge: String(pasted.currentAge), retirementAge: String(pasted.retirementAge) }));
+      setErrors({});
+      setResult(null);
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
   useEarlyInput(formRef);
   useEffect(() => {
     if (result) revealResult(resultRef.current);
   }, [result]);
+
+  const retireAt = parseFieldText(form.retirementAge, 'dollar');
+  const example =
+    !premiumTyped && form.priceByAge && retireAt !== null && retireAt >= 0 && retireAt < MEDICARE_ELIGIBILITY_AGE ? examplePremium(retireAt) : null;
 
   const edit = (change: Partial<FormState>) => {
     if (!hasStartedRef.current) {
       hasStartedRef.current = true;
       trackEvent('calc_input_start', { calc_type: CALC_TYPE });
     }
+    if ('annualPremium' in change) setPremiumTyped(true);
     setForm((prev) => ({ ...prev, ...change }));
     // The message about retiring before your current age goes away when either age changes.
     const mended = 'currentAge' in change ? ['currentAge', 'retirementAge'] : Object.keys(change);
@@ -198,7 +223,7 @@ export function HealthcareBridgeCalculator() {
     const parsed = {
       currentAge: number(form.currentAge),
       retirementAge: number(form.retirementAge),
-      annualPremium: number(form.annualPremium),
+      annualPremium: example ?? number(form.annualPremium),
       annualGrowthRate: form.annualGrowthRate.trim() === '' ? 0 : number(form.annualGrowthRate) / 100,
       priceByAge: form.priceByAge,
     };
@@ -210,16 +235,16 @@ export function HealthcareBridgeCalculator() {
     else if (attempt.focusCheckbox) checkboxRef.current?.focus();
     if (!attempt.accepted) return;
     const computed = calculateHealthcareBridge(parsed);
-    setResult(computed.ok ? { ...computed.result, retirementAge: parsed.retirementAge } : null);
+    const { currentAge, retirementAge, annualGrowthRate } = parsed;
+    setResult(computed.ok ? { ...computed.result, currentAge, retirementAge, annualGrowthRate } : null);
 
     // Only a successful computation (computed.ok) renders an actual RESULT —
     // a validation-error list is not a "result" per T03, so calculator_complete
     // stays scoped to real output. Debounced so rapid re-submits (e.g.
     // double-click) emit at most one event per 2s.
     if (computed.ok) {
-      const now = Date.now();
-      if (now - lastCompleteAtRef.current >= COMPLETE_DEBOUNCE_MS) {
-        lastCompleteAtRef.current = now;
+      if (e.timeStamp - lastCompleteAtRef.current >= COMPLETE_DEBOUNCE_MS) {
+        lastCompleteAtRef.current = e.timeStamp;
         trackEvent('calculator_complete', {
           calc_type: CALC_TYPE,
           ...(!IS_SENSITIVE_SITE && !computed.result.noGapNeeded
@@ -252,19 +277,23 @@ export function HealthcareBridgeCalculator() {
           <Entry {...entry('retirementAge')} label="Age when you retire" />
           <Entry
             {...entry('annualPremium')}
+            value={example === null ? form.annualPremium : String(Math.round(example))}
             label="Yearly premium when you retire ($)"
             inputMode="decimal"
             hint={
               <>
-                Before Marketplace savings. Use a quote for that age from{' '}
+                {example === null
+                  ? null
+                  : `The figure filled in is an example: the 2027 average for the lowest-cost bronze plan at ${HEALTHCARE_EXAMPLE.retirementAge}, moved to your retirement age on the federal age curve. `}
+                Before Marketplace savings. A quote from{' '}
                 <a href="https://www.healthcare.gov" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
                   healthcare.gov
                 </a>{' '}
                 or{' '}
                 <a href="#price-by-state-heading" className="underline underline-offset-2">
-                  the average in your state
-                </a>
-                .
+                  your state average
+                </a>{' '}
+                is today&apos;s price, and prices will likely be higher when you retire.
               </>
             }
           />
@@ -285,8 +314,8 @@ export function HealthcareBridgeCalculator() {
             className={CHECKBOX}
           />
           <label htmlFor="hb-price-by-age" className="text-sm leading-snug">
-            Raise the premium with age, as individual plans do outside New York and Vermont. Clear this for coverage with one
-            price for all ages.
+            Raise the premium with age on the federal curve. Clear this in New York and Vermont, or for coverage with one price for
+            all ages. D.C., Massachusetts and Utah use their own curves, so totals there will differ.
           </label>
         </div>
 
@@ -336,7 +365,8 @@ export function HealthcareBridgeCalculator() {
           <div className="mt-6 space-y-2 rounded-xl border bg-card p-4 sm:p-6">
             <p className="text-lg font-semibold">No bridge to pay for</p>
             <p className="text-sm">
-              Medicare can start at {MEDICARE_ELIGIBILITY_AGE}, so there are no years to cover if you retire at {result.retirementAge}.
+              Medicare can start at {MEDICARE_ELIGIBILITY_AGE}, so there are no years to cover if you retire at {result.retirementAge}. A
+              spouse or partner under {MEDICARE_ELIGIBILITY_AGE} still needs coverage: run the estimate with their age.
             </p>
           </div>
         ) : (
@@ -348,6 +378,9 @@ export function HealthcareBridgeCalculator() {
                 ? 'One year of premiums.'
                 : `${result.bridgeYears} years of premiums. The last year costs ${formatCurrencyFull(result.lastYearPremium)}.`}
             </p>
+            {result.retirementAge > result.currentAge && result.annualGrowthRate !== 0 ? (
+              <p className="text-sm tabular-nums">{fromTodaysPrice(result)}</p>
+            ) : null}
             <p className="border-t pt-3 text-xs text-muted-foreground">
               This adds up premiums only. Deductibles, copays and Marketplace savings are not included, and prices and rules change.
             </p>

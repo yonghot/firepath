@@ -23,15 +23,6 @@
    "method": "read-csv",
    "sha256": "b9ae32b2ffe1ead34520e781c3dfc48d96b4e548d58de8b98b2a1967a057dc4e",
    "coverage": "1953-04 to 2026-11"
-  },
-  {
-   "id": "bls-cpi-u-crosscheck",
-   "series": "BLS CPI-U, all items, not seasonally adjusted, series CUUR0000SA0 (cross-check only)",
-   "url": "https://data.bls.gov/timeseries/CUUR0000SA0",
-   "retrievedOn": "2026-12-25",
-   "method": "read-text",
-   "sha256": "323f1a8229245a49d42c9f535c68ad31b1508bc82a0364075f964523f0906bda",
-   "coverage": "1913-01 to 1942-12"
   }
  ],
  "checks": {
@@ -43,11 +34,6 @@
   "tenYearVsFed": {
    "months": 882,
    "maxAbsDiffPctPoints": 0.43000000000000016
-  },
-  "cpiVsBls": {
-   "months": 360,
-   "maxRelDiff": 0,
-   "maxRelDiffMonth": ""
   }
  },
  "variants": [

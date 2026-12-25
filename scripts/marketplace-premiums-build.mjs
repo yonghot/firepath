@@ -71,7 +71,7 @@ const priced = [...counties].map(([fips, { state, plans }]) => {
 });
 const average = (rows) => {
   const total = rows.reduce((sum, r) => sum + r.weight, 0);
-  return { signUps: total, ...Object.fromEntries(Object.keys(PRICE).map((key) => [key, +(rows.reduce((sum, r) => sum + r[key] * r.weight, 0) / total).toFixed(2)])) };
+  return { signUps: total, ...Object.fromEntries(Object.keys(PRICE).map((key) => [key, +(rows.reduce((sum, r) => sum + r[key] * r.weight, 0) / total).toFixed(3)])) };
 };
 const names = [...new Set(priced.map((r) => r.state))].sort();
 const data = {

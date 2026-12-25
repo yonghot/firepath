@@ -53,10 +53,16 @@ describe('UX P0-1: one line of result chips instead of a swipe-only card strip',
     expect(chipItems(chipsHtml(DEFAULT_INPUT, false, unreached))).toContain('Fat 80+');
   });
 
+  it('an unreached Coast seed names the target retirement age, the last age it is looked for', () => {
+    const none = { ...DEFAULT_INPUT, currentNetWorth: 0, savingsRate: 0 };
+    expect(chipItems(chipsHtml(none, true))).toContain('Coast not before 65');
+    expect(chipItems(chipsHtml({ ...none, currentAge: 68 }, true))).toContain('Coast not yet');
+  });
+
   it('carries the Example label before agreement and withholds the visitor\'s own ages', () => {
     const own = calculateFIRE(custom).results;
     const example = calculateFIRE(DEFAULT_INPUT).results;
-    const ownLine = FIRE_TYPES.map((type) => `${short(type)} ${own[type].reachAge ?? '80+'}`).join('|');
+    const ownLine = FIRE_TYPES.map((type) => `${short(type)} ${own[type].reachAge ?? (type === 'coast' ? `not before ${custom.retirementAge}` : '80+')}`).join('|');
     const exampleLine = FIRE_TYPES.map((type) => `${short(type)} ${example[type].reachAge ?? '80+'}`).join('|');
     expect(ownLine).not.toBe(exampleLine);
 

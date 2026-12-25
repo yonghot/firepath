@@ -45,7 +45,7 @@ const SOURCES = sourceList([
   ["cms-2027-bronze-premium", "CMS: QHP Landscape, plan year 2027", "Plan prices by county in the states that use HealthCare.gov. FIREPath worked out the averages."],
   ["cms-2026-county-sign-ups", "CMS: 2026 open enrollment public use files", "Sign-ups by county, used as weights."],
   ["cms-age-curve", "CMS: State Specific Age Curve Variations", "The federal price-by-age curve and the places with their own."],
-  ["ecfr-age-rating-limit", "45 CFR 147.102", "Limits the price difference between adults of different ages to 3 to 1."],
+  ["ecfr-age-rating-limit", "45 CFR 147.102", "Limits the price difference between adults of different ages to 3 to 1, and sets how a family is priced."],
   ["hhs-2026-poverty-line-1", "HealthCare.gov: Federal poverty level", "2026 poverty line used for 2027 plans, and the 138% Medicaid line."],
   ["irs-ptc-income-range", "IRS: Eligibility for the premium tax credit", "Income range and repayment of excess credit."],
   ["cms-medicaid-work-hours", "CMS: Medicaid work requirement fact sheet", "Who has to meet the requirement, what counts and who is exempt."],
@@ -55,7 +55,9 @@ const SOURCES = sourceList([
   ["cms-open-enrollment-2027", "CMS bulletin, December 15, 2026", "Sign-up dates for 2027 plans on HealthCare.gov."],
   ["healthcare-gov-retirees", "HealthCare.gov: Health coverage for retirees", "Special sign-up window, retiree coverage and withdrawals as income."],
   ["ecfr-sep-coverage-end", "45 CFR 155.420", "The special sign-up window and the day it is counted from."],
+  ["healthcare-gov-coverage-gap", "HealthCare.gov: Medicaid expansion and you", "Adults who get neither Medicaid nor Marketplace savings."],
   ["healthcare-gov-cobra-switch", "HealthCare.gov: COBRA coverage", "When you can move from COBRA to a Marketplace plan."],
+  ["medicare-gov-cobra-at-65", "Medicare.gov: Working past 65", "Signing up at 65 with COBRA or retiree coverage."],
   ["irs-p969-premiums", "IRS Publication 969", "Premiums an HSA can pay and who can pay into one."],
   ["irs-2027-hsa-self-only-limit", "IRS Revenue Procedure 2026-24", "2027 HSA limits."],
   ["irs-n-26-05-bronze-hsa", "IRS Notice 2026-5", "Bronze and catastrophic plans as HSA plans."],
@@ -72,7 +74,7 @@ const totalAt = (age: number) => usd(scenarios.find((s) => s.retirementAge === a
 const HEALTHCARE_BRIDGE_ANSWER: GeoAnswerEntity = buildAnswerBlock({
   query: "How much does health insurance cost if you retire before 65?",
   answer:
-    `A plan that costs ${usd(annualPremium)} a year at ${retirementAge} adds up to ${totalAt(50)} by ${MEDICARE_ELIGIBILITY_AGE} if you retire at 50, or ${totalAt(60)} if you retire at 60. ` +
+    `If you retire now at ${retirementAge}, a plan that costs ${usd(annualPremium)} a year adds up to ${totalAt(50)} by ${MEDICARE_ELIGIBILITY_AGE}. If you retire now at 60, the same plan adds up to ${totalAt(60)}. ` +
     `That is before Marketplace savings, with prices rising with age and by ${annualGrowthRate * 100}% a year. The ${usd(annualPremium)} is the 2027 average for the lowest-cost bronze plan at ${retirementAge} in the ${PRICE_STATES} states that use HealthCare.gov.`,
   lastUpdated: PAGE_UPDATED,
   tableHeaders: [],
@@ -95,11 +97,11 @@ const HEALTHCARE_BRIDGE_ANSWER: GeoAnswerEntity = buildAnswerBlock({
 const HEALTHCARE_BRIDGE_FAQ: FaqItem[] = [
   {
     q: "What premium should I enter?",
-    a: "The price for someone your age at retirement, from HealthCare.gov, your state's marketplace or a COBRA notice. With a price from today, the total is what those years would cost someone who is that age and retires now. Prices in your own year may differ.",
+    a: "The price of an individual plan for someone your age at retirement, from HealthCare.gov or your state's marketplace. COBRA is temporary and priced differently, so do not use the price in a COBRA notice for all the years to 65. With a price from today, the total is what those years would cost someone who is that age and retires now. Prices in your own year may differ.",
   },
   {
     q: "What if I retire at 65 or later?",
-    a: `Medicare can start at ${MEDICARE_ELIGIBILITY_AGE}, so the tool shows no bridge. Medicare has its own premium: the standard Part B amount is $${ledgerNumber("cms-2027-part-b-premium").toFixed(2)} a month in 2027.`,
+    a: `Medicare can start at ${MEDICARE_ELIGIBILITY_AGE}, so there are no years to cover for you. A spouse or partner under ${MEDICARE_ELIGIBILITY_AGE} still needs coverage: run the estimate with their age. Medicare has its own premium: the standard Part B amount is $${ledgerNumber("cms-2027-part-b-premium").toFixed(2)} a month in 2027.`,
   },
   {
     q: "Does the tool work out my Marketplace savings?",
@@ -154,8 +156,8 @@ export default function HealthcareBridgePage() {
 
       <ArticleSection id="retirement-age-heading" heading="How much does the age you retire change the cost?">
         <p>
-          Each earlier year of retirement adds another year of premiums. The rows price the example plan at other ages on the federal age
-          curve, and prices then rise by {annualGrowthRate * 100}% a year.
+          Each earlier year of retirement adds another year of premiums. Each row is for someone who is that age and retires now. It starts
+          from the price of the example plan at that age on the federal age curve, and prices then rise by {annualGrowthRate * 100}% a year.
         </p>
         <DataTable
           caption="Example premiums from retirement to Medicare at 65, by the age you retire"

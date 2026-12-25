@@ -125,8 +125,9 @@ export function ReachAges({ dataset }: { dataset: FireStatisticsDataset }) {
         rows={rows.map((row) => [usd(row.annualExpenses), ...row.reachAges.map((age) => (age === OVER_INCOME ? '—' : String(age)))])}
       />
       <p>
-        A dash marks a mix that does not fit the income: the saving and the spending together come to over {usd(annualIncome)}. Tax has to come
-        out of the same income, so a mix that uses nearly all of it does not fit either.
+        A dash marks a mix where saving and spending together come to over {usd(annualIncome)}. The table does not take tax out, so a mix that
+        uses all or nearly all of the income, such as {usd(annualExpenses)} spent with {percent(1 - annualExpenses / annualIncome)} saved,
+        could not be done in practice.
         {rows.some((r) => r.reachAges.includes('80+')) ? ' 80+ means the target is not reached by 80.' : ''}
       </p>
     </ArticleSection>

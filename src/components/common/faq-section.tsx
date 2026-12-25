@@ -33,7 +33,7 @@ const FAQ_ITEMS = [
   },
   {
     q: 'Can I save my calculations?',
-    a: 'Your inputs stay in your own browser and are not sent to a server. The calculator keeps your latest inputs in your browser\'s local storage so you can pick up where you left off on the same device, and the footer link "Clear my saved calculator data" erases them. To keep or share a scenario, copy the page address: the parameters are encoded in the link so anyone can see your exact scenario.',
+    a: 'Your inputs stay in your own browser and are not sent to a server. The calculator keeps your latest inputs in your browser\'s local storage so you can pick up where you left off on the same device, and the footer link "Clear my saved calculator data" erases them. To keep or share a scenario, agree to the terms and use Copy link or Share. The link carries your inputs after a # sign, so anyone who has it can see your exact scenario. The address in your browser bar does not carry them.',
   },
 ] as const;
 

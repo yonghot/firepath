@@ -179,16 +179,15 @@ export function ConsentNotice({
             </p>
           ) : (
             <p className="text-sm text-muted-foreground">
-              We use <strong className="text-foreground">strictly necessary cookies</strong> for
-              authentication and, with your consent, <strong className="text-foreground">analytics
-              cookies</strong> (Google Analytics 4){' '}
+              FIREPath sets one <strong className="text-foreground">necessary cookie</strong>, visitor_country, so that the
+              notice for your region is shown. <strong className="text-foreground">Analytics cookies</strong> (Google Analytics 4){' '}
               {ADS_ENABLED ? (
                 <>
-                  and <strong className="text-foreground">advertising cookies</strong> (Google
-                  AdSense) to keep FIREPath free.
+                  and <strong className="text-foreground">advertising cookies</strong> (Google AdSense) are on unless you choose
+                  Decline.
                 </>
               ) : (
-                <>to improve FIREPath. We do not use advertising cookies.</>
+                <>are on unless you choose Decline. We do not use advertising cookies.</>
               )}{' '}
               <Link
                 href="/privacy#4-cookies-and-tracking-technologies"

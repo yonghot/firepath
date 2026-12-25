@@ -160,9 +160,10 @@ export default function MethodologyPage() {
 
         <h2>3. Inflation-adjusted real return</h2>
         <p>
-          Projections use a <em>real</em>{" "}(inflation-adjusted) return so all figures
-          are in today&apos;s dollars. Given your expected nominal return and
-          inflation rate, the real return is:
+          The FIRE projections use a <em>real</em>{" "}(inflation-adjusted) return, so their figures
+          are in today&apos;s dollars. The healthcare total in section 7 is not: it adds up premiums
+          as they would be paid, rising with age and by the yearly increase you enter. Given your
+          expected nominal return and inflation rate, the real return is:
         </p>
         <p className="font-mono text-sm">
           Real return = (1 + expected return) ÷ (1 + inflation) − 1
@@ -206,7 +207,8 @@ export default function MethodologyPage() {
             Regular FIRE target ÷ (1 + real return)^(retirement age − that age)
           </span>
           . The threshold is evaluated at each age, so the threshold at the Coast-ready age differs from the seed at
-          the current age.
+          the current age. If your target retirement age is not above your current age, the Coast seed is the full
+          Regular FIRE target.
           {coastReachAge !== null
             ? ` At the default inputs the Coast-ready age is ${coastReachAge} and the threshold at that age is ${formatCurrencyFull(Math.round(coastThresholdAtAge(DEFAULT_INPUT, coastReachAge)))}.`
             : ' At the default inputs no Coast-ready age is reached by 80.'}

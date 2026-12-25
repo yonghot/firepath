@@ -137,12 +137,6 @@ describe('FIRE-35 (K4/K26): the Coast card pairs the right number with the right
     expect(render('coast')).toMatch(/aria-label="Coast FIRE — coast-ready at age \d+, seed needed today \$/);
   });
 
-  it('shows 80+ when no coast-ready age is reached by 80', () => {
-    const text = visibleText(render('coast', { ...results.coast, reachAge: null, yearsToReach: null }));
-    expect(text).toMatch(/Coast-ready at age\s+80\+/);
-    expect(text).toContain('Seed needed today');
-  });
-
   it('leaves the other cards unchanged', () => {
     const lean = render('lean');
     const text = visibleText(lean);

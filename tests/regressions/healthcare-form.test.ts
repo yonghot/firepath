@@ -3,7 +3,9 @@ import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HealthcareBridgeCalculator } from '@/components/features/healthcare/healthcare-bridge-calculator';
-import { HEALTHCARE_EXAMPLE } from '@/lib/engine/healthcare-bridge';
+import { HEALTHCARE_EXAMPLE, examplePremium } from '@/lib/engine/healthcare-bridge';
+import { bridgeScenario } from '@/lib/seo/healthcare-facts';
+import { formatCurrencyFull } from '@/lib/utils/format';
 import { AGREE_ALERT } from '@/lib/terms-consent';
 
 let root: Root;
@@ -123,6 +125,7 @@ describe('the result', () => {
     await press();
     expect(result()).toContain('No bridge to pay for');
     expect(result()).toContain('if you retire at 67');
+    expect(result()).toContain('A spouse or partner under 65 still needs coverage');
     expect(result()).not.toContain('$');
   });
 
@@ -130,7 +133,82 @@ describe('the result', () => {
     await agree();
     await type('hb-retirement-age', '64');
     await press();
-    expect(result()).toContain(`$${HEALTHCARE_EXAMPLE.annualPremium.toLocaleString('en-US')}`);
+    expect(result()).toContain(formatCurrencyFull(examplePremium(64)));
     expect(result()).toContain('One year of premiums.');
+  });
+});
+
+describe('the example premium belongs to the age you retire', () => {
+  const premium = () => field('hb-annual-premium').value;
+  const hint = () => host.querySelector('#hb-annual-premium-hint')!.textContent!;
+
+  it('follows the retirement age until the visitor types a premium, and gives the total in the table', async () => {
+    await agree();
+    expect(premium()).toBe(String(HEALTHCARE_EXAMPLE.annualPremium));
+    await type('hb-retirement-age', '60');
+    expect(premium()).toBe(String(bridgeScenario(60).firstYear));
+    expect(hint()).toContain('The figure filled in is an example');
+    await press();
+    expect(result()).toContain(formatCurrencyFull(bridgeScenario(60).total));
+  });
+
+  it('a typed premium stays when the age changes, and is no longer called an example', async () => {
+    await agree();
+    await type('hb-annual-premium', '9000');
+    await type('hb-retirement-age', '60');
+    expect(premium()).toBe('9000');
+    expect(hint()).not.toContain('example');
+    await act(async () => field('hb-price-by-age').click());
+    await type('hb-growth-rate', '0');
+    await press();
+    expect(result()).toContain('$45,000');
+  });
+
+  it('with one price for all ages the example does not move', async () => {
+    await act(async () => field('hb-price-by-age').click());
+    await type('hb-retirement-age', '60');
+    expect(premium()).toBe(String(HEALTHCARE_EXAMPLE.annualPremium));
+  });
+});
+
+describe('a price from today', () => {
+  it('is also raised for the years before retirement, in its own sentence', async () => {
+    await agree();
+    await type('hb-current-age', '60');
+    await type('hb-retirement-age', '62');
+    await type('hb-annual-premium', '10000');
+    await act(async () => field('hb-price-by-age').click());
+    await type('hb-growth-rate', '10');
+    await press();
+    expect(result()).toContain('$33,100');
+    expect(result()).toContain('with 10% a year for 2 years, the total would be about $40,100.');
+  });
+
+  it('is left out when you retire now or prices do not rise', async () => {
+    await agree();
+    await type('hb-current-age', '50');
+    await press();
+    expect(result()).toContain('Estimated premiums');
+    expect(result()).not.toContain('from today');
+    await type('hb-current-age', '40');
+    await type('hb-growth-rate', '');
+    await press();
+    expect(result()).toContain('Estimated premiums');
+    expect(result()).not.toContain('from today');
+  });
+});
+
+describe('a link pasted into the open page', () => {
+  it('fills in both ages and leaves the address without them', async () => {
+    await agree();
+    await press();
+    await act(async () => {
+      window.location.hash = '#a=41&ra=58';
+      window.dispatchEvent(new Event('hashchange'));
+    });
+    expect([field('hb-current-age').value, field('hb-retirement-age').value]).toEqual(['41', '58']);
+    expect(field('hb-annual-premium').value).toBe(String(Math.round(examplePremium(58))));
+    expect(result()).toBe('');
+    expect(window.location.hash).toBe('');
   });
 });

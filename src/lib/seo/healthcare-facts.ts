@@ -1,7 +1,7 @@
 import market from '@/lib/data/marketplace-premiums.json';
 import { ledgerNumber } from '@/lib/data/source-ledger';
 import { ageRatio } from '@/lib/engine/age-rating';
-import { HEALTHCARE_EXAMPLE, calculateHealthcareBridge } from '@/lib/engine/healthcare-bridge';
+import { HEALTHCARE_EXAMPLE, calculateHealthcareBridge, examplePremium } from '@/lib/engine/healthcare-bridge';
 
 export const SCENARIO_AGES = [45, 50, 55, 60, 64] as const;
 export const PRICE_AGE = 40;
@@ -17,8 +17,8 @@ export interface BridgeScenario {
 
 /** The example plan bought at another retirement age, priced along the federal age curve. */
 export function bridgeScenario(retirementAge: number): BridgeScenario {
-  const { currentAge, annualPremium, annualGrowthRate } = HEALTHCARE_EXAMPLE;
-  const firstYear = (annualPremium * ageRatio(retirementAge)) / ageRatio(HEALTHCARE_EXAMPLE.retirementAge);
+  const { currentAge, annualGrowthRate } = HEALTHCARE_EXAMPLE;
+  const firstYear = examplePremium(retirementAge);
   const computed = calculateHealthcareBridge({ currentAge, retirementAge, annualPremium: firstYear, annualGrowthRate, priceByAge: true });
   if (!computed.ok) throw new Error(`healthcare scenario ${retirementAge} is invalid`);
   const { bridgeYears, lastYearPremium, totalEstimatedCost } = computed.result;
