@@ -47,7 +47,7 @@ export function AgeLine({
     });
   const answer = placed.find((mark) => mark.strong);
   const above = answer ? Math.max(...placed.filter((mark) => Math.abs(mark.left - answer.left) < NUMBER_GAP).map((mark) => mark.level)) : 0;
-  const line = Math.max(LINE_TOP + above * STACK, DOT_TOP + Math.max(0, lastOnLevel.length - 1) * STACK);
+  const line = Math.max(answer ? LINE_TOP + above * STACK : 0, DOT_TOP + Math.max(0, lastOnLevel.length - 1) * STACK);
   return (
     <div role="img" aria-label={label} className={cn('px-2 tabular-nums', className)} data-age-line="true">
       <div className="relative" style={{ height: line + 14 }}>

@@ -58,7 +58,7 @@ describe('FIRE-37 (K4/K5): the scenario page says what it is', () => {
 
   it('H1 and title describe calculated scenarios, not statistics', () => {
     const h1 = visibleText(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)![1]);
-    expect(h1).toBe('How much do you need at each withdrawal rate, and for Coast FIRE over time?');
+    expect(h1).toBe('How much do you need at each withdrawal rate?');
     const title = String(statsMetadata.title);
     expect(title.startsWith('FIRE Target Scenarios: ')).toBe(true);
     expect(title.length).toBeGreaterThanOrEqual(50);

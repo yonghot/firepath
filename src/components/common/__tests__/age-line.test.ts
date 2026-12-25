@@ -35,6 +35,11 @@ describe('AgeLine', () => {
     expect(text).toBe('54 30 now 80');
   });
 
+  it('leaves no room above the line when no age is written there', () => {
+    const height = (list: AgeMark[]) => Number(/height:(\d+)px/.exec(renderToStaticMarkup(createElement(AgeLine, { from: 50, to: 65, marks: list, label: 'x' })))![1]);
+    expect(height([])).toBeLessThan(height([{ key: 'retire', age: 58, color: '#111111', strong: true }]));
+  });
+
   it('keeps a mark past either end on the line', () => {
     const out = renderToStaticMarkup(createElement(AgeLine, { from: 30, to: 80, marks: [{ key: 'a', age: 95, color: '#000000' }], label: 'x' }));
     expect(out).toContain('left:100%');

@@ -16,8 +16,8 @@
 import { describe, it, expect } from 'vitest';
 import { buildMeta, validateTitle, titleLeadPhrase } from '@/lib/seo';
 
-/** path -> [title, h1Text] for every hardcoded static route in this repo. */
-const ROUTE_MATRIX: Record<string, { title: string; h1: string }> = {
+/** path -> title, and the H1 where it repeats the title's lead (the other H1s are the visitor's question). */
+const ROUTE_MATRIX: Record<string, { title: string; h1?: string }> = {
   '/': {
     title: 'FIRE Calculator: How Much Do You Need to Retire Early?',
     h1: 'FIRE Calculator: How Much Do You Need to Retire Early?',
@@ -32,7 +32,6 @@ const ROUTE_MATRIX: Record<string, { title: string; h1: string }> = {
   },
   '/methodology': {
     title: 'How We Calculate: FIRE Formulas and Cited Data Sources',
-    h1: 'How We Calculate',
   },
   '/fire-guide': {
     title: 'The Complete FIRE Guide: The 4% Rule and 5 FIRE Types',
@@ -40,15 +39,12 @@ const ROUTE_MATRIX: Record<string, { title: string; h1: string }> = {
   },
   '/fire-statistics': {
     title: 'FIRE Target Scenarios: Amounts by Type and Retirement Age',
-    h1: 'FIRE Target Scenarios',
   },
   '/fire-types': {
     title: 'FIRE Types Explained: Lean, Regular, Fat, Coast, Barista',
-    h1: 'FIRE Types Explained',
   },
   '/healthcare-bridge': {
     title: 'Healthcare Bridge Estimator: Your Cost Before Medicare',
-    h1: 'Healthcare Bridge Estimator',
   },
   '/guide': {
     title: 'FIRE Guides: Learn Every Financial Independence Type',
@@ -76,7 +72,7 @@ describe('seo.ts — T10 title contract build-time assertion', () => {
         expect(lengthOk, `"${title}" is ${length} chars, expected 50-60`).toBe(true);
       });
 
-      it("title's leading phrase, or the whole title, textually matches the page H1", () => {
+      it.runIf(h1)("title's leading phrase, or the whole title, textually matches the page H1", () => {
         expect([titleLeadPhrase(title), title]).toContain(h1);
       });
 
