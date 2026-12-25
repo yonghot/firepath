@@ -43,6 +43,15 @@ export function Providers({ children }: { children: React.ReactNode }) {
     initHumanSessionSignal();
   }, []);
 
+  // A plain #link makes a history entry without Next's state, and Back to such an entry changes the address but not the page. replaceState has Next fill it in.
+  useEffect(() => {
+    const complete = () => {
+      if (!window.history.state) window.history.replaceState(null, '', window.location.href);
+    };
+    window.addEventListener('hashchange', complete);
+    return () => window.removeEventListener('hashchange', complete);
+  }, []);
+
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
