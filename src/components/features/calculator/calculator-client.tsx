@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useCalculatorStore } from '@/stores/calculator.store';
 import { useScenarioStore } from '@/stores/scenario.store';
-import { useUrlState } from '@/hooks/use-url-state';
+import { useScenarioHistory } from '@/hooks/use-scenario-history';
 import { CalculatorPanel } from '@/components/features/calculator/calculator-panel';
 import { CalculatorPresets } from '@/components/features/calculator/calculator-presets';
 import { ResultsPanel } from '@/components/features/calculator/results-panel';
@@ -56,7 +56,7 @@ export function CalculatorClient({
   const [highlightedType, setHighlightedType] = useState<FIREType | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode>('calculator');
 
-  useUrlState();
+  useScenarioHistory();
   const { gated, accepted } = useGatedResult();
 
   const handleCompare = () => {

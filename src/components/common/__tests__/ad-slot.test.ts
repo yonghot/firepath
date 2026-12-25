@@ -29,12 +29,8 @@
  *     guide/page.tsx, guide/[slug]/page.tsx) — it never receives calculator
  *     input/output as props, so recalculation cannot re-render it with new
  *     data even if React did re-render the subtree.
- *   - useUrlState() (src/hooks/use-url-state.ts) calls
- *     `window.history.replaceState()` on every slider change. This does NOT
- *     go through the Next.js router, so `usePathname()` (from
- *     next/navigation) is untouched — App Router's usePathname is driven by
- *     the router's internal segment cache, not raw `window.location` — and
- *     AdSlot's pathname-keyed effects do not refire from it.
+ *   - useScenarioHistory() keeps the inputs in history.state and never
+ *     changes the pathname, so AdSlot's pathname-keyed effects do not refire.
  *   - useCalculatorPersistence's localStorage-restore path calls setInput()
  *     (never updateInput()), which does not touch pathname either.
  */

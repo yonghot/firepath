@@ -25,7 +25,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Mail } from 'lucide-react';
 import { trackEvent } from '@/lib/analytics';
-import { shareableUrl } from '@/lib/engine/url-state';
+import { shareUrl } from '@/lib/engine/url-state';
+import { useCalculatorStore } from '@/stores/calculator.store';
 
 const ENDPOINT = '/api/email-results';
 const CALC_TYPE = 'fire_timeline';
@@ -48,15 +49,13 @@ export function EmailMyResultsForm({ postalAddress }: EmailMyResultsFormProps) {
     setStatus('submitting');
 
     try {
-      const shareUrl = shareableUrl(window.location.href);
-
       const res = await fetch(ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           email,
           calc_type: CALC_TYPE,
-          share_url: shareUrl,
+          share_url: shareUrl(useCalculatorStore.getState().input),
           marketingOptIn,
         }),
       });

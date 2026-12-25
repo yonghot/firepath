@@ -9,6 +9,8 @@ import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { isPremiumPurchasable } from '@/lib/premium-availability';
 import { adsEnabled } from '@/lib/ads-env';
 import { isMessageEndpointConfigured } from '@/lib/feedback-endpoint';
+import { DEPLOY_DAY } from '@/lib/data/deploy-day';
+import { formatIsoDate } from '@/lib/utils/format';
 
 export async function generateMetadata(): Promise<Metadata> {
   return buildMeta({
@@ -58,7 +60,7 @@ export default function PrivacyPage() {
       <div className="mb-8">
         <h1 className="text-4xl font-bold mb-2">Privacy Policy</h1>
         <p className="text-sm text-muted-foreground">
-          Effective date: June 28, 2026 &mdash; Last updated: October 10, 2026
+          Effective date: June 28, 2026 &mdash; Last updated: {formatIsoDate(DEPLOY_DAY)}
         </p>
       </div>
 
@@ -139,10 +141,9 @@ export default function PrivacyPage() {
 
           <h3>{sub2('usage')}. Usage and Analytics Data</h3>
           <p>
-            We use <strong>Google Analytics 4 (GA4)</strong> to collect anonymized usage data,
-            including pages visited, session duration, browser type, operating system, and
-            approximate geographic location (country/region level). GA4 uses cookies to
-            distinguish users. This data helps us understand how the calculator is used and
+            We use <strong>Google Analytics 4 (GA4)</strong> to collect usage data, including
+            pages visited, session duration, browser type, operating system, and approximate
+            geographic location. GA4 uses cookies to distinguish users. This data helps us understand how the calculator is used and
             improve the product. How analytics starts depends on your location.{' '}
             {ADS_ENABLED ? (
               <>
@@ -163,7 +164,9 @@ export default function PrivacyPage() {
             Decline button ({UNKNOWN_COUNTRY}). Decline tells Google to deny analytics and advertising storage
             straight away. Your choice is saved in your browser (local storage key{' '}
             <code>firepath_cookie_consent</code>), is not sent to our servers, and is applied
-            again on every later visit.
+            again on every later visit. While analytics storage is off, including after you
+            decline, Google Analytics still receives measurements without cookies, and your IP
+            address with them.
           </p>
 
           <h3>{sub2('log')}. Log Data</h3>
@@ -184,6 +187,14 @@ export default function PrivacyPage() {
             no network request carries your slider values, and the analytics events we send
             carry at most a coarse size band of the result (for example whether the target
             amount is under $500,000), never the exact figures you entered.
+          </p>
+          <p>
+            So that you can continue later, your browser keeps your latest inputs in its local
+            storage and in the history of that tab. &ldquo;Clear my saved calculator data&rdquo;
+            in the site footer empties the local storage copy. A link made with Share or Copy
+            link carries the inputs after a # sign, a part of an address that browsers do not
+            send to a website. When the link is opened, the page reads the inputs and takes them
+            out of the address before Google Analytics or an ad reads it.
           </p>
         </section>
 
@@ -354,13 +365,16 @@ export default function PrivacyPage() {
               </li>
             )}
             <li>
-              <strong>Google Analytics 4</strong> (<code>www.googletagmanager.com</code>) —
-              aggregate traffic measurement, subject to the consent posture described in
-              Section&nbsp;4b. The measurement tag is loaded only on the production
-              gofirepath.com hostname, never on preview deployments. The page address we send
-              to Google has the URL fragment stripped, so the FIRE figures you enter (which
-              live in that fragment when you share a scenario) are never transmitted to
-              Google Analytics.
+              <strong>Google Analytics 4</strong> (<code>www.googletagmanager.com</code> and{' '}
+              <code>www.google-analytics.com</code>, or <code>www.google.com</code> if that
+              address cannot be reached) — traffic measurement, subject to the consent posture
+              described in Section&nbsp;4b. The measurement tag is loaded only on the production
+              gofirepath.com hostname, never on preview deployments. The page address in these
+              measurements leaves out anything after a # sign. See{' '}
+              <a href="https://policies.google.com/technologies/partner-sites" rel="noopener noreferrer">
+                how Google uses information from sites that use its services
+              </a>
+              .
             </li>
             {ACCOUNTS && (
               <li>
@@ -515,17 +529,17 @@ export default function PrivacyPage() {
               </li>
             )}
             <li>
-              <strong>Google Analytics:</strong>{" "}Anonymous usage statistics. Sent after consent
-              for EEA/UK/Switzerland visitors; sent on first visit under notice-and-opt-out for
-              visitors elsewhere (see Section&nbsp;4b).
+              <strong>Google Analytics:</strong>{" "}The usage data described in
+              Section&nbsp;{sub2('usage')}, from the first page you open. While analytics storage
+              is off, it is sent without cookies.
             </li>
             {ADS_ENABLED && (
               <li>
-                <strong>Google AdSense:</strong>{" "}Third-party display advertising. Google may set
-                advertising cookies and receive page-level data (such as
-                the page URL and a pseudonymous identifier) to serve and measure ads. For EEA,
-                UK, and Swiss visitors this occurs only after consent is granted; for visitors
-                elsewhere it occurs on the first visit under a notice-and-opt-out model.
+                <strong>Google AdSense:</strong>{" "}Third-party display advertising. Google receives
+                page-level data (such as the page address) to serve and measure ads, and may set
+                advertising cookies that hold a pseudonymous identifier. For EEA, UK, and Swiss
+                visitors those cookies are set only after consent is granted; for visitors
+                elsewhere they are set on the first visit under a notice-and-opt-out model.
                 Google&apos;s use of data is governed by{' '}
                 <a href="https://policies.google.com/privacy" rel="noopener noreferrer">
                   Google&apos;s Privacy Policy

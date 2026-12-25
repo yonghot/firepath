@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildConsentDefaultScript } from '@/lib/consent';
+import { SCENARIO_OUT_OF_ADDRESS } from '@/lib/engine/url-state';
 
 const ROOT = join(__dirname, '..', '..');
 const APP_DIR = process.env.BUILT_HTML_DIR ?? join(ROOT, '.next', 'server', 'app');
@@ -123,6 +124,9 @@ describe('built HTML: the AdSense loader sits in <head> on content routes only',
       const scan = scanLoader(built);
       expect(built.indexOf(DEFAULT), 'consent default precedes the loader in document order').toBeGreaterThan(-1);
       expect(built.indexOf(DEFAULT)).toBeLessThan(built.indexOf('id="adsense-loader"'));
+      const cleaned = built.indexOf(`<script>${SCENARIO_OUT_OF_ADDRESS}</script>`);
+      expect(cleaned, 'a shared scenario leaves the address after the consent default (K58)').toBeGreaterThan(built.indexOf(DEFAULT));
+      expect(cleaned, 'and before the ad loader').toBeLessThan(built.indexOf('id="adsense-loader"'));
       expect(scan.headEnd, 'a closing </head>').toBeGreaterThan(-1);
       expect(scan.headTags, 'loader scripts inside <head>').toHaveLength(1);
       expect(scan.bodyTags, 'loader scripts after </head>').toHaveLength(0);

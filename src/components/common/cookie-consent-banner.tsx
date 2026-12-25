@@ -107,14 +107,7 @@ function initGA(): void {
     window.gtag('set', { traffic_type: 'internal' });
   }
 
-  // PRIVACY: GA4's default page_location is document.location.href, which on
-  // this app's calculator/result pages includes a URL HASH encoding the
-  // user's FIRE scenario (income, net worth, savings rate, expenses — see
-  // src/lib/engine/url-state.ts KEY_MAP). The hash is never sent to any
-  // server by the browser on its own, but GA4 reads it via JS and WOULD embed
-  // it in page_location/page_referrer unless explicitly stripped. We pass a
-  // hash-stripped page_location so no calculator input values are ever sent
-  // to Google Analytics.
+  // /privacy says these measurements leave out anything after a # sign.
   window.gtag('config', measurementId, {
     anonymize_ip: true,
     page_location: window.location.href.split('#')[0],

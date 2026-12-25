@@ -8,7 +8,7 @@ import { useCalculatorStore } from '@/stores/calculator.store';
 import { useEarlyInput } from '@/hooks/use-early-input';
 import { useTermsConsent } from '@/hooks/use-terms-consent';
 import { SLIDER_CONFIGS } from '@/constants/fire-defaults';
-import { encodeState } from '@/lib/engine/url-state';
+import { shareUrl } from '@/lib/engine/url-state';
 import { countChangedAdvanced } from '@/lib/utils/advanced-inputs';
 import { toast } from 'sonner';
 
@@ -23,10 +23,8 @@ export function CalculatorPanel() {
   useEarlyInput(rootRef);
 
   const handleShare = async () => {
-    const hash = encodeState(input);
-    const url = `${window.location.origin}/result#${hash}`;
     try {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(shareUrl(input, { origin: window.location.origin, pathname: '/result' }));
       toast.success('Link copied to clipboard!');
     } catch {
       toast.error('Failed to copy link');

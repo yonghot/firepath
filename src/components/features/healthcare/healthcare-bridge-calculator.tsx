@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -21,6 +21,7 @@ import { trackEvent, IS_SENSITIVE_SITE } from '@/lib/analytics';
 import { decodeAges } from '@/lib/engine/url-state';
 import { evaluateAgreeAttempt } from '@/lib/terms-consent';
 import { useEarlyInput } from '@/hooks/use-early-input';
+import { scenarioInHistory, takeFromAddress } from '@/hooks/use-scenario-history';
 
 /** Stable calc_type slug for this calculator (부속I T03). */
 const CALC_TYPE = 'healthcare_bridge';
@@ -52,7 +53,7 @@ const DEFAULT_FORM: FormState = {
   priceByAge: true,
 };
 
-/** Ages carried in the URL hash by the result module's healthcare link (the scenario's current and retirement age); anything else starts from the page defaults. */
+/** Ages carried after the # by the result module's healthcare link (the scenario's current and retirement age); anything else starts from the page defaults. */
 export function initialFormFromHash(hash: string): FormState {
   const ages = decodeAges(hash);
   if (!ages) return DEFAULT_FORM;
@@ -162,12 +163,15 @@ export function HealthcareBridgeCalculator() {
   const hasStartedRef = useRef(false);
   const lastCompleteAtRef = useRef(0);
 
+  useLayoutEffect(() => {
+    takeFromAddress();
+  }, []);
   useEffect(() => {
     // Defer the setState call out of the synchronous effect body (avoids
     // cascading-render lint warning; same pattern as CookieConsentBanner).
     queueMicrotask(() => {
       setTermsAccepted(readStoredConsent());
-      const carried = initialFormFromHash(window.location.hash);
+      const carried = initialFormFromHash(scenarioInHistory());
       if (carried !== DEFAULT_FORM) setForm(carried);
     });
   }, []);
@@ -255,14 +259,14 @@ export function HealthcareBridgeCalculator() {
                 Before Marketplace savings. Use a quote for that age from{' '}
                 <a href="https://www.healthcare.gov" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
                   healthcare.gov
-                </a>
-                .
-              </>
-            }
                 </a>{' '}
                 or{' '}
                 <a href="#price-by-state-heading" className="underline underline-offset-2">
                   the average in your state
+                </a>
+                .
+              </>
+            }
           />
           <Entry
             {...entry('annualGrowthRate')}

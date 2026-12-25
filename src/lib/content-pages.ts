@@ -1,4 +1,4 @@
-import { DEPLOY_DAY, NOVEMBER_RELEASE } from '@/lib/data/deploy-day';
+import { DEPLOY_DAY } from '@/lib/data/deploy-day';
 import { GUIDE_PAGES } from '@/lib/guide-pages';
 import { backtestDescription } from '@/lib/data/swr-backtest';
 import { newestUpdateDate } from '@/lib/data/updates';
@@ -66,7 +66,7 @@ export const CORE_PAGES: ContentPage[] = [
     DEPLOY_DAY,
   ),
   page('/updates', 'hub', 'FIREPath Updates', 'Dated list of changes to FIREPath pages, data and sources, with an Atom feed.', newestUpdateDate()),
-  page('/about', 'core', 'About FIREPath', 'Who built FIREPath and where the data comes from.', NOVEMBER_RELEASE),
+  page('/about', 'core', 'About FIREPath', 'Who built FIREPath and where the data comes from.', DEPLOY_DAY),
 ];
 
 export const ALL_CONTENT_PAGES: ContentPage[] = [...CORE_PAGES, ...GUIDE_PAGES];

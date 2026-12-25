@@ -96,9 +96,10 @@ describe('FIRE-36: the healthcare calculator starts from the carried ages', () =
     expect(decodeAges('#a=5')).toBeNull();
   });
 
-  it('the calculator applies the hash after mount, not during render, so server and client markup stay identical', () => {
+  it('the calculator takes the ages after mount, not during render, so server and client markup stay identical', () => {
     const source = readFileSync(path.join(ROOT, 'src/components/features/healthcare/healthcare-bridge-calculator.tsx'), 'utf8');
-    expect(source).toMatch(/useEffect\(\(\) => \{[\s\S]*?initialFormFromHash\(window\.location\.hash\)[\s\S]*?\}, \[\]\)/);
+    expect(source).toMatch(/useLayoutEffect\(\(\) => \{\s*takeFromAddress\(\);\s*\}, \[\]\)/);
+    expect(source).toMatch(/useEffect\(\(\) => \{[\s\S]*?initialFormFromHash\(scenarioInHistory\(\)\)[\s\S]*?\}, \[\]\)/);
     expect(source).toMatch(/useState<FormState>\(DEFAULT_FORM\)/);
   });
 });

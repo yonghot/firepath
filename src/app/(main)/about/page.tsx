@@ -54,8 +54,7 @@ export default function AboutPage() {
         </p>
         <p>
           All calculations run entirely in your browser. We do not send your financial
-          inputs to a server, store them without your consent, or share them with
-          advertisers. The math is{' '}
+          inputs to a server or share them with advertisers. The math is{' '}
           <Link href="/methodology" className="underline underline-offset-4 hover:text-foreground transition-colors duration-200">
             fully documented
           </Link>

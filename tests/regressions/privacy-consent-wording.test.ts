@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { DEPLOY_DAY } from '@/lib/data/deploy-day';
+import { formatIsoDate } from '@/lib/utils/format';
 import { preloadPages, renderPage } from './helpers/render-pages';
 
 await preloadPages(['/privacy', '/contact']);
@@ -59,10 +61,29 @@ describe('K5/K16: the privacy page describes the consent, collection and cookie 
     expect(privacy).toMatch(/In the EEA, UK, and Switzerland, use the footer link to reopen the consent message; elsewhere, use the footer link to open our notice and choose [“"]Decline[”"] \(\s*if we cannot determine your country, the link opens Google's consent message where Google offers one and otherwise a notice with a Decline button/);
   });
 
-  it('the last-updated date is the date of the last wording change, 2026-10-10 (K14-c)', async () => {
+  it('the last-updated date is the day the last wording change went live (K14-c)', async () => {
     configure({ ads: true, endpoint: true });
     const privacy = text(await renderPage('/privacy'));
-    expect(privacy).toMatch(/Last updated: October 10, 2026/);
+    expect(privacy).toContain(`Last updated: ${formatIsoDate(DEPLOY_DAY)}`);
+  });
+
+  it('says what Google Analytics still receives after a decline, and where (K57)', async () => {
+    configure({ ads: true, endpoint: true });
+    const html = await renderPage('/privacy');
+    const privacy = text(html);
+    expect(privacy).toContain(
+      'While analytics storage is off, including after you decline, Google Analytics still receives measurements without cookies, and your IP address with them.',
+    );
+    expect(privacy).toMatch(/www\.googletagmanager\.com and www\.google-analytics\.com , or www\.google\.com if that address cannot be reached/);
+    expect(html).toContain('href="https://policies.google.com/technologies/partner-sites"');
+    expect(privacy).not.toMatch(/anonym(?:ous|ized) usage|Sent after consent|this occurs only after consent/i);
+  });
+
+  it('says where the inputs are kept and what a shared link does with them', async () => {
+    configure({ ads: true, endpoint: true });
+    const privacy = text(await renderPage('/privacy'));
+    expect(privacy).toMatch(/local storage and in the history of that tab/);
+    expect(privacy).toMatch(/takes them out of the address before Google Analytics or an ad reads it/);
   });
 
   it('with ads off, no sentence promises Google\'s consent message; unknown-country visitors are sent to this page', async () => {

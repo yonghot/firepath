@@ -1,31 +1,30 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { shareableUrl } from '@/lib/engine/url-state';
+import { DEFAULT_INPUT } from '@/constants/fire-defaults';
+import { shareUrl } from '@/lib/engine/url-state';
 
 const CALCULATOR = join(__dirname, '..', '..', 'src', 'components', 'features', 'calculator');
+const OWN = { ...DEFAULT_INPUT, currentAge: 41, annualExpenses: 64_000 };
 
-describe('S3 (K20): shared result links carry the scenario hash and none of the sharer\'s attribution', () => {
-  it('drops ?crew, utm_*, gclid and any other query but keeps the path and the scenario hash', () => {
-    expect(shareableUrl('https://gofirepath.com/result?crew=1#a=30&e=40000')).toBe('https://gofirepath.com/result#a=30&e=40000');
-    expect(shareableUrl('https://gofirepath.com/?utm_source=x&crew=0#s=1')).toBe('https://gofirepath.com/#s=1');
-    expect(
-      shareableUrl('https://gofirepath.com/?utm_source=embed&utm_medium=widget&utm_campaign=blog.example#a=41'),
-    ).toBe('https://gofirepath.com/#a=41');
-    expect(shareableUrl('https://gofirepath.com/?gclid=abc&fbclid=def')).toBe('https://gofirepath.com/');
+describe('S3 (K20): shared result links carry the scenario and none of the sharer\'s attribution', () => {
+  it('is the page the visitor is on, without its query or anchor, plus the scenario', () => {
+    const at = (href: string) => shareUrl(OWN, new URL(href));
+    expect(at('https://gofirepath.com/result?crew=1')).toBe('https://gofirepath.com/result#a=41&e=64000');
+    expect(at('https://gofirepath.com/?utm_source=embed&utm_medium=widget&gclid=abc#results-disclaimer')).toBe(
+      'https://gofirepath.com/#a=41&e=64000',
+    );
   });
 
-  it('leaves a link without a query unchanged', () => {
-    expect(shareableUrl('https://gofirepath.com/result#a=30')).toBe('https://gofirepath.com/result#a=30');
-    expect(shareableUrl('https://gofirepath.com/')).toBe('https://gofirepath.com/');
+  it('at the default inputs it is the plain page', () => {
+    expect(shareUrl(DEFAULT_INPUT, new URL('https://gofirepath.com/?fbclid=def'))).toBe('https://gofirepath.com/');
   });
 
-  it('Copy link, Web Share and the emailed result link all go through it', () => {
-    const share = readFileSync(join(CALCULATOR, 'share-result-buttons.tsx'), 'utf8');
-    expect(share.match(/shareableUrl\(window\.location\.href\)/g)).toHaveLength(2);
-    expect(share).not.toMatch(/(writeText|url:)\s*\(?window\.location\.href/);
-    const email = readFileSync(join(CALCULATOR, 'email-my-results-form.tsx'), 'utf8');
-    expect(email).toMatch(/const shareUrl = shareableUrl\(window\.location\.href\);/);
-    expect(email).not.toMatch(/split\('\?'\)/);
+  it('every way to share builds the link from the inputs, never from the address bar', () => {
+    for (const file of ['share-result-buttons.tsx', 'email-my-results-form.tsx', 'calculator-panel.tsx']) {
+      const source = readFileSync(join(CALCULATOR, file), 'utf8');
+      expect(source, file).toMatch(/shareUrl\(/);
+      expect(source, file).not.toMatch(/location\.(href|hash)/);
+    }
   });
 });

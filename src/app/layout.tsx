@@ -7,6 +7,7 @@ import { resolveAdsenseClientId } from '@/lib/ads-env';
 import { ConsentDefault } from '@/components/ads/consent-default';
 import { AdLoader } from '@/components/ads/ad-loader';
 import { buildAdEligibilityRules } from '@/lib/ad-eligibility';
+import { SCENARIO_OUT_OF_ADDRESS } from '@/lib/engine/url-state';
 import { SITE_URL } from '@/lib/site';
 
 const inter = Inter({
@@ -86,6 +87,7 @@ export default function RootLayout({
     <html lang="en" className={`${inter.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
         <ConsentDefault />
+        <script dangerouslySetInnerHTML={{ __html: SCENARIO_OUT_OF_ADDRESS }} />
         {_adsenseId && <AdLoader clientId={_adsenseId} rules={buildAdEligibilityRules()} />}
       </head>
       <body className="min-h-full flex flex-col font-sans">

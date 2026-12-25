@@ -1,8 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
-import { useCalculatorStore } from '@/stores/calculator.store';
-import { decodeState } from '@/lib/engine/url-state';
+import { useScenarioHistory } from '@/hooks/use-scenario-history';
 import { ResultsPanel } from '@/components/features/calculator/results-panel';
 import { ResultRelated } from '@/components/features/calculator/result-related';
 import { ShareResultButtons } from '@/components/features/calculator/share-result-buttons';
@@ -13,20 +11,8 @@ import { Calculator } from 'lucide-react';
 import Link from 'next/link';
 
 export function ResultClient() {
-  const setInput = useCalculatorStore((s) => s.setInput);
+  useScenarioHistory();
   const { gated, accepted } = useGatedResult();
-
-  // Hydrating from a shared hash uses setInput() (never updateInput()), so
-  // interactionCount stays 0 and calculator_complete does NOT fire here —
-  // only a subsequent real input change (back on the main calculator) would
-  // bump interactionCount (부속I T15 §3: "treat as user-interaction, results
-  // render, but do NOT fire calculator_complete until a real input change").
-  useEffect(() => {
-    const hash = window.location.hash.slice(1);
-    if (!hash) return;
-    const decoded = decodeState(hash);
-    if (decoded) setInput(decoded);
-  }, [setInput]);
 
   return (
     <>

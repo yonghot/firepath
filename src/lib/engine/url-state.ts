@@ -23,11 +23,13 @@ const REVERSE_KEY_MAP = Object.fromEntries(
   Object.entries(KEY_MAP).map(([k, v]) => [v, k])
 ) as Record<string, keyof FIREInput>;
 
-// The scenario lives in the hash; the query only carries the sharer's own attribution (utm_*, gclid, ?crew), which recipients must not inherit.
-export function shareableUrl(href: string): string {
-  const url = new URL(href);
-  url.search = '';
-  return url.toString();
+/** takeFromAddress() for a page that is still loading: it has to run before Google's ad code does. */
+export const SCENARIO_OUT_OF_ADDRESS = `(function(l,h){if(/[#&](${Object.values(KEY_MAP).join('|')})=/.test(l.hash))h.replaceState({scenario:l.hash.slice(1)},"",l.pathname+l.search)})(location,history)`;
+
+/** A link to this page with the scenario after the #, without the sharer's own query (utm_*, gclid, ?crew). */
+export function shareUrl(input: FIREInput, { origin, pathname }: { origin: string; pathname: string } = window.location): string {
+  const scenario = encodeState(input);
+  return `${origin}${pathname}${scenario ? `#${scenario}` : ''}`;
 }
 
 export function encodeState(input: FIREInput): string {
@@ -40,13 +42,6 @@ export function encodeState(input: FIREInput): string {
     }
   }
   return params.toString();
-}
-
-/** After an in-page anchor jump replaced the hash, the encoded inputs that must go back into the URL (empty at the defaults); null when the hash is empty or already carries a state. */
-export function reconcileHash(currentHash: string, input: FIREInput): string | null {
-  const bare = currentHash.replace(/^#/, '');
-  if (!bare || decodeState(bare)) return null;
-  return encodeState(input);
 }
 
 const HEALTHCARE_BRIDGE_PATH = '/healthcare-bridge';
