@@ -68,7 +68,7 @@ export function HowItWorksFire() {
           Real return is derived with the Fisher equation —{' '}
           <span className="font-mono">
             (1 + nominal return) ÷ (1 + inflation) − 1
-          </span>
+          </span>{' '}
           — the standard way to strip inflation out of a nominal investment
           return. The formulas behind the targets, the Coast seed, the projection and the
           healthcare bridge, with their sources, are documented on the{' '}

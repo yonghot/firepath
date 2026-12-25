@@ -134,8 +134,8 @@ export default function SafeWithdrawalRateBacktestPage() {
 
       <WithContents items={CONTENTS}>
         <ArticleSection id="long-retirement-heading" heading={longRetirementHeading(data)}>
-          <ChartFigure chart={chart} />
           <p>{longRetirementAnswer(data)}</p>
+          <ChartFigure chart={chart} />
           <p className="text-sm text-muted-foreground">
             Many of those start months share the same years: the data hold {separatePeriods} separate {longHorizon}-year periods.
           </p>
@@ -155,7 +155,7 @@ export default function SafeWithdrawalRateBacktestPage() {
           ))}
           <div className="space-y-3 pt-4">
             <h3 className="max-w-read text-lg font-semibold">Start years that ran out of money at {data.fixedRate.ratePct}%</h3>
-            <p className="max-w-read text-sm text-muted-foreground">
+            <p className="max-w-note text-sm text-muted-foreground">
               The number in brackets is how many months of those years were a failing start. The last column is the start month whose
               money lasted the shortest time, and how long the withdrawals were paid in full.
             </p>
@@ -182,7 +182,7 @@ export default function SafeWithdrawalRateBacktestPage() {
             <li>Every start month that fits the horizon is tested, from {mainVariant.firstReturn}. The last return month is {mainVariant.lastReturn}.</li>
             <li>Fees, taxes and spending changes are not modelled.</li>
           </ul>
-          <h3 className="pt-4 text-lg font-semibold">Data series</h3>
+          <h3 className="pt-8 text-lg font-semibold">Data series</h3>
           <DataTable
             id="sources"
             caption="Data series, retrieval date, method and file checksum"

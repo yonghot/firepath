@@ -34,7 +34,7 @@ export function ResultsPanel({ gated, accepted, embedded }: ResultsPanelProps) {
         {formatCurrencyFull(output.results.regular.targetAmount)}
       </p>
       <p className="mt-2 text-sm text-muted-foreground">
-        Amount needed to retire on {formatCurrencyFull(input.annualExpenses)} a year, in today&apos;s dollars
+        {`Amount needed to retire on ${formatCurrencyFull(input.annualExpenses)} a year, in today's dollars`}
       </p>
       <p className="mt-4 max-w-read text-lg text-balance">{answerSentence(input, output)}</p>
       <p data-disclaimer-summary="true" className="mt-3 text-sm text-muted-foreground">

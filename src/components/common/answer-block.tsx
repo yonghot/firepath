@@ -1,4 +1,5 @@
-import { DataTable } from '@/components/common/data-table';
+import type { ReactNode } from 'react';
+import { DataTable, TwoLines } from '@/components/common/data-table';
 import type { GeoAnswerEntity } from '@/lib/seo/geo';
 import { formatIsoDate } from '@/lib/utils/format';
 
@@ -10,6 +11,11 @@ interface AnswerBlockProps {
   /** Heading, answer and sources only, for a page whose header already shows the date. */
   summaryOnly?: boolean;
 }
+
+const withNote = (value: string): ReactNode => {
+  const [, amount, note] = /^(\$[\d,.]+) (.+)$/.exec(value) ?? [];
+  return amount ? <TwoLines value={amount} note={note} /> : value;
+};
 
 export function AnswerBlock({ entity, idPrefix = 'geo-answer', className, summaryOnly = false }: AnswerBlockProps) {
   const { query, answer, lastUpdated, tableHeaders, tableRows, factors, stats } = entity;
@@ -24,7 +30,7 @@ export function AnswerBlock({ entity, idPrefix = 'geo-answer', className, summar
       {!summaryOnly && (
         <>
           <div className="mt-6">
-            <DataTable caption={`Data breakdown for ${query}`} headers={tableHeaders} rows={tableRows.map((row) => [row.label, ...row.values])} />
+            <DataTable caption={`Data breakdown for ${query}`} headers={tableHeaders} rows={tableRows.map((row) => [row.label, ...row.values.map(withNote)])} />
           </div>
           <h3 className="mt-8 text-lg font-semibold">Factors that affect this number</h3>
           <ul className="mt-2 max-w-read list-disc space-y-1 pl-5">

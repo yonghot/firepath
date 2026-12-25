@@ -15,7 +15,7 @@ export function cellText(node: ReactNode): string {
 
 const NUMBER = /^[~<>≤≥+−–-]?\s?\$?\d[\d,.]*\s?(%|x|K|M|years?|months?|days?)?(\s?(to|–|-)\s?\$?\d[\d,.]*\s?(%|x|K|M|years?)?)?(\/mo|\/yr| a (month|year))?$/;
 const NONE = /^(|-|—|–|n\/a|none|not reached)$/i;
-const PHONE_CHARACTERS = 36;
+const PHONE_CHARACTERS = 32;
 
 const longestWord = (text: string) => Math.max(0, ...text.split(/\s+/).map((word) => word.length));
 

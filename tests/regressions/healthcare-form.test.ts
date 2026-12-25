@@ -189,9 +189,9 @@ describe('the example premium belongs to the age you retire', () => {
 
   it('follows the retirement age until the visitor types a premium, and gives the total in the table', async () => {
     await agree();
-    expect(premium()).toBe(String(HEALTHCARE_EXAMPLE.annualPremium));
+    expect(premium()).toBe(HEALTHCARE_EXAMPLE.annualPremium.toLocaleString('en-US'));
     await type('hb-retirement-age', '60');
-    expect(premium()).toBe(String(bridgeScenario(60).firstYear));
+    expect(premium()).toBe(bridgeScenario(60).firstYear.toLocaleString('en-US'));
     expect(hint()).toContain('The figure filled in is an example');
     await press();
     expect(result()).toContain(formatCurrencyFull(bridgeScenario(60).total));
@@ -212,7 +212,7 @@ describe('the example premium belongs to the age you retire', () => {
   it('with one price for all ages the example does not move', async () => {
     await act(async () => field('hb-price-by-age').click());
     await type('hb-retirement-age', '60');
-    expect(premium()).toBe(String(HEALTHCARE_EXAMPLE.annualPremium));
+    expect(premium()).toBe(HEALTHCARE_EXAMPLE.annualPremium.toLocaleString('en-US'));
     expect(hint()).toContain('The figure filled in is an example');
     expect(hint()).toContain('leaves out New York and Vermont');
     await type('hb-annual-premium', '9000');
@@ -286,7 +286,7 @@ describe('a link pasted into the open page', () => {
       window.dispatchEvent(new Event('hashchange'));
     });
     expect([field('hb-current-age').value, field('hb-retirement-age').value]).toEqual(['41', '58']);
-    expect(field('hb-annual-premium').value).toBe(String(Math.round(examplePremium(58))));
+    expect(field('hb-annual-premium').value).toBe(Math.round(examplePremium(58)!).toLocaleString('en-US'));
     expectNoNumber();
     expect(window.location.hash).toBe('');
   });

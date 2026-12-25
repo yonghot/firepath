@@ -77,6 +77,11 @@ describe('UX P0-2 / D1: which results are an example and which are the visitor\'
     expect(gated.caption).toBe('Example: 40, $120k income, 25% savings');
   });
 
+  it('pressing the button without changing a number still changes the label, and says the numbers are the defaults (K60)', () => {
+    const gated = gateResult({ input: DEFAULT_INPUT, output: calculateFIRE(DEFAULT_INPUT), accepted: true });
+    expect(gated).toMatchObject({ withheld: false, caption: 'Your inputs: still the defaults' });
+  });
+
   it('after consent a custom scenario shows the visitor\'s own numbers', () => {
     const output = calculateFIRE(custom);
     const gated = gateResult({ input: custom, output, accepted: true });

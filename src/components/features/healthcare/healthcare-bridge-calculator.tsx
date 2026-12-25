@@ -305,7 +305,7 @@ export function HealthcareBridgeCalculator() {
         </div>
         <Entry
           {...entry('annualPremium')}
-          value={example === null ? form.annualPremium : String(Math.round(example))}
+          value={premiumTyped ? form.annualPremium : Math.round(example ?? HEALTHCARE_EXAMPLE.annualPremium).toLocaleString('en-US')}
           label="Yearly premium when you retire"
           inputMode="decimal"
           before="$"

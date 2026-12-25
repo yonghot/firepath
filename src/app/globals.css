@@ -62,8 +62,8 @@
   --text-5xl--line-height: 1;
   --text-6xl: 4rem;
   --text-6xl--line-height: 1;
-  --container-read: 38rem;
-  --container-note: 32rem;
+  --container-read: 37rem;
+  --container-note: 30rem;
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);

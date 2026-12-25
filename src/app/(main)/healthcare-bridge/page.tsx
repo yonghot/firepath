@@ -157,7 +157,7 @@ export default function HealthcareBridgePage() {
 
       <AuthorByline lastUpdated={PAGE_UPDATED} className="mt-10" />
 
-      <NextStep items={healthcareNextSteps()} className="mt-10" />
+      <NextStep items={healthcareNextSteps()} quiet className="mt-10" />
 
       <WithContents items={CONTENTS} className="mt-16 lg:mt-20">
         <AnswerBlock entity={HEALTHCARE_BRIDGE_ANSWER} idPrefix="healthcare-bridge-geo" summaryOnly />

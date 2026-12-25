@@ -9,7 +9,7 @@ interface ArticleSectionProps {
 
 export function ArticleSection({ id, heading, children }: ArticleSectionProps) {
   return (
-    <section aria-labelledby={id} className="space-y-4 [&>ol]:max-w-read [&>p]:max-w-read [&>ul]:max-w-read">
+    <section aria-labelledby={id} className="space-y-4 [&>ol]:max-w-read [&>p]:max-w-read [&>p.text-sm]:max-w-note [&>ul]:max-w-read">
       <h2 id={id} className="max-w-read scroll-mt-20 text-2xl font-semibold text-balance">
         {heading}
       </h2>

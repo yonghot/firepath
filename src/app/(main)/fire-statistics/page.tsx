@@ -76,7 +76,7 @@ export default function FireStatisticsPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: datasetJson }} />
 
       <PageHeader
-        title="How do FIRE amounts change with withdrawal rate, age and spending?"
+        title="How do withdrawal rate and age change your FIRE number?"
         crumbs={[{ name: "FIRE Target Scenarios", path: "/fire-statistics" }]}
         updated={dataset.lastUpdated}
       >

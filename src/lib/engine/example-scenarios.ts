@@ -39,7 +39,8 @@ export function gateResult({
 }): GatedResult {
   const scenario = resolveScenario(input);
   if (scenario.kind === 'default') {
-    return { withheld: false, isExample: true, caption: `${EXAMPLE_PREFIX}default inputs`, input, output };
+    const caption = accepted === true ? 'Your inputs: still the defaults' : `${EXAMPLE_PREFIX}default inputs`;
+    return { withheld: false, isExample: true, caption, input, output };
   }
   if (scenario.kind === 'preset') {
     return { withheld: false, isExample: true, caption: `${EXAMPLE_PREFIX}${scenario.label}`, input, output };
