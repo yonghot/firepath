@@ -2,7 +2,7 @@
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { HealthcareBridgeCalculator, lastEstimate } from '@/components/features/healthcare/healthcare-bridge-calculator';
+import { HealthcareBridgeCalculator, keepEstimate } from '@/components/features/healthcare/healthcare-bridge-calculator';
 import { NOT_YOUR_NUMBERS } from '@/lib/engine/example-scenarios';
 import { HEALTHCARE_EXAMPLE, examplePremium } from '@/lib/engine/healthcare-bridge';
 import { carryAges } from '@/lib/carried-ages';
@@ -18,7 +18,7 @@ beforeAll(() => {
 });
 beforeEach(async () => {
   window.localStorage.clear();
-  lastEstimate.kept = null;
+  keepEstimate(null);
   Element.prototype.scrollIntoView = vi.fn();
   host = document.createElement('div');
   document.body.append(host);
