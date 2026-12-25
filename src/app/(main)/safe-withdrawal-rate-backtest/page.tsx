@@ -174,7 +174,8 @@ export default function SafeWithdrawalRateBacktestPage() {
         <p className="text-sm text-muted-foreground">
           The stock total-return series reproduces Shiller&apos;s own real total-return column for December 1925 to December 1995 at full
           precision. Against the Federal Reserve&apos;s H.15 release over {int2(data.checks, 'tenYearVsFed', 'months')} overlapping months, the largest
-          difference in the 10-year rate is {fixed(data.checks, 'tenYearVsFed', 'maxAbsDiffPctPoints', 2)} percentage points.
+          difference in the 10-year rate is {fixed(data.checks, 'tenYearVsFed', 'maxAbsDiffPctPoints', 2)}{' '}
+          percentage points.
           Shiller&apos;s own bond column compounds monthly, and the bond monthly factor differs from it by up to{' '}
           {pct1(data.checks, 'bondMonthlyFactorMaxAbsDiffVsShillerColumn')} in a single month.
         </p>
