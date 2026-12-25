@@ -14,6 +14,7 @@
  * superlative tone" requirement enforced at the call site, not here).
  */
 
+import { DataTable } from '@/components/common/data-table';
 import type { GeoAnswerEntity } from '@/lib/seo/geo';
 import { formatIsoDate } from '@/lib/utils/format';
 
@@ -32,7 +33,7 @@ export function AnswerBlock({ entity, idPrefix = 'geo-answer', className, summar
   return (
     <section
       aria-labelledby={`${idPrefix}-heading`}
-      className={`rounded-xl border bg-card p-6 space-y-4 ${className ?? ''}`}
+      className={`rounded-xl border bg-card p-4 sm:p-6 space-y-4 ${className ?? ''}`}
     >
       <h2 id={`${idPrefix}-heading`} className="text-2xl font-bold">
         {query}
@@ -49,38 +50,7 @@ export function AnswerBlock({ entity, idPrefix = 'geo-answer', className, summar
       </p>
 
       {summaryOnly ? null : (
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm border-collapse">
-          <caption className="sr-only">Data breakdown for {query}</caption>
-          <thead>
-            <tr className="border-b border-border">
-              {tableHeaders.map((h) => (
-                <th
-                  key={h}
-                  scope="col"
-                  className="text-left font-semibold py-2 pr-4 text-xs uppercase tracking-wide text-muted-foreground"
-                >
-                  {h}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {tableRows.map((row) => (
-              <tr key={row.label} className="border-b border-border/60">
-                <th scope="row" className="text-left font-medium py-2 pr-4 tabular-nums">
-                  {row.label}
-                </th>
-                {row.values.map((v, i) => (
-                  <td key={i} className="py-2 pr-4 tabular-nums">
-                    {v}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <DataTable bare caption={`Data breakdown for ${query}`} headers={tableHeaders} rows={tableRows.map((row) => [row.label, ...row.values])} />
       )}
 
       {summaryOnly ? null : (

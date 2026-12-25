@@ -12,7 +12,7 @@ export function ResultCaption({ gated }: { gated: GatedResult }) {
         </span>
       ) : (
         <span className="font-medium">{gated.caption}</span>
-      )}
+      )}{' '}
       {gated.withheld && (
         <span className="mt-2 block text-muted-foreground">
           These are not your numbers yet.{' '}

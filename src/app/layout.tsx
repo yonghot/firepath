@@ -12,6 +12,7 @@ import { SITE_URL } from '@/lib/site';
 const inter = Inter({
   variable: '--font-sans',
   subsets: ['latin'],
+  display: 'optional',
 });
 
 export const viewport: Viewport = {

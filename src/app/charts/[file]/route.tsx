@@ -1,29 +1,30 @@
 import { ImageResponse } from 'next/og';
 import { CHART_SIZE, allCharts, axisTicks, type Chart } from '@/lib/seo/charts';
+import {
+  CHART_ASIDE,
+  CHART_GRID as GRID,
+  CHART_INK as INK,
+  CHART_MUTED as MUTED,
+  CHART_SERIES as SERIES,
+  phoneChart,
+  phoneFile,
+  tickText,
+} from '@/lib/seo/phone-chart';
 import { SITE_URL } from '@/lib/site';
-import { formatCurrency } from '@/lib/utils/format';
 
 export const dynamic = 'force-static';
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return [...allCharts().keys()].map((file) => ({ file }));
+  return [...allCharts().keys()].flatMap((file) => [{ file }, { file: phoneFile(file) }]);
 }
 
-const SERIES = ['#0D9488', '#b45309'];
-const INK = '#0a0a0a';
-const MUTED = '#5f5f5f';
-const GRID = '#e5e5e5';
-const CONTEXT = '#8a939f';
 const MARGIN = 48;
 const RIGHT = CHART_SIZE.width - MARGIN;
 const PLOT_BOTTOM = 530;
 
 // Satori measures word by word and leaves uneven gaps; one unbroken run keeps them even.
 const keepTogether = (text: string) => text.replaceAll(' ', '\u00a0');
-
-const tickText = (value: number, unit: Chart['unit']): string =>
-  unit === 'usd' ? formatCurrency(value) : unit === 'pct' ? `${value}%` : String(value);
 
 type Box = { left: number; top: number; width?: number; height?: number };
 
@@ -100,7 +101,7 @@ function Bars({ bars, unit }: Extract<Chart['body'], { kind: 'bars' }> & { unit:
               top={textTop + content - thick}
               width={Math.max(3, x(bar.value) - left)}
               height={thick}
-              color={bar.aside ? CONTEXT : SERIES[0]}
+              color={bar.aside ? CHART_ASIDE : SERIES[0]}
               radius="0 4px 4px 0"
             />
           </div>
@@ -168,8 +169,37 @@ function Lines({ from, lines, reference, axis, unit }: Extract<Chart['body'], { 
   );
 }
 
+const HEADERS = { 'Cache-Control': 'public, max-age=86400' };
+
+function phoneImage(chart: Chart) {
+  const { width, height, ops } = phoneChart(chart);
+  return new ImageResponse(
+    (
+      <div style={{ position: 'relative', display: 'flex', width: '100%', height: '100%', background: '#ffffff' }}>
+        {ops.map((op, i) =>
+          op.kind === 'text' ? (
+            <Text key={i} left={op.x} top={op.y} width={op.width} size={op.size} color={op.color} align={op.align}>
+              {op.text}
+            </Text>
+          ) : op.kind === 'box' ? (
+            <Mark key={i} left={op.x} top={op.y} width={op.width} height={op.height} color={op.color} radius={op.radius} />
+          ) : (
+            <svg key={i} width={width} height={height} viewBox={`0 0 ${width} ${height}`} style={{ position: 'absolute', left: 0, top: 0 }}>
+              <path d={op.d} fill="none" stroke={op.color} strokeWidth={op.width} strokeDasharray={op.dash} strokeLinejoin="round" />
+            </svg>
+          ),
+        )}
+      </div>
+    ),
+    { width, height, headers: HEADERS },
+  );
+}
+
 export async function GET(_request: Request, { params }: { params: Promise<{ file: string }> }) {
-  const chart = allCharts().get((await params).file);
+  const { file } = await params;
+  const phone = [...allCharts().values()].find((c) => phoneFile(c.file) === file);
+  if (phone) return phoneImage(phone);
+  const chart = allCharts().get(file);
   if (!chart) return new Response('Not found', { status: 404 });
   const { body, unit } = chart;
   return new ImageResponse(
@@ -190,6 +220,6 @@ export async function GET(_request: Request, { params }: { params: Promise<{ fil
         </Text>
       </div>
     ),
-    { ...CHART_SIZE, headers: { 'Cache-Control': 'public, max-age=86400' } },
+    { ...CHART_SIZE, headers: HEADERS },
   );
 }

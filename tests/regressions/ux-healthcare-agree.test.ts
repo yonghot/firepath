@@ -3,7 +3,6 @@ import { createElement } from 'react';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { HealthcareBridgeCalculator } from '@/components/features/healthcare/healthcare-bridge-calculator';
-import { AGREE_ALERT, evaluateAgreeAttempt } from '@/lib/terms-consent';
 import { renderWithProviders } from './helpers/render-pages';
 
 vi.mock('next/navigation', () => ({
@@ -35,16 +34,6 @@ describe('D1: the Estimate Bridge Cost button looks active and explains a missin
     expect(checkbox).toBeLessThan(region);
     expect(region).toBeLessThan(button);
     expect(html.match(/<input[^>]*id="hb-terms-checkbox"[^>]*>/)?.[0]).toContain('aria-describedby="hb-terms-alert"');
-  });
-
-  it('a submit without agreement shows the shared alert text and moves focus to the checkbox, and computes nothing', () => {
-    expect(evaluateAgreeAttempt(false)).toEqual({ accepted: false, alert: AGREE_ALERT, focusCheckbox: true });
-    expect(source).toMatch(/evaluateAgreeAttempt\(termsAccepted\)/);
-    expect(source).toMatch(/checkboxRef\.current\?\.focus\(\)/);
-    expect(source).toMatch(/if \(!attempt\.accepted\) return;/);
-    const guard = source.indexOf('if (!attempt.accepted) return;');
-    expect(guard).toBeGreaterThan(-1);
-    expect(guard).toBeLessThan(source.indexOf('calculateHealthcareBridge(parsed)'));
   });
 
   it('the agreement itself is unchanged: unchecked on load, same wording, never pre-filled', () => {

@@ -1,4 +1,5 @@
-import { ArticleSection, Cite, FactTable } from '@/components/common/article-section';
+import { ArticleSection, Cite } from '@/components/common/article-section';
+import { DataTable } from '@/components/common/data-table';
 import { getHsaLimits } from '@/lib/data/retirement-limits';
 import { ledgerNumber, ledgerRead } from '@/lib/data/source-ledger';
 import { ageRatio } from '@/lib/engine/age-rating';
@@ -33,7 +34,7 @@ export function InsuranceFacts() {
           savings, according to <Cite id="kff-2027-bronze-premium">KFF</Cite>. Outside the places named below, insurers raise that price with
           age along <Cite id="cms-age-curve">one federal curve</Cite>. The other rows apply that curve to KFF&apos;s two averages.
         </p>
-        <FactTable
+        <DataTable
           caption="2027 average Marketplace premium per month by age, before savings"
           headers={['Age', 'Lowest-cost bronze plan', 'Benchmark silver plan']}
           rows={premiumRows().map((r) => [String(r.age), usd(r.bronze), usd(r.benchmark)])}
@@ -50,7 +51,7 @@ export function InsuranceFacts() {
           <Cite id="irs-ptc-income-range">premium tax credit</Cite>. Above {CREDIT_LIMIT_PCT}% there is no credit. Plans for 2027 use the{' '}
           <Cite id="hhs-2026-poverty-line-1">2026 poverty line</Cite>.
         </p>
-        <FactTable
+        <DataTable
           caption="Yearly household income lines for 2027 Marketplace savings, 48 states and D.C."
           headers={['Household', 'Poverty line', `${ledgerNumber('healthcare-gov-medicaid-138')}% (Medicaid, if your state expanded it)`, `${CREDIT_LIMIT_PCT}% (credit ends)`]}
           rows={incomeRows().map((r) => [r.people === 1 ? '1 person' : `${r.people} people`, usd(r.povertyLine), usd(r.medicaidLine), usd(r.creditLimit)])}

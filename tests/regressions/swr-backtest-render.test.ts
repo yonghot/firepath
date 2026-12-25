@@ -31,19 +31,22 @@ vi.mock('next/navigation', () => ({
 await preloadPages(['/safe-withdrawal-rate-backtest']);
 
 function tableCells(html: string, id: string): string[][] {
-  const m = html.match(new RegExp(`<table[^>]*data-swr-table="${id}"[^>]*>([\\s\\S]*?)</table>`));
+  const m = html.match(new RegExp(`<table[^>]*data-table="${id}"[^>]*>([\\s\\S]*?)</table>`));
   if (!m) throw new Error(`table ${id} missing`);
-  const body = m[1].split('<tbody>')[1];
+  const body = m[1].split(/<tbody[^>]*>/)[1];
   return [...body.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)].map((tr) =>
     [...tr[1].matchAll(/<(?:td|th)[^>]*>([\s\S]*?)<\/(?:td|th)>/g)].map((c) =>
       c[1]
-        .replace(/<\/span>/g, '|')
+        .replace(/ <span class="block /g, '|$&')
         .replace(/<[^>]+>/g, '')
         .replace(/&amp;/g, '&')
-        .replace(/\|$/, ''),
+        .replace(/\| /g, '|'),
     ),
   );
 }
+
+/** Every start date that worked reads "100%", so a share just below it is not mistaken for all of them. */
+const shareText = (successes: number, windows: number) => (successes === windows ? '100%' : pct2(+((100 * successes) / windows).toFixed(2)));
 
 describe('K37: rendered tables equal an independent recomputation over a fixture series', () => {
   const rows = syntheticRows(240);
@@ -73,7 +76,8 @@ describe('K37: rendered tables equal an independent recomputation over a fixture
         expect(cells[ri][0]).toBe(pct2(r));
         FIXTURE_ALLOCATIONS.forEach((a, ai) => {
           const ind = independentCell(rows, h, a, [r]);
-          expect(cells[ri][ai + 1], `${h}/${a}/${r}`).toBe(`${pct2(+((100 * ind.bySuccess[0]) / ind.windows).toFixed(2))}|${int(ind.bySuccess[0])}/${int(ind.windows)}`);
+          expect(cells[ri][ai + 1], `${h}/${a}/${r}`).toBe(shareText(ind.bySuccess[0], ind.windows));
+          expect(html).toContain(`Share of the ${int(ind.windows)} start months from which the money lasted.`);
         });
       });
     }
@@ -90,12 +94,14 @@ describe('K37: rendered tables equal an independent recomputation over a fixture
   });
 
   it('a mutated cell no longer matches the recomputation', () => {
+    const [h, a, row] = [FIXTURE_HORIZONS[0], FIXTURE_ALLOCATIONS[0], FIXTURE_RATES.length - 1];
+    const ind = independentCell(rows, h, a, [FIXTURE_RATES[row]]);
+    expect(ind.bySuccess[0]).toBeLessThan(ind.windows);
+    const shown = (data: typeof fixture) => tableCells(renderToStaticMarkup(createElement(SuccessTable, { data, horizon: h })), `success-${h}`)[row][1];
+    expect(shown(fixture)).toBe(shareText(ind.bySuccess[0], ind.windows));
     const mutated = structuredClone(fixture);
-    const cell = mutated.rows.find((r) => r.kind === 'success')!;
-    (cell as { successes: number }).successes += 1;
-    const html = renderToStaticMarkup(createElement(SuccessTable, { data: mutated, horizon: FIXTURE_HORIZONS[0] }));
-    const ind = independentCell(rows, FIXTURE_HORIZONS[0], FIXTURE_ALLOCATIONS[0], [FIXTURE_RATES[0]]);
-    expect(tableCells(html, `success-${FIXTURE_HORIZONS[0]}`)[0][1]).not.toContain(`${int(ind.bySuccess[0])}/`);
+    successCell(mutated, MAIN_VARIANT, h, a, FIXTURE_RATES[row]).successPct += 0.01;
+    expect(shown(mutated)).not.toBe(shareText(ind.bySuccess[0], ind.windows));
   });
 });
 
@@ -107,7 +113,7 @@ describe('the rendered page prints the committed dataset', () => {
       ratesOf(SWR_BACKTEST).forEach((r, ri) =>
         allocationsOf(SWR_BACKTEST).forEach((a, ai) => {
           const c = successCell(SWR_BACKTEST, MAIN_VARIANT, h, a, r);
-          expect(cells[ri][ai + 1]).toBe(`${pct2(c.successPct)}|${int(c.successes)}/${int(c.windows)}`);
+          expect(cells[ri][ai + 1]).toBe(shareText(c.successes, c.windows));
         }),
       );
       const sample = tableCells(html, 'sample')[horizonsOf(SWR_BACKTEST).indexOf(h)];
@@ -127,14 +133,14 @@ describe('the rendered page prints the committed dataset', () => {
     const html = await renderPage('/safe-withdrawal-rate-backtest');
     expect(validateTitle(backtestTitle()).lengthOk).toBe(true);
     expect(titleLeadPhrase(backtestTitle())).toBe('Safe Withdrawal Rate Backtest');
-    expect(html).toContain('<h1 class="text-4xl font-bold">Safe Withdrawal Rate Backtest</h1>');
+    expect(html).toMatch(/<h1[^>]*>Safe Withdrawal Rate Backtest<\/h1>/);
     expect(html).toContain(backtestLead());
     const raw = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)!.map((s) => s.replace(/<\/?script[^>]*>/g, ''));
     const parsed = raw.map((r) => JSON.parse(r.replace(/\\u003c/g, '<').replace(/\\u003e/g, '>').replace(/\\u0026/g, '&')));
     const dataset = parsed.find((x) => x['@type'] === 'Dataset');
     expect(dataset.description).toBe(backtestLead());
-    expect(dataset.dateModified).toBe(SWR_BACKTEST.generatedOn);
     expect(dataset.dateModified).toBe(getPageLastModified('/safe-withdrawal-rate-backtest'));
+    expect(dataset.dateModified >= SWR_BACKTEST.generatedOn).toBe(true);
     expect(dataset.distribution[0].contentUrl).toMatch(/\/swr-backtest\.csv$/);
     const m = backtestLead().match(/(\d[\d,]*) of (\d[\d,]*) .* \(([\d.]+)%\)/)!;
     const c = successCell(SWR_BACKTEST, MAIN_VARIANT, 30, 50, 4);
@@ -150,7 +156,6 @@ describe('the rendered page prints the committed dataset', () => {
     for (const s of SWR_BACKTEST.sources) expect(text).toContain(s.sha256);
     expect(text).not.toMatch(/4\.15%/);
     expect(text).toMatch(/Neither study.s success rates or withdrawal rates are reprinted here/);
-    expect(text.split(' ').filter(Boolean).length).toBeGreaterThan(900);
   });
 });
 

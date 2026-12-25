@@ -83,6 +83,7 @@ export default function LoginPage() {
             <Label htmlFor="email">Email</Label>
             <Input
               id="email"
+              className="max-md:h-11"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -94,6 +95,7 @@ export default function LoginPage() {
             <Label htmlFor="password">Password</Label>
             <Input
               id="password"
+              className="max-md:h-11"
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}

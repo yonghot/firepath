@@ -42,7 +42,7 @@ describe('UX P0-3: the footer fits a 375px phone and its links are tappable (K26
   });
 
   it('every column can shrink below its content width, so a long label wraps instead of widening the page', () => {
-    const headed = [...html.matchAll(/<div class="([^"]*)"><h4/g)].map((m) => m[1].split(/\s+/));
+    const headed = [...html.matchAll(/<div class="([^"]*)"><h2/g)].map((m) => m[1].split(/\s+/));
     expect(headed).toHaveLength(4);
     for (const tokens of headed) expect(tokens).toContain('min-w-0');
   });

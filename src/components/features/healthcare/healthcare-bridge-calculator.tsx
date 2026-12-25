@@ -1,12 +1,22 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { calculateHealthcareBridge, HEALTHCARE_EXAMPLE, MEDICARE_ELIGIBILITY_AGE } from '@/lib/engine/healthcare-bridge';
+import {
+  calculateHealthcareBridge,
+  healthcareBridgeErrors,
+  HEALTHCARE_EXAMPLE,
+  MEDICARE_ELIGIBILITY_AGE,
+  type HealthcareBridgeError,
+  type HealthcareBridgeResult,
+} from '@/lib/engine/healthcare-bridge';
 import { formatCurrencyFull } from '@/lib/utils/format';
+import { parseFieldText } from '@/lib/utils/number-field';
+import { revealResult } from '@/lib/utils/reveal-result';
+import { selectOnFocus } from '@/lib/utils/select-on-focus';
 import { trackEvent, IS_SENSITIVE_SITE } from '@/lib/analytics';
 import { decodeAges } from '@/lib/engine/url-state';
 import { evaluateAgreeAttempt } from '@/lib/terms-consent';
@@ -83,13 +93,68 @@ function writeStoredConsent(): void {
   }
 }
 
+type FieldName = HealthcareBridgeError['field'];
+
+const CHECKBOX =
+  'mt-0.5 h-5 w-5 shrink-0 rounded border-input accent-[var(--brand-primary)] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none';
+
+const FIELD_IDS: Record<FieldName, string> = {
+  currentAge: 'hb-current-age',
+  retirementAge: 'hb-retirement-age',
+  annualPremium: 'hb-annual-premium',
+  annualGrowthRate: 'hb-growth-rate',
+};
+
+interface EntryProps {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  inputMode?: 'numeric' | 'decimal';
+  error?: string;
+  hint?: ReactNode;
+}
+
+function Entry({ id, label, value, onChange, inputMode = 'numeric', error, hint }: EntryProps) {
+  const notes = [error && `${id}-error`, hint && `${id}-hint`].filter(Boolean).join(' ');
+  return (
+    <div className="space-y-2">
+      <Label htmlFor={id}>{label}</Label>
+      <Input
+        id={id}
+        name={id}
+        inputMode={inputMode}
+        autoComplete="off"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        onFocus={selectOnFocus}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={notes || undefined}
+        className="h-11 scroll-mt-28 font-mono text-base tabular-nums md:text-base"
+      />
+      {error ? (
+        <p id={`${id}-error`} role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      ) : null}
+      {hint ? (
+        <p id={`${id}-hint`} className="text-xs text-muted-foreground">
+          {hint}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
 export function HealthcareBridgeCalculator() {
   const [form, setForm] = useState<FormState>(DEFAULT_FORM);
-  const [result, setResult] = useState<ReturnType<typeof calculateHealthcareBridge> | null>(null);
+  const [result, setResult] = useState<(HealthcareBridgeResult & { retirementAge: number }) | null>(null);
+  const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({});
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [agreeAlert, setAgreeAlert] = useState<string | null>(null);
   const checkboxRef = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
+  const resultRef = useRef<HTMLDivElement>(null);
 
   // 부속I T03 — hasUserInteracted guard: calc_input_start fires once on the
   // first real field edit; calculator_complete fires only when a result
@@ -107,6 +172,9 @@ export function HealthcareBridgeCalculator() {
     });
   }, []);
   useEarlyInput(formRef);
+  useEffect(() => {
+    if (result) revealResult(resultRef.current);
+  }, [result]);
 
   const edit = (change: Partial<FormState>) => {
     if (!hasStartedRef.current) {
@@ -114,25 +182,31 @@ export function HealthcareBridgeCalculator() {
       trackEvent('calc_input_start', { calc_type: CALC_TYPE });
     }
     setForm((prev) => ({ ...prev, ...change }));
+    // The message about retiring before your current age goes away when either age changes.
+    const mended = 'currentAge' in change ? ['currentAge', 'retirementAge'] : Object.keys(change);
+    setErrors((prev) => ({ ...prev, ...Object.fromEntries(mended.map((field) => [field, undefined])) }));
+    setResult(null);
   };
-  const handleChange = (field: Exclude<keyof FormState, 'priceByAge'>) => (e: React.ChangeEvent<HTMLInputElement>) =>
-    edit({ [field]: e.target.value });
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const attempt = evaluateAgreeAttempt(termsAccepted);
-    setAgreeAlert(attempt.alert);
-    if (attempt.focusCheckbox) checkboxRef.current?.focus();
-    if (!attempt.accepted) return;
+    const number = (text: string) => parseFieldText(text, 'dollar') ?? NaN;
     const parsed = {
-      currentAge: Number(form.currentAge),
-      retirementAge: Number(form.retirementAge),
-      annualPremium: Number(form.annualPremium),
-      annualGrowthRate: form.annualGrowthRate === '' ? 0 : Number(form.annualGrowthRate) / 100,
+      currentAge: number(form.currentAge),
+      retirementAge: number(form.retirementAge),
+      annualPremium: number(form.annualPremium),
+      annualGrowthRate: form.annualGrowthRate.trim() === '' ? 0 : number(form.annualGrowthRate) / 100,
       priceByAge: form.priceByAge,
     };
+    const problems = healthcareBridgeErrors(parsed);
+    setErrors(Object.fromEntries(problems.map(({ field, message }) => [field, message])));
+    const attempt = evaluateAgreeAttempt(termsAccepted);
+    setAgreeAlert(attempt.alert);
+    if (problems.length > 0) document.getElementById(FIELD_IDS[problems[0].field])?.focus();
+    else if (attempt.focusCheckbox) checkboxRef.current?.focus();
+    if (!attempt.accepted) return;
     const computed = calculateHealthcareBridge(parsed);
-    setResult(computed);
+    setResult(computed.ok ? { ...computed.result, retirementAge: parsed.retirementAge } : null);
 
     // Only a successful computation (computed.ok) renders an actual RESULT —
     // a validation-error list is not a "result" per T03, so calculator_complete
@@ -152,127 +226,46 @@ export function HealthcareBridgeCalculator() {
     }
   };
 
-  return (
-    <div className="space-y-6">
-      {/* Disclaimer — always visible, above the inputs */}
-      <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-800 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
-        <div className="flex gap-2">
-          <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
-          <p>
-            <strong>Informational estimate only.</strong> Annual premiums are user-supplied. This tool does{' '}
-            <strong>not</strong> estimate ACA subsidies. Your actual premium, subsidy, and
-            eligibility depend on income, household size, plan, and state.{' '}
-            <a
-              href="https://www.healthcare.gov"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline underline-offset-2"
-            >
-              Get real quotes at healthcare.gov
-            </a>
-            . Not financial, tax, or medical advice.
-          </p>
-        </div>
-      </div>
+  const entry = (field: FieldName) => ({
+    id: FIELD_IDS[field],
+    value: form[field],
+    error: errors[field],
+    onChange: (value: string) => edit({ [field]: value }),
+  });
 
-      {/* Form */}
+  return (
+    <div>
       <form
         ref={formRef}
         method="dialog"
+        noValidate
         onSubmit={handleSubmit}
         aria-label="Healthcare bridge cost estimator"
         className="space-y-4"
       >
         <div className="grid gap-4 sm:grid-cols-2">
-          {/* Current Age */}
-          <div className="space-y-1">
-            <Label htmlFor="hb-current-age">Current Age</Label>
-            <Input
-              id="hb-current-age"
-              type="number"
-              min={0}
-              max={120}
-              step={1}
-              required
-              value={form.currentAge}
-              onChange={handleChange('currentAge')}
-              aria-label="Current age in years"
-              className="font-mono"
-            />
-          </div>
-
-          {/* Planned Retirement Age */}
-          <div className="space-y-1">
-            <Label htmlFor="hb-retirement-age">
-              Planned Early-Retirement Age
-            </Label>
-            <Input
-              id="hb-retirement-age"
-              type="number"
-              min={0}
-              max={120}
-              step={1}
-              required
-              value={form.retirementAge}
-              onChange={handleChange('retirementAge')}
-              aria-label="Planned early retirement age in years"
-              className="font-mono"
-            />
-          </div>
-
-          {/* Annual Premium */}
-          <div className="space-y-1">
-            <Label htmlFor="hb-annual-premium">
-              Annual Premium in Your First Year of Retirement (USD)
-            </Label>
-            <Input
-              id="hb-annual-premium"
-              type="number"
-              min={0}
-              max={10000000}
-              step={100}
-              required
-              value={form.annualPremium}
-              onChange={handleChange('annualPremium')}
-              aria-label="Annual health insurance premium in your first year of retirement, in US dollars"
-              className="font-mono"
-              placeholder={`e.g. ${HEALTHCARE_EXAMPLE.annualPremium}`}
-            />
-            <p className="text-[10px] text-muted-foreground">
-              Your own quote, for the age at which you retire. See plans at{' '}
-              <a
-                href="https://www.healthcare.gov"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline underline-offset-2"
-              >
-                healthcare.gov
-              </a>
-              .
-            </p>
-          </div>
-
-          {/* Annual Growth Rate */}
-          <div className="space-y-1">
-            <Label htmlFor="hb-growth-rate">
-              Annual Premium Growth Rate (%) — optional
-            </Label>
-            <Input
-              id="hb-growth-rate"
-              type="number"
-              min={-100}
-              max={500}
-              step={0.1}
-              value={form.annualGrowthRate}
-              onChange={handleChange('annualGrowthRate')}
-              aria-label="Optional annual growth rate for premiums as a percentage"
-              className="font-mono"
-              placeholder="e.g. 5"
-            />
-            <p className="text-[10px] text-muted-foreground">
-              General price increases, apart from your age. 5 is an example assumption, not a published figure; use your own. Leave blank for 0%.
-            </p>
-          </div>
+          <Entry {...entry('currentAge')} label="Your age now" />
+          <Entry {...entry('retirementAge')} label="Age when you retire" />
+          <Entry
+            {...entry('annualPremium')}
+            label="Yearly premium when you retire ($)"
+            inputMode="decimal"
+            hint={
+              <>
+                Your own quote for that age. See plans at{' '}
+                <a href="https://www.healthcare.gov" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+                  healthcare.gov
+                </a>
+                .
+              </>
+            }
+          />
+          <Entry
+            {...entry('annualGrowthRate')}
+            label="Yearly price increase (%)"
+            inputMode="decimal"
+            hint="On top of your age. 5 is an example, not a published figure. Leave blank for 0%."
+          />
         </div>
 
         <div className="flex items-start gap-3">
@@ -281,7 +274,7 @@ export function HealthcareBridgeCalculator() {
             type="checkbox"
             checked={form.priceByAge}
             onChange={(e) => edit({ priceByAge: e.target.checked })}
-            className="mt-0.5 h-4 w-4 shrink-0 rounded border-input accent-[var(--brand-primary)] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className={CHECKBOX}
           />
           <label htmlFor="hb-price-by-age" className="text-sm leading-snug">
             Raise the premium with age, as individual plans do outside New York and Vermont. Clear this for coverage with one
@@ -305,9 +298,9 @@ export function HealthcareBridgeCalculator() {
             }}
             aria-invalid={agreeAlert !== null}
             aria-describedby="hb-terms-alert"
-            className="mt-0.5 h-4 w-4 shrink-0 rounded border-input accent-[var(--brand-primary)] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className={CHECKBOX}
           />
-          <label htmlFor="hb-terms-checkbox" className="text-xs text-muted-foreground leading-snug">
+          <label htmlFor="hb-terms-checkbox" className="text-sm leading-snug">
             I agree to the{' '}
             <a
               href="/terms"
@@ -321,107 +314,52 @@ export function HealthcareBridgeCalculator() {
           </label>
         </div>
 
-        <p id="hb-terms-alert" role="alert" className="min-h-5 text-sm text-destructive">
+        <p id="hb-terms-alert" role="alert" className="text-sm text-destructive empty:hidden">
           {agreeAlert}
         </p>
 
-        <Button type="submit" className="w-full sm:w-auto">
+        <Button type="submit" className="h-11 w-full text-base sm:w-auto sm:px-6">
           Estimate Bridge Cost
         </Button>
       </form>
 
-      {/* Results */}
-      {result !== null && (
-        <div className="rounded-xl border bg-card p-6 space-y-4" aria-live="polite">
-          {!result.ok ? (
-            <div className="space-y-2">
-              <p className="text-sm font-medium text-destructive">Please correct the following:</p>
-              <ul className="space-y-1 list-disc list-inside text-sm text-destructive">
-                {result.errors.map((err) => (
-                  <li key={err.field}>{err.message}</li>
-                ))}
-              </ul>
-            </div>
-          ) : result.result.noGapNeeded ? (
-            <div className="space-y-2">
-              <p className="text-sm font-medium text-[var(--fire-lean)]">
-                No healthcare bridge needed.
-              </p>
-              <p className="text-xs text-muted-foreground mt-1">
-                This scenario retires at or after age {MEDICARE_ELIGIBILITY_AGE} — Medicare
-                coverage will already be available.
-              </p>
-              <p className="text-xs text-muted-foreground">
-                Tax and healthcare rules change frequently — verify current rules with a
-                qualified professional.
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              <div className="grid gap-4 sm:grid-cols-3">
-                <div className="rounded-xl border p-4" style={{ borderLeftWidth: 4, borderLeftColor: 'var(--fire-coast)' }}>
-                  <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">
-                    Bridge Years
-                  </p>
-                  <p className="text-3xl font-bold tabular-nums">
-                    {result.result.bridgeYears}
-                    <span className="text-sm font-normal text-muted-foreground ml-1">yrs</span>
-                  </p>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    Until Medicare at {MEDICARE_ELIGIBILITY_AGE}
-                  </p>
-                </div>
+      <div ref={resultRef} aria-live="polite" className="scroll-mt-20">
+        {result === null ? null : result.noGapNeeded ? (
+          <div className="mt-6 space-y-2 rounded-xl border bg-card p-4 sm:p-6">
+            <p className="text-lg font-semibold">No bridge to pay for</p>
+            <p className="text-sm">
+              Medicare can start at {MEDICARE_ELIGIBILITY_AGE}, so there are no years to cover if you retire at {result.retirementAge}.
+            </p>
+          </div>
+        ) : (
+          <div className="mt-6 space-y-2 rounded-xl border bg-card p-4 sm:p-6">
+            <p className="text-sm font-medium">Estimated premiums until Medicare at {MEDICARE_ELIGIBILITY_AGE}</p>
+            <p className="text-3xl font-bold tabular-nums">{formatCurrencyFull(result.totalEstimatedCost)}</p>
+            <p className="text-sm tabular-nums">
+              {result.bridgeYears === 1
+                ? 'One year of premiums.'
+                : `${result.bridgeYears} years of premiums. The last year costs ${formatCurrencyFull(result.lastYearPremium)}.`}
+            </p>
+            <p className="border-t pt-3 text-xs text-muted-foreground">
+              This adds up premiums only. Deductibles, copays and Marketplace savings are not included, and prices and rules change.
+            </p>
+          </div>
+        )}
+      </div>
 
-                <div className="rounded-xl border p-4" style={{ borderLeftWidth: 4, borderLeftColor: 'var(--fire-regular)' }}>
-                  <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">
-                    Total Estimated Cost
-                  </p>
-                  <p className="text-3xl font-bold tabular-nums">
-                    {formatCurrencyFull(result.result.totalEstimatedCost)}
-                  </p>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    {result.result.bridgeYears > 1
-                      ? `Last year before Medicare: ${formatCurrencyFull(result.result.lastYearPremium)}`
-                      : 'One year of premiums'}
-                  </p>
-                </div>
-
-                <div className="rounded-xl border p-4" style={{ borderLeftWidth: 4, borderLeftColor: 'var(--fire-lean)' }}>
-                  <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">
-                    Medicare Eligibility
-                  </p>
-                  <p className="text-3xl font-bold tabular-nums">
-                    {MEDICARE_ELIGIBILITY_AGE}
-                    <span className="text-sm font-normal text-muted-foreground ml-1">yrs</span>
-                  </p>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    Per US law
-                  </p>
-                </div>
-              </div>
-
-              <p className="text-xs text-muted-foreground border-t pt-3">
-                <strong>Estimate only.</strong> It adds up the premiums from your first year of retirement and leaves out
-                deductibles and copays. Actual costs depend on your income, subsidies, plan selection, and annual rate
-                changes. Verify with{' '}
-                <a
-                  href="https://www.healthcare.gov"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="underline underline-offset-2"
-                >
-                  healthcare.gov
-                </a>{' '}
-                and a licensed health-insurance advisor.
-              </p>
-              <p className="text-xs text-muted-foreground">
-                Tax and healthcare rules change frequently — verify current rules with a
-                qualified professional.
-              </p>
-            </div>
-          )}
+      <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-800 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
+        <div className="flex gap-2">
+          <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
+          <p>
+            <strong>Informational estimate only.</strong> You supply the premium, and this tool does <strong>not</strong> estimate ACA
+            subsidies. Your actual premium, subsidy and eligibility depend on income, household size, plan and state.{' '}
+            <a href="https://www.healthcare.gov" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+              Get real quotes at healthcare.gov
+            </a>
+            . Not financial, tax, or medical advice.
+          </p>
         </div>
-      )}
+      </div>
     </div>
   );
 }

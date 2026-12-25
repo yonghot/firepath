@@ -1,8 +1,10 @@
+import { Fragment } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Calculator } from 'lucide-react';
 import { AuthorByline } from '@/components/common/author-byline';
+import { DataTable } from '@/components/common/data-table';
 import { DisclaimerBanner } from '@/components/common/disclaimer-banner';
 import { SourcesReferences, type SourceItem } from '@/components/common/sources-references';
 import { UpdatedBadge } from '@/components/common/updated-badge';
@@ -230,94 +232,60 @@ export default function MethodologyPage() {
           The calculator starts from these values, and each can be changed with the
           sliders. The last column says whether the default has a source check on record.
         </p>
-        <div className="overflow-x-auto">
-          <table>
-            <caption className="sr-only">Default assumptions, their basis and source checks</caption>
-            <thead>
-              <tr>
-                <th scope="col">Assumption</th>
-                <th scope="col">Default</th>
-                <th scope="col">Basis</th>
-                <th scope="col">Source check</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th scope="row">Safe withdrawal rate</th>
-                <td>{formatPercent(DEFAULT_INPUT.safeWithdrawalRate)}</td>
-                <td>A FIREPath assumption.</td>
-                <td>
-                  FIREPath backtest: with {BACKTEST_STOCKS}% stocks, {RULE}% lasted {HORIZONS[0]} years from {lasted(HORIZONS[0])} of start
-                  months and {HORIZONS[HORIZONS.length - 1]} years from {lasted(HORIZONS[HORIZONS.length - 1])}.
-                </td>
-              </tr>
-              <tr>
-                <th scope="row">Expected return (nominal)</th>
-                <td>7%</td>
-                <td>A FIREPath assumption, set below the long-run U.S. stock returns reported by NYU Stern.</td>
-                <td>
-                  Checked against NYU Stern on{' '}
-                  <time dateTime={SOURCE_CHECKS['nyu-histretsp'].date}>
-                    {formatIsoDate(SOURCE_CHECKS['nyu-histretsp'].date)}
-                  </time>
-                  : derived long-run nominal U.S. stock return of {ledgerRead('nyu-histretsp').value}% a year (1928 to 2025).
-                </td>
-              </tr>
-              <tr>
-                <th scope="row">Inflation</th>
-                <td>3%</td>
-                <td>A FIREPath assumption.</td>
-                <td>
-                  Source data read: FRED CPIAUCNS compound annual change, January 1913
-                  to January 2026, {String(ledgerRead('fred-cpiaucns-cagr-1913-2026').value)}%, read{' '}
-                  <time dateTime={ledgerRead('fred-cpiaucns-cagr-1913-2026').retrievedOn}>
-                    {formatIsoDate(ledgerRead('fred-cpiaucns-cagr-1913-2026').retrievedOn)}
-                  </time>
-                  ; Federal Reserve longer-run goal, {String(ledgerRead('fed-longer-run-inflation-goal').value)}%.
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          caption="Default assumptions, their basis and source checks"
+          headers={['Assumption', 'Default', 'Basis', 'Source check']}
+          rows={[
+            [
+              'Safe withdrawal rate',
+              formatPercent(DEFAULT_INPUT.safeWithdrawalRate),
+              'A FIREPath assumption.',
+              `FIREPath backtest: with ${BACKTEST_STOCKS}% stocks, ${RULE}% lasted ${HORIZONS[0]} years from ${lasted(HORIZONS[0])} of start months and ${HORIZONS[HORIZONS.length - 1]} years from ${lasted(HORIZONS[HORIZONS.length - 1])}.`,
+            ],
+            [
+              'Expected return (nominal)',
+              formatPercent(DEFAULT_INPUT.expectedReturn),
+              'A FIREPath assumption, set below the long-run U.S. stock returns reported by NYU Stern.',
+              <Fragment key="check">
+                Checked against NYU Stern on{' '}
+                <time dateTime={SOURCE_CHECKS['nyu-histretsp'].date}>{formatIsoDate(SOURCE_CHECKS['nyu-histretsp'].date)}</time>: derived
+                long-run nominal U.S. stock return of {ledgerRead('nyu-histretsp').value}% a year (1928 to 2025).
+              </Fragment>,
+            ],
+            [
+              'Inflation',
+              formatPercent(DEFAULT_INPUT.inflation),
+              'A FIREPath assumption.',
+              <Fragment key="check">
+                Source data read: FRED CPIAUCNS compound annual change, January 1913 to January 2026,{' '}
+                {String(ledgerRead('fred-cpiaucns-cagr-1913-2026').value)}%, read{' '}
+                <time dateTime={ledgerRead('fred-cpiaucns-cagr-1913-2026').retrievedOn}>
+                  {formatIsoDate(ledgerRead('fred-cpiaucns-cagr-1913-2026').retrievedOn)}
+                </time>
+                ; Federal Reserve longer-run goal, {String(ledgerRead('fed-longer-run-inflation-goal').value)}%.
+              </Fragment>,
+            ],
+          ]}
+        />
 
         <h2>9. Source check log</h2>
         <p>
           Source checks on record, newest first: the date the page was read, the claim, the source, the method and the
           value read. Rows marked not read feed no number on this site.
         </p>
-        <div className="overflow-x-auto">
-          <table>
-            <caption className="sr-only">Source check log</caption>
-            <thead>
-              <tr>
-                <th scope="col">Read on</th>
-                <th scope="col">Claim</th>
-                <th scope="col">Source</th>
-                <th scope="col">Method</th>
-                <th scope="col">Value read</th>
-              </tr>
-            </thead>
-            <tbody>
-              {sourceLogRows().map((row) => (
-                <tr key={row.id}>
-                  <td>
-                    <time dateTime={row.date}>{formatIsoDate(row.date)}</time>
-                  </td>
-                  <td>
-                    {row.claim}
-                  </td>
-                  <td className="break-all">
-                    <a href={row.url} rel="noopener">
-                      {new URL(row.url).hostname}
-                    </a>
-                  </td>
-                  <td>{row.method}</td>
-                  <td>{row.valueRead}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          caption="Source check log"
+          headers={['Read on', 'Claim', 'Source', 'Method', 'Value read']}
+          rows={sourceLogRows().map((row) => [
+            <time key="read" dateTime={row.date}>{formatIsoDate(row.date)}</time>,
+            row.claim,
+            <a key="source" href={row.url} rel="noopener" className="break-all underline underline-offset-2">
+              {new URL(row.url).hostname}
+            </a>,
+            row.method,
+            row.valueRead,
+          ])}
+        />
 
         <p className="text-sm text-muted-foreground">
           Limitations: projections assume constant returns, inflation, and savings,

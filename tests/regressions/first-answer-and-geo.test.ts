@@ -1,13 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createElement } from 'react';
-import { existsSync } from 'node:fs';
-import path from 'node:path';
 import { calculateFIRE } from '@/lib/engine/fire-calculator';
 import { DEFAULT_INPUT } from '@/constants/fire-defaults';
 import { GUIDE_SOURCES } from '@/app/(main)/fire-guide/content';
 import { metadata as homeMetadata } from '@/app/(main)/page';
 import { metadata as guideMetadata } from '@/app/(main)/fire-guide/page';
 import { FAQSection } from '@/components/common/faq-section';
+import { GET as getLlms } from '@/app/llms.txt/route';
 import sitemap from '@/app/sitemap';
 import noindexed from '@/data/noindex-paths.json';
 import { SITE_URL } from '@/lib/site';
@@ -119,7 +118,7 @@ describe('K23: FAQ answers are in the server HTML, with no FAQ schema', () => {
 
   it('answer text is present in the HTML text of the home page', () => {
     const text = visibleText(rendered['/']);
-    expect(text).toContain('The 4% rule is a guideline of withdrawing 4% of your portfolio annually');
+    expect(text).toContain('The 4% rule is a guideline of withdrawing 4% of your portfolio in the first year of retirement, then raising that dollar amount with inflation each year.');
     expect(text).toContain('FIRE is saving and investing so that your investment returns');
     expect(text).toContain('Clear my saved calculator data');
   });
@@ -140,20 +139,14 @@ describe('K23: FAQ answers are in the server HTML, with no FAQ schema', () => {
 });
 
 describe('K23: /llms.txt lists exactly the indexable URLs', () => {
-  const route = path.resolve(__dirname, '../../src/app/llms.txt/route.ts');
-  const specifier = '@/app/llms.txt/route';
-
-  it('the route exists and serves plain text', async () => {
-    expect(existsSync(route), 'src/app/llms.txt/route.ts').toBe(true);
-    const mod = await import(/* @vite-ignore */ specifier);
-    const response = await mod.GET();
+  it('serves plain text', async () => {
+    const response = await getLlms();
     expect(response.status).toBe(200);
     expect(response.headers.get('content-type')).toMatch(/^text\/plain/);
   });
 
   it('URLs equal the sitemap URLs and exclude every noindexed path', async () => {
-    const mod = await import(/* @vite-ignore */ specifier);
-    const body = await (await mod.GET()).text();
+    const body = await (await getLlms()).text();
     const listed = [...body.matchAll(/^- \[[^\]]*\]\((https?:\/\/[^)\s]+)\)/gm)].map((m) => m[1]).sort();
     const expected = sitemap().map((entry) => entry.url).sort();
     expect(expected.length).toBeGreaterThanOrEqual(8);
@@ -218,8 +211,7 @@ describe('X-C1: the multiplier sentence names exactly the types it holds for', (
     expect(visibleText(rendered['/fire-types'])).not.toContain('Plain-language explainers for each type');
   });
 
-  it('/fire-types states that Coast monthly income uses the Regular target', () => {
-    expect(visibleText(rendered['/fire-types'])).toContain('for Coast FIRE the Regular FIRE target is used');
+  it('/methodology states that Coast monthly income uses the Regular target', () => {
     expect(visibleText(rendered['/methodology'])).toContain('(Regular target × SWR) / 12');
   });
 });
@@ -240,50 +232,22 @@ describe('X-W3: the methodology page contains the formulas the site says it docu
     expect(text).toContain('Coast seed = Regular FIRE target ÷ (1 + real return)^(retirement age − current age)');
     expect(text).toContain('Coast-ready rule');
     expect(text).toContain('Bridge years = max(0, 65 − retirement age)');
-    expect(text).toContain('Worked example: current age 30, retirement age 50');
+    expect(text).toContain('Worked example: retirement at 50, a first-year premium of $8,600 and g = 5.0% give 15 bridge years');
     for (const route of ['/', '/about']) {
       expect(visibleText(rendered[route]), route).not.toMatch(/for every figure|verify every number|Every formula is documented/);
     }
   });
 });
 
-describe('X-W4/F5: the guide prints engine-derived reach ages and no ranking claim', () => {
-  it('lists the reach ages from the engine and has no "fastest" or "largest effect"', () => {
+describe('X-W4/F5: the guide says how long saving takes and ranks no input', () => {
+  it('gives the years from nothing at 20% and 50% of take-home pay', () => {
     const text = visibleText(rendered['/fire-guide']);
-    const { results } = calculateFIRE(DEFAULT_INPUT);
+    const real = 1.07 / 1.03 - 1;
+    // With pay of 1 and a savings rate s, the target is 25 × (1 − s) and s is added at the end of each year.
+    const years = (s: number) => Math.ceil(Math.log(1 + (25 * (1 - s) * real) / s) / Math.log(1 + real));
     expect(text).toContain(
-      `Lean ${results.lean.reachAge}, Regular ${results.regular.reachAge}, Fat ${results.fat.reachAge}, Coast ${results.coast.reachAge} (coast-ready age) and Barista ${results.barista.reachAge}`,
+      `saving 20% of take-home pay and spending the rest takes ${years(0.2)} years to reach the Regular target. Saving 50% takes ${years(0.5)} years.`,
     );
     expect(text).not.toMatch(/fastest|largest effect|Of every input in the FIRE formula|moves the needle twice/);
-    const low = calculateFIRE({ ...DEFAULT_INPUT, savingsRate: 0.1 }).results.regular.reachAge;
-    const high = calculateFIRE({ ...DEFAULT_INPUT, savingsRate: 0.6 }).results.regular.reachAge;
-    expect(text).toContain(`moves the Regular FIRE reach age from ${low} to ${high}`);
-  });
-
-  it('the sensitivity table rows equal independent engine calls', () => {
-    const html = rendered['/fire-guide'];
-    const caption = html.indexOf('one input changes and the others stay at the defaults');
-    expect(caption).toBeGreaterThan(0);
-    const table = html.slice(caption, html.indexOf('</table>', caption));
-    const rows = [...table.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)].slice(1).map((m) =>
-      [...m[1].matchAll(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/g)].map((c) => visibleText(c[1])),
-    );
-    const expected = [
-      ['Savings rate', 'savingsRate', [0.1, 0.3, 0.6]],
-      ['Annual expenses', 'annualExpenses', [30000, 40000, 50000]],
-      ['Nominal return', 'expectedReturn', [0.05, 0.07, 0.09]],
-      ['Safe withdrawal rate', 'safeWithdrawalRate', [0.03, 0.04, 0.05]],
-      ['Current net worth', 'currentNetWorth', [0, 50000, 150000]],
-    ] as const;
-    let i = 0;
-    for (const [label, key, values] of expected) {
-      for (const value of values) {
-        const age = calculateFIRE({ ...DEFAULT_INPUT, [key]: value }).results.regular.reachAge;
-        expect(rows[i][0]).toBe(label);
-        expect(rows[i][2]).toBe(age === null ? '80+' : String(age));
-        i += 1;
-      }
-    }
-    expect(rows).toHaveLength(i);
   });
 });

@@ -69,7 +69,7 @@ function PrimaryIntentCTA({ partners }: { partners: FeaturedPartner[] }) {
             {label}
           </Button>
         </a>
-        <p className="mt-3 text-[10px] text-muted-foreground uppercase tracking-wide">
+        <p className="mt-3 text-xs text-muted-foreground uppercase tracking-wide">
           Not financial advice — for informational purposes only
         </p>
       </aside>
@@ -105,7 +105,7 @@ function PrimaryIntentCTA({ partners }: { partners: FeaturedPartner[] }) {
             {label}
           </Button>
         </a>
-        <p className="mt-3 text-[10px] text-muted-foreground uppercase tracking-wide">
+        <p className="mt-3 text-xs text-muted-foreground uppercase tracking-wide">
           Advertisement — not financial advice
         </p>
       </aside>
@@ -140,7 +140,7 @@ function PrimaryIntentCTA({ partners }: { partners: FeaturedPartner[] }) {
             {first.label}
           </Button>
         </a>
-        <p className="mt-3 text-[10px] text-muted-foreground uppercase tracking-wide">
+        <p className="mt-3 text-xs text-muted-foreground uppercase tracking-wide">
           Advertisement — we may earn a commission
         </p>
       </aside>
@@ -186,17 +186,17 @@ function FeaturedPartnerTable({ partners }: { partners: FeaturedPartner[] }) {
             <tr className="border-b border-border bg-muted/40">
               <th
                 scope="col"
-                className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider"
+                className="px-2 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider sm:px-4"
               >
                 Service
               </th>
               <th
                 scope="col"
-                className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider"
+                className="px-2 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider sm:px-4"
               >
                 Key figure
               </th>
-              <th scope="col" className="px-4 py-3 text-right">
+              <th scope="col" className="px-2 py-3 text-right sm:px-4">
                 <span className="sr-only">Link</span>
               </th>
             </tr>
@@ -204,11 +204,11 @@ function FeaturedPartnerTable({ partners }: { partners: FeaturedPartner[] }) {
           <tbody className="divide-y divide-border">
             {partners.map((p, i) => (
               <tr key={i} className="hover:bg-muted/20 transition-colors duration-150">
-                <td className="px-4 py-3 font-medium text-foreground">{p.label}</td>
-                <td className="px-4 py-3 text-muted-foreground tabular-nums">
+                <td className="px-2 py-3 font-medium text-foreground sm:px-4">{p.label}</td>
+                <td className="px-2 py-3 text-muted-foreground tabular-nums sm:px-4">
                   {p.figure}
                 </td>
-                <td className="px-4 py-3 text-right">
+                <td className="px-2 py-3 text-right sm:px-4">
                   <a
                     href={p.href}
                     target="_blank"
@@ -245,7 +245,7 @@ function SponsorSlot() {
         aria-label="Sponsored content"
         className="rounded-xl border border-border bg-card p-4 min-h-[60px]"
       >
-        <p className="text-[10px] text-muted-foreground uppercase tracking-wide mb-2">
+        <p className="text-xs text-muted-foreground uppercase tracking-wide mb-2">
           Sponsored
         </p>
         {/* Owner-controlled build-time env var — identical trust level to the
@@ -261,7 +261,7 @@ function SponsorSlot() {
         aria-label="Sponsored link"
         className="rounded-xl border border-border bg-card p-4 min-h-[60px] flex items-center gap-4"
       >
-        <p className="text-[10px] text-muted-foreground uppercase tracking-wide shrink-0">
+        <p className="text-xs text-muted-foreground uppercase tracking-wide shrink-0">
           Sponsored
         </p>
         <a

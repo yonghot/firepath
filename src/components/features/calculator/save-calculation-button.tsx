@@ -70,14 +70,15 @@ export function SaveCalculationButton() {
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="Calculation name"
-          className="h-8 w-44 text-sm"
+          className="h-11 w-44 text-base md:h-8 md:text-sm"
+          aria-label="Calculation name"
           onKeyDown={(e) => e.key === 'Enter' && handleSave()}
           autoFocus
         />
-        <Button size="sm" className="h-8" onClick={handleSave} disabled={saveMutation.isPending}>
+        <Button size="sm" className="h-11 md:h-8" onClick={handleSave} disabled={saveMutation.isPending}>
           {saveMutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : 'Save'}
         </Button>
-        <Button variant="ghost" size="sm" className="h-8" onClick={() => setIsOpen(false)}>
+        <Button variant="ghost" size="sm" className="h-11 md:h-8" onClick={() => setIsOpen(false)}>
           Cancel
         </Button>
       </div>

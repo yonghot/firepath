@@ -13,6 +13,7 @@ import {
   type FieldDraft,
   type FieldUnit,
 } from '@/lib/utils/number-field';
+import { selectOnFocus } from '@/lib/utils/select-on-focus';
 
 interface SliderInputProps {
   label: string;
@@ -37,7 +38,7 @@ export function SliderInput({
   tooltip,
   thumbAlignment = 'edge',
 }: SliderInputProps) {
-  const inputId = useId();
+  const inputId = `${useId()}-${label.toLowerCase().replaceAll(' ', '-')}`;
   const [draft, setDraft] = useState<FieldDraft | null>(null);
 
   const report = (typed: FieldDraft | null) => {
@@ -67,7 +68,7 @@ export function SliderInput({
           type="text"
           inputMode={unit === 'year' ? 'numeric' : 'decimal'}
           value={fieldText(draft, value, unit)}
-          onFocus={(e) => e.target.select()}
+          onFocus={selectOnFocus}
           onChange={(e) => {
             const typed = startDraft(e.target.value, value);
             // Without focus this is useEarlyInput replaying text the visitor has already left, so no blur will follow.
@@ -83,7 +84,7 @@ export function SliderInput({
               setDraft(null);
             }
           }}
-          className="h-7 w-28 text-right text-sm font-mono"
+          className="h-11 w-36 text-right font-mono text-base tabular-nums md:text-base lg:h-7 lg:w-32 lg:text-sm"
           aria-label={`${label} value`}
         />
       </div>

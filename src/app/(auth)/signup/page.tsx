@@ -88,6 +88,7 @@ export default function SignupPage() {
             <Label htmlFor="name">Display Name</Label>
             <Input
               id="name"
+              className="max-md:h-11"
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
               placeholder="Your name"
@@ -97,6 +98,7 @@ export default function SignupPage() {
             <Label htmlFor="email">Email</Label>
             <Input
               id="email"
+              className="max-md:h-11"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -108,6 +110,7 @@ export default function SignupPage() {
             <Label htmlFor="password">Password</Label>
             <Input
               id="password"
+              className="max-md:h-11"
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}

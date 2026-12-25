@@ -11,7 +11,7 @@
 
 import { describe, it, expect } from 'vitest';
 import * as jsonLd from '@/components/common/json-ld';
-import { PUBLISHER } from '@/lib/site';
+import { PUBLISHER, SITE_URL } from '@/lib/site';
 import {
   organizationJsonLd,
   calculatorAppJsonLd,
@@ -61,6 +61,7 @@ describe('fireStatisticsDatasetJsonLd — 부속P CODE-04 Dataset schema', () =>
   const result = fireStatisticsDatasetJsonLd({
     dateModified: getPageLastModified('/fire-statistics'),
     description: 'Test description',
+    image: '/charts/test.png',
   });
 
   it('emits a valid schema.org Dataset', () => {
@@ -68,6 +69,7 @@ describe('fireStatisticsDatasetJsonLd — 부속P CODE-04 Dataset schema', () =>
     expect(result['@type']).toBe('Dataset');
     expect(result.name).toBeTruthy();
     expect(result.description).toBe('Test description');
+    expect(result.image).toBe(`${SITE_URL}/charts/test.png`);
   });
 
   it('sets dateModified to the exact value passed in — never a fabricated freshness stamp', () => {

@@ -98,16 +98,14 @@ describe('FIRE-37 (K4/K5): the scenario page says what it is', () => {
   });
 });
 
-describe('FIRE-37: the /guide hub no longer repeats the default scenario table', () => {
+describe('FIRE-37: the /guide hub answers in sentences and repeats no table', () => {
   const html = rendered['/guide'];
 
-  it('has no data table, but keeps the one-paragraph answer with its figures and sources', () => {
-    expect(html.indexOf('<table')).toBeGreaterThan(html.indexOf('criteria-heading'));
+  it('has no data table and puts the first number in its answer', () => {
+    expect(html).not.toContain('<table');
     const text = visibleText(html);
-    const { results } = calculateFIRE(DEFAULT_INPUT);
-    expect(text).toContain('Which FIRE strategy should you learn first?');
-    expect(text).toMatch(/Lean FIRE needs \$\d+K, Regular FIRE needs \$[\d.]+M, and Fat FIRE needs \$[\d.]+M/);
-    expect(results.regular.targetAmount).toBeGreaterThan(0);
+    expect(text).toContain('At 4.0%, spending of $40,000 a year needs $1,000,000.');
+    expect(text).toContain('Which FIRE type fits you?');
     expect(text).toContain('FIREPath assumption');
     expect(text).not.toMatch(/Trinity Study \(1998\)/);
     expect(text).not.toContain('Factors that affect this number');

@@ -16,7 +16,7 @@
 export function AffiliateDisclosure({ className }: { className?: string }) {
   return (
     <p
-      className={`text-[10px] text-muted-foreground uppercase tracking-wide ${className ?? ''}`}
+      className={`text-xs text-muted-foreground uppercase tracking-wide ${className ?? ''}`}
       aria-label="Affiliate disclosure"
     >
       We may earn a commission if you use links on this page. This does not affect the

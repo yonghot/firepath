@@ -104,7 +104,7 @@ export function EmailMyResultsForm({ postalAddress }: EmailMyResultsFormProps) {
           onChange={(e) => setEmail(e.target.value)}
           placeholder="you@example.com"
           aria-label="Email address"
-          className="flex-1"
+          className="flex-1 max-md:h-11 max-sm:flex-none"
         />
         <Button type="submit" disabled={status === 'submitting'}>
           {status === 'submitting' ? 'Sending…' : 'Send my results'}
@@ -129,7 +129,7 @@ export function EmailMyResultsForm({ postalAddress }: EmailMyResultsFormProps) {
           Something went wrong. Please try again.
         </p>
       )}
-      <p className="mt-3 text-[10px] text-muted-foreground">
+      <p className="mt-3 text-xs text-muted-foreground">
         {postalAddress} · You can unsubscribe at any time with one click.
       </p>
     </form>

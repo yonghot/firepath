@@ -32,7 +32,7 @@ export function PortfolioProfileSelector({
             }`}
           >
             {isRecommended && (
-              <span className="absolute -top-2 right-2 inline-flex items-center gap-0.5 rounded-full bg-primary px-2 py-0.5 text-[10px] font-medium text-primary-foreground">
+              <span className="absolute -top-2 right-2 inline-flex items-center gap-0.5 rounded-full bg-primary px-2 py-0.5 text-xs font-medium text-primary-foreground">
                 <CheckCircle className="h-2.5 w-2.5" />
                 Rec.
               </span>

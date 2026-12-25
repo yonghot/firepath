@@ -56,7 +56,7 @@ export function ResultDisclaimer({ className, lastUpdated, embedded }: ResultDis
             official source before relying on them. Consult a licensed financial advisor, tax
             professional, or attorney before acting on this scenario.
           </p>
-          <p className="text-[10px] uppercase tracking-wide text-amber-800/80 dark:text-amber-300/80">
+          <p className="text-xs uppercase tracking-wide text-amber-800/80 dark:text-amber-300/80">
             {lastUpdated ? (
               <>
                 Updated <time dateTime={lastUpdated}>{formatIsoDate(lastUpdated)}</time>

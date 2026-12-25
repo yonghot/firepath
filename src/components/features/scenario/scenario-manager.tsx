@@ -79,11 +79,12 @@ export function ScenarioManager({ onCompare }: ScenarioManagerProps) {
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
             placeholder="Scenario name"
-            className="h-8 text-sm"
+            className="h-11 text-base md:text-base lg:h-8 lg:text-sm"
+            aria-label="Scenario name"
             onKeyDown={(e) => e.key === 'Enter' && handleAdd()}
             autoFocus
           />
-          <Button size="sm" className="h-8 shrink-0" onClick={handleAdd}>
+          <Button size="sm" className="h-11 shrink-0 lg:h-8" onClick={handleAdd}>
             Save
           </Button>
         </div>

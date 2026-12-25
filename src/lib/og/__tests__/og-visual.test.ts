@@ -12,10 +12,8 @@
  *   2. og-visual.tsx never renders an emoji glyph or a purple/blue gradient
  *      (design/forbidden.md: no emoji-icons, no "from-purple" / "to-blue"
  *      gradient utility classes).
- *   3. Every hub/insight page's opengraph-image.tsx route file exists, sets
- *      size/contentType/runtime, and sources its stats from a real computed
- *      engine call (calculateFIRE / calculateHealthcareBridge) — never a
- *      hand-typed literal number standing in for one.
+ *   3. The opengraph-image.tsx route takes its stats from calculateFIRE. Pages with
+ *      a chart use that chart as their image instead (see charts tests).
  */
 
 import { describe, it, expect } from 'vitest';
@@ -122,18 +120,6 @@ describe('opengraph-image.tsx route files — hub/insight pages (부속M K09)', 
     {
       file: join(__dirname, '..', '..', '..', 'app', '(main)', 'opengraph-image.tsx'),
       expectedImport: /calculateFIRE/,
-    },
-    {
-      file: join(__dirname, '..', '..', '..', 'app', '(main)', 'fire-types', 'opengraph-image.tsx'),
-      expectedImport: /calculateFIRE/,
-    },
-    {
-      file: join(__dirname, '..', '..', '..', 'app', '(main)', 'healthcare-bridge', 'opengraph-image.tsx'),
-      expectedImport: /calculateHealthcareBridge/,
-    },
-    {
-      file: join(__dirname, '..', '..', '..', 'app', '(main)', 'fire-statistics', 'opengraph-image.tsx'),
-      expectedImport: /buildFireStatisticsDataset/,
     },
   ];
 

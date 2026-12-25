@@ -41,26 +41,17 @@ export const MEDICARE_ELIGIBILITY_AGE = 65 as const;
 /** The figures the calculator opens with. The premium is KFF's 2027 average for the lowest-cost bronze plan (age 40) moved to age 50 on the federal age curve, to the nearest $100. */
 export const HEALTHCARE_EXAMPLE = { currentAge: 35, retirementAge: 50, annualPremium: 8600, annualGrowthRate: 0.05 };
 
-/**
- * Validates inputs and returns either a list of errors or the calculation result.
- *
- * Returns `{ ok: true, result }` on success or `{ ok: false, errors }` on failure.
- */
-export function calculateHealthcareBridge(
-  input: HealthcareBridgeInput
-): { ok: true; result: HealthcareBridgeResult } | { ok: false; errors: HealthcareBridgeError[] } {
+/** What is wrong with the inputs, in the order of the form. A blank or unreadable entry arrives here as NaN. */
+export function healthcareBridgeErrors(input: HealthcareBridgeInput): HealthcareBridgeError[] {
   const errors: HealthcareBridgeError[] = [];
   const growthRate = input.annualGrowthRate ?? 0;
 
   // --- Validate currentAge ---
-  if (
-    !Number.isFinite(input.currentAge) ||
-    input.currentAge < 0 ||
-    input.currentAge > 120
-  ) {
+  const ageKnown = Number.isFinite(input.currentAge) && input.currentAge >= 0 && input.currentAge <= 120;
+  if (!ageKnown) {
     errors.push({
       field: 'currentAge',
-      message: 'Current age must be a number between 0 and 120.',
+      message: 'Enter your current age, from 0 to 120.',
     });
   }
 
@@ -72,15 +63,12 @@ export function calculateHealthcareBridge(
   ) {
     errors.push({
       field: 'retirementAge',
-      message: 'Retirement age must be a number between 0 and 120.',
+      message: 'Enter the age at which you retire, from 0 to 120.',
     });
-  } else if (
-    Number.isFinite(input.currentAge) &&
-    input.retirementAge < input.currentAge
-  ) {
+  } else if (ageKnown && input.retirementAge < input.currentAge) {
     errors.push({
       field: 'retirementAge',
-      message: 'Retirement age must be greater than or equal to current age.',
+      message: 'This is below your current age. If you have already stopped working, enter your current age.',
     });
   }
 
@@ -92,7 +80,7 @@ export function calculateHealthcareBridge(
   ) {
     errors.push({
       field: 'annualPremium',
-      message: 'Annual premium must be a non-negative number up to $10,000,000.',
+      message: 'Enter the yearly premium in dollars, from 0 to 10,000,000.',
     });
   }
 
@@ -100,15 +88,23 @@ export function calculateHealthcareBridge(
   if (!Number.isFinite(growthRate) || growthRate < -1 || growthRate > 5) {
     errors.push({
       field: 'annualGrowthRate',
-      message: 'Annual growth rate must be between -100% (-1) and 500% (5).',
+      message: 'Enter a yearly increase from -100 to 500, or leave it blank for 0%.',
     });
   }
 
+  return errors;
+}
+
+/** Returns `{ ok: true, result }` on success or `{ ok: false, errors }` on failure. */
+export function calculateHealthcareBridge(
+  input: HealthcareBridgeInput
+): { ok: true; result: HealthcareBridgeResult } | { ok: false; errors: HealthcareBridgeError[] } {
+  const errors = healthcareBridgeErrors(input);
   if (errors.length > 0) {
     return { ok: false, errors };
   }
+  const growthRate = input.annualGrowthRate ?? 0;
 
-  // --- Compute bridge ---
   const bridgeYears = Math.max(0, MEDICARE_ELIGIBILITY_AGE - input.retirementAge);
   const noGapNeeded = bridgeYears === 0;
 

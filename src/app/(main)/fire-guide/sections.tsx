@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { ArticleSection, Cite, FactTable } from '@/components/common/article-section';
+import { ArticleSection, Cite } from '@/components/common/article-section';
 import { ChartFigure } from '@/components/common/chart-figure';
+import { DataTable } from '@/components/common/data-table';
 import { DEFAULT_INPUT, FIRE_MULTIPLIERS, SLIDER_CONFIGS } from '@/constants/fire-defaults';
 import { formatDollars, getHsaLimits, getRetirementLimitsState } from '@/lib/data/retirement-limits';
 import { ledgerNumber } from '@/lib/data/source-ledger';
@@ -88,7 +89,7 @@ function WithdrawalSection() {
         {RULE}% in the first year and then raising the amount with inflation lasted {short} years from {lasted(short, GROWTH)} of start months
         with {GROWTH}% stocks, {next} years from {lasted(next, GROWTH)} and {long} years from {lasted(long, GROWTH)}.
       </p>
-      <FactTable
+      <DataTable
         caption={`How often a ${RULE}% withdrawal lasted, and the highest rate that lasted from every start month`}
         headers={[
           'Years of retirement',
@@ -147,7 +148,7 @@ function SavingsSection() {
         {formatPercent(DEFAULT_INPUT.safeWithdrawalRate)} safe withdrawal rate. Income tax has to come out of what is left after saving and
         spending.
       </p>
-      <FactTable
+      <DataTable
         caption="Age at which the Regular FIRE target is reached when one input changes"
         headers={['Input', 'Value', 'Age at the Regular target']}
         rows={regularReachSensitivity().map((r) => [r.label, `${r.valueText}${r.isDefault ? ' (default)' : ''}`, r.reachAge === null ? 'After 80' : String(r.reachAge)])}
@@ -202,7 +203,7 @@ function LimitsSection() {
         {usd(data.iraLimit)} in an IRA. An HSA takes <Cite id="irs-2027-hsa-self-only-limit">{usd(hsa.selfOnly)}</Cite> if your health plan is an
         HSA plan for one person and <Cite id="irs-p969-hsa-eligible">you are not enrolled in Medicare</Cite>. Older savers can add more.
       </p>
-      <FactTable
+      <DataTable
         caption={`${irs.current.year} contribution limits by account and the extra amount by age`}
         headers={['Account', `${irs.current.year} limit`, 'Extra by age']}
         rows={[

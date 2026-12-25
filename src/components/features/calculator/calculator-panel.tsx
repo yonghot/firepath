@@ -35,15 +35,15 @@ export function CalculatorPanel() {
 
   return (
     <div ref={rootRef} className="space-y-5">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between max-lg:pr-10">
         <h2 className="text-xl font-semibold">Parameters</h2>
         <div className="flex gap-2">
-          <Button variant="ghost" size="sm" onClick={resetToDefaults}>
+          <Button variant="ghost" size="sm" className="max-lg:h-11" onClick={resetToDefaults}>
             <RotateCcw className="h-4 w-4 mr-1" />
             Reset
           </Button>
           {accepted === true && (
-            <Button variant="outline" size="sm" onClick={handleShare}>
+            <Button variant="outline" size="sm" className="max-lg:h-11" onClick={handleShare}>
               <Share2 className="h-4 w-4 mr-1" />
               Share
             </Button>
@@ -82,7 +82,7 @@ export function CalculatorPanel() {
             <span className="ml-auto min-w-20 text-right text-sm text-muted-foreground tabular-nums">
               {changedAdvanced > 0 ? `${changedAdvanced} changed` : ''}
             </span>
-          </span>
+          </span>{' '}
           <span className="mt-1 block pl-6 text-sm text-muted-foreground">
             Net worth, retirement age, return, inflation, withdrawal rate
           </span>

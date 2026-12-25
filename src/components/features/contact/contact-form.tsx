@@ -85,6 +85,7 @@ export function ContactForm() {
         <Label htmlFor="contact-name">Name</Label>
         <Input
           id="contact-name"
+          className="max-md:h-11"
           type="text"
           autoComplete="name"
           required
@@ -102,6 +103,7 @@ export function ContactForm() {
         <Label htmlFor="contact-email">Email</Label>
         <Input
           id="contact-email"
+          className="max-md:h-11"
           type="email"
           autoComplete="email"
           required
@@ -127,7 +129,7 @@ export function ContactForm() {
           rows={5}
           disabled={status === 'submitting' || status === 'success'}
           aria-required="true"
-          className="w-full rounded-lg border border-input bg-transparent px-2.5 py-2 text-sm transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 resize-y min-h-[120px] dark:bg-input/30"
+          className="w-full rounded-lg border border-input bg-transparent px-2.5 py-2 text-base md:text-sm transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 resize-y min-h-[120px] dark:bg-input/30"
         />
         <p className="text-xs text-muted-foreground text-right">
           {message.length}/2,000
@@ -138,7 +140,7 @@ export function ContactForm() {
       <Button
         type="submit"
         disabled={status === 'submitting' || status === 'success'}
-        className="w-full sm:w-auto"
+        className="w-full max-md:h-11 sm:w-auto"
       >
         {status === 'submitting' ? (
           'Sending…'

@@ -1,9 +1,12 @@
 import { CHART_SIZE, chartPath, type Chart } from '@/lib/seo/charts';
+import { phoneChart, phonePath } from '@/lib/seo/phone-chart';
 
 export function ChartFigure({ chart }: { chart: Chart }) {
+  const phone = phoneChart(chart);
   return (
     <figure>
-      <div role="group" aria-label={chart.title} tabIndex={0} className="overflow-x-auto rounded-xl border bg-white">
+      <picture>
+        <source media="(max-width: 639px)" srcSet={phonePath(chart)} width={phone.width} height={phone.height} />
         {/* eslint-disable-next-line @next/next/no-img-element -- prebuilt PNG at a fixed URL, nothing to optimize */}
         <img
           src={chartPath(chart)}
@@ -12,9 +15,9 @@ export function ChartFigure({ chart }: { chart: Chart }) {
           alt={chart.alt}
           loading="lazy"
           decoding="async"
-          className="h-auto w-full min-w-xl sm:min-w-0"
+          className="h-auto w-full rounded-xl border bg-white"
         />
-      </div>
+      </picture>
       <figcaption className="mt-2 text-xs leading-relaxed text-muted-foreground">{chart.caption}</figcaption>
     </figure>
   );

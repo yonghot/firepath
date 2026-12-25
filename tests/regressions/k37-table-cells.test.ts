@@ -1,9 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import { calculateFIRE } from '@/lib/engine/fire-calculator';
-import { calculateHealthcareBridge } from '@/lib/engine/healthcare-bridge';
-import { DEFAULT_INPUT } from '@/constants/fire-defaults';
 import { formatCurrencyFull as money } from '@/lib/utils/format';
-import { SOURCE_LEDGER, ledgerRead } from '@/lib/data/source-ledger';
+import { SOURCE_LEDGER, ledgerNumber, ledgerRead } from '@/lib/data/source-ledger';
+import { ageRatio } from '@/lib/engine/age-rating';
 import { methodLabel } from '@/lib/seo/source-log';
 import raw from '@/lib/data/swr-backtest.json';
 import { preloadPages, renderPage } from './helpers/render-pages';
@@ -56,203 +54,197 @@ export function mismatches(actual: string[][], rule: Rule): string[] {
   return out;
 }
 
-const run = (o: Partial<typeof DEFAULT_INPUT> = {}) => calculateFIRE({ ...DEFAULT_INPUT, ...o }).results;
-const age = (a: number | null) => (a === null ? '80+' : String(a));
-const monthly = (target: number, swr: number) => `${money(Math.round((target * swr) / 12))}/mo`;
-const D = run();
-const SWR = DEFAULT_INPUT.safeWithdrawalRate;
+// Worked out here from the inputs the pages state, not read from the calculator's engine.
+const BASE = { savingsRate: 0.3, annualExpenses: 40_000, expectedReturn: 0.07, safeWithdrawalRate: 0.04, currentNetWorth: 50_000 };
+const [AGE, RETIRE_AT, INCOME, INFLATION] = [30, 65, 80_000, 0.03];
+const seedAt = (years: number, nominal = BASE.expectedReturn, target = 1_000_000) => target / ((1 + nominal) / (1 + INFLATION)) ** years;
+function firstAge(need: (age: number) => number, x = BASE): number | null {
+  let balance = x.currentNetWorth;
+  for (let age = AGE; age <= 80; age++) {
+    if (balance >= need(age)) return age;
+    balance = balance * ((1 + x.expectedReturn) / (1 + INFLATION)) + INCOME * x.savingsRate;
+  }
+  return null;
+}
+const regularAge = (o: Partial<typeof BASE> = {}) => {
+  const x = { ...BASE, ...o };
+  return firstAge(() => x.annualExpenses / x.safeWithdrawalRate, x);
+};
 const TYPES = [
-  ['lean', 'Lean', 0.6],
-  ['regular', 'Regular', 1.0],
-  ['fat', 'Fat', 1.5],
-  ['barista', 'Barista', 0.5],
+  ['Lean', 0.6],
+  ['Regular', 1],
+  ['Fat', 1.5],
+  ['Barista', 0.5],
 ] as const;
+const targetOf = (multiplier: number, rate = BASE.safeWithdrawalRate) => (BASE.annualExpenses * multiplier) / rate;
 const pct0 = (x: number) => `${Math.round(x * 100)}%`;
+const pct1 = (x: number) => `${(x * 100).toFixed(1)}%`;
+const pct2 = (part: number, whole: number) => `${((part / whole) * 100).toFixed(2)}%`;
 const longDate = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 
-function typeTable(suffix: string): Rule {
-  const rows: Rule = TYPES.slice(0, 3).map(([, label, mult]) => {
-    const target = (DEFAULT_INPUT.annualExpenses * mult) / SWR;
-    return [`${label}${suffix}`, pct0(mult), money(target), monthly(target, SWR)];
-  });
-  const regular = (DEFAULT_INPUT.annualExpenses * 1.0) / SWR;
-  rows.push([`Coast${suffix} (seed needed today)`, null, money(D.coast.targetAmount), `${monthly(regular, SWR)} at retirement`]);
-  const barista = (DEFAULT_INPUT.annualExpenses * 0.5) / SWR;
-  rows.push([`Barista${suffix}`, '50%', money(barista), monthly(barista, SWR)]);
+/** The type rows in page order: Coast sits before Barista. */
+const inPageOrder = (row: (label: string, multiplier: number) => Cell[], coast: Cell[]): Rule => {
+  const rows: Rule = TYPES.map(([label, multiplier]) => row(label, multiplier));
+  rows.splice(3, 0, coast);
   return rows;
-}
+};
+const monthly = (target: number) => `${money(Math.round((target * BASE.safeWithdrawalRate) / 12))}/mo`;
 
 type RawRow = { variant: string; kind: string; horizonYears: number; stocksPct: number; ratePct?: number; windows: number; successes?: number; successPct?: number; safemaxPct?: number; worstStart?: string; nonOverlappingWindows?: number };
 const rawRows = raw.rows as unknown as RawRow[];
 const MAIN = 'monthly_1871-2026';
-const successFmt = (r: RawRow) => `${(r.successes! / r.windows * 100).toFixed(2)}% ${r.successes!.toLocaleString('en-US')}/${r.windows.toLocaleString('en-US')}`;
+const MIXES = [100, 75, 50, 25];
+const HORIZONS = [30, 40, 50, 60];
+const successRow = (variant: string, years: number, stocks: number, rate: number) =>
+  rawRows.find((r) => r.variant === variant && r.kind === 'success' && r.horizonYears === years && r.stocksPct === stocks && r.ratePct === rate)!;
+const safemaxRow = (variant: string, years: number, stocks: number) =>
+  rawRows.find((r) => r.variant === variant && r.kind === 'safemax' && r.horizonYears === years && r.stocksPct === stocks)!;
+const lasted = (variant: string, years: number, stocks: number, rate: number) => {
+  const r = successRow(variant, years, stocks, rate);
+  return pct2(r.successes!, r.windows);
+};
+const dataMonths = raw.span.dataMonths;
+const startMonths = (years: number) => dataMonths - 12 * years;
 
-function successRule(variant: string, horizon: number, stocks: number[]): Rule {
+function successRule(variant: string, horizon: number): Rule {
   const rates = [...new Set(rawRows.filter((r) => r.variant === variant && r.kind === 'success' && r.horizonYears === horizon).map((r) => r.ratePct!))].sort((a, b) => a - b);
-  return rates.map((rate) => [
-    `${rate.toFixed(2)}%`,
-    ...stocks.map((s) => successFmt(rawRows.find((r) => r.variant === variant && r.kind === 'success' && r.horizonYears === horizon && r.stocksPct === s && r.ratePct === rate)!)),
-  ]);
+  return rates.map((rate) => [`${rate.toFixed(2)}%`, ...MIXES.map((s) => lasted(variant, horizon, s, rate).replace('100.00%', '100%'))]);
 }
 
 const months = (n: number) => `${Math.floor((n - 1) / 12) + 1871}-${String(((n - 1) % 12) + 1).padStart(2, '0')}`;
-const dataMonths = raw.span.dataMonths;
 
-function guideSourceRows(ids: string[]): Rule {
-  return ids.map((id) => {
-    const row = SOURCE_LEDGER.find((x) => x.id === id)!;
-    return [row.claim, longDate(row.retrievedOn), methodLabel(row.method), row.valueRead];
-  });
+/** "1929 to 1930 (13), 1965 to 1969 (19)": runs of neighbouring years with the start months that failed in them. */
+function yearRuns(years: { year: number; months: number }[]): string {
+  return years
+    .filter(({ year }) => !years.some((y) => y.year === year - 1))
+    .map(({ year: first }) => {
+      let last = first;
+      while (years.some((y) => y.year === last + 1)) last++;
+      const count = years.filter((y) => y.year >= first && y.year <= last).reduce((sum, y) => sum + y.months, 0);
+      return `${first === last ? first : `${first} to ${last}`} (${count})`;
+    })
+    .join(', ');
 }
 
+const premium = ledgerNumber('kff-2027-bronze-premium');
+const EXAMPLE = { retireAt: 50, firstYear: 8600, growth: 1.05 };
+
 const RULES: Record<string, Record<string, Rule>> = {
-  '/': { 'Data breakdown for How much do you need to retire early (FIRE)?': typeTable('') },
-  '/fire-types': { 'Data breakdown for How much do you need to retire early with each FIRE type?': typeTable(' FIRE') },
+  '/': {
+    'Data breakdown for How much do you need to retire early (FIRE)?': inPageOrder(
+      (label, m) => [label, pct0(m), money(targetOf(m)), monthly(targetOf(m))],
+      ['Coast (seed needed today)', null, money(seedAt(RETIRE_AT - AGE)), `${monthly(targetOf(1))} at retirement`],
+    ),
+  },
+  '/fire-types': {
+    'Data breakdown for How much do you need to retire early with each FIRE type?': inPageOrder(
+      (label, m) => [`${label} FIRE`, pct0(m), money(targetOf(m)), `Age ${firstAge(() => targetOf(m))}`],
+      ['Coast FIRE (seed needed today)', 'discounted seed', money(seedAt(RETIRE_AT - AGE)), `Coast-ready at age ${firstAge((age) => seedAt(RETIRE_AT - age))}`],
+    ),
+  },
   '/fire-statistics': {
-    'Expense-multiple FIRE targets ranked highest to lowest at default inputs': [...TYPES]
-      .map(([, label, mult]) => ({ label, mult, target: (DEFAULT_INPUT.annualExpenses * mult) / SWR }))
-      .sort((a, b) => b.target - a.target)
-      .map((t, i) => [String(i + 1), `${t.label} FIRE`, pct0(t.mult), money(t.target), monthly(t.target, SWR)]),
-    'Coast FIRE seed needed today at default inputs': [['Coast FIRE (seed needed today)', null, money(D.coast.targetAmount), `${monthly(1_000_000, SWR)} at retirement`]],
-    'Coast FIRE threshold by age at default inputs': [30, 35, 40, 45, 50, 55, 60].map((a) => [`Age ${a}`, money(run({ currentAge: a }).coast.targetAmount)]),
-    'FIRE targets across 5 retirement-age scenarios': [40, 45, 50, 55, 60].map((a) => {
-      const r = run({ retirementAge: a });
-      return [`Age ${a}`, money(r.lean.targetAmount), money(r.regular.targetAmount), money(r.fat.targetAmount), money(r.coast.targetAmount), money(r.barista.targetAmount)];
-    }),
-    'Expense-multiple FIRE targets by withdrawal rate': [3, 3.25, 3.5, 3.75, 4, 4.25, 4.5, 4.75, 5].map((s) => {
-      const r = run({ safeWithdrawalRate: s / 100 });
-      return [`${s.toFixed(2)}%`, money(r.barista.targetAmount), money(r.lean.targetAmount), money(r.regular.targetAmount), money(r.fat.targetAmount)];
-    }),
-    'Coast FIRE seed by years to retirement and nominal return': [10, 15, 20, 25, 30, 35, 40].map((y) => [
-      `${y} years (age ${DEFAULT_INPUT.retirementAge - y})`,
-      ...[0.05, 0.06, 0.07, 0.08, 0.09].map((nom) => money(1_000_000 / Math.pow((1 + nom) / 1.03, y))),
+    'FIRE targets by withdrawal rate': [3, 3.25, 3.5, 3.75, 4, 4.25, 4.5, 4.75, 5].map((rate) => [
+      `${rate.toFixed(2)}%`,
+      ...[0.5, 0.6, 1, 1.5].map((m) => money(targetOf(m, rate / 100))),
     ]),
-    'Regular FIRE reach age by annual expenses and savings rate': [30000, 40000, 50000, 60000].map((e) => [
-      money(e),
-      ...[0.1, 0.2, 0.3, 0.4, 0.5, 0.6].map((s) => age(run({ annualExpenses: e, savingsRate: s }).regular.reachAge)),
+    'Coast FIRE seed by years to retirement and nominal return': [10, 15, 20, 25, 30, 35, 40].map((years) => [
+      `${years} years`,
+      ...[0.05, 0.06, 0.07, 0.08, 0.09].map((nominal) => money(seedAt(years, nominal))),
+    ]),
+    'How often a Coast FIRE amount reached its target by 65, by age and stock share': [30, 35, 40, 45, 50, 55].map((age) => {
+      const at = (stocks: number) => raw.coast.rows.find((r) => r.fromAge === age && r.stocksPct === stocks)!;
+      expect(at(75).windows).toBe(startMonths(RETIRE_AT - age));
+      return [String(age), String(RETIRE_AT - age), ...[100, 75, 50].map((s) => pct2(at(s).reached, at(s).windows)), `${at(75).leastPctOfTarget.toFixed(1)}% of the target`];
+    }),
+    'Age at which the Regular FIRE target is reached, by yearly spending and savings rate': [30_000, 40_000, 50_000, 60_000].map((annualExpenses) => [
+      money(annualExpenses),
+      ...[0.1, 0.2, 0.3, 0.4, 0.5, 0.6].map((savingsRate) =>
+        annualExpenses + INCOME * savingsRate > INCOME ? '—' : String(regularAge({ annualExpenses, savingsRate }) ?? '80+'),
+      ),
     ]),
   },
   '/fire-guide': {
-    "Regular FIRE reach age by savings rate, calculated with this calculator's formulas at default age 30, $80,000/yr income, and $40,000/yr expenses.": [0.1, 0.2, 0.3, 0.4, 0.5, 0.6].map((s) => {
-      const reach = run({ savingsRate: s }).regular.reachAge as number;
-      return [`${(s * 100).toFixed(1)}%`, `${money(80000 * s)}/yr`, String(reach), `${reach - DEFAULT_INPUT.currentAge} yrs`];
-    }),
-    'Regular FIRE reach age when one input changes and the others stay at the defaults.': (
+    'How often a 4% withdrawal lasted, and the highest rate that lasted from every start month': HORIZONS.map((h) => [
+      String(h),
+      ...[75, 50].map((s) => lasted(MAIN, h, s, 4)),
+      ...[75, 50].map((s) => `${safemaxRow(MAIN, h, s).safemaxPct!.toFixed(2)}%`),
+    ]),
+    'Age at which the Regular FIRE target is reached when one input changes': (
       [
-        ['Savings rate', 'savingsRate', [0.1, 0.3, 0.6], (v: number) => `${(v * 100).toFixed(1)}%`, 0.3],
-        ['Annual expenses', 'annualExpenses', [30000, 40000, 50000], (v: number) => money(v), 40000],
-        ['Nominal return', 'expectedReturn', [0.05, 0.07, 0.09], (v: number) => `${(v * 100).toFixed(1)}%`, 0.07],
-        ['Safe withdrawal rate', 'safeWithdrawalRate', [0.03, 0.04, 0.05], (v: number) => `${(v * 100).toFixed(1)}%`, 0.04],
-        ['Current net worth', 'currentNetWorth', [0, 50000, 150000], (v: number) => money(v), 50000],
+        ['Savings rate', 'savingsRate', [0.2, 0.3, 0.4], pct1],
+        ['Annual expenses', 'annualExpenses', [30_000, 40_000, 50_000], money],
+        ['Nominal return', 'expectedReturn', [0.05, 0.07, 0.09], pct1],
+        ['Safe withdrawal rate', 'safeWithdrawalRate', [0.03, 0.04, 0.05], pct1],
+        ['Current net worth', 'currentNetWorth', [0, 50_000, 150_000], money],
       ] as const
-    ).flatMap(([label, key, values, fmt, base]) =>
-      values.map((v) => [label, `${fmt(v)}${v === base ? ' (default)' : ''}`, age(run({ [key]: v }).regular.reachAge)]),
+    ).flatMap(([label, key, values, format]) =>
+      values.map((v) => [label, `${format(v)}${v === BASE[key] ? ' (default)' : ''}`, String(regularAge({ [key]: v }) ?? 'After 80')]),
     ),
+    '2027 contribution limits by account and the extra amount by age': [
+      ['401(k), 403(b), governmental 457(b), TSP', '$25,500', '$8,500 from 50, or $11,750 at 60 to 63'],
+      ['IRA', '$7,500', '$1,100 from 50'],
+      ['HSA, with an HSA health plan for one person', '$4,500', '$1,000 from 55'],
+      ['HSA, with an HSA health plan for a family', '$9,000', '$1,000 from 55'],
+    ],
   },
   '/healthcare-bridge': {
-    'Data breakdown for How much do you need to retire early with a healthcare bridge before Medicare?': [45, 50, 55, 60, 64].map((a) => {
-      const years = 65 - a;
-      const total = Math.round(7200 * ((Math.pow(1.05, years) - 1) / 0.05));
-      const engine = calculateHealthcareBridge({ currentAge: 30, retirementAge: a, annualPremium: 7200, annualGrowthRate: 0.05 });
-      expect(engine.ok && engine.result.totalEstimatedCost).toBe(total);
-      return [`Retire at ${a}`, `${years} yrs`, money(total), '65'];
+    'Example premiums from retirement to Medicare at 65, by the age you retire': [45, 50, 55, 60, 64].map((from) => {
+      const perYear = Array.from({ length: 65 - from }, (_, i) => (EXAMPLE.firstYear * ageRatio(from + i) * EXAMPLE.growth ** i) / ageRatio(EXAMPLE.retireAt));
+      return [String(from), money(perYear[0]), String(65 - from), money(perYear.reduce((a, b) => a + b, 0))];
     }),
-  },
-  '/guide': {
-    'What has to be true for each FIRE type at default inputs': [
-      ...TYPES.slice(0, 3).map(([key, label, mult]) => [`${label} FIRE`, (c: string) => c.includes(pct0(mult)) && c.includes(money(DEFAULT_INPUT.annualExpenses * mult)), `Target: ${money((DEFAULT_INPUT.annualExpenses * mult) / SWR)}`, age(D[key].reachAge)] as Cell[]),
-      ['Barista FIRE', (c: string) => c.includes('50%') && c.includes(money(20000)), `Target: ${money(500000)}`, age(D.barista.reachAge)] as Cell[],
-      ['Coast FIRE', (c: string) => c.includes(`${((1.07 / 1.03 - 1) * 100).toFixed(2)}% real return`), `Seed at age 30: ${money(1_000_000 / Math.pow(1.07 / 1.03, 35))}`, age(D.coast.reachAge)] as Cell[],
-    ],
-    'Coast FIRE threshold by age at default inputs': [30, 35, 40, 45, 50].map((a) => {
-      const seed = 1_000_000 / Math.pow(1.07 / 1.03, 65 - a);
-      return [`Age ${a}`, money(seed), `${((seed / 1_000_000) * 100).toFixed(1)}%`];
-    }),
-    'Regular FIRE reach age when one input changes by one step': (
-      [
-        ['Savings rate', 'savingsRate', 0.2, 0.3, 0.4, (v: number) => `${(v * 100).toFixed(1)}%`],
-        ['Annual income', 'annualIncome', 70000, 80000, 90000, money],
-        ['Annual expenses', 'annualExpenses', 35000, 40000, 45000, money],
-        ['Nominal return', 'expectedReturn', 0.06, 0.07, 0.08, (v: number) => `${(v * 100).toFixed(1)}%`],
-        ['Safe withdrawal rate', 'safeWithdrawalRate', 0.035, 0.04, 0.045, (v: number) => `${(v * 100).toFixed(2)}%`],
-        ['Current net worth', 'currentNetWorth', 0, 50000, 100000, money],
-      ] as const
-    ).map(([label, key, lo, mid, hi, fmt]) => {
-      const base = run().regular.reachAge as number;
-      const cell = (v: number) => {
-        const reach = run({ [key]: v }).regular.reachAge as number;
-        const diff = reach === base ? 'baseline' : `${reach > base ? '+' : '-'}${Math.abs(reach - base)} yr`;
-        return `${fmt(v)}: age ${reach} (${diff})`;
-      };
-      return [label, cell(lo), cell(mid), cell(hi)];
-    }),
-    'Regular FIRE target': [
-      ['Annual expenses', money(40000)],
-      ['Multiplier', '1.00'],
-      ['Withdrawal rate', '4.00%'],
-      [null, money(40000 / 0.04)],
-    ],
-    'Coast FIRE seed at age 30': [
-      [null, '7.00% / 3.00%'],
-      [null, `${((1.07 / 1.03 - 1) * 100).toFixed(4)}%`],
-      [null, '35'],
-      [null, Math.pow(1.07 / 1.03, 35).toFixed(4)],
-      [null, money(1_000_000)],
-      [null, money(1_000_000 / Math.pow(1.07 / 1.03, 35))],
-    ],
-    'Healthcare bridge when retiring at 50': [
-      [null, money(7200)],
-      [null, '5.00%'],
-      [null, '15'],
-      [null, ((Math.pow(1.05, 15) - 1) / 0.05).toFixed(4)],
-      [null, money(7200 * ((Math.pow(1.05, 15) - 1) / 0.05))],
-    ],
-    'Highest withdrawal rate with no failed start month by horizon and stock share': [30, 40, 50, 60].map((h) => [
-      `${h} years`,
-      ...[100, 75, 50, 25].map((s) => `${rawRows.find((r) => r.variant === MAIN && r.kind === 'safemax' && r.horizonYears === h && r.stocksPct === s)!.safemaxPct!.toFixed(2)}%`),
+    '2027 average Marketplace premium per month by age, before savings': [40, 45, 50, 55, 60, 64].map((age) => [
+      String(age),
+      ...[premium, ledgerNumber('kff-2027-benchmark-premium')].map((at40) => money((at40 * ageRatio(age)) / ageRatio(40))),
     ]),
-    'Source checks behind the data on this page': guideSourceRows([
-      'shiller-ie-data',
-      'fred-cpiaucns-crosscheck',
-      'fred-gs10-crosscheck',
-      'nyu-histretsp',
-      'medicare-gov-start',
-      'ussc-426-ssa-226',
-    ]),
+    'Yearly household income lines for 2027 Marketplace savings, 48 states and D.C.': [1, 2, 3, 4].map((people) => {
+      const line = ledgerNumber(`hhs-2026-poverty-line-${people}`);
+      return [people === 1 ? '1 person' : `${people} people`, money(line), money(line * 1.38), money(line * 4)];
+    }),
   },
   '/safe-withdrawal-rate-backtest': {
     ...Object.fromEntries(
-      [30, 40, 50, 60].map((h) => [`Historical success rate by withdrawal rate and stock/bond mix over ${h} years`, successRule(MAIN, h, [100, 75, 50, 25])]),
+      HORIZONS.map((h) => [`Historical success rate by withdrawal rate and stock/bond mix over ${h} years`, successRule(MAIN, h)]),
     ),
-    'Highest withdrawal rate with no failed start date, by horizon and stock/bond mix': [30, 40, 50, 60].map((h) => [
+    'Start years in which a 4% withdrawal ran out of money, by stock/bond mix': MIXES.map((stocks) => {
+      const shortest = raw.fixedRate.soonest.find((r) => r.stocksPct === stocks)!;
+      const paid = shortest.unpaidWithdrawal - 1;
+      return [
+        `${stocks}/${100 - stocks}`,
+        ...[30, 40].map((h) => {
+          const { windows, successes } = successRow(MAIN, h, stocks, 4);
+          const { years } = raw.fixedRate.failedStarts.find((r) => r.horizonYears === h && r.stocksPct === stocks)!;
+          expect(years.reduce((sum, y) => sum + y.months, 0), `${h} years, ${stocks}% stocks`).toBe(windows - successes!);
+          return `${windows - successes!} start months ${yearRuns(years)}`;
+        }),
+        `${Math.floor(paid / 12)} years${paid % 12 ? ` ${paid % 12} month${paid % 12 === 1 ? '' : 's'}` : ''} from ${shortest.start}`,
+      ];
+    }),
+    'Highest withdrawal rate with no failed start date, by horizon and stock/bond mix': HORIZONS.map((h) => [
       `${h} years`,
-      ...[100, 75, 50, 25].map((s) => {
-        const r = rawRows.find((x) => x.variant === MAIN && x.kind === 'safemax' && x.horizonYears === h && x.stocksPct === s)!;
-        return `${r.safemaxPct!.toFixed(2)}% worst start ${r.worstStart}`;
-      }),
+      ...MIXES.map((s) => `${safemaxRow(MAIN, h, s).safemaxPct!.toFixed(2)}% worst start ${safemaxRow(MAIN, h, s).worstStart}`),
     ]),
     'Data series, retrieval date, method and file checksum': (raw.sources as { series: string; coverage: string; retrievedOn: string; method: string; sha256: string }[]).map((s) => [`${s.series} ${s.coverage}`, longDate(s.retrievedOn), methodLabel(s.method), s.sha256]),
-    'Start months tested and non-overlapping windows by horizon': [30, 40, 50, 60].map((h) => {
-      const windows = dataMonths - 1 - 12 * h + 1;
-      return [`${h} years`, windows.toLocaleString('en-US'), months(2), months(1 + windows), String(Math.floor((dataMonths - 1) / (12 * h)))];
-    }),
-    'FIREPath recomputation, returns 1926 to 1995, annual start dates': successRule('annual_1926-1995', 30, [100, 75, 50, 25]),
-    'FIREPath recomputation, returns 1926-01 to 1995-12, monthly start dates': successRule('monthly_1926-1995', 30, [100, 75, 50, 25]),
+    'Start months tested and non-overlapping windows by horizon': HORIZONS.map((h) => [
+      `${h} years`,
+      startMonths(h).toLocaleString('en-US'),
+      months(2),
+      months(1 + startMonths(h)),
+      String(Math.floor((dataMonths - 1) / (12 * h))),
+    ]),
+    'FIREPath recomputation, returns 1926 to 1995, annual start dates': successRule('annual_1926-1995', 30),
+    'FIREPath recomputation, returns 1926-01 to 1995-12, monthly start dates': successRule('monthly_1926-1995', 30),
     'FIREPath recomputation of the highest withdrawal rate with no failed start date, returns 1926 to 1992, 30 years': ['annual_1926-1992', 'monthly_1926-1992'].map((variant) => [
       variant.startsWith('annual') ? 'Calendar-year' : 'Monthly',
-      ...[100, 75, 60, 50, 25].map((s) => {
-        const r = rawRows.find((x) => x.variant === variant && x.kind === 'safemax' && x.horizonYears === 30 && x.stocksPct === s)!;
-        return `${r.safemaxPct!.toFixed(2)}% worst start ${r.worstStart}`;
-      }),
+      ...[100, 75, 60, 50, 25].map((s) => `${safemaxRow(variant, 30, s).safemaxPct!.toFixed(2)}% worst start ${safemaxRow(variant, 30, s).worstStart}`),
     ]),
   },
   '/methodology': {
     'Default assumptions, their basis and source checks': [
-      ['Safe withdrawal rate', pct0(SWR), null, (c: string) => { const r = rawRows.find((x) => x.variant === MAIN && x.kind === 'success' && x.horizonYears === 30 && x.stocksPct === 50 && x.ratePct === 4)!; return c.includes(`${r.successes!.toLocaleString('en-US')} of ${r.windows.toLocaleString('en-US')}`) && c.includes(`(${((r.successes! / r.windows) * 100).toFixed(2)}%)`); }],
-      ['Expected return (nominal)', pct0(DEFAULT_INPUT.expectedReturn), null, (c: string) => c.includes(longDate(ledgerRead('nyu-histretsp').retrievedOn))],
+      ['Safe withdrawal rate', '4.0%', null, `FIREPath backtest: with 75% stocks, 4% lasted 30 years from ${lasted(MAIN, 30, 75, 4)} of start months and 60 years from ${lasted(MAIN, 60, 75, 4)}.`],
+      ['Expected return (nominal)', '7.0%', null, (c: string) => c.includes(longDate(ledgerRead('nyu-histretsp').retrievedOn))],
       [
         'Inflation',
-        pct0(DEFAULT_INPUT.inflation),
+        '3.0%',
         null,
         (c: string) => c.includes(`${ledgerRead('fred-cpiaucns-cagr-1913-2026').value}%`) && c.includes(`${ledgerRead('fed-longer-run-inflation-goal').value}%`),
       ],

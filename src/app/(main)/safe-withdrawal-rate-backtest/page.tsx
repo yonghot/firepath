@@ -5,6 +5,7 @@ import { LineChart } from 'lucide-react';
 import { AuthorByline } from '@/components/common/author-byline';
 import { Breadcrumbs } from '@/components/common/breadcrumbs';
 import { ChartFigure } from '@/components/common/chart-figure';
+import { DataTable, TwoLines } from '@/components/common/data-table';
 import { DisclaimerBanner } from '@/components/common/disclaimer-banner';
 import { SourcesReferences, type SourceItem } from '@/components/common/sources-references';
 import { swrBacktestDatasetJsonLd } from '@/components/common/json-ld';
@@ -97,7 +98,7 @@ export default function SafeWithdrawalRateBacktestPage() {
       <header>
         <div className="flex items-center gap-2 mb-2">
           <LineChart className="h-6 w-6 text-[var(--brand-primary)]" aria-hidden="true" />
-          <h1 className="text-4xl font-bold">Safe Withdrawal Rate Backtest</h1>
+          <h1 className="text-3xl font-bold sm:text-4xl">Safe Withdrawal Rate Backtest</h1>
         </div>
         <AuthorByline lastUpdated={lastModified} className="mb-4" />
         <p className="text-base leading-relaxed">{backtestLead(data)}</p>
@@ -125,9 +126,9 @@ export default function SafeWithdrawalRateBacktestPage() {
       <section aria-labelledby="success-heading" className="space-y-6">
         <h2 id="success-heading" className="text-2xl font-bold">Success rate by withdrawal rate</h2>
         <p className="text-sm text-muted-foreground">
-          Each cell is the share of historical monthly start dates whose balance stayed above zero for the whole horizon, with the
-          count of successful start dates over start dates tested below it. Withdrawal rates run from {rates[0].toFixed(2)}% to{' '}
-          {rates[rates.length - 1].toFixed(2)}% of the starting balance in steps of {(rates[1] - rates[0]).toFixed(2)}%.
+          Each cell is the share of historical monthly start dates whose balance stayed above zero for the whole horizon. Withdrawal
+          rates run from {rates[0].toFixed(2)}% to {rates[rates.length - 1].toFixed(2)}% of the starting balance in steps of{' '}
+          {(rates[1] - rates[0]).toFixed(2)}%. The CSV file below has the number of start dates behind each share.
         </p>
         {horizons.map((h) => (
           <div key={h} className="space-y-2">
@@ -159,34 +160,17 @@ export default function SafeWithdrawalRateBacktestPage() {
           <li>Fees, taxes and spending changes are not modelled.</li>
         </ul>
         <h3 className="text-lg font-semibold pt-2">Data series</h3>
-        <div className="overflow-x-auto rounded-xl border bg-card">
-          <table className="w-full text-sm border-collapse" data-swr-table="sources">
-            <caption className="sr-only">Data series, retrieval date, method and file checksum</caption>
-            <thead>
-              <tr className="border-b border-border">
-                <th scope="col" className="text-left font-semibold py-2 px-4 text-xs uppercase tracking-wide text-muted-foreground">Series</th>
-                <th scope="col" className="text-left font-semibold py-2 px-4 text-xs uppercase tracking-wide text-muted-foreground">Retrieved</th>
-                <th scope="col" className="text-left font-semibold py-2 px-4 text-xs uppercase tracking-wide text-muted-foreground">Method</th>
-                <th scope="col" className="text-left font-semibold py-2 px-4 text-xs uppercase tracking-wide text-muted-foreground">SHA-256 of file</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.sources.map((s) => (
-                <tr key={s.id} className="border-b border-border/60 align-top">
-                  <th scope="row" className="text-left font-medium py-2 px-4">
-                    {s.series}
-                    <span className="block text-xs font-normal text-muted-foreground">{s.coverage}</span>
-                  </th>
-                  <td className="py-2 px-4 tabular-nums">
-                    <time dateTime={s.retrievedOn}>{formatIsoDate(s.retrievedOn)}</time>
-                  </td>
-                  <td className="py-2 px-4">{methodLabel(s.method)}</td>
-                  <td className="py-2 px-4 font-mono text-xs break-all">{s.sha256}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          id="sources"
+          caption="Data series, retrieval date, method and file checksum"
+          headers={['Series', 'Retrieved', 'Method', 'SHA-256 of file']}
+          rows={data.sources.map((s) => [
+            <TwoLines key="series" value={s.series} note={s.coverage} />,
+            <time key="read" dateTime={s.retrievedOn}>{formatIsoDate(s.retrievedOn)}</time>,
+            methodLabel(s.method),
+            <span key="sum" className="break-all font-mono text-xs">{s.sha256}</span>,
+          ])}
+        />
         <p className="text-sm text-muted-foreground">
           The stock total-return series reproduces Shiller&apos;s own real total-return column for December 1925 to December 1995 at full
           precision. Against FRED GS10 over {int2(data.checks, 'gs10VsFred', 'months')} overlapping months, the largest difference in the 10-year rate

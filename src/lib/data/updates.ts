@@ -52,7 +52,7 @@ export const UPDATES: readonly UpdateEvent[] = [
     id: 'backtest-descriptions-corrected',
     date: DEPLOY_DAY,
     title: 'Two descriptions on the backtest page corrected',
-    summary: `The page said our monthly bond returns differed from the published bond column by up to 11.4% in a month. The two columns had been compared one month apart; lined up, the difference is up to ${pct2(Number(SWR_BACKTEST.checks.bondMonthlyFactorMaxAbsDiffVsShillerColumn) * 100)}. The page now also says that the calendar-year rows take the withdrawal on January 1 and rebalance once a year. The success rates did not change.`,
+    summary: `The page said our bond returns differed from the published bond column by up to 11.4% in a month. The two columns had been compared one month apart; lined up, the difference is up to ${pct2(Number(SWR_BACKTEST.checks.bondMonthlyFactorMaxAbsDiffVsShillerColumn) * 100)}. The page now also says that the calendar-year rows take the withdrawal on January 1 and rebalance once a year. The success rates did not change.`,
     pages: [{ path: '/safe-withdrawal-rate-backtest', label: 'Safe Withdrawal Rate Backtest' }],
   },
   {

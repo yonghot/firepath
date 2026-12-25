@@ -51,37 +51,25 @@ describe('FIRE-26 (K4): healthcare-bridge figures and citations', () => {
   const html = rendered['/healthcare-bridge'];
   const text = visibleText(html);
 
-  it('every 1.44x multiple is preceded by "about" (the real ratio is 1.4386)', () => {
-    const matches = [...text.matchAll(/(\S+)\s+1\.44\s?[×x]/g)];
-    expect(matches.length).toBeGreaterThan(0);
-    for (const match of matches) expect(match[1].toLowerCase()).toBe('about');
+  it('the 5% premium growth is an assumption, not a KFF finding', () => {
+    expect(text).toContain('The 5% is an assumption you can change, not a published figure.');
+    expect(text).not.toMatch(/KFF[- ]reported|historically ~?5|roughly 5%\/yr|found roughly/i);
   });
 
-  it('the 5% premium growth is an adjustable assumption, not a KFF finding', () => {
-    expect(text).toMatch(/adjustable assumption/i);
-    expect(text).not.toMatch(/KFF[- ]reported|per KFF|KFF 2023|historically ~?5|roughly 5%\/yr|found roughly/i);
-  });
-
-  it('cites the current Medicare.gov page and a §226 link that really is §226', () => {
+  it('cites the current Medicare.gov page, and the statute on Medicare at 65', () => {
     expect(html).toContain('https://www.medicare.gov/basics/get-started-with-medicare/sign-up/when-does-medicare-coverage-start');
-    expect(html).not.toContain('get-started-with-medicare/when-does-medicare-coverage-start');
-    const anchors = [...html.matchAll(/<a\s[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].filter((m) => /§226/.test(visibleText(m[2])));
-    expect(anchors.length).toBeGreaterThanOrEqual(3);
-    for (const [, href] of anchors) expect(href).toContain('USCODE-2023-title42-chap7-subchapII-sec426');
-  });
-
-  it('cites the 2025 KFF survey as context, not the 2023 edition', () => {
-    expect(html).toContain('https://www.kff.org/health-costs/2025-employer-health-benefits-survey/');
-    expect(html).not.toContain('2023-employer-health-benefits-survey');
+    const statute = [...html.matchAll(/<a\s[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].filter((m) => /42 U\.S\.C\. 426\b/.test(visibleText(m[2])));
+    expect(statute.length).toBeGreaterThan(0);
+    for (const [, href] of statute) expect(href).toContain('USCODE-2023-title42-chap7-subchapII-sec426');
   });
 });
 
 describe('FIRE-26 (K4): multipliers are labelled as FIREPath modelling choices', () => {
   const text = visibleText(rendered['/fire-types']);
 
-  it('the methodology note and the FAQ say the percentages are FIREPath\'s own, fixed choices', () => {
+  it('the page says the percentages are FIREPath\'s own, fixed choices', () => {
     expect(text).not.toMatch(/sourced from published FIRE literature|widely used defaults/i);
-    expect(text.match(/FIREPath's own modelling choices/g)?.length ?? 0).toBeGreaterThanOrEqual(2);
+    expect(text).toContain("are FIREPath's own modelling choices and are fixed.");
   });
 });
 
@@ -135,7 +123,6 @@ describe('FIRE-26 (K4): no known-dead or mislabelled citation URL ships', () => 
     for (const url of [
       'https://www.medicare.gov/basics/get-started-with-medicare/sign-up/when-does-medicare-coverage-start',
       'https://www.govinfo.gov/content/pkg/USCODE-2023-title42/html/USCODE-2023-title42-chap7-subchapII-sec426.htm',
-      'https://www.kff.org/health-costs/2025-employer-health-benefits-survey/',
     ]) {
       const row = doc.split('\n').find((line) => line.includes(url));
       expect(row, url).toBeDefined();

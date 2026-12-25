@@ -21,7 +21,9 @@ import { chartImage, insuranceChart } from "@/lib/seo/charts";
 import { SURVEY_AGE, bridgeScenarios } from "@/lib/seo/healthcare-facts";
 import { formatCurrencyFull } from "@/lib/utils/format";
 import { AnswerBlock } from "@/components/common/answer-block";
+import { ArticleSection } from "@/components/common/article-section";
 import { ChartFigure } from "@/components/common/chart-figure";
+import { DataTable } from "@/components/common/data-table";
 import { buildAnswerBlock, type GeoAnswerEntity } from "@/lib/seo/geo";
 import { getPageLastModified } from "@/lib/content-pages";
 import { SITE_URL } from "@/lib/site";
@@ -72,19 +74,9 @@ const HEALTHCARE_BRIDGE_ANSWER: GeoAnswerEntity = buildAnswerBlock({
     `A plan that costs ${usd(annualPremium)} a year at ${retirementAge} adds up to ${totalAt(50)} by ${MEDICARE_ELIGIBILITY_AGE} if you retire at 50, or ${totalAt(60)} if you retire at 60. ` +
     `That is before Marketplace savings, with prices rising with age and by ${annualGrowthRate * 100}% a year. The ${usd(annualPremium)} is KFF's 2027 average for the lowest-cost bronze plan, moved from age ${SURVEY_AGE} to ${retirementAge} on the federal age curve.`,
   lastUpdated: PAGE_UPDATED,
-  tableHeaders: ["Retire at", "First-year premium", "Years to cover", "Total premiums"],
-  tableRows: scenarios.map((s) => ({
-    label: String(s.retirementAge),
-    values: [usd(s.firstYear), String(s.bridgeYears), usd(s.total)],
-  })),
-  factors: [
-    "The premium you are quoted for the age at which you retire",
-    "The number of years between retirement and 65",
-    "Your age each year, because the price can rise with each birthday",
-    "Yearly price increases, an assumption you can change",
-    "Your state and county, which set the local price",
-    "Your household income, which decides whether you get savings or Medicaid",
-  ],
+  tableHeaders: [],
+  tableRows: [],
+  factors: [],
   stats: [
     {
       text: `${usd(ledgerNumber("kff-2027-benchmark-premium"))} a month: 2027 U.S. average for the benchmark silver plan at age ${SURVEY_AGE}, before savings`,
@@ -141,29 +133,36 @@ export default function HealthcareBridgePage() {
       <Breadcrumbs items={[{ name: "Healthcare Bridge Estimator", path: "/healthcare-bridge" }]} />
 
       <div>
-        <div className="flex items-center gap-2 mb-2">
-          <HeartPulse className="h-6 w-6 text-[var(--brand-primary)]" aria-hidden="true" />
-          <h1 className="text-4xl font-bold">Healthcare Bridge Estimator</h1>
+        <div className="mb-2 flex items-center gap-2">
+          <HeartPulse className="h-6 w-6 shrink-0 text-[var(--brand-primary)]" aria-hidden="true" />
+          <h1 className="text-3xl font-bold sm:text-4xl">Healthcare Bridge Estimator</h1>
         </div>
-        <AuthorByline lastUpdated={PAGE_UPDATED} className="mb-4" />
-        <p className="text-muted-foreground">
-          If you stop working before 65, you need another source of health coverage until Medicare starts. This tool adds up the
-          premiums for those years from <strong>your own quote</strong>, and the sections below cover the rules that can lower them.
-        </p>
+        <AuthorByline lastUpdated={PAGE_UPDATED} />
       </div>
 
-      <AnswerBlock entity={HEALTHCARE_BRIDGE_ANSWER} idPrefix="healthcare-bridge-geo" />
-
-      <ChartFigure chart={chart} />
+      <AnswerBlock entity={HEALTHCARE_BRIDGE_ANSWER} idPrefix="healthcare-bridge-geo" summaryOnly />
 
       <section aria-labelledby="calculator-heading">
-        <h2 id="calculator-heading" className="text-2xl font-semibold mb-4">
+        <h2 id="calculator-heading" className="mb-4 text-2xl font-semibold">
           Estimate your bridge cost
         </h2>
         <HealthcareBridgeCalculator />
       </section>
 
       <NextStep items={healthcareNextSteps()} />
+
+      <ArticleSection id="retirement-age-heading" heading="How much does the age you retire change the cost?">
+        <p>
+          Each earlier year of retirement adds another year of premiums. The rows price the example plan at other ages on the federal age
+          curve, and prices then rise by {annualGrowthRate * 100}% a year.
+        </p>
+        <DataTable
+          caption="Example premiums from retirement to Medicare at 65, by the age you retire"
+          headers={["Retire at", "First-year premium", "Years to cover", "Total premiums"]}
+          rows={scenarios.map((s) => [String(s.retirementAge), usd(s.firstYear), String(s.bridgeYears), usd(s.total)])}
+        />
+        <ChartFigure chart={chart} />
+      </ArticleSection>
 
       <InsuranceFacts />
 

@@ -1,29 +1,30 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createElement } from 'react';
+import { createElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SeasonBadge } from '@/components/common/season-badge';
+import { renderWithProviders } from './helpers/render-pages';
 
 const ROOT = join(__dirname, '..', '..');
 const read = (rel: string) => readFileSync(join(ROOT, rel), 'utf8');
 const stripComments = (src: string) => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
 const MODULE = '@/lib/data/retirement-limits';
-const CONTENT = '@/app/(main)/fire-guide/content';
+const GUIDE = '@/app/(main)/fire-guide/page';
 
 const badgeText = () => renderToStaticMarkup(createElement(SeasonBadge)).replace(/<[^>]*>/g, '').trim();
 
-const guideStrings = (content: Record<string, unknown>): string[] => {
-  const out: string[] = [];
-  const walk = (value: unknown) => {
-    if (typeof value === 'string') out.push(value);
-    else if (Array.isArray(value)) value.forEach(walk);
-    else if (value && typeof value === 'object') Object.values(value).forEach(walk);
-  };
-  walk(content);
-  return out;
-};
+async function guidePage(): Promise<{ html: string; text: string }> {
+  const { default: Page } = (await import(GUIDE)) as { default: () => ReactNode };
+  const html = renderWithProviders(Page());
+  const text = html
+    .replace(/<script[\s\S]*?<\/script>/g, ' ')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&#x27;/g, "'")
+    .replace(/\s+/g, ' ');
+  return { html, text };
+}
 
 afterEach(() => {
   vi.useRealTimers();
@@ -89,75 +90,38 @@ describe('K31/K4: retirement-limits data module holds published values with sour
   });
 });
 
-describe('K31: /fire-guide strings derive from the module', () => {
-  it('real module: wording is exactly what the page said before the move', async () => {
-    const content = await import(CONTENT);
-    const all = guideStrings(content);
-    for (const expected of [
-      "Social Security's 2027 COLA is 3.6%; the taxable wage base is $192,300",
-      'The Social Security Administration announced a 3.6% cost-of-living adjustment effective December 2026 (published in the Federal Register Oct. 26, 2026), and the taxable wage base — the income ceiling for the 12.4% Social Security payroll tax — rose to $192,300.',
-      "2027 COLA: 3.6% benefit increase, effective December 2026 per the Federal Register notice.",
-      '2027 taxable wage base: $192,300 — the income ceiling for the 12.4% Social Security payroll tax.',
-      'Federal Register — SSA notice: Cost-of-Living Increase and Other Determinations for 2027 (3.6 percent COLA)',
-      'Federal Register — SSA notice: 2027 contribution and benefit base $192,300',
-      "Social Security's 3.6% COLA and $192,300 wage base apply to 2027 only; verify at ssa.gov for any other year.",
-    ]) {
-      expect(all.includes(expected), expected).toBe(true);
-    }
-    expect(all.some((s) => /Two Social Security figures are set for each year: the cost-of-living adjustment [(]COLA[)], which raised benefits 3[.]6% for 2027, and the taxable wage base [(][$]192,300 for 2027[)]/.test(s))).toBe(true);
-  });
-
-  it('real module: source URLs on the page are the module URLs', async () => {
+describe('K31: the year, limits and Social Security figures on /fire-guide come from the module', { timeout: 60_000 }, () => {
+  it('real module: prints the published 2027 figures and links their notice', async () => {
     const { ssa } = (await import(MODULE)).getRetirementLimitsState();
-    const content = await import(CONTENT);
-    const urls = (content.GUIDE_SOURCES as { url: string }[]).map((s) => s.url);
-    expect(urls).toContain(ssa.current.data.colaSourceUrl);
-    expect(urls).toContain(ssa.current.data.wageBaseSourceUrl);
-    const fact = (content.GUIDE_FACTS as { fact: string; sourceUrl: string }[]).find((f) => f.fact.includes('COLA'));
-    expect(fact?.sourceUrl).toBe(ssa.current.data.colaSourceUrl);
+    const { html, text } = await guidePage();
+    expect(text).toContain('For 2027, benefits rise 3.6% and the 12.4% payroll tax, split between worker and employer, stops at $192,300 of earnings.');
+    expect(text).toContain('How much can you save in tax-advantaged accounts in 2027?');
+    expect(html).toContain(`href="${ssa.current.data.colaSourceUrl}"`);
+    expect(text).not.toMatch(/\b(null|undefined|NaN)\b/);
   });
 
-  it('a different published state changes every Social Security string and leaves no 2026 remnant', async () => {
+  it('a different published year changes every one of them', async () => {
     const actual = await vi.importActual<typeof import('@/lib/data/retirement-limits')>(MODULE);
-    const real = actual.getRetirementLimitsState();
+    const { ssa, irs } = actual.getRetirementLimitsState();
+    const next = { year: 2031, status: 'unpublished' as const, data: null };
     const synthetic = {
-      ...real,
       ssa: {
-        current: {
-          year: 2030,
-          status: 'published' as const,
-          data: {
-            colaPercent: 9.9,
-            taxableWageBase: 999999,
-            publishedOn: '2030-10-01',
-            colaSourceUrl: 'https://www.ssa.gov/test-cola',
-            wageBaseSourceUrl: 'https://www.ssa.gov/test-base',
-          },
-        },
-        next: { year: 2031, status: 'unpublished' as const, data: null },
+        current: { ...ssa.current, year: 2030, data: { ...ssa.current.data, colaPercent: 9.9, taxableWageBase: 999_999, colaSourceUrl: 'https://www.ssa.gov/test-cola' } },
+        next,
+      },
+      irs: {
+        current: { ...irs.current, year: 2030, data: { ...irs.current.data, deferralLimit: 99_100, iraLimit: 9_910, catchUp50: 9_920, superCatchUp6063: 19_930, iraCatchUp50: 1_940 } },
+        next,
       },
     };
     vi.resetModules();
     vi.doMock(MODULE, async () => ({ ...actual, getRetirementLimitsState: () => synthetic }));
-    const content = await import(CONTENT);
-    const all = guideStrings(content);
-    const joined = all.join('\n');
-    expect(joined).toContain('9.9%');
-    expect(joined).toContain('$999,999');
-    expect(joined).toContain('Oct. 1, 2030');
-    expect(joined).toContain('Determinations for 2030 (9.9 percent COLA)');
-    expect(joined).not.toContain('3.6%');
-    expect(joined).not.toContain('192,300');
-    expect(joined).not.toContain('Oct. 26, 2026');
-    expect(joined).not.toMatch(/Social Security[^.]*2026|2026 (COLA|taxable wage base)/);
-    const urls = (content.GUIDE_SOURCES as { url: string }[]).map((s) => s.url);
-    expect(urls).toContain('https://www.ssa.gov/test-cola');
-    expect(urls).not.toContain(real.ssa.current.data.colaSourceUrl);
-  });
-
-  it('no string anywhere prints a null gate value', async () => {
-    const joined = guideStrings(await import(CONTENT)).join('\n');
-    expect(joined).not.toMatch(/\b(null|undefined|NaN)\b/);
+    const { html, text } = await guidePage();
+    for (const shown of ['For 2030, benefits rise 9.9%', '$999,999 of earnings', 'accounts in 2030?', '$99,100', '$9,910', '$9,920 from 50, or $19,930 at 60 to 63', '$1,940 from 50']) {
+      expect(text, shown).toContain(shown);
+    }
+    for (const old of ['3.6%', '$192,300', '$25,500', '$7,500', '$8,500', '$11,750', '$1,100']) expect(text, old).not.toContain(old);
+    expect(html).toContain('href="https://www.ssa.gov/test-cola"');
   });
 });
 
@@ -168,9 +132,9 @@ describe('K31: source guards', () => {
     expect(src).toContain('getRetirementLimitsState');
   });
 
-  it('fire-guide/content.ts holds no literal COLA percentage, wage base or SSA announcement date', () => {
-    const src = stripComments(read('src/app/(main)/fire-guide/content.ts'));
-    expect(src).not.toMatch(/3.6|192,300|192300|Oct. 26, 2026|2026-10-26/);
+  it('fire-guide/sections.tsx holds no literal COLA percentage, wage base or contribution limit', () => {
+    const src = stripComments(read('src/app/(main)/fire-guide/sections.tsx'));
+    expect(src).not.toMatch(/3\.6|192,?300|25,?500|11,?750/);
     expect(src).toContain('getRetirementLimitsState');
   });
 

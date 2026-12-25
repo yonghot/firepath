@@ -22,7 +22,7 @@ async function logRows(): Promise<string[][]> {
   const html = await renderPage('/methodology');
   const table = [...html.matchAll(/<table[\s\S]*?<\/table>/g)].map((m) => m[0]).find((t) => t.includes('>Source check log</caption>'));
   if (!table) throw new Error('no source check log table');
-  const body = table.slice(table.indexOf('<tbody>'));
+  const body = table.slice(table.search(/<tbody\b/));
   return [...body.matchAll(/<tr[\s\S]*?<\/tr>/g)].map((tr) => [...tr[0].matchAll(/<t[hd][^>]*>([\s\S]*?)<\/t[hd]>/g)].map((c) => strip(c[1])));
 }
 

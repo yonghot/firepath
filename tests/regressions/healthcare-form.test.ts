@@ -1,0 +1,136 @@
+// @vitest-environment happy-dom
+import { act, createElement } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { HealthcareBridgeCalculator } from '@/components/features/healthcare/healthcare-bridge-calculator';
+import { HEALTHCARE_EXAMPLE } from '@/lib/engine/healthcare-bridge';
+import { AGREE_ALERT } from '@/lib/terms-consent';
+
+let root: Root;
+let host: HTMLElement;
+
+beforeAll(() => {
+  (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+});
+beforeEach(async () => {
+  window.localStorage.clear();
+  Element.prototype.scrollIntoView = vi.fn();
+  host = document.createElement('div');
+  document.body.append(host);
+  await act(async () => {
+    root = createRoot(host);
+    root.render(createElement(HealthcareBridgeCalculator));
+  });
+});
+afterEach(async () => {
+  await act(async () => root.unmount());
+  host.remove();
+});
+
+const field = (id: string) => host.querySelector<HTMLInputElement>(`#${id}`)!;
+const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+const type = (id: string, value: string) =>
+  act(async () => {
+    setValue.call(field(id), value);
+    field(id).dispatchEvent(new Event('input', { bubbles: true }));
+  });
+const agree = () => act(async () => field('hb-terms-checkbox').click());
+const press = () => act(async () => void host.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })));
+const result = () => host.querySelector('[aria-live="polite"]')!.textContent!.replace(/\s+/g, ' ');
+const errorAt = (id: string) => host.querySelector(`#${id}-error`)?.textContent ?? null;
+const errorIds = () => [...host.querySelectorAll('[role="alert"]')].filter((el) => el.textContent).map((el) => el.id);
+
+describe('the health insurance form never answers for numbers the visitor did not enter', () => {
+  it.each([
+    ['hb-current-age', ''],
+    ['hb-current-age', 'forty'],
+    ['hb-current-age', '130'],
+    ['hb-retirement-age', ''],
+    ['hb-retirement-age', '-1'],
+    ['hb-annual-premium', ''],
+    ['hb-annual-premium', '700 a month'],
+    ['hb-growth-rate', 'five'],
+  ])('%s = "%s": a message under that field, the cursor in it and no result', async (id, value) => {
+    await agree();
+    await type(id, value);
+    await press();
+    expect(errorIds()).toEqual([`${id}-error`]);
+    expect(field(id).getAttribute('aria-invalid')).toBe('true');
+    expect(field(id).getAttribute('aria-describedby')).toContain(`${id}-error`);
+    expect(document.activeElement).toBe(field(id));
+    expect(result()).toBe('');
+  });
+
+  it('a blank yearly increase counts as 0%, as the note under the field says', async () => {
+    await agree();
+    await type('hb-retirement-age', '63');
+    await type('hb-annual-premium', '$10,000');
+    await act(async () => field('hb-price-by-age').click());
+    await type('hb-growth-rate', '');
+    await press();
+    expect(errorIds()).toEqual([]);
+    expect(host.querySelector('#hb-growth-rate-hint')!.textContent).toContain('Leave blank for 0%');
+    expect(result()).toContain('$20,000');
+    expect(result()).toContain('The last year costs $10,000.');
+  });
+
+  it('retiring before the current age is explained, and the message goes away when either age changes', async () => {
+    await agree();
+    for (const [id, value] of [['hb-current-age', '45'], ['hb-retirement-age', '65']]) {
+      await type('hb-current-age', '60');
+      await type('hb-retirement-age', '50');
+      await press();
+      expect(errorAt('hb-retirement-age')).toContain('below your current age');
+      await type(id, value);
+      expect(errorIds(), id).toEqual([]);
+    }
+  });
+
+  it('an edit after a result takes the old result away', async () => {
+    await agree();
+    await press();
+    expect(result()).toContain('Estimated premiums until Medicare at 65');
+    await type('hb-annual-premium', '12000');
+    expect(result()).toBe('');
+  });
+});
+
+describe('the agreement comes before the result', () => {
+  it('without the tick: the message, the cursor on the box and no result; the tick clears the message', async () => {
+    await press();
+    expect(host.querySelector('#hb-terms-alert')!.textContent).toBe(AGREE_ALERT);
+    expect(document.activeElement).toBe(field('hb-terms-checkbox'));
+    expect(result()).toBe('');
+    expect(window.localStorage.length).toBe(0);
+    await agree();
+    expect(host.querySelector('#hb-terms-alert')!.textContent).toBe('');
+    await press();
+    expect(result()).toContain('Estimated premiums until Medicare at 65');
+  });
+
+  it('a wrong entry and the missing tick are both reported at the first press, the entry first', async () => {
+    await type('hb-current-age', '');
+    await press();
+    expect(errorIds()).toEqual(['hb-current-age-error', 'hb-terms-alert']);
+    expect(document.activeElement).toBe(field('hb-current-age'));
+  });
+});
+
+describe('the result', () => {
+  it('no years to cover from 65 on', async () => {
+    await agree();
+    await type('hb-retirement-age', '67');
+    await press();
+    expect(result()).toContain('No bridge to pay for');
+    expect(result()).toContain('if you retire at 67');
+    expect(result()).not.toContain('$');
+  });
+
+  it('one year is written as one year', async () => {
+    await agree();
+    await type('hb-retirement-age', '64');
+    await press();
+    expect(result()).toContain(`$${HEALTHCARE_EXAMPLE.annualPremium.toLocaleString('en-US')}`);
+    expect(result()).toContain('One year of premiums.');
+  });
+});

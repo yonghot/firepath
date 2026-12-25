@@ -69,7 +69,7 @@ describe('K38: every ledger row carries URL, retrieval date, method and value re
 
   it('rows that were not read cannot feed a printed value', () => {
     const notRead = SOURCE_LEDGER.filter((r) => !isReadMethod(r.method));
-    expect(notRead.map((r) => r.id)).toEqual(['aaii-1998-table-1', 'kff-ehbs-2025-page']);
+    expect(notRead.map((r) => r.id)).toEqual(['aaii-1998-table-1']);
     for (const row of notRead) expect(() => ledgerRead(row.id), row.id).toThrow(/cannot feed/);
   });
 
@@ -84,6 +84,6 @@ describe('K38: every ledger row carries URL, retrieval date, method and value re
   });
 
   it('docs/source-checks.md is the generated rendering of the ledger', () => {
-    expect(readFileSync(join(ROOT, 'docs/source-checks.md'), 'utf8')).toBe(renderLedgerMarkdown());
+    expect(readFileSync(join(ROOT, 'docs/source-checks.md'), 'utf8').replace(/\r\n/g, '\n')).toBe(renderLedgerMarkdown());
   });
 });

@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { Metadata } from 'next';
-import { PAGE_LOADERS } from './helpers/render-pages';
+import { PAGE_LOADERS, preloadPages } from './helpers/render-pages';
 
 type PageModule = { metadata?: Metadata; generateMetadata?: () => Promise<Metadata> | Metadata };
+
+await preloadPages();
 
 const FIRE_WORDS = ['Lean', 'Regular', 'Fat', 'Coast', 'Barista'];
 
@@ -32,7 +34,7 @@ describe('F3/F4/X-W6: social titles and descriptions equal the page title and de
       expect(og?.description, 'og:description').toBe(md.description);
       expect(titleOf(tw?.title), 'twitter:title').toBe(titleOf(md.title));
       expect(tw?.description, 'twitter:description').toBe(md.description);
-    }, 30000);
+    });
   }
 
   it('any title that lists FIRE types lists all five', async () => {

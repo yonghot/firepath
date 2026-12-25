@@ -284,7 +284,7 @@ export function FeedbackWidget() {
                     disabled={status === 'submitting'}
                     className={[
                       'w-full appearance-none rounded-md border bg-[var(--background)]',
-                      'px-3 py-2 pr-8 text-sm text-[var(--foreground)]',
+                      'px-3 py-2 pr-8 text-base md:text-sm text-[var(--foreground)]',
                       'border-[var(--input)]',
                       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]',
                       'disabled:opacity-50 disabled:cursor-not-allowed',
@@ -332,7 +332,7 @@ export function FeedbackWidget() {
                   }
                   className={[
                     'w-full resize-none rounded-md border bg-[var(--background)]',
-                    'px-3 py-2 text-sm text-[var(--foreground)]',
+                    'px-3 py-2 text-base md:text-sm text-[var(--foreground)]',
                     'placeholder:text-[var(--muted-foreground)]',
                     status === 'error' && !message.trim()
                       ? 'border-[var(--destructive)]'
@@ -374,7 +374,7 @@ export function FeedbackWidget() {
                   }
                   className={[
                     'w-full rounded-md border bg-[var(--background)]',
-                    'px-3 py-2 text-sm text-[var(--foreground)]',
+                    'px-3 py-2 text-base md:text-sm text-[var(--foreground)]',
                     'placeholder:text-[var(--muted-foreground)]',
                     'border-[var(--input)]',
                     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]',

@@ -1,6 +1,7 @@
 import Link from 'next/link';
-import { ArticleSection, FactTable } from '@/components/common/article-section';
+import { ArticleSection } from '@/components/common/article-section';
 import { ChartFigure } from '@/components/common/chart-figure';
+import { DataTable } from '@/components/common/data-table';
 import { DEFAULT_INPUT } from '@/constants/fire-defaults';
 import { SWR_BACKTEST, int, pct2 } from '@/lib/data/swr-backtest';
 import { COAST_CHART_STOCKS, coastHistoryChart } from '@/lib/seo/charts';
@@ -28,7 +29,7 @@ export function TargetsByRate({ dataset }: { dataset: FireStatisticsDataset }) {
         {percent(DEFAULT_INPUT.safeWithdrawalRate)} and {regular(low.swr)} at {percent(low.swr)}. A lower rate needs a larger portfolio, because
         you take out a smaller share each year.
       </p>
-      <FactTable
+      <DataTable
         caption="FIRE targets by withdrawal rate"
         headers={['Withdrawal rate', 'Barista', 'Lean', 'Regular', 'Fat']}
         rows={dataset.swrTargets.map(({ swr, targets }) => [
@@ -59,7 +60,7 @@ export function CoastAmounts({ dataset }: { dataset: FireStatisticsDataset }) {
         inflation, {usd(longest.seeds[column])} grows into the {usd(grid.regularTarget)} Regular target in {longest.yearsToRetirement} years. With{' '}
         {shortest.yearsToRetirement} years left you need {usd(shortest.seeds[column])}.
       </p>
-      <FactTable
+      <DataTable
         caption="Coast FIRE seed by years to retirement and nominal return"
         headers={['Years until you retire', ...grid.columns.map((c) => `${percent(c.nominalReturn)} return (${percent(c.realReturn, 2)} after inflation)`)]}
         rows={grid.rows.map((row) => [`${row.yearsToRetirement} years`, ...row.seeds.map(usd)])}
@@ -88,7 +89,7 @@ export function CoastHistory() {
         since {span.firstDataMonth.slice(0, 4)}, and for {short.years} years from {pct2(short.reachedPct)}.
       </p>
       <ChartFigure chart={coastHistoryChart()} />
-      <FactTable
+      <DataTable
         caption="How often a Coast FIRE amount reached its target by 65, by age and stock share"
         headers={['Age now', 'Years to grow', ...stocks.map((s) => `${s}% stocks`), `Worst result, ${COAST_CHART_STOCKS}% stocks`]}
         rows={coast.fromAges.map((age) => [
@@ -118,7 +119,7 @@ export function ReachAges({ dataset }: { dataset: FireStatisticsDataset }) {
         {percent(expectedReturn)}, inflation {percent(inflation)} and the withdrawal rate {percent(safeWithdrawalRate)}. The table changes the
         spending and the savings rate.
       </p>
-      <FactTable
+      <DataTable
         caption="Age at which the Regular FIRE target is reached, by yearly spending and savings rate"
         headers={['Yearly spending', ...savingsRates.map((r) => `${percent(r)} saved`)]}
         rows={rows.map((row) => [usd(row.annualExpenses), ...row.reachAges.map((age) => (age === OVER_INCOME ? '—' : String(age)))])}

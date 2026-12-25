@@ -1,3 +1,4 @@
+import { DataTable, TwoLines } from '@/components/common/data-table';
 import {
   MAIN_VARIANT,
   SAME_WINDOW_VARIANTS,
@@ -19,41 +20,50 @@ import {
   type BacktestDataset,
 } from '@/lib/data/swr-backtest';
 
-const TH = 'text-left font-semibold py-2 px-4 text-xs uppercase tracking-wide text-muted-foreground';
-const WRAP = 'overflow-x-auto rounded-xl border bg-card';
+const PAD = 'px-0.5 py-2 text-left sm:px-4';
+const HEAD = `${PAD} align-bottom text-xs font-semibold text-muted-foreground`;
 
+/** The mixes are read side by side, so on a phone this grid shrinks instead of turning into lines. */
 function SuccessGrid({ data, variant, horizon, caption, id }: { data: BacktestDataset; variant: string; horizon: number; caption: string; id: string }) {
   const allocations = allocationsOf(data, variant);
+  const rates = ratesOf(data, variant);
+  const { windows } = successCell(data, variant, horizon, allocations[0], rates[0]);
+  const starts = data.variants.find((v) => v.id === variant)!.frequency === 'annual' ? 'start years' : 'start months';
   return (
-    <div className={WRAP}>
-      <table className="w-full text-sm border-collapse" data-swr-table={id}>
-        <caption className="sr-only">{caption}</caption>
-        <thead>
-          <tr className="border-b border-border">
-            <th scope="col" className={TH}>Withdrawal rate</th>
-            {allocations.map((a) => (
-              <th key={a} scope="col" className={TH}>{stocksLabel(a)} stocks/bonds</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {ratesOf(data, variant).map((rate) => (
-            <tr key={rate} className="border-b border-border/60">
-              <th scope="row" className="text-left font-medium py-2 px-4 tabular-nums">{pct2(rate)}</th>
-              {allocations.map((a) => {
-                const c = successCell(data, variant, horizon, a, rate);
-                return (
-                  <td key={a} className="py-2 px-4 tabular-nums">
-                    <span className="font-medium">{pct2(c.successPct)}</span>
-                    <span className="block text-xs text-muted-foreground">{int(c.successes)}/{int(c.windows)}</span>
-                  </td>
-                );
-              })}
+    <>
+      <p className="text-sm text-muted-foreground">
+        Share of the {int(windows)} {starts} from which the money lasted.
+      </p>
+      <div role="group" aria-label={caption} tabIndex={0} className="overflow-x-auto rounded-xl border bg-card px-1.5 sm:px-0">
+        <table className="w-full border-collapse text-xs sm:text-sm" data-table={id}>
+          <caption className="sr-only">{caption}</caption>
+          <thead>
+            <tr>
+              <th scope="col" rowSpan={2} className={HEAD}>Rate</th>
+              <th scope="colgroup" colSpan={allocations.length} className={HEAD}>Stocks/bonds</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+            <tr className="border-b border-border">
+              {allocations.map((a) => (
+                <th key={a} scope="col" className={`${HEAD} tabular-nums`}>{stocksLabel(a)}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rates.map((rate) => (
+              <tr key={rate} className="border-b border-border/60 last:border-b-0">
+                <th scope="row" className={`${PAD} font-medium tabular-nums`}>{pct2(rate)}</th>
+                {allocations.map((a) => {
+                  const c = successCell(data, variant, horizon, a, rate);
+                  return (
+                    <td key={a} className={`${PAD} tabular-nums`}>{c.successes === c.windows ? '100%' : pct2(c.successPct)}</td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
   );
 }
 
@@ -72,43 +82,22 @@ export function SuccessTable({ data, horizon }: { data: BacktestDataset; horizon
 export function FailedStartsTable({ data }: { data: BacktestDataset }) {
   const horizons = [horizonsOf(data)[0], data.highestRateByStart.horizonYears];
   return (
-    <div className={WRAP}>
-      <table className="w-full text-sm border-collapse" data-swr-table="failed-starts">
-        <caption className="sr-only">Start years in which a {data.fixedRate.ratePct}% withdrawal ran out of money, by stock/bond mix</caption>
-        <thead>
-          <tr className="border-b border-border">
-            <th scope="col" className={TH}>Stocks/bonds</th>
-            {horizons.map((h) => (
-              <th key={h} scope="col" className={TH}>Empty within {h} years</th>
-            ))}
-            <th scope="col" className={TH}>Shortest run</th>
-          </tr>
-        </thead>
-        <tbody>
-          {allocationsOf(data).map((a) => {
-            const shortest = shortestRun(data, a);
-            return (
-              <tr key={a} className="border-b border-border/60 align-top">
-                <th scope="row" className="text-left font-medium py-2 px-4 tabular-nums">{stocksLabel(a)}</th>
-                {horizons.map((h) => {
-                  const failed = failedStarts(data, h, a);
-                  return (
-                    <td key={h} className="py-2 px-4 tabular-nums">
-                      <span className="font-medium">{int(failed.failures)} start months</span>
-                      <span className="block text-xs text-muted-foreground">{yearSpans(failed.years).map(spanText).join(', ')}</span>
-                    </td>
-                  );
-                })}
-                <td className="py-2 px-4 tabular-nums">
-                  <span className="font-medium">{paidFor(shortest)}</span>
-                  <span className="block text-xs text-muted-foreground">from {shortest.start}</span>
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
+    <DataTable
+      id="failed-starts"
+      caption={`Start years in which a ${data.fixedRate.ratePct}% withdrawal ran out of money, by stock/bond mix`}
+      headers={['Stocks/bonds', ...horizons.map((h) => `Empty within ${h} years`), 'Shortest run']}
+      rows={allocationsOf(data).map((a) => {
+        const shortest = shortestRun(data, a);
+        return [
+          stocksLabel(a),
+          ...horizons.map((h) => {
+            const failed = failedStarts(data, h, a);
+            return <TwoLines key={h} value={`${int(failed.failures)} start months`} note={yearSpans(failed.years).map(spanText).join(', ')} />;
+          }),
+          <TwoLines key="shortest" value={paidFor(shortest)} note={`from ${shortest.start}`} />,
+        ];
+      })}
+    />
   );
 }
 
@@ -125,38 +114,21 @@ export function SameWindowSuccessTable({ data, variant }: { data: BacktestDatase
   );
 }
 
-function SafemaxGrid({ data, rows, id, caption, firstHeader }: { data: BacktestDataset; rows: { key: string; label: string; variant: string; horizon: number }[]; id: string; caption: string; firstHeader: string }) {
+function SafemaxGrid({ data, rows, id, caption, firstHeader }: { data: BacktestDataset; rows: { label: string; variant: string; horizon: number }[]; id: string; caption: string; firstHeader: string }) {
   const allocations = allocationsOf(data, rows[0].variant);
   return (
-    <div className={WRAP}>
-      <table className="w-full text-sm border-collapse" data-swr-table={id}>
-        <caption className="sr-only">{caption}</caption>
-        <thead>
-          <tr className="border-b border-border">
-            <th scope="col" className={TH}>{firstHeader}</th>
-            {allocations.map((a) => (
-              <th key={a} scope="col" className={TH}>{stocksLabel(a)} stocks/bonds</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.key} className="border-b border-border/60">
-              <th scope="row" className="text-left font-medium py-2 px-4 tabular-nums">{row.label}</th>
-              {allocations.map((a) => {
-                const c = safemaxCell(data, row.variant, row.horizon, a);
-                return (
-                  <td key={a} className="py-2 px-4 tabular-nums">
-                    <span className="font-medium">{pct2(c.safemaxPct)}</span>
-                    <span className="block text-xs text-muted-foreground">worst start {c.worstStart}</span>
-                  </td>
-                );
-              })}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <DataTable
+      id={id}
+      caption={caption}
+      headers={[firstHeader, ...allocations.map((a) => `${stocksLabel(a)} stocks/bonds`)]}
+      rows={rows.map((row) => [
+        row.label,
+        ...allocations.map((a) => {
+          const c = safemaxCell(data, row.variant, row.horizon, a);
+          return <TwoLines key={a} value={pct2(c.safemaxPct)} note={`worst start ${c.worstStart}`} />;
+        }),
+      ])}
+    />
   );
 }
 
@@ -167,7 +139,7 @@ export function SafemaxTable({ data }: { data: BacktestDataset }) {
       id="safemax"
       firstHeader="Horizon"
       caption="Highest withdrawal rate with no failed start date, by horizon and stock/bond mix"
-      rows={horizonsOf(data).map((h) => ({ key: String(h), label: `${h} years`, variant: MAIN_VARIANT, horizon: h }))}
+      rows={horizonsOf(data).map((h) => ({ label: `${h} years`, variant: MAIN_VARIANT, horizon: h }))}
     />
   );
 }
@@ -180,42 +152,23 @@ export function SameWindowSafemaxTable({ data }: { data: BacktestDataset }) {
       id="same-safemax"
       firstHeader="Start dates"
       caption="FIREPath recomputation of the highest withdrawal rate with no failed start date, returns 1926 to 1992, 30 years"
-      rows={ids.map((id) => ({ key: id, label: data.variants.find((x) => x.id === id)!.frequency === 'annual' ? 'Calendar-year' : 'Monthly', variant: id, horizon: 30 }))}
+      rows={ids.map((id) => ({ label: data.variants.find((x) => x.id === id)!.frequency === 'annual' ? 'Calendar-year' : 'Monthly', variant: id, horizon: 30 }))}
     />
   );
 }
 
 export function SampleTable({ data }: { data: BacktestDataset }) {
-  const rows = variantRows(MAIN_VARIANT, 'safemax', data);
+  const samples = variantRows(MAIN_VARIANT, 'safemax', data);
   return (
-    <div className={WRAP}>
-      <table className="w-full text-sm border-collapse" data-swr-table="sample">
-        <caption className="sr-only">Start months tested and non-overlapping windows by horizon</caption>
-        <thead>
-          <tr className="border-b border-border">
-            <th scope="col" className={TH}>Horizon</th>
-            <th scope="col" className={TH}>Start months tested</th>
-            <th scope="col" className={TH}>First start</th>
-            <th scope="col" className={TH}>Last start</th>
-            <th scope="col" className={TH}>Non-overlapping windows</th>
-          </tr>
-        </thead>
-        <tbody>
-          {horizonsOf(data).map((h) => {
-            const r = rows.find((x) => x.horizonYears === h)!;
-            const range = startRange(data, MAIN_VARIANT, h);
-            return (
-              <tr key={h} className="border-b border-border/60">
-                <th scope="row" className="text-left font-medium py-2 px-4 tabular-nums">{h} years</th>
-                <td className="py-2 px-4 tabular-nums">{int(r.windows)}</td>
-                <td className="py-2 px-4 tabular-nums">{range.first}</td>
-                <td className="py-2 px-4 tabular-nums">{range.last}</td>
-                <td className="py-2 px-4 tabular-nums">{r.nonOverlappingWindows}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
+    <DataTable
+      id="sample"
+      caption="Start months tested and non-overlapping windows by horizon"
+      headers={['Horizon', 'Start months tested', 'First start', 'Last start', 'Non-overlapping windows']}
+      rows={horizonsOf(data).map((h) => {
+        const r = samples.find((x) => x.horizonYears === h)!;
+        const range = startRange(data, MAIN_VARIANT, h);
+        return [`${h} years`, int(r.windows), range.first, range.last, String(r.nonOverlappingWindows)];
+      })}
+    />
   );
 }

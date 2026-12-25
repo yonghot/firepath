@@ -44,7 +44,7 @@ describe('K4: headline assumptions say what the cited sources support', () => {
     });
   }
 
-  for (const path of ['/', '/guide', '/fire-types']) {
+  for (const path of ['/', '/fire-types']) {
     it(`${path}: the 7% default is labelled as an adjustable FIREPath assumption set below long-run returns`, async () => {
       const items = listItems(await renderPage(path)).filter((t) => /^7% default/.test(t));
       expect(items.length).toBe(1);
@@ -63,22 +63,24 @@ describe('K4: headline assumptions say what the cited sources support', () => {
   });
 
   it('/fire-guide and /methodology back the 4% default with the backtest, and quote no outside withdrawal-rate estimate', async () => {
-    const cell = (raw.rows as unknown as SuccessRow[]).find((r) => r.variant === 'monthly_1871-2026' && r.kind === 'success' && r.horizonYears === 30 && r.stocksPct === 50 && r.ratePct === 4)!;
-    const share = `${((cell.successes! / cell.windows) * 100).toFixed(2)}%`;
-    for (const path of ['/fire-guide', '/methodology']) {
-      const text = visibleText(await renderPage(path));
-      expect(text, path).toContain(`${cell.successes!.toLocaleString('en-US')} of ${cell.windows.toLocaleString('en-US')} historical monthly start dates`);
-      expect(text, path).toMatch(new RegExp(`succeeded \\(${share.replace('.', '\\.')}\\)\\. That is a past result before fees and taxes, (?:and it does not predict yours|not a forecast)\\.`));
-      expect(text, path).not.toMatch(/morningstar|napa net|j\.p\. morgan|nearly 6%/i);
-    }
+    const lasted = (years: number) => {
+      const cell = (raw.rows as unknown as SuccessRow[]).find((r) => r.variant === 'monthly_1871-2026' && r.kind === 'success' && r.horizonYears === years && r.stocksPct === 75 && r.ratePct === 4)!;
+      return `${((cell.successes! / cell.windows) * 100).toFixed(2)}%`;
+    };
+    const guide = visibleText(await renderPage('/fire-guide'));
+    const methodology = visibleText(await renderPage('/methodology'));
+    expect(guide).toContain(`lasted 30 years from ${lasted(30)} of start months with 75% stocks, 40 years from ${lasted(40)} and 60 years from ${lasted(60)}.`);
+    expect(guide).toContain('These are past results before fees and taxes, and they do not predict yours.');
+    expect(methodology).toContain(`with 75% stocks, 4% lasted 30 years from ${lasted(30)} of start months and 60 years from ${lasted(60)}.`);
+    for (const text of [guide, methodology]) expect(text).not.toMatch(/morningstar|napa net|j\.p\. morgan|nearly 6%/i);
   });
 
   it('/healthcare-bridge names the premiums an HSA can pay before 65 and the guide shows the 2027 limits', async () => {
     const text = visibleText(await renderPage('/healthcare-bridge'));
-    expect(text).toContain('Before 65, HSA money cannot pay the premium of an ordinary health plan');
-    expect(text).toMatch(/COBRA coverage, a plan held while you receive unemployment benefits and long-term care insurance/);
+    expect(text).toContain('Not for an ordinary plan before 65.');
+    expect(text).toMatch(/four kinds of coverage\s?: long-term care insurance, COBRA, a plan held while you receive unemployment benefits, and Medicare or other health coverage from age 65 \(not Medigap\)/);
     expect(text).not.toMatch(/HSAs?\b[^.]{0,40}can offset premium|Savings Accounts can offset/);
-    expect(visibleText(await renderPage('/fire-guide'))).toContain('2027 HSA limits are $4,500 self-only / $9,000 family');
+    expect(text).toMatch(/2027 limit\s? is \$4,500 if the plan covers one person or \$9,000 if it covers a family, plus \$1,000 from age 55/);
   });
 
   it('/about calls the defaults adjustable starting points and does not claim a source basis', async () => {

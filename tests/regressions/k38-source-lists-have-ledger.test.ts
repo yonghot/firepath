@@ -1,22 +1,40 @@
-import { describe, expect, it } from 'vitest';
-import { GUIDE_FACTS, GUIDE_SOURCES } from '@/app/(main)/fire-guide/content';
-import { SOURCE_LEDGER, isReadMethod } from '@/lib/data/source-ledger';
+import { describe, expect, it, vi } from 'vitest';
+import { GUIDE_SOURCES } from '@/app/(main)/fire-guide/content';
+import { SOURCE_LEDGER, isReadMethod, ledgerRow, type LedgerRow } from '@/lib/data/source-ledger';
+import { PUBLISHER, SITE_URL } from '@/lib/site';
+import { preloadPages, renderPage } from './helpers/render-pages';
 
-const READ_URLS = new Set(SOURCE_LEDGER.filter((r) => isReadMethod(r.method)).map((r) => r.sourceUrl));
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
+  usePathname: () => '/',
+  useSearchParams: () => new URLSearchParams(),
+}));
 
-describe('K38: every source listed on /fire-guide has a ledger row that was read', () => {
-  it('source list', () => {
-    expect(GUIDE_SOURCES.length).toBeGreaterThan(5);
-    expect(GUIDE_SOURCES.filter((s) => !READ_URLS.has(s.url)).map((s) => s.url)).toEqual([]);
+const PAGES = ['/fire-guide', '/healthcare-bridge'];
+await preloadPages(PAGES);
+
+const readUrls = (rows: readonly LedgerRow[]) => new Set(rows.filter((r) => isReadMethod(r.method)).map((r) => r.sourceUrl));
+const READ = readUrls(SOURCE_LEDGER);
+// Where readers get their own quote, not the source of a figure.
+const QUOTES = 'https://www.healthcare.gov';
+const outside = (html: string) =>
+  [...new Set([...html.matchAll(/<a\s[^>]*href="(https?:[^"]+)"/g)].map((m) => m[1].replace(/&amp;/g, '&')))].filter(
+    (url) => !url.startsWith(SITE_URL) && !url.startsWith(PUBLISHER.url) && url !== QUOTES,
+  );
+
+describe('K38: every outside page linked as a source has a ledger row that was read', () => {
+  it.each(PAGES)('%s', async (page) => {
+    const links = outside(await renderPage(page));
+    expect(links.length).toBeGreaterThan(10);
+    expect(links.filter((url) => !READ.has(url))).toEqual([]);
   });
 
-  it('per-fact source links', () => {
-    const urls = (GUIDE_FACTS as { sourceUrl?: string }[]).map((f) => f.sourceUrl).filter((u): u is string => Boolean(u));
-    expect(urls.length).toBeGreaterThan(3);
-    expect(urls.filter((u) => !READ_URLS.has(u))).toEqual([]);
+  it('the guide lists each source once', () => {
+    const urls = GUIDE_SOURCES.map((s) => s.url);
+    expect(new Set(urls).size).toBe(urls.length);
   });
 
-  it('positive control: the IRS notice PDF that was listed without a row is not a read ledger URL', () => {
-    expect(READ_URLS.has('https://www.irs.gov/pub/irs-drop/n-26-66.pdf')).toBe(false);
+  it('a row that was not read does not count', () => {
+    expect(readUrls([ledgerRow('aaii-1998-table-1')]).size).toBe(0);
   });
 });

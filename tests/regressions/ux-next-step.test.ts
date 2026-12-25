@@ -218,7 +218,7 @@ describe('UX P0-4 / K24: the other content pages end with the same block, pointi
   it('/healthcare-bridge puts it straight after the calculator, before the explanation', () => {
     const html = rendered['/healthcare-bridge'];
     expect(html.indexOf('data-next-step')).toBeGreaterThan(html.indexOf('id="calculator-heading"'));
-    expect(html.indexOf('data-next-step')).toBeLessThan(html.indexOf('id="how-it-works-heading"'));
+    expect(html.indexOf('data-next-step')).toBeLessThan(html.indexOf('id="retirement-age-heading"'));
   });
 
   it('/fire-types puts it after the five type sections and before the FAQ', () => {
