@@ -168,6 +168,10 @@ describe('the example premium belongs to the age you retire', () => {
     await act(async () => field('hb-price-by-age').click());
     await type('hb-retirement-age', '60');
     expect(premium()).toBe(String(HEALTHCARE_EXAMPLE.annualPremium));
+    expect(hint()).toContain('The figure filled in is an example');
+    expect(hint()).toContain('leaves out New York and Vermont');
+    await type('hb-annual-premium', '9000');
+    expect(hint()).not.toContain('example');
   });
 });
 
@@ -182,6 +186,15 @@ describe('a price from today', () => {
     await press();
     expect(result()).toContain('$33,100');
     expect(result()).toContain('with 10% a year for 2 years, the total would be about $40,100.');
+  });
+
+  it('ages with a decimal are printed as typed', async () => {
+    await agree();
+    await type('hb-current-age', '35');
+    await type('hb-retirement-age', '50.1');
+    await press();
+    expect(result()).toContain('14.9 years of premiums.');
+    expect(result()).toContain('for 15.1 years, the total');
   });
 
   it('is left out when you retire now or prices do not rise', async () => {

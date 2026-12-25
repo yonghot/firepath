@@ -174,8 +174,9 @@ export default function MethodologyPage() {
           Starting from your current net worth, each year we add your annual savings
           (annual income × savings rate) and grow the balance by the real return.
           We project from your current age through age 80 and find the first age at
-          which your net worth reaches each FIRE target. If a target isn&apos;t
-          reached through age 80, the result shows &quot;80+&quot; instead of a date.
+          which your net worth reaches each FIRE target. If a Lean, Regular, Fat or
+          Barista target isn&apos;t reached through age 80, the result shows
+          &quot;80+&quot; instead of a date.
         </p>
         <p className="font-mono text-sm">
           Next year&apos;s net worth = this year&apos;s net worth × (1 + real return) + annual savings
@@ -208,7 +209,8 @@ export default function MethodologyPage() {
           </span>
           . The threshold is evaluated at each age, so the threshold at the Coast-ready age differs from the seed at
           the current age. If your target retirement age is not above your current age, the Coast seed is the full
-          Regular FIRE target.
+          Regular FIRE target. Where no age qualifies, the result reads &quot;Not before&quot; your target
+          retirement age, or &quot;Not yet&quot; if you are already at or past it.
           {coastReachAge !== null
             ? ` At the default inputs the Coast-ready age is ${coastReachAge} and the threshold at that age is ${formatCurrencyFull(Math.round(coastThresholdAtAge(DEFAULT_INPUT, coastReachAge)))}.`
             : ' At the default inputs no Coast-ready age is reached by 80.'}

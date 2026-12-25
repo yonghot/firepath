@@ -101,10 +101,10 @@ const CHECKBOX =
   'mt-0.5 h-5 w-5 shrink-0 rounded border-input accent-[var(--brand-primary)] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none';
 
 function fromTodaysPrice(result: HealthcareBridgeResult & { currentAge: number; retirementAge: number; annualGrowthRate: number }): string {
-  const years = result.retirementAge - result.currentAge;
+  const years = Number((result.retirementAge - result.currentAge).toFixed(2));
   const rate = Number((result.annualGrowthRate * 100).toFixed(2));
   const total = formatCurrencyFull(Math.round(result.totalFromTodaysPrice / 100) * 100);
-  return `If your price is from today, it also rises before you retire: with ${rate}% a year for ${years === 1 ? 'one year' : `${years} years`}, the total would be about ${total}.`;
+  return `If your price is from today, the yearly increase also applies before you retire: with ${rate}% a year for ${years === 1 ? 'one year' : `${years} years`}, the total would be about ${total}.`;
 }
 
 const FIELD_IDS: Record<FieldName, string> = {
@@ -282,9 +282,13 @@ export function HealthcareBridgeCalculator() {
             inputMode="decimal"
             hint={
               <>
-                {example === null
+                {premiumTyped
                   ? null
-                  : `The figure filled in is an example: the 2027 average for the lowest-cost bronze plan at ${HEALTHCARE_EXAMPLE.retirementAge}, moved to your retirement age on the federal age curve. `}
+                  : `The figure filled in is an example: the 2027 average for the lowest-cost bronze plan at ${HEALTHCARE_EXAMPLE.retirementAge}${
+                      example === null
+                        ? ' in the states that use HealthCare.gov, which leaves out New York and Vermont'
+                        : ', moved to your retirement age on the federal age curve'
+                    }. `}
                 Before Marketplace savings. A quote from{' '}
                 <a href="https://www.healthcare.gov" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
                   healthcare.gov
@@ -376,7 +380,7 @@ export function HealthcareBridgeCalculator() {
             <p className="text-sm tabular-nums">
               {result.bridgeYears === 1
                 ? 'One year of premiums.'
-                : `${result.bridgeYears} years of premiums. The last year costs ${formatCurrencyFull(result.lastYearPremium)}.`}
+                : `${Number(result.bridgeYears.toFixed(2))} years of premiums. The last year costs ${formatCurrencyFull(result.lastYearPremium)}.`}
             </p>
             {result.retirementAge > result.currentAge && result.annualGrowthRate !== 0 ? (
               <p className="text-sm tabular-nums">{fromTodaysPrice(result)}</p>

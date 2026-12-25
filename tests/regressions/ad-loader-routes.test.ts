@@ -106,9 +106,9 @@ describe('K7: the ad loader is mounted only on content routes', () => {
     for (const entry of ENTRIES) for (const file of entry.layouts.filter((l) => l !== join(APP, 'layout.tsx'))) expect(LOADER_MARKUP.test(read(file)), file).toBe(false);
   });
 
-  it('the root layout mounts the loader inside <head> right after ConsentDefault, with no hardcoded ad markup, and keeps the publisher meta tag', () => {
+  it('the root layout mounts the loader inside <head> after ConsentDefault and the address clean-up (K58), with no hardcoded ad markup, and keeps the publisher meta tag', () => {
     const root = read(join(APP, 'layout.tsx'));
-    expect(root).toMatch(/<head>\s*<ConsentDefault\s*\/>\s*\{_adsenseId && <AdLoader\b[\s\S]*?<\/head>/);
+    expect(root).toMatch(/<head>\s*<ConsentDefault\s*\/>\s*<script dangerouslySetInnerHTML=\{\{ __html: SCENARIO_OUT_OF_ADDRESS \}\} \/>\s*\{_adsenseId && <AdLoader\b[\s\S]*?<\/head>/);
     expect(root).not.toMatch(/adsbygoogle\.js|adsense-loader|pagead2\.googlesyndication\.com|googleads\.g\.doubleclick\.net/);
     expect(root).toMatch(/google-adsense-account/);
   });

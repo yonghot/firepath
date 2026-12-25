@@ -120,8 +120,8 @@ export default function AboutPage() {
               Honest limits
             </div>
             <p className="text-sm text-muted-foreground">
-              When a FIRE target is not reached through age 80 under your inputs,
-              we show &ldquo;80+&rdquo; instead of a date. Projections are
+              When a Lean, Regular, Fat or Barista target is not reached through
+              age 80 under your inputs, we show &ldquo;80+&rdquo; instead of a date. Projections are
               estimates, not guarantees.
             </p>
           </div>

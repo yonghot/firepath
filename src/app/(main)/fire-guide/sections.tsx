@@ -172,7 +172,7 @@ function EarlyAccessSection() {
           plan are free of the additional tax. Outside public safety jobs, leaving at 49 and waiting until 55 does not count. The exception
           does not follow the money into an IRA. Police, firefighters and other qualified public safety workers in a government plan, and
           private-sector firefighters, get it earlier: when they leave in or after the year they turn 50, or after 25 years of service under the plan,
-          whichever comes first.
+          whichever comes first. Leaving before that and waiting does not count for them either.
         </li>
         <li>
           <strong>Substantially equal periodic payments.</strong> You take yearly amounts based on life expectancy for{' '}
