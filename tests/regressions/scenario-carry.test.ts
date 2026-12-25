@@ -97,8 +97,9 @@ describe('FIRE-36: the healthcare calculator starts from the carried ages', () =
 
   it('the calculator takes the ages after mount, not during render, so server and client markup stay identical', () => {
     const source = readFileSync(path.join(ROOT, 'src/components/features/healthcare/healthcare-bridge-calculator.tsx'), 'utf8');
-    expect(source).toMatch(/useLayoutEffect\(\(\) => \{\s*const ages = takeCarriedAges\(\);[\s\S]*?else takeFromAddress\(\);\s*\}, \[\]\)/);
+    expect(source).toMatch(/useLayoutEffect\(\(\) => \{\s*const ages = takeCarriedAges\(\);[\s\S]*?if \(ages \|\| takeFromAddress\(\)\) keepEstimate\(null\);\s*\}, \[\]\)/);
     expect(source).toMatch(/useEffect\(\(\) => \{[\s\S]*?initialFormFromHash\(scenarioInHistory\(\)\)[\s\S]*?\}, \[\]\)/);
-    expect(source).toMatch(/useState<FormState>\(DEFAULT_FORM\)/);
+    expect(source).toMatch(/useState<FormState>\(\(\) => kept\?\.form \?\? DEFAULT_FORM\)/);
+    expect(source, 'nothing is kept while a page is made on the server or first opened').toMatch(/^let kept: LastEstimate \| null = null;/m);
   });
 });
