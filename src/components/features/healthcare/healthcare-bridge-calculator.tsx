@@ -322,12 +322,12 @@ export function HealthcareBridgeCalculator() {
               Before Marketplace savings. Get your own price from{' '}
               <a href="https://www.healthcare.gov" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
                 healthcare.gov
-              </a>{' '}
-              or{' '}
+              </a>
+              , or start from{' '}
               <a href="#price-by-state-heading" className="underline underline-offset-2">
                 your state average
               </a>
-              .
+              . Both are today&apos;s prices, and will likely be higher when you retire.
             </>
           }
         />

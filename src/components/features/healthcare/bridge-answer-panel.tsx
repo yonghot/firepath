@@ -14,11 +14,12 @@ interface BridgeAnswerPanelProps {
   estimate: BridgeEstimate | null;
 }
 
+const percentText = (rate: number) => `${Number((rate * 100).toFixed(2))}%`;
+
 function fromTodaysPrice(estimate: BridgeEstimate): string {
   const years = Number((estimate.retirementAge - estimate.currentAge).toFixed(2));
-  const rate = Number((estimate.annualGrowthRate * 100).toFixed(2));
   const total = formatCurrencyFull(Math.round(estimate.totalFromTodaysPrice / 100) * 100);
-  return `If your price is from today, the yearly increase also applies before you retire: with ${rate}% a year for ${years === 1 ? 'one year' : `${years} years`}, the total would be about ${total}.`;
+  return `If your price is from today, the yearly increase also applies before you retire: with ${percentText(estimate.annualGrowthRate)} a year for ${years === 1 ? 'one year' : `${years} years`}, the total would be about ${total}.`;
 }
 
 export function BridgeAnswerPanel({ caption, estimate }: BridgeAnswerPanelProps) {
@@ -51,7 +52,7 @@ export function BridgeAnswerPanel({ caption, estimate }: BridgeAnswerPanelProps)
           <p className="mt-4 max-w-read text-lg text-balance tabular-nums">
             {bridge.bridgeYears === 1
               ? 'One year of premiums.'
-              : `${Number(bridge.bridgeYears.toFixed(2))} years of premiums. The last year costs ${formatCurrencyFull(bridge.lastYearPremium)}.`}
+              : `${Number(bridge.bridgeYears.toFixed(2))} years of premiums${bridge.annualGrowthRate === 0 ? '' : `, with a ${percentText(bridge.annualGrowthRate)} yearly increase`}. The last year costs ${formatCurrencyFull(bridge.lastYearPremium)}.`}
           </p>
           <AgeLine
             className="mt-6"

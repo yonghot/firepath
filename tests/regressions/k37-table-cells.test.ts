@@ -99,7 +99,7 @@ function resultRule(): Rule {
     return { age: firstAge(() => targetOf(multiplier))!, amount: targetOf(multiplier), text: `${label} ${meaning}` };
   });
   const coastAge = firstAge((age) => seedAt(RETIRE_AT - age))!;
-  rows.push({ age: coastAge, amount: Math.round(seedAt(RETIRE_AT - coastAge) / 1000) * 1000, text: 'Coast saving can stop, growth does the rest' });
+  rows.push({ age: coastAge, amount: Math.round(seedAt(RETIRE_AT - coastAge)), text: `Coast saving can stop, work goes on until ${RETIRE_AT}` });
   return rows.sort((a, b) => a.age - b.age || a.amount - b.amount).map((r) => [r.text, String(r.age), money(r.amount)]);
 }
 

@@ -11,7 +11,7 @@ import { formatCurrencyFull, formatIsoDate } from '@/lib/utils/format';
 export const FACT_HEADINGS = {
   price: 'Plan prices rise with age outside New York and Vermont',
   states: 'A bronze plan’s price depends on your state',
-  income: `Savings stop above ${CREDIT_LIMIT_PCT}% of the poverty line`,
+  income: `The premium tax credit stops above ${CREDIT_LIMIT_PCT}% of the poverty line`,
   work: 'The Medicaid work rule can be met without a job',
   dates: 'Sign up in open enrollment or when job coverage ends',
   employer: 'COBRA can keep you on your employer’s plan for a while',

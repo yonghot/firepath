@@ -28,7 +28,7 @@ describe('X-W1: the Coast row says what its amount means: the threshold at the C
     expect(row.age).toBe(reachAge);
     expect(row.amountText).toBe(formatCurrencyFull(threshold));
     expect(row.amount).not.toBe(Math.round(results.coast.targetAmount));
-    expect(row.meaning).toBe('saving can stop, growth does the rest');
+    expect(row.meaning).toBe(`saving can stop, work goes on until ${DEFAULT_INPUT.retirementAge}`);
   });
 
   it('when no age is reached, the amount is the seed needed today and the row says so', () => {

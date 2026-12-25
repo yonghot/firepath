@@ -93,7 +93,7 @@ describe('UX P0-1: all five FIRE ages are on the answer panel at once, one row e
   });
 
   it('explains what the Coast row means', () => {
-    expect(textOf(panelHtml(DEFAULT_INPUT, true))).toContain('Coast saving can stop, growth does the rest');
+    expect(textOf(panelHtml(DEFAULT_INPUT, true))).toContain(`Coast saving can stop, work goes on until ${DEFAULT_INPUT.retirementAge}`);
   });
 
   it('numbers use tabular-nums', () => {

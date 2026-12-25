@@ -190,7 +190,7 @@ export default function MethodologyPage() {
             Starting from your current net worth, each year we add your annual savings (annual income × savings rate) and grow the
             balance by the real return. We project from your current age through age 80 and find the first age at which your net
             worth reaches each FIRE target. If a Lean, Regular, Fat or Barista target isn&apos;t reached through age 80, the result
-            shows &quot;80+&quot; instead of a date.
+            says &quot;After 80&quot; instead of an age.
           </p>
           <p className={FORMULA}>Next year&apos;s net worth = this year&apos;s net worth × (1 + real return) + annual savings</p>
         </ArticleSection>

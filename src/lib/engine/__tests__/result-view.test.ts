@@ -22,11 +22,11 @@ const OUT_OF_REACH: Partial<FIREInput> = { annualExpenses: 400_000, annualIncome
 
 describe('answerSentence', () => {
   it('says what is saved a year and the age it reaches the target', () => {
-    expect(sentence()).toBe('Saving $24,000 a year reaches it at age 54, in 24 years.');
+    expect(sentence()).toBe('Saving $24,000 a year could reach it at age 54, in 24 years.');
   });
 
   it('writes one year in the singular', () => {
-    expect(sentence({ savingsRate: 0, currentNetWorth: 970_000 })).toBe('Growth alone, with no new savings, reaches it at age 31, in 1 year.');
+    expect(sentence({ savingsRate: 0, currentNetWorth: 970_000 })).toBe('Growth alone, with no new savings, could reach it at age 31, in 1 year.');
   });
 
   it('says when the amount saved so far already covers it', () => {
@@ -34,11 +34,11 @@ describe('answerSentence', () => {
   });
 
   it('says when the target is not reached by age 80', () => {
-    expect(sentence(OUT_OF_REACH)).toBe('Saving $600 a year does not reach it by age 80.');
+    expect(sentence(OUT_OF_REACH)).toBe('Saving $600 a year would not reach it by age 80.');
   });
 
   it('does not speak of savings when there are none', () => {
-    expect(sentence({ savingsRate: 0, currentNetWorth: 0 })).toBe('Growth alone, with no new savings, does not reach it by age 80.');
+    expect(sentence({ savingsRate: 0, currentNetWorth: 0 })).toBe('Growth alone, with no new savings, would not reach it by age 80.');
   });
 });
 
@@ -60,11 +60,18 @@ describe('resultRows', () => {
     for (const row of unreached.filter((r) => r.type !== 'coast')) expect(row.ageText).toBe('After 80');
   });
 
-  it('gives Coast the amount at the age it is reached, to the nearest thousand', () => {
+  it('gives Coast the amount at the age it is reached, and says that work goes on until the retire-by age', () => {
     const { input, output } = at();
     const coast = resultRows(input, output).find((row) => row.type === 'coast')!;
     expect(coast.amount).toBe(Math.round(coastThresholdAtAge(input, coast.age!)));
-    expect(coast.meaning).toBe('saving can stop, growth does the rest');
+    expect(coast.meaning).toBe(`saving can stop, work goes on until ${input.retirementAge}`);
+  });
+
+  it('does not send someone past the retire-by age back to work', () => {
+    const { input, output } = at({ currentAge: 70, retirementAge: 65, currentNetWorth: 2_000_000 });
+    const coast = resultRows(input, output).find((row) => row.type === 'coast')!;
+    expect(coast.age).toBe(70);
+    expect(coast.meaning).toBe('saving can stop, the full amount is saved');
   });
 
   it('says what each other amount pays a month, and that Barista needs part-time work too', () => {
@@ -76,16 +83,21 @@ describe('resultRows', () => {
 });
 
 describe('growthFinding, the heading over the chart', () => {
-  it('names the amount today, the target and the age', () => {
-    expect(finding()).toBe('$50,000 today becomes $1,000,000 by age 54');
+  it('names the amount today, what is added a year, the target and the age', () => {
+    expect(finding()).toBe('$50,000 plus $24,000 a year could reach $1,000,000 by age 54');
   });
 
-  it('says the target is already passed', () => {
-    expect(finding({ currentNetWorth: 2_000_000 })).toBe('$2,000,000 is already past the $1,000,000 needed');
+  it('names only what there is', () => {
+    expect(finding({ currentNetWorth: 0 })).toMatch(/^\$24,000 a year could reach \$1,000,000 by age \d+$/);
+    expect(finding({ savingsRate: 0, currentNetWorth: 500_000 })).toMatch(/^\$500,000 could reach \$1,000,000 by age \d+$/);
+  });
+
+  it('says the target is already covered', () => {
+    expect(finding({ currentNetWorth: 2_000_000 })).toBe('$2,000,000 already covers the $1,000,000 needed');
   });
 
   it('says how far short it stays', () => {
-    expect(finding(OUT_OF_REACH)).toMatch(/^\$50,000 today becomes \$[\d,]+ by age \d+, short of \$10,000,000$/);
+    expect(finding(OUT_OF_REACH)).toMatch(/^\$50,000 plus \$600 a year could come to \$[\d,]+ by age \d+, short of \$10,000,000$/);
   });
 });
 

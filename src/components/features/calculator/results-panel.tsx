@@ -33,7 +33,9 @@ export function ResultsPanel({ gated, accepted, embedded }: ResultsPanelProps) {
       <p data-answer-number="true" className="mt-3 text-5xl font-bold tracking-tight text-primary tabular-nums lg:text-6xl">
         {formatCurrencyFull(output.results.regular.targetAmount)}
       </p>
-      <p className="mt-2 text-sm text-muted-foreground">Amount needed to retire, in today&apos;s dollars</p>
+      <p className="mt-2 text-sm text-muted-foreground">
+        Amount needed to retire on {formatCurrencyFull(input.annualExpenses)} a year, in today&apos;s dollars
+      </p>
       <p className="mt-4 max-w-read text-lg text-balance">{answerSentence(input, output)}</p>
       <p data-disclaimer-summary="true" className="mt-3 text-sm text-muted-foreground">
         Estimates for general information only, not financial advice.{' '}

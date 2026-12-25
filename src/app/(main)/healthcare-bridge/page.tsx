@@ -145,7 +145,7 @@ export default function HealthcareBridgePage() {
         crumbs={[{ name: "Healthcare Bridge Estimator", path: "/healthcare-bridge" }]}
         title={`How much does health insurance cost if you retire before ${MEDICARE_ELIGIBILITY_AGE}?`}
       >
-        {`Retiring now at ${retirementAge} with an example bronze plan adds up to ${totalAt(retirementAge)} by ${MEDICARE_ELIGIBILITY_AGE}, before Marketplace savings.`}
+        {`For someone retiring now at ${retirementAge}, an example bronze plan adds up to ${totalAt(retirementAge)} by ${MEDICARE_ELIGIBILITY_AGE} if prices rise ${annualGrowthRate * 100}% a year, before Marketplace savings.`}
       </PageHeader>
 
       <section aria-labelledby="calculator-heading" className="mt-5 lg:mt-10">

@@ -19,8 +19,11 @@ const inYears = (n: number) => `in ${n} ${n === 1 ? 'year' : 'years'}`;
 
 export const yearlySavings = (input: FIREInput) => Math.round(input.annualIncome * input.savingsRate);
 
-function meaningOf(type: FIREType, age: number | null, monthly: number): string {
-  if (type === 'coast') return age === null ? 'amount needed today to stop saving' : 'saving can stop, growth does the rest';
+function meaningOf(type: FIREType, age: number | null, monthly: number, retireBy: number): string {
+  if (type === 'coast') {
+    if (age === null) return 'amount needed today to stop saving';
+    return age < retireBy ? `saving can stop, work goes on until ${retireBy}` : 'saving can stop, the full amount is saved';
+  }
   const pays = `pays ${formatCurrencyFull(monthly)} a month`;
   return type === 'barista' ? `${pays}, part-time work the rest` : pays;
 }
@@ -33,7 +36,7 @@ export function resultRows(input: FIREInput, output: FIREOutput): ResultRow[] {
     return {
       type,
       name: FIRE_LABELS[type].replace(' FIRE', ''),
-      meaning: meaningOf(type, age, monthlyPassiveIncome),
+      meaning: meaningOf(type, age, monthlyPassiveIncome, input.retirementAge),
       age,
       ageText: age !== null ? String(age) : isCoast ? `Not ${coastNotReached(input)}` : `After ${MAX_SIMULATION_AGE}`,
       amount,
@@ -48,8 +51,8 @@ export function answerSentence(input: FIREInput, output: FIREOutput): string {
     const yearly = yearlySavings(input);
     const how = yearly > 0 ? `Saving ${formatCurrencyFull(yearly)} a year` : 'Growth alone, with no new savings,';
     return reachAge === null || yearsToReach === null
-      ? `${how} does not reach it by age ${MAX_SIMULATION_AGE}.`
-      : `${how} reaches it at age ${reachAge}, ${inYears(yearsToReach)}.`;
+      ? `${how} would not reach it by age ${MAX_SIMULATION_AGE}.`
+      : `${how} could reach it at age ${reachAge}, ${inYears(yearsToReach)}.`;
   }
   return 'The amount saved so far already covers it.';
 }
@@ -58,10 +61,13 @@ export function growthFinding(input: FIREInput, output: FIREOutput): string {
   const { reachAge, yearsToReach, targetAmount } = output.results.regular;
   const start = formatCurrencyFull(input.currentNetWorth);
   const target = formatCurrencyFull(targetAmount);
-  if (yearsToReach === 0) return `${start} is already past the ${target} needed`;
-  if (reachAge !== null) return `${start} today becomes ${target} by age ${reachAge}`;
+  if (yearsToReach === 0) return `${start} already covers the ${target} needed`;
+  const yearly = yearlySavings(input);
+  const adding = `${formatCurrencyFull(yearly)} a year`;
+  const from = yearly === 0 ? start : input.currentNetWorth === 0 ? adding : `${start} plus ${adding}`;
+  if (reachAge !== null) return `${from} could reach ${target} by age ${reachAge}`;
   const last = output.timeline[output.timeline.length - 1];
-  return `${start} today becomes ${formatCurrencyFull(roundThousand(last.netWorth))} by age ${last.age}, short of ${target}`;
+  return `${from} could come to ${formatCurrencyFull(roundThousand(last.netWorth))} by age ${last.age}, short of ${target}`;
 }
 
 export function chartRange(output: FIREOutput): { ages: [number, number]; ticks: number[]; top: number; amountTicks: number[] } {

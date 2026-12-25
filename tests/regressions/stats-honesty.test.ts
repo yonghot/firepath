@@ -58,7 +58,7 @@ describe('FIRE-37 (K4/K5): the scenario page says what it is', () => {
 
   it('H1 and title describe calculated scenarios, not statistics', () => {
     const h1 = visibleText(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)![1]);
-    expect(h1).toBe('How much do you need at each withdrawal rate?');
+    expect(h1).toBe('How do FIRE amounts change with withdrawal rate, age and spending?');
     const title = String(statsMetadata.title);
     expect(title.startsWith('FIRE Target Scenarios: ')).toBe(true);
     expect(title.length).toBeGreaterThanOrEqual(50);
@@ -128,7 +128,7 @@ describe('FIRE-35 (K4/K26): the Coast row pairs the right number with the right 
     const coast = calculateFIRE(DEFAULT_INPUT).results.coast;
     expect(coast.reachAge).not.toBeNull();
     const text = rowText('coast');
-    expect(text).toContain(`saving can stop, growth does the rest ${coast.reachAge}`);
+    expect(text).toContain(`saving can stop, work goes on until ${DEFAULT_INPUT.retirementAge} ${coast.reachAge}`);
     expect(text).not.toMatch(/pays \$|a month|\bTarget\b/);
   });
 

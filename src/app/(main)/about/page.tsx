@@ -108,7 +108,7 @@ export default function AboutPage() {
             <h3 className="text-lg font-semibold">Honest limits</h3>
             <p className="mt-3">
               When a Lean, Regular, Fat or Barista target is not reached through
-              age 80 under your inputs, we show &ldquo;80+&rdquo; instead of a date. Projections are
+              age 80 under your inputs, we show &ldquo;After 80&rdquo; instead of an age. Projections are
               estimates, not guarantees.
             </p>
           </div>

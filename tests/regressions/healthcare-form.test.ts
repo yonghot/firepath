@@ -238,7 +238,7 @@ describe('a price from today', () => {
     await type('hb-current-age', '35');
     await type('hb-retirement-age', '50.1');
     await press();
-    expect(result()).toContain('14.9 years of premiums.');
+    expect(result()).toContain('14.9 years of premiums, with a 5% yearly increase.');
     expect(result()).toContain('for 15.1 years, the total');
   });
 
