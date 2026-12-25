@@ -64,6 +64,29 @@ export const UPDATES: readonly UpdateEvent[] = [
     pages: [{ path: '/fire-guide', label: 'The Complete FIRE Guide' }],
   },
   {
+    id: 'job-coverage-and-backtest-sources',
+    date: DEPLOY_DAY,
+    title: 'Job-coverage costs and backtest sources changed',
+    summary:
+      "The guide now gives the average cost of job coverage from the 2025 employer survey of the Agency for Healthcare Research and Quality, with the part workers pay, instead of KFF's 2026 survey. The backtest reads 10-year Treasury yields from the Federal Reserve Board and checks consumer prices against the Bureau of Labor Statistics; both were read through FRED before. The success rates did not change.",
+    pages: [
+      { path: '/fire-guide', label: 'The Complete FIRE Guide' },
+      { path: '/safe-withdrawal-rate-backtest', label: 'Safe Withdrawal Rate Backtest' },
+      { path: '/methodology', label: 'How We Calculate' },
+    ],
+  },
+  {
+    id: 'inputs-out-of-the-address',
+    date: DEPLOY_DAY,
+    title: 'Your inputs no longer appear in the page address',
+    summary:
+      "The calculator used to keep your inputs in the page address after a # sign, and Google's ad code reads the page address. The inputs now stay in your browser, and a shared link gives them to the calculator and takes them out of the address first. The Privacy Policy describes this, and says that Google Analytics still receives measurements without cookies after you decline.",
+    pages: [
+      { path: '/', label: 'FIRE Calculator' },
+      { path: '/privacy', label: 'Privacy Policy' },
+    ],
+  },
+  {
     id: 'type-scenario-and-hub-pages-shortened',
     date: DEPLOY_DAY,
     title: 'FIRE types, scenarios and guide hub shortened',

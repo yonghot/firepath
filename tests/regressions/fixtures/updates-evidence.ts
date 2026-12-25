@@ -5,6 +5,8 @@ export const UPDATE_EVIDENCE: Record<string, string[]> = {
   'backtest-covers-longer-retirements': ['05a71d9'],
   'backtest-descriptions-corrected': ['05a71d9'],
   'guide-covers-early-access-and-2027-limits': ['05a71d9'],
+  'job-coverage-and-backtest-sources': ['081b8ba'],
+  'inputs-out-of-the-address': ['d8e878d'],
   'type-scenario-and-hub-pages-shortened': ['05a71d9'],
   'withdrawal-rate-and-hsa-facts': ['8b22c10'],
   'swr-backtest-published': ['e028c7c'],
