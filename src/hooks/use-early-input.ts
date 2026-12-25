@@ -20,6 +20,10 @@ export function sameField<T extends Named>(el: T, now: readonly T[], before: rea
 
 let loaded = false;
 
+// Chrome refills only checkboxes and lists when Back loads a page anew, so the calculator's form has autocomplete="off". Safari resets such a form when it brings the page back whole. No earlier than this: Chrome may still fill fields in after load.
+if (typeof window !== 'undefined')
+  window.addEventListener?.('pagehide', () => document.querySelectorAll('form[autocomplete="off"]').forEach((f) => f.removeAttribute('autocomplete')));
+
 /** What a visitor types, picks or ticks before hydration fires no React event, and the next render overwrites it. */
 export function useEarlyInput(container: RefObject<HTMLElement | null>): void {
   const served = useRef<{ path: string; fields: Control[]; focused: Element | null } | null>(null);

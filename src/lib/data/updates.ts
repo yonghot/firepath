@@ -1,4 +1,4 @@
-import { DEPLOY_DAY, NOVEMBER_RELEASE, RATES_HSA_RELEASE } from '@/lib/data/deploy-day';
+import { REDESIGN_RELEASE, NOVEMBER_RELEASE, RATES_HSA_RELEASE } from '@/lib/data/deploy-day';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { SWR_BACKTEST, allocationsOf, horizonsOf, pct2, ratesOf } from '@/lib/data/swr-backtest';
 
@@ -30,7 +30,7 @@ const SIGN_IN_REMOVED: UpdateEvent[] = isSupabaseConfigured()
 export const UPDATES: readonly UpdateEvent[] = [
   {
     id: 'health-insurance-page-rebuilt',
-    date: DEPLOY_DAY,
+    date: REDESIGN_RELEASE,
     title: 'Health insurance page rebuilt with 2027 rules',
     summary:
       'The estimate can raise the premium with age. Its example starts from the 2027 average in the states that use HealthCare.gov instead of a round figure, and follows the retirement age you enter. The page adds average prices by age and by state, 2027 income lines, the Medicaid work requirement, sign-up dates and the COBRA and HSA rules.',
@@ -38,7 +38,7 @@ export const UPDATES: readonly UpdateEvent[] = [
   },
   {
     id: 'backtest-covers-longer-retirements',
-    date: DEPLOY_DAY,
+    date: REDESIGN_RELEASE,
     title: 'Backtest page answers the 40-year question',
     summary:
       'The backtest page gained a section on whether 4% lasts a 40-year retirement, with a chart, and lists the start years in which a 4% withdrawal ran out within 30 and 40 years. The 40, 50 and 60 year success rates were already on the page. How often Coast FIRE amounts were met is computed from the same U.S. data.',
@@ -50,14 +50,14 @@ export const UPDATES: readonly UpdateEvent[] = [
   },
   {
     id: 'backtest-descriptions-corrected',
-    date: DEPLOY_DAY,
+    date: REDESIGN_RELEASE,
     title: 'Two descriptions on the backtest page corrected',
     summary: `The page said our bond returns differed from the published bond column by up to 11.4% in a month. The two columns had been compared one month apart; lined up, the difference is up to ${pct2(Number(SWR_BACKTEST.checks.bondMonthlyFactorMaxAbsDiffVsShillerColumn) * 100)}. The page now also says that the calendar-year rows take the withdrawal on January 1 and rebalance once a year. The success rates did not change.`,
     pages: [{ path: '/safe-withdrawal-rate-backtest', label: 'Safe Withdrawal Rate Backtest' }],
   },
   {
     id: 'guide-covers-early-access-and-2027-limits',
-    date: DEPLOY_DAY,
+    date: REDESIGN_RELEASE,
     title: 'FIRE guide rewritten',
     summary:
       'The guide now covers using a 401(k) or IRA before 59½, 2027 contribution limits and Social Security, and shows the years to Regular FIRE by savings rate.',
@@ -65,7 +65,7 @@ export const UPDATES: readonly UpdateEvent[] = [
   },
   {
     id: 'job-coverage-and-backtest-sources',
-    date: DEPLOY_DAY,
+    date: REDESIGN_RELEASE,
     title: 'Job-coverage costs and backtest sources changed',
     summary:
       "The guide now gives the average cost of job coverage from the 2025 employer survey of the Agency for Healthcare Research and Quality, with the part workers pay, instead of KFF's 2026 survey. The backtest now checks Shiller's 10-year Treasury yields against the Federal Reserve Board's own release instead of FRED, and no longer checks his consumer prices against a second copy. The success rates did not change.",
@@ -77,7 +77,7 @@ export const UPDATES: readonly UpdateEvent[] = [
   },
   {
     id: 'coast-at-the-target-age',
-    date: DEPLOY_DAY,
+    date: REDESIGN_RELEASE,
     title: 'Coast FIRE corrected at and past the target retirement age',
     summary:
       'If your age is at or past the target retirement age, Coast FIRE now shows the whole Regular FIRE amount, because no years are left for growth. Past that age the amount shown was too high, and the age read 80+ even when the money was already enough. Before that age, an amount you do not reach now reads "Not before" your target age instead of 80+.',
@@ -88,7 +88,7 @@ export const UPDATES: readonly UpdateEvent[] = [
   },
   {
     id: 'inputs-out-of-the-address',
-    date: DEPLOY_DAY,
+    date: REDESIGN_RELEASE,
     title: 'Your inputs no longer appear in the page address',
     summary:
       "The calculator used to keep your inputs in the page address after a # sign, and Google's ad code reads the page address. The inputs now stay in your browser, and a shared link gives them to the calculator and takes them out of the address first. The Privacy Policy describes this, and says that Google Analytics still receives measurements without cookies after you decline. The cookie notice now says that analytics and advertising cookies are on unless you choose Decline.",
@@ -99,7 +99,7 @@ export const UPDATES: readonly UpdateEvent[] = [
   },
   {
     id: 'type-scenario-and-hub-pages-shortened',
-    date: DEPLOY_DAY,
+    date: REDESIGN_RELEASE,
     title: 'FIRE types, scenarios and guide hub shortened',
     summary:
       'Rankings and differences worked out from a table on the same page were removed. The scenarios page gained a table of how often Coast FIRE amounts were met since 1871 and marks savings rates that do not fit the income. The guide hub now gives short answers. data.json and data.csv carry the revised tables.',

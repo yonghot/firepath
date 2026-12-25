@@ -20,7 +20,7 @@ export const EARLIER_INPUTS = 'Your earlier inputs';
 export const NOT_YOUR_NUMBERS = 'Example, not your numbers';
 const DEFAULT_EXAMPLE = `${EXAMPLE_PREFIX}a ${DEFAULT_INPUT.currentAge}-year-old`;
 
-function sameInput(a: FIREInput, b: FIREInput): boolean {
+export function sameInput(a: FIREInput, b: FIREInput): boolean {
   return INPUT_KEYS.every((key) => a[key] === b[key]);
 }
 
@@ -35,14 +35,16 @@ export function gateResult({
   input,
   output,
   accepted,
+  earlier = false,
 }: {
   input: FIREInput;
   output: FIREOutput;
   accepted: boolean | null;
+  earlier?: boolean;
 }): GatedResult {
   const scenario = resolveScenario(input);
   if (scenario.kind === 'default') {
-    const caption = accepted === true ? 'Your inputs: still the example' : DEFAULT_EXAMPLE;
+    const caption = accepted === true && !earlier ? 'Your inputs: still the example' : DEFAULT_EXAMPLE;
     return { withheld: false, isExample: true, caption, input, output };
   }
   if (scenario.kind === 'preset') {

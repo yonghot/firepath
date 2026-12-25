@@ -82,6 +82,12 @@ describe('UX P0-2 / D1: which results are an example and which are the visitor\'
     expect(gated).toMatchObject({ withheld: false, caption: 'Your inputs: still the example' });
   });
 
+  it('an agreement kept from an earlier visit does not turn the example into the visitor\'s inputs (K65-18)', () => {
+    const at = (input: typeof custom) => gateResult({ input, output: calculateFIRE(input), accepted: true, earlier: true });
+    expect(at(DEFAULT_INPUT)).toMatchObject({ withheld: false, isExample: true, caption: 'Example: a 30-year-old' });
+    expect(at(custom)).toMatchObject({ withheld: false, isExample: false, caption: 'Your inputs' });
+  });
+
   it('after consent a custom scenario shows the visitor\'s own numbers', () => {
     const output = calculateFIRE(custom);
     const gated = gateResult({ input: custom, output, accepted: true });

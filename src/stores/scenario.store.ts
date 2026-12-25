@@ -3,6 +3,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { FIREInput, Scenario } from '@/types/fire.types';
+import { onDataCleared, SCENARIOS_KEY } from '@/lib/clear-my-data';
 import { calculateFIRE } from '@/lib/engine/fire-calculator';
 
 export const MAX_FREE_SCENARIOS = 2;
@@ -61,10 +62,22 @@ export const useScenarioStore = create<ScenarioState>()(
       canAddScenario: () => get().scenarios.length < MAX_FREE_SCENARIOS,
     }),
     {
-      name: 'firepath-scenarios',
+      name: SCENARIOS_KEY,
       partialize: (state) => ({
         scenarios: state.scenarios,
       }),
     }
   )
 );
+
+onDataCleared(() => {
+  // The button has emptied the storage by now: what is there was saved since, in another tab, and setState would overwrite it.
+  let savedSince: string | null = null;
+  try {
+    savedSince = window.localStorage.getItem(SCENARIOS_KEY);
+  } catch {}
+  useScenarioStore.setState({ scenarios: [], compareIds: null });
+  if (savedSince === null) return useScenarioStore.persist?.clearStorage();
+  window.localStorage.setItem(SCENARIOS_KEY, savedSince);
+  void useScenarioStore.persist.rehydrate();
+});

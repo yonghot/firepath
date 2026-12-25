@@ -199,9 +199,18 @@ export default function PrivacyPage() {
           </p>
           <p>
             So that you can continue later, your browser keeps your latest inputs in its local
-            storage and in the history of that tab. &ldquo;Clear my saved calculator data&rdquo;
-            in the site footer empties the local storage copy. A link made with Share or Copy
-            link carries the inputs after a # sign, a part of an address that browsers do not
+            storage and in the history of that tab. Scenarios you save are kept in the same
+            local storage, each with its name, the numbers you entered and their results. &ldquo;Clear my
+            saved calculator data&rdquo; in the site footer empties the local storage copy and
+            removes the saved scenarios.
+          </p>
+          <p>
+            Your browser also keeps a count of how often &ldquo;Clear my saved calculator
+            data&rdquo; was pressed, in local storage, so that a calculator still open in another
+            tab starts over too. The count holds none of your entries.
+          </p>
+          <p>
+            A link made with Share or Copy link carries the inputs after a # sign, a part of an address that browsers do not
             send to a website. When the link is opened, the page reads the inputs and takes them
             out of the address before Google Analytics or an ad reads it.
           </p>

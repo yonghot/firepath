@@ -73,6 +73,9 @@ export function getTermsConsentSnapshot(): boolean {
   return agreedThisVisit || readTermsConsent();
 }
 
+/** True where only an earlier visit agreed: nobody has pressed the button on this one. */
+export const agreedEarlier = (): boolean => !agreedThisVisit && readTermsConsent();
+
 export function getTermsConsentServerSnapshot(): boolean | null {
   return null;
 }

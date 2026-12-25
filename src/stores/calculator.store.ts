@@ -4,6 +4,7 @@ import { create } from 'zustand';
 import type { FIREInput, FIREOutput } from '@/types/fire.types';
 import { DEFAULT_INPUT } from '@/constants/fire-defaults';
 import { calculateFIRE } from '@/lib/engine/fire-calculator';
+import { onDataCleared } from '@/lib/clear-my-data';
 
 interface CalculatorState {
   input: FIREInput;
@@ -55,3 +56,5 @@ export const useCalculatorStore = create<CalculatorState>((set) => ({
   resetToDefaults: () =>
     set({ input: DEFAULT_INPUT, output: initialOutput }),
 }));
+
+onDataCleared(() => useCalculatorStore.setState({ input: DEFAULT_INPUT, output: initialOutput, advancedOpen: false, editing: false }));

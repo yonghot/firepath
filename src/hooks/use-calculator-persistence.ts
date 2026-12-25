@@ -25,9 +25,9 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { trackEvent } from '@/lib/analytics';
+import { RECENT_KEY, SCENARIOS_KEY } from '@/lib/clear-my-data';
 
 const SCHEMA_VERSION = 1;
-const RECENT_KEY = 'cc_recent';
 const MAX_RECENT = 5;
 
 interface StoredState<T> {
@@ -53,7 +53,7 @@ function allPersistenceKeys(): string[] {
   try {
     for (let i = 0; i < window.localStorage.length; i++) {
       const key = window.localStorage.key(i);
-      if (key && key.startsWith('cc_')) keys.push(key);
+      if (key && (key.startsWith('cc_') || key === SCENARIOS_KEY)) keys.push(key);
     }
   } catch {
     // localStorage unavailable — nothing to enumerate.
@@ -61,7 +61,7 @@ function allPersistenceKeys(): string[] {
   return keys;
 }
 
-/** Wipes every `cc_*` key (all calculator persistence + the recent-calculations index + the T02 traffic marker). */
+/** Wipes every `cc_*` key (all calculator persistence + the recent-calculations index + the T02 traffic marker) and the scenarios the visitor saved. */
 export function clearAllCalculatorData(): void {
   if (typeof window === 'undefined') return;
   try {
@@ -111,6 +111,8 @@ interface UseCalculatorPersistenceOptions<T> {
   path: string;
   /** Called when the user accepts the "Continue where you left off" banner. */
   onRestore: (data: T) => void;
+  /** True when these values already stand in the calculator, so there is nothing to offer. Must be a stable function. */
+  isShown: (data: T) => boolean;
 }
 
 interface UseCalculatorPersistenceResult<T> {
@@ -133,6 +135,7 @@ export function useCalculatorPersistence<T>({
   calcType,
   path,
   onRestore,
+  isShown,
 }: UseCalculatorPersistenceOptions<T>): UseCalculatorPersistenceResult<T> {
   const [pendingRestore, setPendingRestore] = useState<T | null>(null);
 
@@ -148,7 +151,7 @@ export function useCalculatorPersistence<T>({
         const raw = window.localStorage.getItem(stateKey(calcType));
         if (!raw) return;
         const parsed = JSON.parse(raw) as StoredState<T>;
-        if (parsed?.schema === SCHEMA_VERSION && parsed.data) {
+        if (parsed?.schema === SCHEMA_VERSION && parsed.data && !isShown(parsed.data)) {
           setPendingRestore(parsed.data);
         }
       } catch {
@@ -158,7 +161,7 @@ export function useCalculatorPersistence<T>({
     return () => {
       cancelled = true;
     };
-  }, [calcType]);
+  }, [calcType, isShown]);
 
   const save = useCallback(
     (data: T) => {

@@ -41,6 +41,49 @@ const anchorClicked = (win: Window, state: unknown) => {
   return replaced;
 };
 
+describe('a link of the menu or the footer to the page that is already open', () => {
+  const linksIn = (win: Window, html: string) => {
+    const box = win.document.createElement('div');
+    box.innerHTML = html;
+    win.document.body.appendChild(box);
+    const scrolled = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    const click = (selector: string, keys: object = {}) => {
+      const e = new win.MouseEvent('click', { bubbles: true, cancelable: true, ...keys });
+      box.querySelector(selector)!.dispatchEvent(e);
+      return e.defaultPrevented;
+    };
+    return { scrolled, click };
+  };
+
+  it.each(['<header><a href="/fire-guide"><b>Guide</b></a></header>', '<nav aria-label="Main"><a href="/fire-guide"><b>Guide</b></a></nav>', '<footer><a href="/fire-guide"><b>Guide</b></a></footer>'])(
+    'goes to the top: %s',
+    async (html) => {
+      const { scrolled, click } = linksIn(await openSite(), html);
+      expect(click('b')).toBe(true);
+      expect(scrolled.mock.calls).toEqual([[{ top: 0, behavior: 'instant' }]]);
+    },
+  );
+
+  it('from a place inside the page the address loses its #, and the entry keeps the numbers', async () => {
+    const win = await openSite();
+    win.history.replaceState({ __NA: true, scenario: 'age=47', cleared: 2 }, '', `${PAGE}#limits`);
+    const pushed = vi.spyOn(win.history, 'pushState');
+    const { click } = linksIn(win, '<header><a href="/fire-guide">Guide</a></header>');
+    expect(click('a')).toBe(true);
+    expect(pushed.mock.calls).toEqual([[{ __NA: undefined, scenario: 'age=47', cleared: 2 }, '', PAGE]]);
+  });
+
+  it('every other link and every click for a new tab stays with the browser and Next', async () => {
+    const { scrolled, click } = linksIn(
+      await openSite(),
+      '<header><a id="other" href="/fire-types">Types</a><a id="own" href="/fire-guide">Guide</a><button>Menu</button></header><footer><a id="place" href="/fire-guide#limits">Limits</a><a id="tab" target="_blank" href="/fire-guide">Guide</a></footer><main><a id="text" href="/fire-guide">Guide</a></main>',
+    );
+    for (const id of ['#other', '#place', '#tab', '#text', 'button']) expect(click(id), id).toBe(false);
+    for (const keys of [{ ctrlKey: true }, { metaKey: true }, { shiftKey: true }, { button: 1 }]) expect(click('#own', keys), JSON.stringify(keys)).toBe(false);
+    expect(scrolled).not.toHaveBeenCalled();
+  });
+});
+
 describe('Back returns to a page left after a click on an in-page link', () => {
   it('an entry made by a plain #link goes through replaceState, where Next adds its own state', async () => {
     const win = await openSite();

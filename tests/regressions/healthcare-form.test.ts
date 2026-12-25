@@ -310,6 +310,14 @@ describe('K65-13: leaving the page and coming back', () => {
   });
 });
 
+it('K65-13: the browser does not refill the boxes alone, and the form is an ordinary one again once the page is left', async () => {
+  const form = field('hb-current-age').closest('form')!;
+  expect(form.getAttribute('autocomplete')).toBe('off');
+  expect([...form.elements].filter((el) => el.matches('select, [type=radio], [type=checkbox]') && el.hasAttribute('autocomplete'))).toEqual([]);
+  await act(async () => void window.dispatchEvent(new Event('pagehide')));
+  expect(form.hasAttribute('autocomplete')).toBe(false);
+});
+
 describe('ages carried from the calculator', () => {
   const mountAgain = () =>
     act(async () => {

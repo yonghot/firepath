@@ -22,6 +22,7 @@ import type { FIREInput, Scenario } from '@/types/fire.types';
 import { trackEvent, IS_SENSITIVE_SITE } from '@/lib/analytics';
 import { useCalculatorPersistence } from '@/hooks/use-calculator-persistence';
 import { useGatedResult } from '@/hooks/use-gated-result';
+import { sameInput } from '@/lib/engine/example-scenarios';
 
 type ViewMode = 'calculator' | 'compare';
 
@@ -42,6 +43,8 @@ function bucketTargetAmount(targetAmount: number): string {
   if (targetAmount < 2_500_000) return '1m_2.5m';
   return 'over_2.5m';
 }
+
+const isShown = (saved: FIREInput) => sameInput(saved, useCalculatorStore.getState().input);
 
 interface CalculatorClientProps {
   premiumAvailable?: boolean;
@@ -83,6 +86,7 @@ export function CalculatorClient({ premiumAvailable = false, embedded = false, l
     calcType: CALC_TYPE,
     path: '/',
     onRestore: setInput,
+    isShown,
   });
 
   // 부속I T03 — calc_input_start / calculator_complete funnel.

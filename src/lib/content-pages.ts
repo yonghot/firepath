@@ -1,4 +1,4 @@
-import { DEPLOY_DAY } from '@/lib/data/deploy-day';
+import { REDESIGN_RELEASE } from '@/lib/data/deploy-day';
 import { GUIDE_PAGES } from '@/lib/guide-pages';
 import { backtestDescription } from '@/lib/data/swr-backtest';
 import { newestUpdateDate } from '@/lib/data/updates';
@@ -27,46 +27,46 @@ const page = (path: string, kind: ContentPage['kind'], title: string, descriptio
 });
 
 export const CORE_PAGES: ContentPage[] = [
-  page('/', 'core', 'FIRE Calculator', 'Compare all 5 FIRE types on one interactive timeline.', DEPLOY_DAY),
+  page('/', 'core', 'FIRE Calculator', 'Compare all 5 FIRE types on one interactive timeline.', REDESIGN_RELEASE),
   page(
     '/guide',
     'hub',
     'FIRE Guides',
     'Short answers on FIRE types, the 4% rule, early 401(k) access, 2027 limits and health insurance, each with its guide.',
-    DEPLOY_DAY,
+    REDESIGN_RELEASE,
   ),
-  page('/fire-types', 'hub', 'FIRE Types Explained', 'Formulas and worked examples for all 5 FIRE types.', DEPLOY_DAY),
+  page('/fire-types', 'hub', 'FIRE Types Explained', 'Formulas and worked examples for all 5 FIRE types.', REDESIGN_RELEASE),
   page(
     '/healthcare-bridge',
     'spoke',
     'Healthcare Bridge Estimator',
     'What health insurance costs from early retirement to Medicare, with 2027 income lines, Medicaid rules and sign-up dates.',
-    DEPLOY_DAY,
+    REDESIGN_RELEASE,
   ),
   page(
     '/fire-statistics',
     'spoke',
     'FIRE Target Scenarios',
     'FIRE targets at nine withdrawal rates and Coast FIRE amounts by years to retirement, with files to download (calculated scenarios, not survey data).',
-    DEPLOY_DAY,
+    REDESIGN_RELEASE,
   ),
   page(
     '/fire-guide',
     'spoke',
     'The Complete FIRE Guide',
     'How long 4% has lasted, using a 401(k) before 59½, 2027 contribution limits and Social Security, with cited sources.',
-    DEPLOY_DAY,
+    REDESIGN_RELEASE,
   ),
-  page('/safe-withdrawal-rate-backtest', 'spoke', 'Safe Withdrawal Rate Backtest', backtestDescription(), DEPLOY_DAY),
+  page('/safe-withdrawal-rate-backtest', 'spoke', 'Safe Withdrawal Rate Backtest', backtestDescription(), REDESIGN_RELEASE),
   page(
     '/methodology',
     'core',
     'How We Calculate',
     'The target, Coast seed, projection and healthcare bridge formulas, with the sources and source checks for the default inputs.',
-    DEPLOY_DAY,
+    REDESIGN_RELEASE,
   ),
   page('/updates', 'hub', 'FIREPath Updates', 'Dated list of changes to FIREPath pages, data and sources, with an Atom feed.', newestUpdateDate()),
-  page('/about', 'core', 'About FIREPath', 'Who built FIREPath and where the data comes from.', DEPLOY_DAY),
+  page('/about', 'core', 'About FIREPath', 'Who built FIREPath and where the data comes from.', REDESIGN_RELEASE),
 ];
 
 export const ALL_CONTENT_PAGES: ContentPage[] = [...CORE_PAGES, ...GUIDE_PAGES];

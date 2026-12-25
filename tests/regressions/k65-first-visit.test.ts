@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, createElement, type ReactElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CalculatorClient } from '@/components/features/calculator/calculator-client';
 import { CalculatorPanel } from '@/components/features/calculator/calculator-panel';
 import { CalculatorPresets } from '@/components/features/calculator/calculator-presets';
 import { GrowthChartSection } from '@/components/features/calculator/growth-chart-section';
@@ -308,5 +309,27 @@ describe('K65-4: the insurance answer leads to the next question', () => {
     expect(link.textContent!.trim()).toBe('See the income limits');
     expect(read('src/app/(main)/healthcare-bridge/facts.tsx')).toContain('id="income-heading"');
     expect(read('src/app/(main)/healthcare-bridge/page.tsx')).toContain('label: "Income limits for savings and Medicaid"');
+  });
+});
+
+describe('K65-13: the saved numbers are offered only when they are not on the screen already', () => {
+  it('offers them on a new visit, not after a link and Back', async () => {
+    acceptTerms();
+    await show(createElement(CalculatorClient));
+    await change('currentAge', 42);
+    await act(async () => root.unmount());
+    await show(createElement(CalculatorClient));
+    expect(useCalculatorStore.getState().input.currentAge).toBe(42);
+    expect(text()).not.toContain('Continue where you left off?');
+    expect(button('Saver at 25')).toBeDefined();
+    await change('currentAge', 43);
+    expect(text()).not.toContain('Continue where you left off?');
+
+    await act(async () => root.unmount());
+    useCalculatorStore.getState().resetToDefaults();
+    await show(createElement(CalculatorClient));
+    expect(text()).toContain('Continue where you left off?');
+    await click('Restore');
+    expect(useCalculatorStore.getState().input.currentAge).toBe(43);
   });
 });

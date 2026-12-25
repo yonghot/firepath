@@ -12,6 +12,7 @@ import {
   initReferralClassifier,
   initHumanSessionSignal,
 } from '@/lib/analytics';
+import { toTopOfOpenPage } from '@/lib/utils/to-top-of-open-page';
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(
@@ -50,6 +51,12 @@ export function Providers({ children }: { children: React.ReactNode }) {
     };
     window.addEventListener('hashchange', complete);
     return () => window.removeEventListener('hashchange', complete);
+  }, []);
+
+  // Capture: before the link's own handler, which then leaves the click alone.
+  useEffect(() => {
+    window.addEventListener('click', toTopOfOpenPage, true);
+    return () => window.removeEventListener('click', toTopOfOpenPage, true);
   }, []);
 
   return (

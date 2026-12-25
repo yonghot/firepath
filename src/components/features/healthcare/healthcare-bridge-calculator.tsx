@@ -18,11 +18,12 @@ import { revealResult } from '@/lib/utils/reveal-result';
 import { selectOnFocus } from '@/lib/utils/select-on-focus';
 import { trackEvent, IS_SENSITIVE_SITE } from '@/lib/analytics';
 import { takeCarriedAges } from '@/lib/carried-ages';
+import { onDataCleared } from '@/lib/clear-my-data';
 import { decodeAges, encodeAges } from '@/lib/engine/url-state';
 import { NOT_YOUR_NUMBERS } from '@/lib/engine/example-scenarios';
 import { evaluateAgreeAttempt } from '@/lib/terms-consent';
 import { useEarlyInput } from '@/hooks/use-early-input';
-import { scenarioInHistory, takeFromAddress } from '@/hooks/use-scenario-history';
+import { scenarioEntry, scenarioInHistory, takeFromAddress } from '@/hooks/use-scenario-history';
 
 /** Stable calc_type slug for this calculator (부속I T03). */
 const CALC_TYPE = 'healthcare_bridge';
@@ -122,6 +123,8 @@ export function keepEstimate(estimate: LastEstimate | null): void {
   kept = estimate;
 }
 
+onDataCleared(() => keepEstimate(null));
+
 const FIELD_IDS: Record<FieldName, string> = {
   currentAge: 'hb-current-age',
   retirementAge: 'hb-retirement-age',
@@ -211,7 +214,7 @@ export function HealthcareBridgeCalculator() {
 
   useLayoutEffect(() => {
     const ages = takeCarriedAges();
-    if (ages) window.history.replaceState({ ...window.history.state, scenario: encodeAges(ages) }, '', window.location.href);
+    if (ages) window.history.replaceState({ ...window.history.state, ...scenarioEntry(encodeAges(ages)) }, '', window.location.href);
     if (ages || takeFromAddress()) keepEstimate(null);
   }, []);
   useEffect(() => {
@@ -324,6 +327,7 @@ export function HealthcareBridgeCalculator() {
       <form
         ref={formRef}
         method="dialog"
+        autoComplete="off"
         noValidate
         onSubmit={handleSubmit}
         aria-label="Healthcare bridge cost estimator"
