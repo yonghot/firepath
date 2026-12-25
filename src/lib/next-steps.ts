@@ -48,7 +48,7 @@ function calcItem(title: string, reason: string): NextStepItem {
   return { slot: 'calc', href: '/', path: '/', title, reason };
 }
 
-function healthcareItemForScenario(input: FIREInput, output: FIREOutput): NextStepItem {
+function healthcareItemForScenario(input: FIREInput, output: FIREOutput, example: boolean): NextStepItem {
   const reach = output.results.regular.reachAge;
   const age = canCarryBridgeAge(input.currentAge, reach)
     ? reach
@@ -61,7 +61,8 @@ function healthcareItemForScenario(input: FIREInput, output: FIREOutput): NextSt
       reason: `Medicare starts at ${MEDICARE_ELIGIBILITY_AGE}. Estimate what health insurance costs if you retire earlier.`,
     };
   }
-  const lead = age === reach ? `Reaching Regular FIRE at ${age}` : `Retiring at ${age}`;
+  const what = age === reach ? `eaching Regular FIRE at ${age}` : `etiring at ${age}`;
+  const lead = `${example ? 'In this example, r' : 'R'}${what}`;
   return {
     ...HEALTHCARE_ITEM,
     ages: { currentAge: input.currentAge, retirementAge: age },
@@ -69,16 +70,16 @@ function healthcareItemForScenario(input: FIREInput, output: FIREOutput): NextSt
   };
 }
 
-export function resultNextSteps(input: FIREInput, output: FIREOutput): NextStepItem[] {
+export function resultNextSteps(input: FIREInput, output: FIREOutput, example = false): NextStepItem[] {
   const regular = output.results.regular;
   return [
-    healthcareItemForScenario(input, output),
+    healthcareItemForScenario(input, output, example),
     {
       slot: 'formula',
       href: '/fire-types#regular',
       path: '/fire-types#regular',
       title: 'See how the Regular FIRE target is built',
-      reason: `${formatCurrencyFull(input.annualExpenses)} a year ÷ ${pointsText(input.safeWithdrawalRate)}% withdrawal rate = ${formatCurrencyFull(regular.targetAmount)}. The same page covers Lean, Fat, Coast and Barista.`,
+      reason: `${example ? 'Example: ' : ''}${formatCurrencyFull(input.annualExpenses)} a year ÷ ${pointsText(input.safeWithdrawalRate)}% withdrawal rate = ${formatCurrencyFull(regular.targetAmount)}. The same page covers Lean, Fat, Coast and Barista.`,
     },
     GUIDE_ITEM,
   ];

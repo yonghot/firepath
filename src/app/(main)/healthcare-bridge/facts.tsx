@@ -79,6 +79,7 @@ export function InsuranceFacts() {
             The rows give the average yearly price of the lowest-cost bronze plan in 2027, before savings and to the nearest hundred dollars. If you have
             no quote yet, you can enter one in the calculator. A state that is not listed runs its own marketplace, which shows its prices.
           </p>
+          <p>Between 50 and 60, pick a price between the two columns.</p>
           <DataTable
             caption="2027 average yearly premium of the lowest-cost bronze plan by state, before savings"
             headers={['State', 'At age 50', 'At age 60']}
@@ -95,7 +96,8 @@ export function InsuranceFacts() {
         <p>
           Household income from 100% to {CREDIT_LIMIT_PCT}% of the federal poverty line can qualify for the{' '}
           <Cite id="irs-ptc-income-range">premium tax credit</Cite>. Above {CREDIT_LIMIT_PCT}% there is no credit. Plans for 2027 use the{' '}
-          <Cite id="hhs-2026-poverty-line-1">2026 poverty line</Cite>.
+          <Cite id="hhs-2026-poverty-line-1">2026 poverty line</Cite>. This page does not work out your credit: it depends on your household,
+          income, plan and address, and HealthCare.gov or your state&apos;s marketplace works it out when you apply.
         </p>
         <DataTable
           caption="Yearly household income lines for 2027 Marketplace savings, 48 states and D.C."

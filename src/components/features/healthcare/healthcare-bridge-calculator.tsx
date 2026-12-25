@@ -19,6 +19,7 @@ import { selectOnFocus } from '@/lib/utils/select-on-focus';
 import { trackEvent, IS_SENSITIVE_SITE } from '@/lib/analytics';
 import { takeCarriedAges } from '@/lib/carried-ages';
 import { decodeAges, encodeAges } from '@/lib/engine/url-state';
+import { NOT_YOUR_NUMBERS } from '@/lib/engine/example-scenarios';
 import { evaluateAgreeAttempt } from '@/lib/terms-consent';
 import { useEarlyInput } from '@/hooks/use-early-input';
 import { scenarioInHistory, takeFromAddress } from '@/hooks/use-scenario-history';
@@ -289,6 +290,7 @@ export function HealthcareBridgeCalculator() {
 
   const rate = form.annualGrowthRate.trim() || '0';
 
+  const pending = result === undefined && form !== DEFAULT_FORM;
   const ownCaption = form === DEFAULT_FORM ? 'Your inputs: still the example' : `Your inputs${result ? `: retire at ${result.retirementAge}` : ''}`;
 
   const showForm = () => {
@@ -425,8 +427,9 @@ export function HealthcareBridgeCalculator() {
 
       <div ref={resultRef} aria-live="polite" className="mt-10 min-w-0 scroll-mt-20 lg:mt-0">
         <BridgeAnswerPanel
-          caption={result === undefined ? `Example: retire now at ${HEALTHCARE_EXAMPLE.retirementAge}` : ownCaption}
+          caption={pending ? NOT_YOUR_NUMBERS : result === undefined ? `Example: retire now at ${HEALTHCARE_EXAMPLE.retirementAge}` : ownCaption}
           estimate={result === undefined ? EXAMPLE : result}
+          pending={pending}
           onChangeInputs={result === undefined ? undefined : showForm}
         />
       </div>

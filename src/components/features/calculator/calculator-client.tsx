@@ -168,9 +168,9 @@ export function CalculatorClient({ premiumAvailable = false, embedded = false, l
           <ResultsPanel gated={gated} accepted={accepted} embedded={embedded} onChangeInputs={showInputs} />
         )}
 
-        <ResultRelated output={gated.output} input={gated.input} embedded={embedded} />
+        <ResultRelated output={gated.output} input={gated.input} example={gated.isExample} embedded={embedded} />
 
-        <ScenarioManager onCompare={handleCompare} />
+        <ScenarioManager onCompare={handleCompare} agreed={accepted === true} />
 
         {premiumAvailable && !comparing && (
           <>
@@ -179,7 +179,7 @@ export function CalculatorClient({ premiumAvailable = false, embedded = false, l
           </>
         )}
 
-        {!comparing && <GrowthChartSection input={gated.input} output={gated.output} />}
+        {!comparing && <GrowthChartSection input={gated.input} output={gated.output} example={gated.isExample} />}
 
         <ResultDisclaimer lastUpdated={lastUpdated} embedded={embedded} />
       </div>

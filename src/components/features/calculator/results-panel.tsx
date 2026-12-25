@@ -9,6 +9,7 @@ import { ShareResultButtons } from '@/components/features/calculator/share-resul
 import { SaveCalculationButton } from '@/components/features/calculator/save-calculation-button';
 import { FIRE_COLORS } from '@/constants/fire-colors';
 import { MAX_SIMULATION_AGE } from '@/constants/fire-defaults';
+import { cn } from '@/lib/utils';
 import { formatCurrencyFull } from '@/lib/utils/format';
 
 interface ResultsPanelProps {
@@ -32,7 +33,10 @@ export function ResultsPanel({ gated, accepted, embedded, onChangeInputs }: Resu
       className="scroll-mt-20 rounded-xl border bg-card p-4 outline-none sm:p-8"
     >
       <ResultCaption gated={gated} />
-      <p data-answer-number="true" className="mt-3 text-5xl font-bold tracking-tight text-primary tabular-nums lg:text-6xl">
+      <p
+        data-answer-number="true"
+        className={cn('mt-3 text-5xl font-bold tracking-tight tabular-nums lg:text-6xl', gated.withheld ? 'text-muted-foreground' : 'text-primary')}
+      >
         {formatCurrencyFull(output.results.regular.targetAmount)}
       </p>
       <p className="mt-2 text-sm text-muted-foreground">

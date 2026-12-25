@@ -10,9 +10,10 @@ import { toast } from 'sonner';
 
 interface ScenarioManagerProps {
   onCompare: () => void;
+  agreed: boolean;
 }
 
-export function ScenarioManager({ onCompare }: ScenarioManagerProps) {
+export function ScenarioManager({ onCompare, agreed }: ScenarioManagerProps) {
   const { input } = useCalculatorStore();
   const { scenarios, addScenario, removeScenario, setCompare, canAddScenario } = useScenarioStore();
   const [newName, setNewName] = useState('');
@@ -38,7 +39,7 @@ export function ScenarioManager({ onCompare }: ScenarioManagerProps) {
   return (
     <section aria-labelledby="scenarios-heading">
       <h2 id="scenarios-heading" className="text-2xl font-semibold">
-        Compare two scenarios
+        What if you spent $5,000 less?
       </h2>
       <p className="mt-3 max-w-read">
         {scenarios.length === 0
@@ -46,6 +47,7 @@ export function ScenarioManager({ onCompare }: ScenarioManagerProps) {
           : scenarios.length === 1
             ? 'Change a number, then save a second scenario to compare it with the first.'
             : 'Both scenarios are saved in this browser.'}
+        {agreed ? null : ' The comparison opens after you agree to the terms.'}
       </p>
 
       {scenarios.length > 0 && (
@@ -55,8 +57,7 @@ export function ScenarioManager({ onCompare }: ScenarioManagerProps) {
               <span className="min-w-0">
                 <span className="block truncate font-medium">{scenario.name}</span>
                 <span className="block text-sm text-muted-foreground tabular-nums">
-                  Age {scenario.input.currentAge}, {formatCurrencyFull(scenario.input.annualIncome)} income, saves{' '}
-                  {pointsText(scenario.input.savingsRate)}%, {pointsText(scenario.input.expectedReturn)}% return
+                  {`Age ${scenario.input.currentAge}, spends ${formatCurrencyFull(scenario.input.annualExpenses)}, saves ${pointsText(scenario.input.savingsRate)}% of ${formatCurrencyFull(scenario.input.annualIncome)}, ${pointsText(scenario.input.expectedReturn)}% return`}
                 </span>
               </span>
               <Button variant="ghost" onClick={() => removeScenario(scenario.id)} aria-label={`Remove ${scenario.name}`}>

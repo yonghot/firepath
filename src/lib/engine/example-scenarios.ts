@@ -16,6 +16,7 @@ export interface GatedResult {
 const EXAMPLE_OUTPUT = calculateFIRE(DEFAULT_INPUT);
 const INPUT_KEYS = Object.keys(DEFAULT_INPUT) as Array<keyof FIREInput>;
 const EXAMPLE_PREFIX = 'Example: ';
+export const NOT_YOUR_NUMBERS = 'Example, not your numbers';
 const DEFAULT_EXAMPLE = `${EXAMPLE_PREFIX}a ${DEFAULT_INPUT.currentAge}-year-old`;
 
 function sameInput(a: FIREInput, b: FIREInput): boolean {
@@ -52,7 +53,7 @@ export function gateResult({
   return {
     withheld: true,
     isExample: true,
-    caption: DEFAULT_EXAMPLE,
+    caption: NOT_YOUR_NUMBERS,
     input: DEFAULT_INPUT,
     output: EXAMPLE_OUTPUT,
   };

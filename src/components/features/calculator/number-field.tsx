@@ -16,6 +16,8 @@ interface NumberFieldProps {
   /** What the number is counted in or by, shown after it inside the field. */
   per?: string;
   onChange: (value: number) => void;
+  /** Id of a note about this field that stands elsewhere in the form. */
+  hintId?: string;
   className?: string;
 }
 
@@ -28,6 +30,7 @@ export function NumberField({
   unit,
   per,
   onChange,
+  hintId,
   className,
 }: NumberFieldProps) {
   const inputId = useId();
@@ -59,7 +62,7 @@ export function NumberField({
           inputMode={unit === 'year' ? 'numeric' : 'decimal'}
           autoComplete="off"
           value={fieldText(draft, value, unit)}
-          aria-describedby={`${inputId}-unit ${inputId}-note`}
+          aria-describedby={`${inputId}-unit ${inputId}-note${hintId ? ` ${hintId}` : ''}`}
           onFocus={selectOnFocus}
           onChange={(e) => {
             const typed = startDraft(e.target.value, value);

@@ -8,14 +8,15 @@ import { formatCurrencyFull } from '@/lib/utils/format';
 interface GrowthChartSectionProps {
   input: FIREInput;
   output: FIREOutput;
+  example?: boolean;
 }
 
-export function GrowthChartSection({ input, output }: GrowthChartSectionProps) {
+export function GrowthChartSection({ input, output, example = false }: GrowthChartSectionProps) {
   const yearly = yearlySavings(input);
   return (
     <section aria-labelledby="growth-chart-heading">
       <h2 id="growth-chart-heading" className="text-2xl font-semibold text-balance">
-        {growthFinding(input, output)}
+        {`${example ? 'In this example, ' : ''}${growthFinding(input, output)}`}
       </h2>
       <p className="mt-1 mb-4 max-w-note text-sm text-muted-foreground">
         Savings by age in today&apos;s dollars, with {yearly > 0 ? `${formatCurrencyFull(yearly)} added each year` : 'nothing added'}.

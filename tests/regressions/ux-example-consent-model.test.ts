@@ -61,7 +61,7 @@ describe('UX P0-2 / D1: which results are an example and which are the visitor\'
       expect(gated.isExample).toBe(true);
       expect(gated.input).toEqual(DEFAULT_INPUT);
       expect(gated.output.results).toEqual(defaults.results);
-      expect(gated.caption).toBe('Example: a 30-year-old');
+      expect(gated.caption).toBe('Example, not your numbers');
     }
   });
 

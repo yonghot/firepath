@@ -13,7 +13,6 @@ export function ResultCaption({ gated }: ResultCaptionProps) {
       <p className="text-lg font-semibold">{gated.caption}</p>
       {gated.withheld && (
         <p className="text-sm text-muted-foreground">
-          These are not your numbers yet.{' '}
           <button
             type="button"
             onClick={focusTermsConsent}

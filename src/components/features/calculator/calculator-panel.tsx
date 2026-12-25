@@ -1,13 +1,15 @@
 'use client';
 
-import { useRef } from 'react';
+import { Fragment, useId, useRef } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { NumberField } from '@/components/features/calculator/number-field';
 import { Button } from '@/components/ui/button';
 import { useCalculatorStore } from '@/stores/calculator.store';
 import { useEarlyInput } from '@/hooks/use-early-input';
 import { SLIDER_CONFIGS } from '@/constants/fire-defaults';
+import { yearlySavings } from '@/lib/engine/result-view';
 import { advancedSummary } from '@/lib/utils/advanced-inputs';
+import { formatCurrencyFull } from '@/lib/utils/format';
 import type { SliderConfig } from '@/types/fire.types';
 
 const PRIMARY_CONFIGS = SLIDER_CONFIGS.filter((config) => !config.advanced);
@@ -17,6 +19,8 @@ export function CalculatorPanel() {
   const { input, updateInput, resetToDefaults, advancedOpen, setAdvancedOpen } = useCalculatorStore();
   const rootRef = useRef<HTMLDivElement>(null);
   useEarlyInput(rootRef);
+  const savesId = useId();
+  const yearly = yearlySavings(input);
 
   const field = (config: SliderConfig) => (
     <NumberField
@@ -29,6 +33,7 @@ export function CalculatorPanel() {
       unit={config.unit}
       per={config.per}
       className={config.wide ? 'min-[22.5rem]:col-span-2' : undefined}
+      hintId={config.key === 'savingsRate' ? savesId : undefined}
       onChange={(value) => updateInput(config.key, value)}
     />
   );
@@ -36,7 +41,19 @@ export function CalculatorPanel() {
   return (
     <div ref={rootRef} data-calculator-inputs="true">
       <div className="grid gap-x-3 gap-y-4 min-[22.5rem]:grid-cols-2 sm:max-lg:grid-cols-3">
-        {PRIMARY_CONFIGS.map(field)}
+        {PRIMARY_CONFIGS.map((config) => (
+          <Fragment key={config.key}>
+            {field(config)}
+            {config.key === 'savingsRate' && (
+              <p
+                id={savesId}
+                className="-mt-2 text-sm text-muted-foreground tabular-nums min-[22.5rem]:col-span-2 sm:max-lg:order-last sm:max-lg:col-span-3"
+              >
+                {`You save ${yearly > 0 ? `${formatCurrencyFull(yearly)} a year` : 'nothing'}. If you spend less and save the difference, raise the percentage too.`}
+              </p>
+            )}
+          </Fragment>
+        ))}
       </div>
 
       <details

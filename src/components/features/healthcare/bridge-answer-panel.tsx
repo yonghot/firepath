@@ -1,5 +1,6 @@
 import { AgeLine } from '@/components/common/age-line';
 import { MEDICARE_ELIGIBILITY_AGE, type HealthcareBridgeResult } from '@/lib/engine/healthcare-bridge';
+import { cn } from '@/lib/utils';
 import { formatCurrencyFull } from '@/lib/utils/format';
 
 export interface BridgeEstimate extends HealthcareBridgeResult {
@@ -12,6 +13,8 @@ interface BridgeAnswerPanelProps {
   caption: string;
   /** null: a field changed after an estimate, so no number is current. */
   estimate: BridgeEstimate | null;
+  /** The form differs from the example that is still shown. */
+  pending?: boolean;
   onChangeInputs?: () => void;
 }
 
@@ -23,12 +26,13 @@ function fromTodaysPrice(estimate: BridgeEstimate): string {
   return `If your price is from today, the yearly increase also applies before you retire: with ${percentText(estimate.annualGrowthRate)} a year for ${years === 1 ? 'one year' : `${years} years`}, the total would be about ${total}.`;
 }
 
-export function BridgeAnswerPanel({ caption, estimate, onChangeInputs }: BridgeAnswerPanelProps) {
+export function BridgeAnswerPanel({ caption, estimate, pending = false, onChangeInputs }: BridgeAnswerPanelProps) {
   const bridge = estimate !== null && !estimate.noGapNeeded ? estimate : null;
   return (
     <div className="rounded-xl border bg-card p-4 sm:p-8">
       <p className="text-lg font-semibold">{caption}</p>
 
+      {pending && <p className="text-sm text-muted-foreground">Press Estimate my insurance cost for your total.</p>}
       {estimate === null && <p className="mt-3">Press Estimate my insurance cost for the new total.</p>}
 
       {estimate?.noGapNeeded && (
@@ -45,7 +49,10 @@ export function BridgeAnswerPanel({ caption, estimate, onChangeInputs }: BridgeA
         <>
           <p
             data-answer-number="true"
-            className="mt-3 text-5xl font-bold tracking-tight text-primary tabular-nums [overflow-wrap:anywhere] lg:text-6xl"
+            className={cn(
+              'mt-3 text-5xl font-bold tracking-tight tabular-nums [overflow-wrap:anywhere] lg:text-6xl',
+              pending ? 'text-muted-foreground' : 'text-primary',
+            )}
           >
             {formatCurrencyFull(bridge.totalEstimatedCost)}
           </p>
@@ -54,6 +61,16 @@ export function BridgeAnswerPanel({ caption, estimate, onChangeInputs }: BridgeA
             {bridge.bridgeYears === 1
               ? 'One year of premiums.'
               : `${Number(bridge.bridgeYears.toFixed(2))} years of premiums${bridge.annualGrowthRate === 0 ? '' : `, with a ${percentText(bridge.annualGrowthRate)} yearly increase`}. The last year costs ${formatCurrencyFull(bridge.lastYearPremium)}.`}
+          </p>
+          <p className="mt-3">
+            Marketplace savings could lower this.{' '}
+            <a
+              href="#income-heading"
+              className="rounded-sm underline underline-offset-2 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            >
+              See the income limits
+            </a>
+            .
           </p>
           {bridge.retirementAge > bridge.currentAge && (
             <AgeLine

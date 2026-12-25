@@ -98,8 +98,8 @@ describe('UX P0-2 / D1: the example results are always visible and labelled', ()
       expect(answerNumber(html)).toBe(formatCurrencyFull(defaults.results.regular.targetAmount));
       expect(textOf(html)).not.toContain(formatCurrencyFull(customOutput.results.regular.targetAmount));
       expect(html).toBe(panelHtml(accepted, { ...custom, annualExpenses: 61_000 }));
-      expect(textOf(html)).toContain('Example: a 30-year-old');
-      expect(textOf(html)).toContain('These are not your numbers yet');
+      expect(textOf(html)).toContain('Example, not your numbers');
+      expect(html).toMatch(/data-answer-number="true"[^>]*text-muted-foreground/);
     }
   });
 
@@ -126,7 +126,8 @@ describe('UX P0-2 / D1: the example results are always visible and labelled', ()
     const preset: FIREInput = { ...DEFAULT_INPUT, currentAge: 40, annualIncome: 120000, savingsRate: 0.25 };
     const html = panelHtml(false, preset);
     expect(textOf(html)).toContain('Example: 40, $120k income, 25% savings');
-    expect(textOf(html)).not.toContain('These are not your numbers yet');
+    expect(textOf(html)).not.toContain('not your numbers');
+    expect(html).toMatch(/data-answer-number="true"[^>]*text-primary/);
     expect(answerNumber(html)).toBe(formatCurrencyFull(calculateFIRE(preset).results.regular.targetAmount));
   });
 
@@ -267,7 +268,7 @@ describe('UX P0-2 / D1: personalised output cannot reach the screen around the g
     expect(client).toMatch(/<ResultRelated[\s\S]{0,120}output=\{gated\.output\}[\s\S]{0,40}input=\{gated\.input\}/);
     expect(client).not.toMatch(/<ResultRelated[\s\S]{0,120}output=\{output\}/);
     expect(client).toMatch(/<MonteCarloPanel[\s\S]*?input=\{gated\.input\}[\s\S]*?results=\{gated\.output\.results\}/);
-    expect(client).toMatch(/<GrowthChartSection input=\{gated\.input\} output=\{gated\.output\} \/>/);
+    expect(client).toMatch(/<GrowthChartSection input=\{gated\.input\} output=\{gated\.output\} example=\{gated\.isExample\} \/>/);
   });
 
   it('the scenario comparison opens only after agreement', () => {

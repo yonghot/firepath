@@ -3,6 +3,7 @@ import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HealthcareBridgeCalculator } from '@/components/features/healthcare/healthcare-bridge-calculator';
+import { NOT_YOUR_NUMBERS } from '@/lib/engine/example-scenarios';
 import { HEALTHCARE_EXAMPLE, examplePremium } from '@/lib/engine/healthcare-bridge';
 import { carryAges } from '@/lib/carried-ages';
 import { bridgeScenario } from '@/lib/seo/healthcare-facts';
@@ -45,8 +46,8 @@ const EXAMPLE_CAPTION = `Example: retire now at ${HEALTHCARE_EXAMPLE.retirementA
 const EXAMPLE_TOTAL = formatCurrencyFull(bridgeScenario(HEALTHCARE_EXAMPLE.retirementAge).total);
 const STALE = 'Press Estimate my insurance cost for the new total.';
 /** Nothing has been worked out from the visitor's entries: the panel still shows the labelled example. */
-const expectOnlyTheExample = () => {
-  expect(result()).toContain(EXAMPLE_CAPTION);
+const expectOnlyTheExample = (caption = EXAMPLE_CAPTION) => {
+  expect(result().startsWith(caption)).toBe(true);
   expect(result()).not.toContain('Your inputs');
   expect(answer()).toBe(EXAMPLE_TOTAL);
 };
@@ -77,7 +78,7 @@ describe('the health insurance form never answers for numbers the visitor did no
     expect(field(id).getAttribute('aria-invalid')).toBe('true');
     expect(field(id).getAttribute('aria-describedby')).toContain(`${id}-error`);
     expect(document.activeElement).toBe(field(id));
-    expectOnlyTheExample();
+    expectOnlyTheExample(NOT_YOUR_NUMBERS);
   });
 
   it('a blank yearly increase counts as 0%, as the note under the field says', async () => {

@@ -127,7 +127,7 @@ const toolJsonLd = {
 const CONTENTS = [
   { id: "retirement-age-heading", label: "Cost by the age you retire" },
   { id: "price-by-age-heading", label: "Plan prices by age and state" },
-  { id: "income-heading", label: "Income limits and Medicaid" },
+  { id: "income-heading", label: "Income limits for savings and Medicaid" },
   { id: "dates-heading", label: "Sign-up dates and COBRA" },
   { id: "hsa-heading", label: "Paying with an HSA" },
   { id: "method-heading", label: "How the total is worked out" },

@@ -22,8 +22,8 @@ export function ResultClient() {
           Change the numbers
         </ButtonLink>
       </div>
-      <ResultRelated output={gated.output} input={gated.input} />
-      <GrowthChartSection input={gated.input} output={gated.output} />
+      <ResultRelated output={gated.output} input={gated.input} example={gated.isExample} />
+      <GrowthChartSection input={gated.input} output={gated.output} example={gated.isExample} />
       <ResultDisclaimer />
     </div>
   );
