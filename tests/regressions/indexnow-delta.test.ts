@@ -155,12 +155,9 @@ describe("K19-D — IndexNow submits only what changed against the live producti
     expect(out).toMatch(/0 added, 0 removed \(0 now noindex\), 0 lastmod changed/);
   });
 
-  it.each([
-    ["today", 0],
-    ["yesterday", 1],
-  ])("resubmits a page dated %s, because a change made after the last release keeps that day's date", async (_day, daysAgo) => {
-    const day = new Date(Date.now() - daysAgo * 86_400_000).toISOString().slice(0, 10);
-    const xml = urlset([["/", "2026-10-01"], ["/edited-twice", day]]);
+  it("resubmits a page dated today, because a second release on the same day keeps that date, and leaves yesterday's pages alone", async () => {
+    const day = (daysAgo: number) => new Date(Date.now() - daysAgo * 86_400_000).toISOString().slice(0, 10);
+    const xml = urlset([["/", "2026-10-01"], ["/yesterday", day(1)], ["/edited-twice", day(0)]]);
     const { origin, hits } = await serve({ "/sitemap.xml": { status: 200, body: xml }, ...keyRoute });
     await exec(build(xml), prodEnv(origin));
     expect(posts(hits)[0]?.urlList).toEqual([u("/edited-twice")]);

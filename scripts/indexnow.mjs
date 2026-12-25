@@ -40,8 +40,8 @@ export function parseSitemap(raw) {
 
 const sameLastmod = (a, b) => a === b || (a !== "" && b !== "" && Date.parse(a) === Date.parse(b) && !Number.isNaN(Date.parse(a)));
 
-// A day-only date hides a change made after that day's release, which goes out the same day or the next, so a date less than 48 h old counts as changed.
-const recent = (d, now) => now - Date.parse(d) < 2 * 86_400_000;
+// A day-only date hides a second release on the same day, so a page dated today (UTC) counts as changed. A page edited later must take its release day (K36), or it is not sent.
+const datedToday = (d, now) => d.slice(0, 10) === new Date(now).toISOString().slice(0, 10);
 
 export function diffSitemaps(prev, next, now = Date.now()) {
   const before = new Map(prev.map((e) => [e.loc, e.lastmod]));
@@ -50,7 +50,7 @@ export function diffSitemaps(prev, next, now = Date.now()) {
   const changed = [];
   for (const [loc, lastmod] of after) {
     if (!before.has(loc)) added.push(loc);
-    else if (!sameLastmod(before.get(loc), lastmod) || recent(lastmod, now)) changed.push(loc);
+    else if (!sameLastmod(before.get(loc), lastmod) || datedToday(lastmod, now)) changed.push(loc);
   }
   const removed = [...before.keys()].filter((loc) => !after.has(loc));
   return { added, removed, changed };
