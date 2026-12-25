@@ -28,7 +28,7 @@ export function CalculatorPanel() {
       step={config.step}
       unit={config.unit}
       per={config.per}
-      className={config.wide ? 'col-span-2' : undefined}
+      className={config.wide ? 'min-[22.5rem]:col-span-2' : undefined}
       thumbAlignment={thumbAlignment}
       onChange={(value) => updateInput(config.key, value)}
     />
@@ -36,7 +36,7 @@ export function CalculatorPanel() {
 
   return (
     <div ref={rootRef} data-calculator-inputs="true">
-      <div className="grid grid-cols-2 gap-x-3 gap-y-4 sm:max-lg:grid-cols-3">
+      <div className="grid gap-x-3 gap-y-4 min-[22.5rem]:grid-cols-2 sm:max-lg:grid-cols-3">
         {PRIMARY_CONFIGS.map((config) => field(config, 'edge'))}
       </div>
 
@@ -55,7 +55,7 @@ export function CalculatorPanel() {
             <span className="text-muted-foreground tabular-nums">: {advancedSummary(input)}</span>
           </span>
         </summary>
-        <div className="grid grid-cols-2 gap-x-3 gap-y-4 pt-2 pb-3 sm:max-lg:grid-cols-3">
+        <div className="grid gap-x-3 gap-y-4 pt-2 pb-3 min-[22.5rem]:grid-cols-2 sm:max-lg:grid-cols-3">
           {/* A closed <details> has no layout to measure, so edge-aligned thumbs would sit at the wrong place; keep center. */}
           {ADVANCED_CONFIGS.map((config) => field(config, 'center'))}
         </div>

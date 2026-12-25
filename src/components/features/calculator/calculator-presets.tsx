@@ -4,12 +4,17 @@ import { useCalculatorStore } from '@/stores/calculator.store';
 import { CALCULATOR_PRESETS } from '@/constants/calculator-presets';
 import type { FIREInput } from '@/types/fire.types';
 
-export function CalculatorPresets() {
+interface CalculatorPresetsProps {
+  onApply: () => void;
+}
+
+export function CalculatorPresets({ onApply }: CalculatorPresetsProps) {
   const updateInput = useCalculatorStore((s) => s.updateInput);
 
   // Every field goes through updateInput(), the visitor's own edit path: setInput() would suppress calc_input_start and calculator_complete.
   const applyPreset = (input: FIREInput) => {
     (Object.keys(input) as Array<keyof FIREInput>).forEach((key) => updateInput(key, input[key]));
+    onApply();
   };
 
   return (

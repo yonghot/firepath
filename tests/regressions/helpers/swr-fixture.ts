@@ -175,3 +175,9 @@ export function independentCell(rows: MonthRow[], horizonYears: number, stocksPc
     worstStart: worst,
   };
 }
+
+/** "1929-10" as "October 1929"; a bare year stays as it is. */
+export const inWords = (label: string) => {
+  const [year, month] = label.split('-').map(Number);
+  return month ? `${new Date(Date.UTC(year, month - 1, 1)).toLocaleString('en-US', { month: 'long', timeZone: 'UTC' })} ${year}` : label;
+};

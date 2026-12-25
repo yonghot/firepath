@@ -13,7 +13,7 @@
 
 import { calculateFIRE } from '@/lib/engine/fire-calculator';
 import { DEFAULT_INPUT } from '@/constants/fire-defaults';
-import { formatCurrencyFull, formatPercent, pointsText } from '@/lib/utils/format';
+import { formatCurrencyFull, formatIsoDate, formatPercent, pointsText } from '@/lib/utils/format';
 import { EXPECTED_RETURN_STAT, SWR_STAT } from '@/lib/figures';
 import { getPageLastModified } from '@/lib/content-pages';
 import { buildAnswerBlock, type GeoAnswerEntity } from './geo';
@@ -35,7 +35,7 @@ export const MAIN_CALCULATOR_ANSWER: GeoAnswerEntity = buildAnswerBlock({
     `At the default inputs (age ${currentAge}, retiring by ${retirementAge}, $${annualExpenses.toLocaleString('en-US')}/yr expenses, ` +
     `${formatPercent(safeWithdrawalRate)} withdrawal rate), the Regular FIRE target is ${formatCurrencyFull(results.regular.targetAmount)}. ` +
     `Lean FIRE needs ${formatCurrencyFull(results.lean.targetAmount)} and Fat FIRE ${formatCurrencyFull(results.fat.targetAmount)}. ` +
-    `As of ${getPageLastModified('/')}, Lean, Regular, Fat and Barista are a share of expenses divided by the withdrawal rate; the Coast amount, held today, grows into the Regular target by ${retirementAge}.`,
+    `As of ${formatIsoDate(getPageLastModified('/'))}, Lean, Regular, Fat and Barista are a share of expenses divided by the withdrawal rate; the Coast amount, held today, grows into the Regular target by ${retirementAge}.`,
   lastUpdated: getPageLastModified('/'),
   tableHeaders: ['Type (share of spending)', 'Target', 'Monthly spending'],
   tableRows: (['lean', 'regular', 'fat', 'coast', 'barista'] as const).map((type) => ({

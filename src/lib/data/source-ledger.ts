@@ -694,7 +694,7 @@ export const SOURCE_LEDGER: readonly LedgerRow[] = [
     sourceUrl: FR_2026,
     retrievedOn: D_RE_READ,
     method: 'read-text',
-    valueRead: 'Federal Register 2025-19763, published 2025-11-03, SSA notice: "there will be a 2.8 percent cost-of-living increase in Social Security benefits effective December 2025". ssa.gov returned HTTP 403 (Access Denied) to automated GET on 2026-11-22.',
+    valueRead: 'Federal Register 2025-19763, published November 3, 2025, SSA notice: "there will be a 2.8 percent cost-of-living increase in Social Security benefits effective December 2025". ssa.gov returned HTTP 403 (Access Denied) to automated GET on November 22, 2026.',
   },
   {
     id: 'ssa-2026-wage-base',
@@ -714,7 +714,7 @@ export const SOURCE_LEDGER: readonly LedgerRow[] = [
     sourceUrl: FR_2027,
     retrievedOn: D_RE_READ,
     method: 'read-text',
-    valueRead: 'Federal Register 2026-21796, published 2026-10-26, SSA notice: "there will be a 3.6 percent cost-of-living increase in Social Security benefits effective December 2026".',
+    valueRead: 'Federal Register 2026-21796, published October 26, 2026, SSA notice: "there will be a 3.6 percent cost-of-living increase in Social Security benefits effective December 2026".',
   },
   {
     id: 'ssa-2027-wage-base',

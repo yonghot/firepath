@@ -56,8 +56,8 @@ export function InsuranceFacts() {
           York, are not included.
         </p>
         <p>
-          Outside the places named below, insurers raise a price with age along <Cite id="cms-age-curve">one federal curve</Cite>. The rows
-          from {SCENARIO_AGES[0]} on apply that curve to the two averages.
+          Outside the places named below, insurers raise a price with age by <Cite id="cms-age-curve">one federal price-by-age table</Cite>. The
+          rows from {SCENARIO_AGES[0]} on apply that table to the two averages.
         </p>
         <DataTable
           caption={`2027 average Marketplace premium per month by age in ${PRICE_STATES} states, before savings`}
@@ -66,7 +66,7 @@ export function InsuranceFacts() {
         />
         <p>
           New York and Vermont do not let the price differ by age. The District of Columbia, Massachusetts and Utah{' '}
-          <Cite id="cms-age-curve-states">use their own curves</Cite>.
+          <Cite id="cms-age-curve-states">use their own tables</Cite>.
         </p>
         <p>
           All prices here are for one person. A couple or family pays more: each member is priced and{' '}
@@ -191,11 +191,11 @@ export function InsuranceFacts() {
 
       <ArticleSection id="method-heading" heading={FACT_HEADINGS.method}>
         <p>
-          The first-year premium is raised for each birthday on the federal curve and by the yearly increase you enter. The total is the sum of
-          those yearly premiums up to age {lastAge}.
+          The first-year premium is raised each birthday by the federal price-by-age table, and by the yearly increase you enter. The total is
+          the sum of those yearly premiums up to age {lastAge}.
         </p>
         <p className="font-mono text-sm">
-          Premium in year n = first-year premium × curve at that age ÷ curve at retirement age × (1 + yearly increase)^(n − 1)
+          Premium in year n = first-year premium × table value at that age ÷ table value at retirement age × (1 + yearly increase)^(n − 1)
         </p>
         <p>
           In the example, {usd(annualPremium)} at {retirementAge} becomes {usd(example.lastYear)} at {lastAge}. The curve multiplies it by{' '}

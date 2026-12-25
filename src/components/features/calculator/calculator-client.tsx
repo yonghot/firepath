@@ -156,7 +156,7 @@ export function CalculatorClient({ premiumAvailable = false, embedded = false, l
           {pendingRestore !== null ? (
             <ContinueBanner onApply={applyRestore} onDismiss={dismissRestore} />
           ) : (
-            <CalculatorPresets />
+            <CalculatorPresets onApply={showResults} />
           )}
         </div>
       </div>

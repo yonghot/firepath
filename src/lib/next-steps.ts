@@ -98,7 +98,7 @@ export function healthcareNextSteps(): NextStepItem[] {
 export function fireTypesNextSteps(): NextStepItem[] {
   return [
     calcItem(
-      'Run these formulas on your own numbers',
+      'Run your own numbers',
       'Enter your age, expenses and savings to see when each of the five types is reachable.',
     ),
     HEALTHCARE_ITEM,

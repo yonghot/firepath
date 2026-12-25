@@ -20,7 +20,7 @@ import {
 } from '@/lib/data/swr-backtest';
 import { validateTitle, titleLeadPhrase } from '@/lib/seo';
 import { getPageLastModified } from '@/lib/content-pages';
-import { FIXTURE_ALLOCATIONS, FIXTURE_HORIZONS, FIXTURE_RATES, fixtureDataset, independentCell, syntheticRows } from './helpers/swr-fixture';
+import { FIXTURE_ALLOCATIONS, FIXTURE_HORIZONS, FIXTURE_RATES, fixtureDataset, inWords, independentCell, syntheticRows } from './helpers/swr-fixture';
 import { preloadPages, renderPage } from './helpers/render-pages';
 
 vi.mock('next/navigation', () => ({
@@ -88,7 +88,7 @@ describe('K37: rendered tables equal an independent recomputation over a fixture
       FIXTURE_ALLOCATIONS.forEach((a, ai) => {
         const ind = independentCell(rows, h, a, []);
         const worst = rows[ind.worstStart];
-        const label = `${worst.y}-${String(worst.m).padStart(2, '0')}`;
+        const label = inWords(`${worst.y}-${worst.m}`);
         expect(cells[hi][ai + 1], `${h}/${a}`).toBe(`${pct2(ind.safemaxPct)}|worst start ${label}`);
       }),
     );
@@ -119,13 +119,13 @@ describe('the rendered page prints the committed dataset', () => {
       );
       const sample = tableCells(html, 'sample')[horizonsOf(SWR_BACKTEST).indexOf(h)];
       const range = startRange(SWR_BACKTEST, MAIN_VARIANT, h);
-      expect(sample.slice(2, 4)).toEqual([range.first, range.last]);
+      expect(sample.slice(2, 4)).toEqual([inWords(range.first), inWords(range.last)]);
     }
     const safemax = tableCells(html, 'safemax');
     horizonsOf(SWR_BACKTEST).forEach((h, hi) =>
       allocationsOf(SWR_BACKTEST).forEach((a, ai) => {
         const c = safemaxCell(SWR_BACKTEST, MAIN_VARIANT, h, a);
-        expect(safemax[hi][ai + 1]).toBe(`${pct2(c.safemaxPct)}|worst start ${c.worstStart}`);
+        expect(safemax[hi][ai + 1]).toBe(`${pct2(c.safemaxPct)}|worst start ${inWords(c.worstStart)}`);
       }),
     );
   });

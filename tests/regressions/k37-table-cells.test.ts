@@ -6,6 +6,7 @@ import { methodLabel } from '@/lib/seo/source-log';
 import market from '@/lib/data/marketplace-premiums.json';
 import raw from '@/lib/data/swr-backtest.json';
 import { preloadPages, renderPage } from './helpers/render-pages';
+import { inWords } from './helpers/swr-fixture';
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
@@ -232,26 +233,26 @@ const RULES: Record<string, Record<string, Rule>> = {
           expect(years.reduce((sum, y) => sum + y.months, 0), `${h} years, ${stocks}% stocks`).toBe(windows - successes!);
           return `${windows - successes!} start months ${yearRuns(years)}`;
         }),
-        `${Math.floor(paid / 12)} years${paid % 12 ? ` ${paid % 12} month${paid % 12 === 1 ? '' : 's'}` : ''} from ${shortest.start}`,
+        `${Math.floor(paid / 12)} years${paid % 12 ? ` ${paid % 12} month${paid % 12 === 1 ? '' : 's'}` : ''} from ${inWords(shortest.start)}`,
       ];
     }),
     'Highest withdrawal rate with no failed start date, by horizon and stock/bond mix': HORIZONS.map((h) => [
       `${h} years`,
-      ...MIXES.map((s) => `${safemaxRow(MAIN, h, s).safemaxPct!.toFixed(2)}% worst start ${safemaxRow(MAIN, h, s).worstStart}`),
+      ...MIXES.map((s) => `${safemaxRow(MAIN, h, s).safemaxPct!.toFixed(2)}% worst start ${inWords(safemaxRow(MAIN, h, s).worstStart!)}`),
     ]),
-    'Data series, retrieval date, method and file checksum': (raw.sources as { series: string; coverage: string; retrievedOn: string; method: string; sha256: string }[]).map((s) => [`${s.series} ${s.coverage}`, longDate(s.retrievedOn), methodLabel(s.method), s.sha256]),
+    'Data series, retrieval date, method and file checksum': (raw.sources as { series: string; coverage: string; retrievedOn: string; method: string; sha256: string }[]).map((s) => [`${s.series} ${s.coverage.replace(/\d{4}-\d{2}/g, inWords)}`, longDate(s.retrievedOn), methodLabel(s.method), s.sha256]),
     'Start months tested and non-overlapping windows by horizon': HORIZONS.map((h) => [
       `${h} years`,
       startMonths(h).toLocaleString('en-US'),
-      months(2),
-      months(1 + startMonths(h)),
+      inWords(months(2)),
+      inWords(months(1 + startMonths(h))),
       String(Math.floor((dataMonths - 1) / (12 * h))),
     ]),
     'FIREPath recomputation, returns 1926 to 1995, annual start dates': successRule('annual_1926-1995', 30),
-    'FIREPath recomputation, returns 1926-01 to 1995-12, monthly start dates': successRule('monthly_1926-1995', 30),
+    'FIREPath recomputation, returns January 1926 to December 1995, monthly start dates': successRule('monthly_1926-1995', 30),
     'FIREPath recomputation of the highest withdrawal rate with no failed start date, returns 1926 to 1992, 30 years': ['annual_1926-1992', 'monthly_1926-1992'].map((variant) => [
       variant.startsWith('annual') ? 'Calendar-year' : 'Monthly',
-      ...[100, 75, 60, 50, 25].map((s) => `${safemaxRow(variant, 30, s).safemaxPct!.toFixed(2)}% worst start ${safemaxRow(variant, 30, s).worstStart}`),
+      ...[100, 75, 60, 50, 25].map((s) => `${safemaxRow(variant, 30, s).safemaxPct!.toFixed(2)}% worst start ${inWords(safemaxRow(variant, 30, s).worstStart!)}`),
     ]),
   },
   '/methodology': {

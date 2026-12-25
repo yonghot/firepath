@@ -66,9 +66,10 @@ describe('CalculatorPresets — funnel-guard code path (부속U U-01)', () => {
 });
 
 describe('CalculatorPresets wiring in CalculatorClient (in the input column, every viewport)', () => {
-  it('CalculatorClient imports and renders <CalculatorPresets />', () => {
+  it('CalculatorClient renders <CalculatorPresets> once, and an example brings its answer into view', () => {
     expect(clientSrc).toMatch(/import \{ CalculatorPresets \}/);
-    expect(clientSrc.match(/<CalculatorPresets\s*\/>/g)).toHaveLength(1);
+    expect(clientSrc.match(/<CalculatorPresets onApply=\{showResults\} \/>/g)).toHaveLength(1);
+    expect(presetsSrc).toMatch(/updateInput\(key, input\[key\]\)\);\s*onApply\(\);/);
   });
 
   it('<CalculatorPresets /> sits in the input column after the fields and before the answer, never in a sheet or a sidebar of its own', () => {

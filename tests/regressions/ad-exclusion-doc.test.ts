@@ -62,7 +62,7 @@ describe('W10: the Auto ads exclusion list matches the markup it names', () => {
 
   it('the input column is one element that holds the fields, and the owner is told the console step is theirs', () => {
     const client = read('src/components/features/calculator/calculator-client.tsx');
-    expect(client).toMatch(/data-calculator-form="true"[\s\S]*?<CalculatorPanel \/>[\s\S]*?<TermsConsentRow[\s\S]*?<CalculatorPresets \/>/);
+    expect(client).toMatch(/data-calculator-form="true"[\s\S]*?<CalculatorPanel \/>[\s\S]*?<TermsConsentRow[\s\S]*?<CalculatorPresets\b/);
     expect(doc).toMatch(/owner registers these selectors in the AdSense console/);
   });
 

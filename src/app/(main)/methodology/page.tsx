@@ -117,7 +117,7 @@ const METHODOLOGY_SOURCES: MethodologySource[] = [
     id: 14,
     label: 'Centers for Medicare & Medicaid Services — State Specific Age Curve Variations',
     url: ledgerRead('cms-age-curve').sourceUrl,
-    note: 'The federal curve that raises a health insurance price with age.',
+    note: 'The federal table that raises a health insurance price with age.',
   },
 ];
 
@@ -226,15 +226,15 @@ export default function MethodologyPage() {
 
         <ArticleSection id="healthcare-bridge" heading="The insurance estimate adds up premiums from retirement to 65">
           <p className={FORMULA}>
-            Bridge years = max(0, 65 − retirement age); premium in year n = first-year premium × (age curve that year ÷ age curve at
-            retirement) × (1 + g)^(n − 1); total cost = the sum of those premiums
+            Bridge years = max(0, 65 − retirement age); premium in year n = first-year premium × (price-by-age table value that year ÷
+            value at retirement) × (1 + g)^(n − 1); total cost = the sum of those premiums
           </p>
           {bridge.ok && bridgeNoAge.ok && (
             <p>
               Worked example: retirement at {HEALTHCARE_EXAMPLE.retirementAge}, a first-year premium of{' '}
               {formatCurrencyFull(HEALTHCARE_EXAMPLE.annualPremium)} and g = {formatPercent(HEALTHCARE_EXAMPLE.annualGrowthRate)} give{' '}
-              {bridge.result.bridgeYears} bridge years and {formatCurrencyFull(bridge.result.totalEstimatedCost)} in total. With the
-              age curve switched off the total is {formatCurrencyFull(bridgeNoAge.result.totalEstimatedCost)}. The first-year
+              {bridge.result.bridgeYears} bridge years and {formatCurrencyFull(bridge.result.totalEstimatedCost)} in total. With one
+              price for all ages the total is {formatCurrencyFull(bridgeNoAge.result.totalEstimatedCost)}. The first-year
               premium is the 2027 average for the lowest-cost bronze plan at {HEALTHCARE_EXAMPLE.retirementAge} in the{' '}
               {PRICE_STATES} states that use HealthCare.gov, before Marketplace savings; g is an assumption. You can change both.
             </p>

@@ -148,8 +148,10 @@ export function backtestDescription(data: BacktestDataset = SWR_BACKTEST): strin
   return `How often the ${data.fixedRate.ratePct}% rule and other rates from ${rates[0].toFixed(2)}% to ${rates[rates.length - 1].toFixed(2)}% lasted ${listed(horizonsOf(data))} years in U.S. data since ${data.span.firstDataMonth.slice(0, 4)}, by stock share, with a CSV.`;
 }
 
-const monthName = (label: string): string =>
-  new Date(`${label}-01T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+export const monthName = (label: string): string =>
+  label.length === 4
+    ? label
+    : new Date(`${label}-01T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 /** The page's answer in plain words, then the count behind it. */
 export function backtestAnswer(data: BacktestDataset = SWR_BACKTEST): { answer: string; count: string } {

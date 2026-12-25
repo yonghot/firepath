@@ -39,6 +39,7 @@ const SNIPPET = `<iframe
   height="900"
   style="border:1px solid #e5e5e5;border-radius:12px;max-width:840px"
   loading="lazy"
+  allow="clipboard-write; web-share"
 ></iframe>
 <p style="font-size:12px;text-align:center">
   <a href="${ATTRIBUTION_URL}" target="_blank" rel="nofollow ugc noopener">Powered by FIREPath</a> — free FIRE calculator

@@ -6,6 +6,7 @@ import {
   failedStarts,
   horizonsOf,
   int,
+  monthName,
   paidFor,
   pct2,
   ratesOf,
@@ -100,7 +101,7 @@ export function FailedStartsTable({ data }: { data: BacktestDataset }) {
             const failed = failedStarts(data, h, a);
             return <TwoLines key={h} value={`${int(failed.failures)} start months`} note={yearSpans(failed.years).map(spanText).join(', ')} />;
           }),
-          <TwoLines key="shortest" value={paidFor(shortest)} note={`from ${shortest.start}`} />,
+          <TwoLines key="shortest" value={paidFor(shortest)} note={`from ${monthName(shortest.start)}`} />,
         ];
       })}
     />
@@ -115,7 +116,7 @@ export function SameWindowSuccessTable({ data, variant }: { data: BacktestDatase
       variant={variant}
       horizon={horizonsOf(data, variant)[0]}
       id={`same-${variant}`}
-      caption={`FIREPath recomputation, returns ${v.firstReturn} to ${v.lastReturn}, ${v.frequency} start dates`}
+      caption={`FIREPath recomputation, returns ${monthName(v.firstReturn)} to ${monthName(v.lastReturn)}, ${v.frequency} start dates`}
     />
   );
 }
@@ -131,7 +132,7 @@ function SafemaxGrid({ data, rows, id, caption, firstHeader }: { data: BacktestD
         row.label,
         ...allocations.map((a) => {
           const c = safemaxCell(data, row.variant, row.horizon, a);
-          return <TwoLines key={a} value={pct2(c.safemaxPct)} note={`worst start ${c.worstStart}`} />;
+          return <TwoLines key={a} value={pct2(c.safemaxPct)} note={`worst start ${monthName(c.worstStart)}`} />;
         }),
       ])}
     />
@@ -173,7 +174,7 @@ export function SampleTable({ data }: { data: BacktestDataset }) {
       rows={horizonsOf(data).map((h) => {
         const r = samples.find((x) => x.horizonYears === h)!;
         const range = startRange(data, MAIN_VARIANT, h);
-        return [`${h} years`, int(r.windows), range.first, range.last, String(r.nonOverlappingWindows)];
+        return [`${h} years`, int(r.windows), monthName(range.first), monthName(range.last), String(r.nonOverlappingWindows)];
       })}
     />
   );

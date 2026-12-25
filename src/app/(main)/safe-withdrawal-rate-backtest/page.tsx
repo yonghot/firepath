@@ -22,6 +22,7 @@ import {
   horizonsOf,
   longRetirementAnswer,
   longRetirementHeading,
+  monthName,
   ratesOf,
   safemaxCell,
 } from '@/lib/data/swr-backtest';
@@ -179,7 +180,7 @@ export default function SafeWithdrawalRateBacktestPage() {
             <li>Stock return per month = (price + dividend / 12) / previous price, divided by the CPI change.</li>
             <li>Bond return per month = price of a 10-year par bond bought at the previous month&apos;s yield and repriced at the current yield with 9 years 11 months left, plus one twelfth of the coupon, divided by the CPI change. The price compounds twice a year: half the coupon and half the yield over 19 5/6 half-years.</li>
             <li>A start date succeeds when the balance stays above zero at every withdrawal. No terminal balance is required.</li>
-            <li>Every start month that fits the horizon is tested, from {mainVariant.firstReturn}. The last return month is {mainVariant.lastReturn}.</li>
+            <li>Every start month that fits the horizon is tested, from {monthName(mainVariant.firstReturn)}. The last return month is {monthName(mainVariant.lastReturn)}.</li>
             <li>Fees, taxes and spending changes are not modelled.</li>
           </ul>
           <h3 className="pt-8 text-lg font-semibold">Data series</h3>
@@ -188,7 +189,7 @@ export default function SafeWithdrawalRateBacktestPage() {
             caption="Data series, retrieval date, method and file checksum"
             headers={['Series', 'Retrieved', 'Method', 'SHA-256 of file']}
             rows={data.sources.map((s) => [
-              <TwoLines key="series" value={s.series} note={s.coverage} />,
+              <TwoLines key="series" value={s.series} note={s.coverage.replace(/\d{4}-\d{2}/g, monthName)} />,
               <time key="read" dateTime={s.retrievedOn}>{formatIsoDate(s.retrievedOn)}</time>,
               methodLabel(s.method),
               <span key="sum" className="block break-all text-left text-sm">{s.sha256}</span>,
@@ -231,7 +232,7 @@ export default function SafeWithdrawalRateBacktestPage() {
             return (
               <div key={id} className="space-y-3 pt-4">
                 <h3 className="max-w-read text-lg font-semibold">
-                  FIREPath recomputation: returns {v.firstReturn} to {v.lastReturn}, 30 years,{' '}
+                  FIREPath recomputation: returns {monthName(v.firstReturn)} to {monthName(v.lastReturn)}, 30 years,{' '}
                   {v.frequency === 'annual' ? 'calendar-year' : 'monthly'} start dates
                 </h3>
                 <SameWindowSuccessTable data={data} variant={id} />
@@ -256,7 +257,7 @@ export default function SafeWithdrawalRateBacktestPage() {
             swr-backtest.csv
           </a>
           <p className="text-sm break-words text-muted-foreground">
-            Cite as: {PUBLISHER.name}, Safe Withdrawal Rate Backtest, generated {data.generatedOn}, {SITE_URL}{PATH}
+            Cite as: {PUBLISHER.name}, Safe Withdrawal Rate Backtest, generated {formatIsoDate(data.generatedOn)}, {SITE_URL}{PATH}
           </p>
         </ArticleSection>
 
