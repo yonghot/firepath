@@ -86,7 +86,7 @@ export function fireTypesChart(): Chart {
   const amount = (type: keyof typeof results) => formatCurrencyFull(results[type].targetAmount);
   return {
     file: 'fire-types-target-amounts.png',
-    title: 'How much each FIRE type needs',
+    title: `Fat FIRE needs ${results.fat.targetAmount / results.lean.targetAmount} times as much as Lean FIRE`,
     subtitle: `At ${spending}`,
     alt: `Bar chart of the target for each FIRE type at ${spending}: ${listed(order.map((t) => `${FIRE_LABELS[t]} ${amount(t)}`))}. Coast FIRE needs ${amount('coast')} today at age ${DEFAULT_INPUT.currentAge}, which grows to the Regular FIRE target by ${DEFAULT_INPUT.retirementAge}.`,
     caption: `Targets at ${spending}. The Coast FIRE bar is what a ${DEFAULT_INPUT.currentAge}-year-old needs today to reach the Regular FIRE target by ${DEFAULT_INPUT.retirementAge} with no further saving.`,
@@ -104,11 +104,12 @@ export function fireTypesChart(): Chart {
 
 export function insuranceChart(): Chart {
   const rows = bridgeScenarios();
+  const example = rows.find((r) => r.retirementAge === HEALTHCARE_EXAMPLE.retirementAge)!;
   const plan = `a plan that costs ${formatCurrencyFull(HEALTHCARE_EXAMPLE.annualPremium)} a year at ${HEALTHCARE_EXAMPLE.retirementAge}`;
   const growth = `${HEALTHCARE_EXAMPLE.annualGrowthRate * 100}%`;
   return {
     file: 'health-insurance-cost-before-medicare-by-retirement-age.png',
-    title: 'Health insurance premiums before Medicare',
+    title: `Retiring at ${example.retirementAge} costs ${formatCurrencyFull(example.total)} in premiums before Medicare`,
     subtitle: `Total from retirement to 65, for ${plan}`,
     alt: `Bar chart of total health insurance premiums from retirement to age 65 for ${plan}: ${listed(rows.map((r) => `${formatCurrencyFull(r.total)} when retiring at ${r.retirementAge}`))}.`,
     caption: `Total premiums from retirement to 65 for ${plan}, before any Marketplace savings. Prices rise with age on the federal age curve and by an assumed ${growth} a year.`,
@@ -129,7 +130,7 @@ export function coastHistoryChart(): Chart {
   const goal = `a Coast FIRE amount reached the Regular FIRE target by ${coast.retireAt}`;
   return {
     file: 'coast-fire-seed-historical-success.png',
-    title: `How often a Coast FIRE amount reached its target by ${coast.retireAt}`,
+    title: `From age ${rows[0].fromAge}, Coast FIRE reached its target ${Math.round(rows[0].reachedPct)}% of the time`,
     subtitle: `Share of start months since 1871, ${COAST_CHART_STOCKS}% stocks and ${100 - COAST_CHART_STOCKS}% Treasury bonds`,
     alt: `Bar chart of how often ${goal} in U.S. data since 1871 with ${COAST_CHART_STOCKS}% stocks: ${listed(rows.map((r) => `${pct2(r.reachedPct)} of start months from age ${r.fromAge}`))}.`,
     caption: `Share of start months in which ${goal}, with ${COAST_CHART_STOCKS}% stocks and no further saving. The amount assumes a ${pct2(coast.realReturnPct)} yearly return after inflation. FIREPath backtest.`,
@@ -146,10 +147,11 @@ const share = (rate: number): string => `${Math.round(rate * 100)}%`;
 
 export function savingsRateChart(): Chart {
   const rows = yearsBySavingsRate();
+  const yearsAt = (rate: number) => rows.find((r) => r.savingsRate === rate)!.years;
   const terms = `a ${share(DEFAULT_INPUT.expectedReturn)} yearly return, ${share(DEFAULT_INPUT.inflation)} inflation and a ${share(DEFAULT_INPUT.safeWithdrawalRate)} withdrawal rate`;
   return {
     file: 'years-to-fire-by-savings-rate.png',
-    title: 'Years to Regular FIRE by savings rate',
+    title: `Saving 50% instead of 20% reaches FIRE ${yearsAt(0.2) - yearsAt(0.5)} years sooner`,
     subtitle: 'Starting from zero, spending all take-home pay that is not saved',
     alt: `Bar chart of the years needed to reach Regular FIRE from zero savings: ${listed(rows.map((r) => `${r.years} years when saving ${share(r.savingsRate)} of take-home pay`))}.`,
     caption: `Years to the Regular FIRE target starting from zero, when all take-home pay that is not saved is spent. The answer is the same at any income. Assumes ${terms}.`,

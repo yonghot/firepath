@@ -61,13 +61,13 @@ describe('UX P0-2 / D1: which results are an example and which are the visitor\'
       expect(gated.isExample).toBe(true);
       expect(gated.input).toEqual(DEFAULT_INPUT);
       expect(gated.output.results).toEqual(defaults.results);
-      expect(gated.caption).toBe('Example: default inputs');
+      expect(gated.caption).toBe('Example: a 30-year-old');
     }
   });
 
   it('the default and preset scenarios are visible without consent, labelled as examples', () => {
     const defaults = gateResult({ input: DEFAULT_INPUT, output: calculateFIRE(DEFAULT_INPUT), accepted: false });
-    expect(defaults).toMatchObject({ withheld: false, isExample: true, caption: 'Example: default inputs' });
+    expect(defaults).toMatchObject({ withheld: false, isExample: true, caption: 'Example: a 30-year-old' });
 
     const presetOutput = calculateFIRE(preset.input);
     const gated = gateResult({ input: preset.input, output: presetOutput, accepted: null });
@@ -77,9 +77,9 @@ describe('UX P0-2 / D1: which results are an example and which are the visitor\'
     expect(gated.caption).toBe('Example: 40, $120k income, 25% savings');
   });
 
-  it('pressing the button without changing a number still changes the label, and says the numbers are the defaults (K60)', () => {
+  it('pressing the button without changing a number still changes the label, and says the numbers are the example\'s (K60)', () => {
     const gated = gateResult({ input: DEFAULT_INPUT, output: calculateFIRE(DEFAULT_INPUT), accepted: true });
-    expect(gated).toMatchObject({ withheld: false, caption: 'Your inputs: still the defaults' });
+    expect(gated).toMatchObject({ withheld: false, caption: 'Your inputs: still the example' });
   });
 
   it('after consent a custom scenario shows the visitor\'s own numbers', () => {

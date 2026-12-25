@@ -74,11 +74,11 @@ describe('resultRows', () => {
     expect(coast.meaning).toBe('saving can stop, the full amount is saved');
   });
 
-  it('says what each other amount pays a month, and that Barista needs part-time work too', () => {
+  it('says what each other amount leaves to spend a month, and that Barista needs part-time work too', () => {
     const { input, output } = at();
     const meaning = Object.fromEntries(resultRows(input, output).map((row) => [row.type, row.meaning]));
-    expect(meaning.regular).toBe('pays $3,333 a month');
-    expect(meaning.barista).toBe('pays $1,667 a month, part-time work the rest');
+    expect(meaning.regular).toBe('retire on $3,333 a month');
+    expect(meaning.barista).toBe('part-time work plus $1,667 a month');
   });
 });
 

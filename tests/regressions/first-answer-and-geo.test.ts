@@ -180,7 +180,7 @@ describe('X-C1: the multiplier sentence names exactly the types it holds for', (
   const MULTIPLIER_TYPES = ['Lean', 'Regular', 'Fat', 'Barista'];
 
   function sentenceNames(text: string): string[] {
-    const m = text.match(/(?:the )?(Lean, [A-Za-z, ]+? and [A-Za-z]+) targets (?:are|equal) (?:annual )?expenses times the type's multiplier/);
+    const m = text.match(/(?:the )?(Lean, [A-Za-z, ]+? and [A-Za-z]+) (?:targets (?:are|equal) (?:annual )?expenses times the type's multiplier|are a share of expenses divided by the withdrawal rate)/);
     expect(m, 'multiplier sentence present').not.toBeNull();
     return m![1].split(/, | and /);
   }
@@ -189,7 +189,7 @@ describe('X-C1: the multiplier sentence names exactly the types it holds for', (
     it(`${route} lists Lean, Regular, Fat and Barista and treats Coast as the discounted Regular target`, () => {
       const text = visibleText(rendered[route]);
       expect(sentenceNames(text).sort()).toEqual([...MULTIPLIER_TYPES].sort());
-      expect(text).toMatch(/Coast (?:FIRE seed )?is the Regular (?:FIRE )?target discounted to today/);
+      expect(text).toMatch(/Coast (?:FIRE seed )?is the Regular (?:FIRE )?target discounted to today|the Coast amount, held today, grows into the Regular target by 65/);
       expect(text).not.toMatch(/each target (?:is|equals) annual expenses times a fixed multiplier/);
     });
   }

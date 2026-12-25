@@ -60,6 +60,7 @@ export function AgeLine({
         )}
         {placed.map((mark) => (
           <span key={mark.key} className="absolute" style={{ left: `${mark.left}%`, top: line - mark.level * STACK }}>
+            {mark.level > 0 && <span className="absolute w-0.5 -translate-x-1/2 bg-muted-foreground" style={{ height: mark.level * STACK }} />}
             <span
               className={cn(
                 'absolute -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-card',

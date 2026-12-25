@@ -22,10 +22,10 @@ export function FIREResultRows({ rows, embedded }: FIREResultRowsProps) {
             FIRE type
           </th>
           <th scope="col" className="pb-2 pl-3 text-right font-normal">
-            Age
+            At age
           </th>
           <th scope="col" className="pb-2 pl-3 text-right font-normal">
-            Needed
+            Needed by then
           </th>
         </tr>
       </thead>
@@ -52,7 +52,7 @@ export function FIREResultRows({ rows, embedded }: FIREResultRowsProps) {
                     >
                       {row.name}
                     </Link>{' '}
-                    <span className="block text-sm font-normal text-muted-foreground">{row.meaning}</span>
+                    <span className="block text-sm font-normal">{row.meaning}</span>
                   </span>
                 </span>
               </th>

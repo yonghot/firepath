@@ -60,7 +60,7 @@ export function initialFormFromHash(hash: string): FormState {
   return { ...DEFAULT_FORM, currentAge: String(ages.currentAge), retirementAge: String(ages.retirementAge) };
 }
 
-// Clickwrap consent gate for THIS calculator's "Estimate Bridge Cost" button.
+// Clickwrap consent gate for THIS calculator's "Estimate my insurance cost" button.
 // Separate key from the main calculator's TermsGate (which gates the live
 // slider results panel) since this is a distinct button-triggered surface.
 const CONSENT_KEY = 'firepath_terms_consent_healthcare_bridge';
@@ -289,6 +289,13 @@ export function HealthcareBridgeCalculator() {
 
   const rate = form.annualGrowthRate.trim() || '0';
 
+  const ownCaption = form === DEFAULT_FORM ? 'Your inputs: still the example' : `Your inputs${result ? `: retire at ${result.retirementAge}` : ''}`;
+
+  const showForm = () => {
+    formRef.current?.focus({ preventScroll: true });
+    revealResult(formRef.current);
+  };
+
   return (
     <div className="lg:grid lg:grid-cols-[24rem_minmax(0,1fr)] lg:items-start lg:gap-x-12">
       <form
@@ -297,7 +304,8 @@ export function HealthcareBridgeCalculator() {
         noValidate
         onSubmit={handleSubmit}
         aria-label="Healthcare bridge cost estimator"
-        className="space-y-4"
+        tabIndex={-1}
+        className="scroll-mt-20 space-y-4 outline-none"
       >
         <div className="grid grid-cols-2 items-start gap-x-3">
           <Entry {...entry('currentAge')} label="Your age now" />
@@ -312,14 +320,8 @@ export function HealthcareBridgeCalculator() {
           after="a year"
           hint={
             <>
-              {premiumTyped
-                ? null
-                : `The figure filled in is an example: the 2027 average for the lowest-cost bronze plan at ${HEALTHCARE_EXAMPLE.retirementAge}${
-                    example === null
-                      ? ' in the states that use HealthCare.gov, which leaves out New York and Vermont'
-                      : ', moved to your retirement age on the federal age curve'
-                  }. `}
-              Before Marketplace savings. Get your own price from{' '}
+              {premiumTyped ? null : 'The figure filled in is an example from 2027 bronze plan prices. '}
+              Get your own price from{' '}
               <a href="https://www.healthcare.gov" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
                 healthcare.gov
               </a>
@@ -327,7 +329,7 @@ export function HealthcareBridgeCalculator() {
               <a href="#price-by-state-heading" className="underline underline-offset-2">
                 your state average
               </a>
-              . Both are today&apos;s prices, and will likely be higher when you retire.
+              .
             </>
           }
         />
@@ -346,6 +348,15 @@ export function HealthcareBridgeCalculator() {
             </span>
           </summary>
           <div className="space-y-4 pt-2">
+            <p id="hb-premium-basis" className="max-w-note text-sm text-muted-foreground">
+              {premiumTyped
+                ? null
+                : `The example premium is the 2027 average for the lowest-cost bronze plan at ${HEALTHCARE_EXAMPLE.retirementAge} in the states that use HealthCare.gov, which leaves out New York and Vermont${
+                    example === null ? '' : ', moved to your retirement age by the federal price-by-age table'
+                  }. `}
+              Prices from healthcare.gov and the state averages are today&apos;s prices, before Marketplace savings, and will likely be
+              higher when you retire.
+            </p>
             <Entry
               {...entry('annualGrowthRate')}
               label="Yearly price increase"
@@ -362,8 +373,8 @@ export function HealthcareBridgeCalculator() {
                 className={`mt-0.5 ${CHECKBOX}`}
               />
               <label htmlFor="hb-price-by-age" className="text-sm">
-                Raise the premium with age on the federal curve. Clear this in New York and Vermont, or for coverage with one price for
-                all ages. D.C., Massachusetts and Utah use their own curves, so totals there will differ.
+                Raise the premium with age, by the federal price-by-age table. Clear this in New York and Vermont, or for coverage with
+                one price for all ages. D.C., Massachusetts and Utah use their own tables, so totals there will differ.
               </label>
             </div>
           </div>
@@ -408,14 +419,15 @@ export function HealthcareBridgeCalculator() {
         </div>
 
         <Button type="submit" className="h-12 w-full px-6 text-base sm:max-lg:w-auto sm:max-lg:min-w-64">
-          Estimate Bridge Cost
+          Estimate my insurance cost
         </Button>
       </form>
 
       <div ref={resultRef} aria-live="polite" className="mt-10 min-w-0 scroll-mt-20 lg:mt-0">
         <BridgeAnswerPanel
-          caption={result === undefined ? `Example: retire now at ${HEALTHCARE_EXAMPLE.retirementAge}` : 'Your inputs'}
+          caption={result === undefined ? `Example: retire now at ${HEALTHCARE_EXAMPLE.retirementAge}` : ownCaption}
           estimate={result === undefined ? EXAMPLE : result}
+          onChangeInputs={result === undefined ? undefined : showForm}
         />
       </div>
     </div>

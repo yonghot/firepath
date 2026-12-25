@@ -15,9 +15,11 @@ interface ResultsPanelProps {
   gated: GatedResult;
   accepted: boolean | null;
   embedded?: boolean;
+  /** Where the inputs are on the page and may be out of sight. */
+  onChangeInputs?: () => void;
 }
 
-export function ResultsPanel({ gated, accepted, embedded }: ResultsPanelProps) {
+export function ResultsPanel({ gated, accepted, embedded, onChangeInputs }: ResultsPanelProps) {
   const { input, output } = gated;
   const rows = resultRows(input, output);
   const reached = rows.filter((row) => row.age !== null);
@@ -30,6 +32,15 @@ export function ResultsPanel({ gated, accepted, embedded }: ResultsPanelProps) {
       className="scroll-mt-20 rounded-xl border bg-card p-4 outline-none sm:p-8"
     >
       <ResultCaption gated={gated} />
+      {accepted === true && onChangeInputs && (
+        <button
+          type="button"
+          onClick={onChangeInputs}
+          className="min-h-11 rounded-sm text-sm underline underline-offset-2 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none lg:hidden"
+        >
+          Change my numbers
+        </button>
+      )}
       <p data-answer-number="true" className="mt-3 text-5xl font-bold tracking-tight text-primary tabular-nums lg:text-6xl">
         {formatCurrencyFull(output.results.regular.targetAmount)}
       </p>
@@ -54,6 +65,7 @@ export function ResultsPanel({ gated, accepted, embedded }: ResultsPanelProps) {
           reached.length ? `Reached: ${reached.map((row) => `${row.name} at ${row.ageText}`).join(', ')}.` : 'No FIRE type is reached.'
         }`}
       />
+      {reached.length > 0 && <p className="mt-2 text-sm text-muted-foreground">Each dot is one FIRE type, listed below.</p>}
       <div className="mt-6">
         <FIREResultRows rows={rows} embedded={embedded} />
       </div>

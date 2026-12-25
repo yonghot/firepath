@@ -1,5 +1,7 @@
 import type { FIREType, Scenario } from '@/types/fire.types';
 import { MAX_SIMULATION_AGE } from '@/constants/fire-defaults';
+import { roundThousand } from '@/lib/engine/result-view';
+import { formatCurrencyFull } from '@/lib/utils/format';
 
 export interface MergedDataPoint {
   age: number;
@@ -23,6 +25,16 @@ export function ageDifference([a, b]: [Scenario, Scenario], type: FIREType): str
   if (first === null || second === null) return first === second ? 'neither reaches it' : 'only one reaches it';
   if (first === second) return 'same age';
   return `${years(Math.abs(first - second))} ${second < first ? 'earlier' : 'later'}`;
+}
+
+/** What the savings chart shows at the first scenario's retirement age, or at the last age both have. */
+export function savingsFinding([a, b]: [Scenario, Scenario]): string {
+  const shared = mergeTimelines(a, b).filter((p) => p.netWorthA !== undefined && p.netWorthB !== undefined);
+  const point = shared.find((p) => p.age === a.input.retirementAge) ?? shared[shared.length - 1];
+  const gap = roundThousand(Math.abs(point.netWorthB! - point.netWorthA!));
+  if (gap === 0) return `Both could have the same savings at ${point.age}`;
+  const [more, less] = point.netWorthB! > point.netWorthA! ? [b, a] : [a, b];
+  return `At ${point.age}, ${more.name} could have ${formatCurrencyFull(gap)} more than ${less.name}`;
 }
 
 export function compareSentence([a, b]: [Scenario, Scenario]): string {

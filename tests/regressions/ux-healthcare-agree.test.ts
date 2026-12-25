@@ -15,7 +15,7 @@ const FILE = join(__dirname, '..', '..', 'src', 'components', 'features', 'healt
 const source = readFileSync(FILE, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1');
 const html = renderWithProviders(createElement(HealthcareBridgeCalculator));
 
-describe('D1: the Estimate Bridge Cost button looks active and explains a missing agreement', () => {
+describe('D1: the estimate button looks active and explains a missing agreement', () => {
   it('the primary button is not disabled before the box is ticked', () => {
     const button = (html.match(/<button[^>]*type="submit"[^>]*>/)?.[0] ?? '').replace(/class="[^"]*"/, '');
     expect(button).not.toBe('');
@@ -29,7 +29,7 @@ describe('D1: the Estimate Bridge Cost button looks active and explains a missin
     expect(alert).toContain('role="alert"');
     const checkbox = html.indexOf('id="hb-terms-checkbox"');
     const region = html.indexOf('id="hb-terms-alert"');
-    const button = html.indexOf('Estimate Bridge Cost');
+    const button = html.indexOf('Estimate my insurance cost');
     expect(checkbox).toBeGreaterThan(-1);
     expect(checkbox).toBeLessThan(region);
     expect(region).toBeLessThan(button);

@@ -13,7 +13,7 @@ import { ScenarioComparison } from '@/components/features/scenario/scenario-comp
 import { MonteCarloPanel } from '@/components/features/monte-carlo/monte-carlo-panel';
 import { PortfolioPanel } from '@/components/features/portfolio/portfolio-panel';
 import { ResultRelated } from '@/components/features/calculator/result-related';
-import { TermsConsentRow, focusTermsConsent, showResults } from '@/components/compliance/TermsGate';
+import { TermsConsentRow, focusTermsConsent, showInputs, showResults } from '@/components/compliance/TermsGate';
 import { ResultDisclaimer } from '@/components/compliance/ResultDisclaimer';
 import { ContinueBanner } from '@/components/common/continue-banner';
 import { Button } from '@/components/ui/button';
@@ -21,7 +21,6 @@ import type { FIREInput, Scenario } from '@/types/fire.types';
 import { trackEvent, IS_SENSITIVE_SITE } from '@/lib/analytics';
 import { useCalculatorPersistence } from '@/hooks/use-calculator-persistence';
 import { useGatedResult } from '@/hooks/use-gated-result';
-import { toast } from 'sonner';
 
 type ViewMode = 'calculator' | 'compare';
 
@@ -58,14 +57,20 @@ export function CalculatorClient({ premiumAvailable = false, embedded = false, l
   useScenarioHistory();
   const { gated, accepted } = useGatedResult();
 
+  const [consentReason, setConsentReason] = useState<string | null>(null);
   const handleCompare = () => {
     if (accepted === true) {
       setViewMode('compare');
       requestAnimationFrame(showResults);
       return;
     }
-    toast('Agree to the terms to compare scenarios.');
+    setConsentReason('Agree to the terms to compare scenarios.');
     focusTermsConsent();
+  };
+
+  const handleBack = () => {
+    setViewMode('calculator');
+    requestAnimationFrame(showResults);
   };
 
   // 부속I T16 — localStorage persistence. save() is called from the same
@@ -136,7 +141,8 @@ export function CalculatorClient({ premiumAvailable = false, embedded = false, l
     <div className="lg:grid lg:grid-cols-[24rem_minmax(0,1fr)] lg:items-start lg:gap-x-12">
       <div
         data-calculator-form="true"
-        className="lg:top-20 lg:[@media(min-height:54rem)]:not-has-[details[open]]:sticky"
+        tabIndex={-1}
+        className="scroll-mt-20 outline-none lg:top-20 lg:[@media(min-height:54rem)]:not-has-[details[open]]:sticky"
       >
         <CalculatorPanel />
         {accepted === true ? (
@@ -144,7 +150,7 @@ export function CalculatorClient({ premiumAvailable = false, embedded = false, l
             View results
           </Button>
         ) : (
-          <TermsConsentRow className="mt-2" />
+          <TermsConsentRow className="mt-2" reason={consentReason} />
         )}
         <div className="mt-4">
           {pendingRestore !== null ? (
@@ -157,9 +163,9 @@ export function CalculatorClient({ premiumAvailable = false, embedded = false, l
 
       <div className="mt-10 min-w-0 space-y-16 lg:mt-0">
         {comparing ? (
-          <ScenarioComparison scenarios={compareScenarios} onBack={() => setViewMode('calculator')} />
+          <ScenarioComparison scenarios={compareScenarios} onBack={handleBack} />
         ) : (
-          <ResultsPanel gated={gated} accepted={accepted} embedded={embedded} />
+          <ResultsPanel gated={gated} accepted={accepted} embedded={embedded} onChangeInputs={showInputs} />
         )}
 
         <ResultRelated output={gated.output} input={gated.input} embedded={embedded} />

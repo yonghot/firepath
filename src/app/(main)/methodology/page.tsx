@@ -145,7 +145,7 @@ export default function MethodologyPage() {
       </PageHeader>
 
       <WithContents items={CONTENTS}>
-        <ArticleSection id="fire-number" heading="The FIRE number (4% rule / Safe Withdrawal Rate)">
+        <ArticleSection id="fire-number" heading="A FIRE number is yearly spending divided by the withdrawal rate">
           <p>
             Each FIRE target is your annual expenses divided by your Safe Withdrawal Rate (SWR). The default SWR is{' '}
             {formatPercent(DEFAULT_INPUT.safeWithdrawalRate)}, known as the 4% rule. It is a FIREPath assumption, not a figure
@@ -160,7 +160,7 @@ export default function MethodologyPage() {
           </p>
         </ArticleSection>
 
-        <ArticleSection id="fire-types" heading="FIRE-type multipliers">
+        <ArticleSection id="fire-types" heading="Lean, Regular, Fat and Barista each cover a set share of spending">
           <p>The five FIRE types apply a different multiplier to your current annual expenses before dividing by the SWR:</p>
           <ul className="list-disc space-y-2 pl-5">
             <li><span className="font-medium">Lean FIRE</span> — 60% of expenses (minimalist retirement)</li>
@@ -170,12 +170,12 @@ export default function MethodologyPage() {
             <li>
               <span className="font-medium">Coast FIRE</span> — the amount that, left untouched, compounds to your Regular FIRE
               target by your chosen retirement age (no further contributions required); see{' '}
-              <a href="#coast-seed" className={LINK}>Coast FIRE seed and Coast-ready age</a>
+              <a href="#coast-seed" className={LINK}>how the Coast amount is worked out</a>
             </li>
           </ul>
         </ArticleSection>
 
-        <ArticleSection id="real-return" heading="Inflation-adjusted real return">
+        <ArticleSection id="real-return" heading="Growth is counted after inflation">
           <p>
             The FIRE projections use a <em>real</em>{' '}(inflation-adjusted) return, so their figures are in today&apos;s dollars.
             The total in the <a href="#healthcare-bridge" className={LINK}>healthcare bridge estimate</a> is not: it adds up
@@ -185,7 +185,7 @@ export default function MethodologyPage() {
           <p className={FORMULA}>Real return = (1 + expected return) ÷ (1 + inflation) − 1</p>
         </ArticleSection>
 
-        <ArticleSection id="compounding" heading="Year-by-year compounding">
+        <ArticleSection id="compounding" heading="Each year adds your savings and that year's growth">
           <p>
             Starting from your current net worth, each year we add your annual savings (annual income × savings rate) and grow the
             balance by the real return. We project from your current age through age 80 and find the first age at which your net
@@ -195,7 +195,7 @@ export default function MethodologyPage() {
           <p className={FORMULA}>Next year&apos;s net worth = this year&apos;s net worth × (1 + real return) + annual savings</p>
         </ArticleSection>
 
-        <ArticleSection id="passive-income" heading="Monthly passive income">
+        <ArticleSection id="passive-income" heading="Monthly income is a year of withdrawals divided by 12">
           <p>
             For Lean, Regular, Fat and Barista FIRE we show the monthly passive income the target would generate at your SWR:{' '}
             <span className={FORMULA}>(target × SWR) / 12</span>. For Coast FIRE the Regular FIRE target is used in place of the
@@ -204,7 +204,7 @@ export default function MethodologyPage() {
           </p>
         </ArticleSection>
 
-        <ArticleSection id="coast-seed" heading="Coast FIRE seed and Coast-ready age">
+        <ArticleSection id="coast-seed" heading="A Coast FIRE amount grows into the Regular target with no more saving">
           <p className={FORMULA}>Coast seed = Regular FIRE target ÷ (1 + real return)^(retirement age − current age)</p>
           <p>
             Worked example at the default inputs: real return {REAL_RETURN_TEXT}, {YEARS_TO_RETIREMENT} years to retirement,{' '}
@@ -224,7 +224,7 @@ export default function MethodologyPage() {
           </p>
         </ArticleSection>
 
-        <ArticleSection id="healthcare-bridge" heading="Healthcare bridge estimate">
+        <ArticleSection id="healthcare-bridge" heading="The insurance estimate adds up premiums from retirement to 65">
           <p className={FORMULA}>
             Bridge years = max(0, 65 − retirement age); premium in year n = first-year premium × (age curve that year ÷ age curve at
             retirement) × (1 + g)^(n − 1); total cost = the sum of those premiums
@@ -241,7 +241,7 @@ export default function MethodologyPage() {
           )}
         </ArticleSection>
 
-        <ArticleSection id="defaults" heading="Default assumptions">
+        <ArticleSection id="defaults" heading="What the calculator assumes until you change it">
           <p>
             The calculator starts from these values, and each can be changed in the inputs. The last column says whether the default
             has a source check on record.
@@ -283,7 +283,7 @@ export default function MethodologyPage() {
           />
         </ArticleSection>
 
-        <ArticleSection id="source-log" heading="Source check log">
+        <ArticleSection id="source-log" heading="When each source was read">
           <p>
             Source checks on record, newest first: the date the page was read, the claim, the source, the method and the value
             read. Rows marked not read feed no number on this site. The publishers have not reviewed FIREPath&apos;s calculations.

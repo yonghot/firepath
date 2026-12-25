@@ -129,7 +129,7 @@ describe('FIRE-35 (K4/K26): the Coast row pairs the right number with the right 
     expect(coast.reachAge).not.toBeNull();
     const text = rowText('coast');
     expect(text).toContain(`saving can stop, work goes on until ${DEFAULT_INPUT.retirementAge} ${coast.reachAge}`);
-    expect(text).not.toMatch(/pays \$|a month|\bTarget\b/);
+    expect(text).not.toMatch(/retire on|a month|\bTarget\b/);
   });
 
   it('when no age is reached it says the amount is what is needed today', () => {
@@ -140,7 +140,7 @@ describe('FIRE-35 (K4/K26): the Coast row pairs the right number with the right 
   it('leaves the other rows saying what the amount pays', () => {
     const lean = calculateFIRE(DEFAULT_INPUT).results.lean;
     const text = rowText('lean');
-    expect(text).toContain(`pays ${formatCurrencyFull(lean.monthlyPassiveIncome)} a month`);
+    expect(text).toContain(`retire on ${formatCurrencyFull(lean.monthlyPassiveIncome)} a month`);
     expect(text).not.toMatch(/stop saving|saving can stop/);
   });
 });

@@ -1,10 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { NextStep } from '@/components/common/next-step';
+import { WithContents } from '@/components/common/page-contents';
 import { PageHeader } from '@/components/common/page-header';
 import { UpdatedBadge } from '@/components/common/updated-badge';
 import { buildMeta } from '@/lib/seo';
 import { getPageLastModified } from '@/lib/content-pages';
 import { UPDATES, updateAnchor } from '@/lib/data/updates';
+import { guideHubNextSteps } from '@/lib/next-steps';
 import { formatIsoDate } from '@/lib/utils/format';
 
 export const metadata: Metadata = buildMeta({
@@ -12,6 +15,8 @@ export const metadata: Metadata = buildMeta({
   description: 'Dated list of changes to FIREPath pages, data and sources, newest first, with an Atom feed.',
   path: '/updates',
 });
+
+const NEWEST = UPDATES.slice(0, 7).map((event) => ({ id: updateAnchor(event), label: event.title }));
 
 export default function UpdatesPage() {
   const modified = getPageLastModified('/updates');
@@ -33,30 +38,33 @@ export default function UpdatesPage() {
         </Link>
         .
       </p>
-      <ol className="mt-12 max-w-read list-none space-y-16 p-0">
-        {UPDATES.map((event) => (
-          <li key={updateAnchor(event)} id={updateAnchor(event)} className="scroll-mt-20">
-            <h2 className="text-2xl font-semibold text-balance">{event.title}</h2>
-            <p className="mt-3 text-sm text-muted-foreground">
-              <time dateTime={event.date}>{formatIsoDate(event.date)}</time>
-            </p>
-            <p className="mt-3">{event.summary}</p>
-            {event.pages.length > 0 && (
-              <p className="mt-3">
-                Pages:{' '}
-                {event.pages.map((page, index) => (
-                  <span key={page.path}>
-                    {index > 0 ? ', ' : ''}
-                    <Link href={page.path} className={link}>
-                      {page.label}
-                    </Link>
-                  </span>
-                ))}
+      <WithContents items={NEWEST} heading="Newest changes">
+        <ol className="max-w-read list-none space-y-16 p-0">
+          {UPDATES.map((event) => (
+            <li key={updateAnchor(event)} id={updateAnchor(event)} className="scroll-mt-20">
+              <h2 className="text-2xl font-semibold text-balance">{event.title}</h2>
+              <p className="mt-3 text-sm text-muted-foreground">
+                <time dateTime={event.date}>{formatIsoDate(event.date)}</time>
               </p>
-            )}
-          </li>
-        ))}
-      </ol>
+              <p className="mt-3">{event.summary}</p>
+              {event.pages.length > 0 && (
+                <p className="mt-3">
+                  Pages:{' '}
+                  {event.pages.map((page, index) => (
+                    <span key={page.path}>
+                      {index > 0 ? ', ' : ''}
+                      <Link href={page.path} className={link}>
+                        {page.label}
+                      </Link>
+                    </span>
+                  ))}
+                </p>
+              )}
+            </li>
+          ))}
+        </ol>
+        <NextStep items={guideHubNextSteps()} />
+      </WithContents>
     </div>
   );
 }

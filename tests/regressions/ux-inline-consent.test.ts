@@ -10,6 +10,7 @@ import type { FIREInput } from '@/types/fire.types';
 import { CalculatorClient } from '@/components/features/calculator/calculator-client';
 import { ResultClient } from '@/components/features/calculator/result-client';
 import { ResultsPanel } from '@/components/features/calculator/results-panel';
+import { TermsConsentRow } from '@/components/compliance/TermsGate';
 import { renderWithProviders } from './helpers/render-pages';
 
 vi.mock('next/navigation', () => ({
@@ -80,8 +81,8 @@ describe('UX P0-2 / D1: no veil over the results', () => {
 describe('UX P0-2 / D1: the example results are always visible and labelled', () => {
   it('a first-time visitor sees the default example, labelled directly above the big number, and five rows', () => {
     const caption = home.match(/<div[^>]*data-result-caption[^>]*>[\s\S]*?<\/div>/)![0];
-    expect(textOf(caption)).toBe('Example: default inputs');
-    expect(home).toMatch(/Example: default inputs<\/p><\/div><p[^>]*data-answer-number="true"/);
+    expect(textOf(caption)).toBe('Example: a 30-year-old');
+    expect(home).toMatch(/Example: a 30-year-old<\/p><\/div><p[^>]*data-answer-number="true"/);
     expect(answerNumber(home)).toBe(formatCurrencyFull(defaults.results.regular.targetAmount));
     expect(resultRows(home)).toHaveLength(5);
   });
@@ -97,7 +98,7 @@ describe('UX P0-2 / D1: the example results are always visible and labelled', ()
       expect(answerNumber(html)).toBe(formatCurrencyFull(defaults.results.regular.targetAmount));
       expect(textOf(html)).not.toContain(formatCurrencyFull(customOutput.results.regular.targetAmount));
       expect(html).toBe(panelHtml(accepted, { ...custom, annualExpenses: 61_000 }));
-      expect(textOf(html)).toContain('Example: default inputs');
+      expect(textOf(html)).toContain('Example: a 30-year-old');
       expect(textOf(html)).toContain('These are not your numbers yet');
     }
   });
@@ -106,6 +107,19 @@ describe('UX P0-2 / D1: the example results are always visible and labelled', ()
     const html = panelHtml(false, custom);
     expect(html).not.toMatch(/href="#terms-consent"/);
     expect(html).toMatch(/<button[^>]*type="button"[^>]*>Agree to the terms<\/button>/);
+  });
+
+  it('something else on the page can say beside the box why the agreement is needed', () => {
+    const html = renderWithProviders(createElement(TermsConsentRow, { reason: 'Agree to the terms to compare scenarios.' }));
+    expect(html).toMatch(/<p id="terms-consent-alert" role="alert"[^>]*>Agree to the terms to compare scenarios\.<\/p>/);
+    expect(html).toContain('aria-invalid="true"');
+  });
+
+  it('once the panel shows own numbers a phone visitor can go back to the inputs from it', () => {
+    const panel = (accepted: boolean | null) =>
+      renderWithProviders(createElement(ResultsPanel, { gated: gateResult({ input: custom, output: customOutput, accepted }), accepted, onChangeInputs: () => {} }));
+    expect(textOf(panel(true))).toContain('Change my numbers');
+    expect(textOf(panel(false))).not.toContain('Change my numbers');
   });
 
   it('a preset example is shown without agreement and labelled with the preset', () => {

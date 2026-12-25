@@ -16,6 +16,7 @@ import {
   SAME_WINDOW_VARIANTS,
   SWR_BACKTEST as data,
   backtestDescription,
+  backtestAnswer,
   backtestLead,
   backtestTitle,
   horizonsOf,
@@ -57,8 +58,8 @@ const CONTENTS = [
   { id: 'success-heading', label: 'Success by withdrawal rate' },
   { id: 'safemax-heading', label: 'Highest rate with no failure' },
   { id: 'method-heading', label: 'How it was computed' },
-  { id: 'limits-heading', label: 'Sample size and limits' },
-  { id: 'published-heading', label: 'Windows of earlier studies' },
+  { id: 'limits-heading', label: 'What this cannot show' },
+  { id: 'published-heading', label: 'The years earlier studies used' },
   { id: 'download-heading', label: 'Download the data' },
 ];
 
@@ -105,8 +106,7 @@ const SOURCES: SourceItem[] = [
 ];
 
 export default function SafeWithdrawalRateBacktestPage() {
-  const first = data.span.firstDataMonth;
-  const last = data.span.lastDataMonth;
+  const lead = backtestAnswer(data);
   const jsonLd = safeJsonLd(
     swrBacktestDatasetJsonLd({
       dateModified: lastModified,
@@ -125,10 +125,10 @@ export default function SafeWithdrawalRateBacktestPage() {
         crumbs={[{ name: 'Safe Withdrawal Rate Backtest', path: PATH }]}
         updated={lastModified}
       >
-        <p>{backtestLead(data)}</p>
+        <p>{lead.answer}</p>
         <p className="mt-2 max-w-note text-sm text-muted-foreground">
-          The figures describe historical U.S. data from {first} to {last}. They are not a forecast and not a guarantee of future
-          results, and they are not personalized advice.
+          {lead.count} The figures describe the past. They are not a forecast and not a guarantee of future results, and they are not
+          personalized advice.
         </p>
       </PageHeader>
 
@@ -203,7 +203,7 @@ export default function SafeWithdrawalRateBacktestPage() {
           </p>
         </ArticleSection>
 
-        <ArticleSection id="limits-heading" heading="Sample size and limits">
+        <ArticleSection id="limits-heading" heading="What this backtest cannot show">
           <p>Start months close together share years, so the tested windows are not independent samples.</p>
           <SampleTable data={data} />
           <ul className="list-disc space-y-2 pl-5">
@@ -214,7 +214,7 @@ export default function SafeWithdrawalRateBacktestPage() {
           </ul>
         </ArticleSection>
 
-        <ArticleSection id="published-heading" heading="Comparison windows used in earlier studies">
+        <ArticleSection id="published-heading" heading="The same test on the years earlier studies used">
           <p>
             Bengen published withdrawal-rate research in the October 1994 issue of the Journal of Financial Planning [3]. It used
             yearly returns from 1926 in the 1992 Ibbotson yearbook, with intermediate-term Treasury notes as the bonds. The Trinity

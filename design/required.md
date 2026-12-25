@@ -24,8 +24,8 @@ The positive counterpart to `forbidden.md`. New UI **must** satisfy these. Treat
 
 ## Accessibility (WCAG 2.1 AA — required, not optional)
 - **Keyboard:** every interactive element reachable and operable; focus behavior mirrors hover behavior.
-- **Visible focus:** 2px ring (`ring-ring/50` / `focus-visible:ring-2`); never remove it.
-- **Labels:** a visible label on every field; `aria-label` on every slider; the age line's label names every age; chart interpretable without color (K60, 2026-12-25).
+- **Visible focus:** 2px teal ring (`ring-ring` with `focus-visible:ring-2`; K60, 2026-12-25); never remove it.
+- **Labels:** a visible label on every field, which also names its slider (`aria-labelledby`); the age line's label names every age; chart interpretable without color (K60, 2026-12-25).
 - **Contrast:** ≥ 4.5:1 for text in both themes.
 - **Color independence:** state/identity must have a non-color cue too (dash pattern, label, icon).
 

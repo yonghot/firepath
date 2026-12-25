@@ -6,6 +6,7 @@ import {
   MAIN_VARIANT,
   SWR_BACKTEST,
   allocationsOf,
+  backtestAnswer,
   backtestDescription,
   backtestLead,
   backtestTitle,
@@ -134,7 +135,10 @@ describe('the rendered page prints the committed dataset', () => {
     expect(validateTitle(backtestTitle()).lengthOk).toBe(true);
     expect(titleLeadPhrase(backtestTitle())).toBe('Safe Withdrawal Rate Backtest');
     expect(html).toMatch(/<h1[^>]*>How safe is a 4% withdrawal rate\?<\/h1>/);
-    expect(html).toContain(backtestLead());
+    const { answer, count } = backtestAnswer();
+    expect(answer).toBe('In past U.S. data, spending 4% of your starting savings a year, adjusted for inflation, lasted 30 years about 96 times in 100.');
+    expect(html).toContain(`${answer}</p>`);
+    expect(html).toContain(count);
     const raw = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)!.map((s) => s.replace(/<\/?script[^>]*>/g, ''));
     const parsed = raw.map((r) => JSON.parse(r.replace(/\\u003c/g, '<').replace(/\\u003e/g, '>').replace(/\\u0026/g, '&')));
     const dataset = parsed.find((x) => x['@type'] === 'Dataset');
@@ -145,6 +149,7 @@ describe('the rendered page prints the committed dataset', () => {
     const m = backtestLead().match(/(\d[\d,]*) of (\d[\d,]*) .* \(([\d.]+)%\)/)!;
     const c = successCell(SWR_BACKTEST, MAIN_VARIANT, 30, 50, 4);
     expect([m[1], m[2], m[3]]).toEqual([int(c.successes), int(c.windows), c.successPct.toFixed(2)]);
+    expect(count).toContain(`That is ${m[1]} of ${m[2]} start months from February 1871 to October 1996 (${m[3]}%), with 50% in stocks and 50% in Treasury bonds.`);
     expect(backtestDescription()).toContain('3.00% to 5.00%');
   });
 

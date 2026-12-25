@@ -31,7 +31,7 @@ function visibleText(html: string): string {
     .trim();
 }
 
-const COAST_ROW_TAIL = `${money(coast.targetAmount)} ${money(coast.monthlyPassiveIncome)} at retirement`;
+const COAST_ROW_TAIL = `${money(coast.targetAmount)} ${money(coast.monthlyPassiveIncome)} from age ${DEFAULT_INPUT.retirementAge}`;
 
 describe('W1 (K4): the Coast seed never sits next to a bare "Target" or "Monthly" label', () => {
   it('the /fire-types table names the seed and the coast-ready age, and no other row uses those words', async () => {
@@ -41,8 +41,8 @@ describe('W1 (K4): the Coast seed never sits next to a bare "Target" or "Monthly
     expect(text).not.toMatch(/\bTarget\b[^.]{0,40}\$263/);
   });
 
-  it('the table on / labels the Coast row as a seed and its income as at retirement', async () => {
-    expect(visibleText(await renderPage('/'))).toContain(`Coast (seed needed today) ${COAST_ROW_TAIL}`);
+  it('the table on / says when the Coast amount is needed and when its income starts', async () => {
+    expect(visibleText(await renderPage('/'))).toContain(`Coast (needed today, at ${DEFAULT_INPUT.currentAge}) ${COAST_ROW_TAIL}`);
   });
 
   it('/fire-statistics keeps the seed out of the target table and names it in its own', async () => {

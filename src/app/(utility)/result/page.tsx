@@ -26,7 +26,9 @@ export default async function ResultPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 pt-5 sm:pt-10">
-      <PageHeader title={<>This Scenario&apos;s FIRE Results</>} crumbs={[{ name: 'Your Results', path: '/result' }]} className="mb-6" />
+      <PageHeader title={<>This Scenario&apos;s FIRE Results</>} crumbs={[{ name: 'Your Results', path: '/result' }]} className="mb-6">
+        <p>When this scenario could reach each of the five FIRE types, and how much each one needs.</p>
+      </PageHeader>
       <ResultClient />
       {/* Unified monetization stack — below result output, env-gated.
           Includes CTA, programmatic ad, featured partners, sponsor, email capture.

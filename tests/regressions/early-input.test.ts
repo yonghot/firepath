@@ -137,7 +137,7 @@ describe('what a visitor enters before the script has loaded', { timeout: 60_000
       tick(field('#hb-terms-checkbox'));
     });
     expect([field('#hb-price-by-age').checked, field('#hb-terms-checkbox').checked]).toEqual([false, true]);
-    await press('Estimate Bridge Cost');
+    await press('Estimate my insurance cost');
     expect(host.querySelector('#hb-terms-alert')!.textContent).toBe('');
     expect(text()).toContain('$50,000');
   });
@@ -149,7 +149,7 @@ describe('what a visitor enters before the script has loaded', { timeout: 60_000
       field('#hb-growth-rate').value = '0';
       tick(field('#hb-terms-checkbox'));
     });
-    await press('Estimate Bridge Cost');
+    await press('Estimate my insurance cost');
     const total = Math.round(10_000 * (1 + ageRatio(64) / ageRatio(63)));
     expect(text()).toContain(`$${total.toLocaleString('en-US')}`);
   });

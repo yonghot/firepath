@@ -76,7 +76,7 @@ describe('UX P0-1: all five FIRE ages are on the answer panel at once, one row e
     expect(ownRows).not.toEqual(exampleRows);
 
     const withheld = panelHtml(custom, false);
-    expect(textOf(withheld)).toContain('Example: default inputs');
+    expect(textOf(withheld)).toContain('Example: a 30-year-old');
     expect(ageRows(withheld)).toEqual(exampleRows);
 
     const agreed = panelHtml(custom, true);

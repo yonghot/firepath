@@ -89,7 +89,7 @@ export const CORE_FIGURES: Record<string, FigureMeta> = {
 };
 
 export const SWR_STAT = {
-  text: `${Math.round(CORE_FIGURES.safeWithdrawalRate.value * 100)}% default Safe Withdrawal Rate (FIREPath assumption you can adjust)`,
+  text: `${Math.round(CORE_FIGURES.safeWithdrawalRate.value * 100)}% default safe withdrawal rate, which you can adjust`,
   sourceLabel: 'FIREPath assumption',
 };
 

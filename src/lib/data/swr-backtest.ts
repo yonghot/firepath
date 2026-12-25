@@ -148,6 +148,22 @@ export function backtestDescription(data: BacktestDataset = SWR_BACKTEST): strin
   return `How often the ${data.fixedRate.ratePct}% rule and other rates from ${rates[0].toFixed(2)}% to ${rates[rates.length - 1].toFixed(2)}% lasted ${listed(horizonsOf(data))} years in U.S. data since ${data.span.firstDataMonth.slice(0, 4)}, by stock share, with a CSV.`;
 }
 
+const monthName = (label: string): string =>
+  new Date(`${label}-01T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+/** The page's answer in plain words, then the count behind it. */
+export function backtestAnswer(data: BacktestDataset = SWR_BACKTEST): { answer: string; count: string } {
+  const [horizon] = horizonsOf(data);
+  const { ratePct } = data.fixedRate;
+  const stocks = 50;
+  const cell = successCell(data, MAIN_VARIANT, horizon, stocks, ratePct);
+  const range = startRange(data, MAIN_VARIANT, horizon);
+  return {
+    answer: `In past U.S. data, spending ${ratePct}% of your starting savings a year, adjusted for inflation, lasted ${horizon} years about ${Math.round(cell.successPct)} times in 100.`,
+    count: `That is ${int(cell.successes)} of ${int(cell.windows)} start months from ${monthName(range.first)} to ${monthName(range.last)} (${pct2(cell.successPct)}), with ${stocks}% in stocks and ${100 - stocks}% in Treasury bonds. The data run from ${monthName(data.span.firstDataMonth)} to ${monthName(data.span.lastDataMonth)}.`,
+  };
+}
+
 export function backtestLead(data: BacktestDataset = SWR_BACKTEST): string {
   const horizon = horizonsOf(data)[0];
   const stocks = 50;

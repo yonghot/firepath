@@ -45,7 +45,12 @@ function shownValue(html: string, label: string): string {
   const id = html.match(new RegExp(`<label[^>]*for="([^"]+)"[^>]*>${label}</label>`))![1];
   return html.match(new RegExp(`<input[^>]*id="${id}"[^>]*>`))![0].match(/value="([^"]*)"/)![1];
 }
-const sliders = (html: string) => [...html.matchAll(/<div[^>]*role="group"[^>]*data-slot="slider"[^>]*aria-label="([^"]+)"/g)].map((m) => m[1]);
+/** The name of each range input itself, which is what a screen reader reads out. */
+const sliders = (html: string) =>
+  [...html.matchAll(/<input[^>]*type="range"[^>]*>/g)].map(([tag]) => {
+    const id = tag.match(/aria-labelledby="([^"]+)"/)?.[1];
+    return html.match(new RegExp(`<label id="${id}"[^>]*>([^<]+)</label>`))?.[1];
+  });
 
 const labelOf = Object.fromEntries(SLIDER_CONFIGS.map((c) => [c.key, c.label])) as Record<keyof FIREInput, string>;
 const ADVANCED = SLIDER_CONFIGS.filter((c) => c.advanced).map((c) => c.key);

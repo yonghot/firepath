@@ -30,7 +30,7 @@ export function HowItWorksFire() {
           FIREPath runs five independent FIRE projections from the same nine
           inputs — current age, retirement age, income, net worth, savings
           rate, expenses, expected return, inflation, and safe withdrawal
-          rate (SWR). Calculations run{' '}
+          rate. Four of them are under More options. Calculations run{' '}
           in your browser; no input is sent to a
           server. Change any input and all five timelines recompute
           instantly.
@@ -45,7 +45,7 @@ export function HowItWorksFire() {
           divided by your safe withdrawal rate:
         </p>
         <p className="font-mono">
-          FIRE target = (annual expenses × type multiplier) ÷ SWR
+          FIRE target = (annual expenses × type multiplier) ÷ withdrawal rate
         </p>
         <p>
           The multiplier is what makes each type different:{' '}
@@ -83,7 +83,7 @@ export function HowItWorksFire() {
           {(savingsRate * 100).toFixed(0)}% savings rate,{' '}
           {(expectedReturn * 100).toFixed(0)}% expected nominal return,{' '}
           {(inflation * 100).toFixed(0)}% inflation, and a{' '}
-          {(safeWithdrawalRate * 100).toFixed(0)}% SWR — here is how
+          {(safeWithdrawalRate * 100).toFixed(0)}% withdrawal rate — here is how
           the Regular FIRE number is derived:
         </p>
         <ol>
@@ -96,7 +96,7 @@ export function HowItWorksFire() {
             .
           </li>
           <li>
-            Regular FIRE target = expenses ÷ SWR ={' '}
+            Regular FIRE target = expenses ÷ withdrawal rate ={' '}
             <span className="font-mono">
               ${annualExpenses.toLocaleString('en-US')} ÷ {safeWithdrawalRate} ={' '}
               {formatCurrencyFull(results.regular.targetAmount)}
@@ -131,7 +131,7 @@ export function HowItWorksFire() {
       <p className="mt-6 max-w-note text-sm text-muted-foreground">
         Figures on this page are calculated with the same formulas as the
         calculator above, using its default input values. The default assumptions
-        (return, inflation, SWR) and their sources are listed on the{' '}
+        (return, inflation, withdrawal rate) and their sources are listed on the{' '}
         <Link href="/methodology" className="underline underline-offset-2">
           methodology page
         </Link>

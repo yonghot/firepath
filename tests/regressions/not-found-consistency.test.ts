@@ -9,6 +9,10 @@ import nextConfig from '../../next.config';
 import NotFound from '@/app/not-found';
 
 vi.mock('next/font/google', () => ({ Inter: () => ({ variable: 'font-inter', className: 'font-inter' }) }));
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
+  usePathname: () => '/no-such-page',
+}));
 
 const SRC_APP = path.resolve(__dirname, '../../src/app');
 const KEY_ROUTE = '@/app/api/indexnow-key/[key]/route';
@@ -71,10 +75,11 @@ describe('FIRE-32: one 404 behaviour for single-segment misses', () => {
     expect((await call('abc123def456')).status).toBe(404);
   });
 
-  it('the not-found page links home and carries no ad loader or script', () => {
+  it('the not-found page keeps the menu and footer, links home and carries no ad loader or script', () => {
     const html = renderToStaticMarkup(createElement(NotFound));
     expect(html).toMatch(/href="\/"/);
     expect(html).toContain('404');
+    expect(html).toMatch(/<header[\s\S]*<main[\s\S]*Page not found[\s\S]*<\/main>[\s\S]*<footer/);
     expect(html).not.toMatch(/adsbygoogle|<script/);
   });
 

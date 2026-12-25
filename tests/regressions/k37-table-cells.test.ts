@@ -94,8 +94,8 @@ const monthlyAmount = (target: number) => money(Math.round((target * BASE.safeWi
 /** The home result rows: youngest age first, and Coast holds the amount needed at its age, to the nearest thousand. */
 function resultRule(): Rule {
   const rows = TYPES.map(([label, multiplier]) => {
-    const pays = `pays ${monthlyAmount(targetOf(multiplier))} a month`;
-    const meaning = label === 'Barista' ? `${pays}, part-time work the rest` : pays;
+    const spend = `${monthlyAmount(targetOf(multiplier))} a month`;
+    const meaning = label === 'Barista' ? `part-time work plus ${spend}` : `retire on ${spend}`;
     return { age: firstAge(() => targetOf(multiplier))!, amount: targetOf(multiplier), text: `${label} ${meaning}` };
   });
   const coastAge = firstAge((age) => seedAt(RETIRE_AT - age))!;
@@ -148,7 +148,7 @@ const RULES: Record<string, Record<string, Rule>> = {
     'The age this scenario reaches each FIRE type, and the amount it needs by then': resultRule(),
     'Data breakdown for How much do you need to retire early (FIRE)?': inPageOrder(
       (label, m) => [`${label} (${pct0(m)})`, money(targetOf(m)), monthlyAmount(targetOf(m))],
-      ['Coast (seed needed today)', money(seedAt(RETIRE_AT - AGE)), `${monthlyAmount(targetOf(1))} at retirement`],
+      [`Coast (needed today, at ${AGE})`, money(seedAt(RETIRE_AT - AGE)), `${monthlyAmount(targetOf(1))} from age ${RETIRE_AT}`],
     ),
   },
   '/fire-types': {
@@ -193,7 +193,7 @@ const RULES: Record<string, Record<string, Rule>> = {
         ['Current net worth', 'currentNetWorth', [0, 50_000, 150_000], money],
       ] as const
     ).flatMap(([label, key, values, format]) =>
-      values.map((v) => [label, `${format(v)}${v === BASE[key] ? ' (default)' : ''}`, String(regularAge({ [key]: v }) ?? 'After 80')]),
+      values.map((v) => [label, `${format(v)}${v === BASE[key] ? ' default' : ''}`, String(regularAge({ [key]: v }) ?? 'After 80')]),
     ),
     '2027 contribution limits by account and the extra amount by age': [
       ['401(k), 403(b), governmental 457(b), TSP', '$25,500', '$8,500 from 50, or $11,750 at 60 to 63'],

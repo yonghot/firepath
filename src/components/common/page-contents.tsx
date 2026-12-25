@@ -8,14 +8,15 @@ export interface ContentsItem {
 
 interface PageContentsProps {
   items: ContentsItem[];
+  heading?: string;
   className?: string;
 }
 
-export function PageContents({ items, className }: PageContentsProps) {
+export function PageContents({ items, heading = 'On this page', className }: PageContentsProps) {
   return (
     <nav aria-labelledby="page-contents-heading" className={className}>
       <p id="page-contents-heading" className="text-sm font-medium">
-        On this page
+        {heading}
       </p>
       <ul className="mt-1">
         {items.map(({ id, label }) => (
@@ -38,10 +39,10 @@ interface WithContentsProps extends PageContentsProps {
 }
 
 /** Contents under the lead on a phone, in a rail beside the text from 1024px. */
-export function WithContents({ items, children, className }: WithContentsProps) {
+export function WithContents({ items, heading, children, className }: WithContentsProps) {
   return (
     <div className={cn('mt-8 lg:mt-12 lg:grid lg:grid-cols-[17rem_minmax(0,1fr)] lg:items-start lg:gap-x-12', className)}>
-      <PageContents items={items} className="lg:sticky lg:top-24" />
+      <PageContents items={items} heading={heading} className="lg:sticky lg:top-24" />
       <div className="mt-12 min-w-0 space-y-16 lg:mt-0">{children}</div>
     </div>
   );

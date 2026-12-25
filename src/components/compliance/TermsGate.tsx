@@ -21,16 +21,25 @@ export function showResults(): void {
   revealResult(results);
 }
 
-interface TermsConsentRowProps {
-  className?: string;
+export function showInputs(): void {
+  const form = document.querySelector<HTMLElement>('[data-calculator-form]');
+  form?.focus({ preventScroll: true });
+  revealResult(form);
 }
 
-export function TermsConsentRow({ className }: TermsConsentRowProps) {
+interface TermsConsentRowProps {
+  className?: string;
+  /** Said beside the box when something else on the page needs the agreement. */
+  reason?: string | null;
+}
+
+export function TermsConsentRow({ className, reason = null }: TermsConsentRowProps) {
   const [checked, setChecked] = useState(false);
   const [alert, setAlert] = useState<string | null>(null);
   const checkboxRef = useRef<HTMLInputElement>(null);
   const rowRef = useRef<HTMLElement>(null);
   useEarlyInput(rowRef);
+  const shown = alert ?? (checked ? null : reason);
 
   const handleAgree = () => {
     const attempt = evaluateAgreeAttempt(checked);
@@ -57,7 +66,7 @@ export function TermsConsentRow({ className }: TermsConsentRowProps) {
             setChecked(e.target.checked);
             if (e.target.checked) setAlert(null);
           }}
-          aria-invalid={alert !== null}
+          aria-invalid={shown !== null}
           aria-describedby={ALERT_ID}
           className="mt-2.5 size-5 shrink-0 rounded border-field accent-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         />
@@ -76,15 +85,15 @@ export function TermsConsentRow({ className }: TermsConsentRowProps) {
       </div>
 
       <p id={ALERT_ID} role="alert" className="pb-2 text-sm text-destructive">
-        {alert}
+        {shown}
       </p>
 
       <Button type="button" onClick={handleAgree} className="h-12 w-full px-6 text-base sm:max-lg:w-auto sm:max-lg:min-w-64">
         Agree and view results
       </Button>
       <p className="mt-2 max-w-note text-sm text-muted-foreground">
-        The numbers shown are an example. Agree to the terms to see results for your own inputs. You can keep adjusting
-        the inputs either way.
+        Until you agree, the result is an example. Agree to the terms to see results for your own inputs. You can keep
+        adjusting the inputs either way.
       </p>
     </section>
   );

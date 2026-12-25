@@ -14,7 +14,7 @@ export interface ResultRow {
   amountText: string;
 }
 
-const roundThousand = (n: number) => (n >= 10_000 ? Math.round(n / 1000) * 1000 : Math.round(n));
+export const roundThousand = (n: number) => (n >= 10_000 ? Math.round(n / 1000) * 1000 : Math.round(n));
 const inYears = (n: number) => `in ${n} ${n === 1 ? 'year' : 'years'}`;
 
 export const yearlySavings = (input: FIREInput) => Math.round(input.annualIncome * input.savingsRate);
@@ -24,8 +24,8 @@ function meaningOf(type: FIREType, age: number | null, monthly: number, retireBy
     if (age === null) return 'amount needed today to stop saving';
     return age < retireBy ? `saving can stop, work goes on until ${retireBy}` : 'saving can stop, the full amount is saved';
   }
-  const pays = `pays ${formatCurrencyFull(monthly)} a month`;
-  return type === 'barista' ? `${pays}, part-time work the rest` : pays;
+  const spend = `${formatCurrencyFull(monthly)} a month`;
+  return type === 'barista' ? `part-time work plus ${spend}` : `retire on ${spend}`;
 }
 
 export function resultRows(input: FIREInput, output: FIREOutput): ResultRow[] {

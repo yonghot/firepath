@@ -42,7 +42,7 @@
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
   --field: oklch(0.63 0 0);                     /* form field border (K60) */
-  --ring: oklch(0.708 0 0);
+  --ring: var(--primary);                       /* teal focus ring (K60) */
 
   /* Generic chart ramp — intentionally GRAYSCALE so FIRE hues stay the only
      meaningful colors. Do not colorize. */
@@ -75,7 +75,7 @@
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --field: oklch(0.55 0 0);
-  --ring: oklch(0.556 0 0);
+  --ring: var(--primary);
   /* FIRE-type + brand tokens are theme-invariant (locked hex). */
 }
 

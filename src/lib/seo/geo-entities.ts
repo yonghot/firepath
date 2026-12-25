@@ -21,10 +21,6 @@ import { buildAnswerBlock, type GeoAnswerEntity } from './geo';
 const { annualExpenses, safeWithdrawalRate, currentAge, retirementAge } = DEFAULT_INPUT;
 const { results } = calculateFIRE(DEFAULT_INPUT);
 
-function fmtShort(n: number): string {
-  return n >= 1_000_000 ? `$${(n / 1_000_000).toFixed(2)}M` : `$${Math.round(n / 1000)}K`;
-}
-
 /** One-line answer shown above the calculator on the home page (same engine output and default inputs as the answer block below). */
 export const HOME_ANSWER_LEAD = {
   spending: formatCurrencyFull(annualExpenses),
@@ -37,24 +33,24 @@ export const MAIN_CALCULATOR_ANSWER: GeoAnswerEntity = buildAnswerBlock({
   query: 'How much do you need to retire early (FIRE)?',
   answer:
     `At the default inputs (age ${currentAge}, retiring by ${retirementAge}, $${annualExpenses.toLocaleString('en-US')}/yr expenses, ` +
-    `${formatPercent(safeWithdrawalRate)} SWR), the baseline Regular FIRE target is ${fmtShort(results.regular.targetAmount)}. ` +
-    `Lean FIRE lowers that to ${fmtShort(results.lean.targetAmount)}; Fat FIRE raises it to ${fmtShort(results.fat.targetAmount)}. ` +
-    `As of ${getPageLastModified('/')}, Lean, Regular, Fat and Barista targets equal expenses times the type's multiplier divided by the SWR; Coast is the Regular target discounted to today.`,
+    `${formatPercent(safeWithdrawalRate)} withdrawal rate), the Regular FIRE target is ${formatCurrencyFull(results.regular.targetAmount)}. ` +
+    `Lean FIRE needs ${formatCurrencyFull(results.lean.targetAmount)} and Fat FIRE ${formatCurrencyFull(results.fat.targetAmount)}. ` +
+    `As of ${getPageLastModified('/')}, Lean, Regular, Fat and Barista are a share of expenses divided by the withdrawal rate; the Coast amount, held today, grows into the Regular target by ${retirementAge}.`,
   lastUpdated: getPageLastModified('/'),
-  tableHeaders: ['Type (share of spending)', 'Target', 'A month'],
+  tableHeaders: ['Type (share of spending)', 'Target', 'Monthly spending'],
   tableRows: (['lean', 'regular', 'fat', 'coast', 'barista'] as const).map((type) => ({
     label:
       type === 'coast'
-        ? 'Coast (seed needed today)'
+        ? `Coast (needed today, at ${currentAge})`
         : `${type[0].toUpperCase() + type.slice(1)} (${{ lean: 60, regular: 100, fat: 150, barista: 50 }[type]}%)`,
     values: [
       formatCurrencyFull(results[type].targetAmount),
-      `${formatCurrencyFull(results[type].monthlyPassiveIncome)}${type === 'coast' ? ' at retirement' : ''}`,
+      `${formatCurrencyFull(results[type].monthlyPassiveIncome)}${type === 'coast' ? ` from age ${retirementAge}` : ''}`,
     ],
   })),
   factors: [
     'Annual living expenses used as the base for the multiplier',
-    'Safe withdrawal rate (SWR) — the percentage drawn from the portfolio each year',
+    'Safe withdrawal rate, the percentage drawn from the portfolio each year',
     'Expected annual investment return (nominal)',
     'Expected annual inflation rate, which sets the real (inflation-adjusted) return',
     'Current age and target retirement age',

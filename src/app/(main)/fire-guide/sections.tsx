@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { ArticleSection, Cite } from '@/components/common/article-section';
 import { ChartFigure } from '@/components/common/chart-figure';
 import type { ContentsItem } from '@/components/common/page-contents';
-import { DataTable } from '@/components/common/data-table';
+import { DataTable, TwoLines } from '@/components/common/data-table';
 import { DEFAULT_INPUT, FIRE_MULTIPLIERS, SLIDER_CONFIGS } from '@/constants/fire-defaults';
 import { formatDollars, getHsaLimits, getRetirementLimitsState } from '@/lib/data/retirement-limits';
 import { ledgerNumber } from '@/lib/data/source-ledger';
@@ -158,7 +158,7 @@ function SavingsSection() {
       <DataTable
         caption="Age at which the Regular FIRE target is reached when one input changes"
         headers={['Input', 'Value', 'Age at the Regular target']}
-        rows={regularReachSensitivity().map((r) => [r.label, `${r.valueText}${r.isDefault ? ' (default)' : ''}`, r.reachAge === null ? 'After 80' : String(r.reachAge)])}
+        rows={regularReachSensitivity().map((r) => [r.label, r.isDefault ? <TwoLines key="value" value={r.valueText} note="default" /> : r.valueText, r.reachAge === null ? 'After 80' : String(r.reachAge)])}
       />
     </>
   );

@@ -36,9 +36,9 @@ Concrete, enforceable design principles derived from `DESIGN.md`, `globals.css`,
 - **Gate:** no entrance animations, parallax, or looping motion; respect reduced-motion.
 
 ## 7. Accessibility is non-negotiable (WCAG 2.1 AA)
-- 4.5:1 text contrast minimum; 2px focus ring (`ring-ring/50`) never removed.
+- 4.5:1 text contrast minimum; 2px teal focus ring (`ring-ring`) never removed (K60, 2026-12-25).
 - Every interactive element is keyboard-reachable and behaves identically on focus as on hover (the result is a table of links) (K60, 2026-12-25).
-- Every field has a visible label and every slider an `aria-label`; the age line's label names every age; the chart stays interpretable without color (K60, 2026-12-25).
+- Every field has a visible label, which also names its slider (`aria-labelledby`); the age line's label names every age; the chart stays interpretable without color (K60, 2026-12-25).
 - **Gate:** new interactive components ship with aria labels, keyboard support, visible focus, and color-independent state cues.
 
 ## 8. Honest, trustworthy surfaces

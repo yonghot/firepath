@@ -12,6 +12,7 @@ interface BridgeAnswerPanelProps {
   caption: string;
   /** null: a field changed after an estimate, so no number is current. */
   estimate: BridgeEstimate | null;
+  onChangeInputs?: () => void;
 }
 
 const percentText = (rate: number) => `${Number((rate * 100).toFixed(2))}%`;
@@ -22,13 +23,22 @@ function fromTodaysPrice(estimate: BridgeEstimate): string {
   return `If your price is from today, the yearly increase also applies before you retire: with ${percentText(estimate.annualGrowthRate)} a year for ${years === 1 ? 'one year' : `${years} years`}, the total would be about ${total}.`;
 }
 
-export function BridgeAnswerPanel({ caption, estimate }: BridgeAnswerPanelProps) {
+export function BridgeAnswerPanel({ caption, estimate, onChangeInputs }: BridgeAnswerPanelProps) {
   const bridge = estimate !== null && !estimate.noGapNeeded ? estimate : null;
   return (
     <div className="rounded-xl border bg-card p-4 sm:p-8">
       <p className="text-lg font-semibold">{caption}</p>
+      {onChangeInputs && (
+        <button
+          type="button"
+          onClick={onChangeInputs}
+          className="min-h-11 rounded-sm text-sm underline underline-offset-2 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none lg:hidden"
+        >
+          Change my numbers
+        </button>
+      )}
 
-      {estimate === null && <p className="mt-3">Press Estimate Bridge Cost for the new total.</p>}
+      {estimate === null && <p className="mt-3">Press Estimate my insurance cost for the new total.</p>}
 
       {estimate?.noGapNeeded && (
         <>
@@ -54,16 +64,18 @@ export function BridgeAnswerPanel({ caption, estimate }: BridgeAnswerPanelProps)
               ? 'One year of premiums.'
               : `${Number(bridge.bridgeYears.toFixed(2))} years of premiums${bridge.annualGrowthRate === 0 ? '' : `, with a ${percentText(bridge.annualGrowthRate)} yearly increase`}. The last year costs ${formatCurrencyFull(bridge.lastYearPremium)}.`}
           </p>
-          <AgeLine
-            className="mt-6"
-            from={bridge.currentAge}
-            to={MEDICARE_ELIGIBILITY_AGE}
-            segment={[bridge.retirementAge, MEDICARE_ELIGIBILITY_AGE]}
-            marks={bridge.retirementAge > bridge.currentAge ? [{ key: 'retire', age: bridge.retirementAge, color: 'var(--primary)', strong: true }] : []}
-            startText={`${bridge.currentAge} now`}
-            endText={`${MEDICARE_ELIGIBILITY_AGE}, Medicare`}
-            label={`Ages from ${bridge.currentAge} to ${MEDICARE_ELIGIBILITY_AGE}. The bridge runs from retirement at ${bridge.retirementAge} to Medicare at ${MEDICARE_ELIGIBILITY_AGE}.`}
-          />
+          {bridge.retirementAge > bridge.currentAge && (
+            <AgeLine
+              className="mt-6"
+              from={bridge.currentAge}
+              to={MEDICARE_ELIGIBILITY_AGE}
+              segment={[bridge.retirementAge, MEDICARE_ELIGIBILITY_AGE]}
+              marks={[{ key: 'retire', age: bridge.retirementAge, color: 'var(--primary)', strong: true }]}
+              startText={`${bridge.currentAge} now`}
+              endText={`${MEDICARE_ELIGIBILITY_AGE}, Medicare`}
+              label={`Ages from ${bridge.currentAge} to ${MEDICARE_ELIGIBILITY_AGE}. The bridge runs from retirement at ${bridge.retirementAge} to Medicare at ${MEDICARE_ELIGIBILITY_AGE}.`}
+            />
+          )}
         </>
       )}
 

@@ -16,6 +16,7 @@ export interface GatedResult {
 const EXAMPLE_OUTPUT = calculateFIRE(DEFAULT_INPUT);
 const INPUT_KEYS = Object.keys(DEFAULT_INPUT) as Array<keyof FIREInput>;
 const EXAMPLE_PREFIX = 'Example: ';
+const DEFAULT_EXAMPLE = `${EXAMPLE_PREFIX}a ${DEFAULT_INPUT.currentAge}-year-old`;
 
 function sameInput(a: FIREInput, b: FIREInput): boolean {
   return INPUT_KEYS.every((key) => a[key] === b[key]);
@@ -39,7 +40,7 @@ export function gateResult({
 }): GatedResult {
   const scenario = resolveScenario(input);
   if (scenario.kind === 'default') {
-    const caption = accepted === true ? 'Your inputs: still the defaults' : `${EXAMPLE_PREFIX}default inputs`;
+    const caption = accepted === true ? 'Your inputs: still the example' : DEFAULT_EXAMPLE;
     return { withheld: false, isExample: true, caption, input, output };
   }
   if (scenario.kind === 'preset') {
@@ -51,7 +52,7 @@ export function gateResult({
   return {
     withheld: true,
     isExample: true,
-    caption: `${EXAMPLE_PREFIX}default inputs`,
+    caption: DEFAULT_EXAMPLE,
     input: DEFAULT_INPUT,
     output: EXAMPLE_OUTPUT,
   };

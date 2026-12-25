@@ -46,7 +46,7 @@ export function NumberField({
 
   return (
     <div data-field="true" className={cn('min-w-0', className)}>
-      <label htmlFor={inputId} className="mb-1 block text-sm font-medium">
+      <label id={`${inputId}-label`} htmlFor={inputId} className="mb-1 block text-sm font-medium">
         {label}
       </label>
       <div className="flex h-12 items-center gap-1 rounded-lg border border-field bg-card px-3 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/30">
@@ -98,7 +98,7 @@ export function NumberField({
           onChange(Array.isArray(val) ? val[0] : val);
         }}
         className="hidden cursor-pointer pt-3 lg:block"
-        aria-label={label}
+        aria-labelledby={`${inputId}-label`}
       />
     </div>
   );

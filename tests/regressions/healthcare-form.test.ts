@@ -43,7 +43,7 @@ const result = () => host.querySelector('[aria-live="polite"]')!.textContent!.re
 const answer = () => host.querySelector('[data-answer-number]')?.textContent ?? null;
 const EXAMPLE_CAPTION = `Example: retire now at ${HEALTHCARE_EXAMPLE.retirementAge}`;
 const EXAMPLE_TOTAL = formatCurrencyFull(bridgeScenario(HEALTHCARE_EXAMPLE.retirementAge).total);
-const STALE = 'Press Estimate Bridge Cost for the new total.';
+const STALE = 'Press Estimate my insurance cost for the new total.';
 /** Nothing has been worked out from the visitor's entries: the panel still shows the labelled example. */
 const expectOnlyTheExample = () => {
   expect(result()).toContain(EXAMPLE_CAPTION);
@@ -145,8 +145,11 @@ describe('the agreement comes before the result', () => {
     await agree();
     expect(host.querySelector('#hb-terms-alert')!.textContent).toBe('');
     await press();
-    expect(result()).toContain('Your inputs');
+    expect(result()).toContain('Your inputs: still the example');
     expect(result()).toContain('Estimated premiums until Medicare at 65');
+    await type('hb-retirement-age', '55');
+    await press();
+    expect(result()).toContain('Your inputs: retire at 55');
   });
 
   it('a wrong entry and the missing tick are both reported at the first press, the entry first', async () => {
@@ -186,6 +189,7 @@ describe('the result', () => {
 describe('the example premium belongs to the age you retire', () => {
   const premium = () => field('hb-annual-premium').value;
   const hint = () => host.querySelector('#hb-annual-premium-hint')!.textContent!;
+  const basis = () => host.querySelector('#hb-premium-basis')!.textContent!;
 
   it('follows the retirement age until the visitor types a premium, and gives the total in the table', async () => {
     await agree();
@@ -193,6 +197,7 @@ describe('the example premium belongs to the age you retire', () => {
     await type('hb-retirement-age', '60');
     expect(premium()).toBe(bridgeScenario(60).firstYear.toLocaleString('en-US'));
     expect(hint()).toContain('The figure filled in is an example');
+    expect(basis()).toContain('leaves out New York and Vermont, moved to your retirement age');
     await press();
     expect(result()).toContain(formatCurrencyFull(bridgeScenario(60).total));
   });
@@ -202,7 +207,7 @@ describe('the example premium belongs to the age you retire', () => {
     await type('hb-annual-premium', '9000');
     await type('hb-retirement-age', '60');
     expect(premium()).toBe('9000');
-    expect(hint()).not.toContain('example');
+    expect(hint() + basis()).not.toContain('example');
     await act(async () => field('hb-price-by-age').click());
     await type('hb-growth-rate', '0');
     await press();
@@ -214,9 +219,9 @@ describe('the example premium belongs to the age you retire', () => {
     await type('hb-retirement-age', '60');
     expect(premium()).toBe(HEALTHCARE_EXAMPLE.annualPremium.toLocaleString('en-US'));
     expect(hint()).toContain('The figure filled in is an example');
-    expect(hint()).toContain('leaves out New York and Vermont');
+    expect(basis()).toContain('leaves out New York and Vermont.');
     await type('hb-annual-premium', '9000');
-    expect(hint()).not.toContain('example');
+    expect(hint() + basis()).not.toContain('example');
   });
 });
 

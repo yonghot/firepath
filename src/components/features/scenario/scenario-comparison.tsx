@@ -4,7 +4,7 @@ import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YA
 import { Button } from '@/components/ui/button';
 import type { Scenario } from '@/types/fire.types';
 import { FIRE_COLORS, FIRE_LABELS, FIRE_TYPES } from '@/constants/fire-colors';
-import { ageDifference, compareSentence, mergeTimelines } from '@/lib/engine/scenario-compare';
+import { ageDifference, compareSentence, mergeTimelines, savingsFinding } from '@/lib/engine/scenario-compare';
 import { formatCurrency, formatCurrencyFull } from '@/lib/utils/format';
 
 const SCENARIO_COLORS = ['var(--primary)', 'var(--foreground)'] as const;
@@ -155,7 +155,8 @@ export function ScenarioComparison({ scenarios, onBack }: ScenarioComparisonProp
       </h2>
       <p className="mt-3 mb-6 max-w-read text-lg">{compareSentence(scenarios)}</p>
       <ComparisonTable scenarios={scenarios} />
-      <h3 className="mt-10 mb-3 text-lg font-semibold">Savings by age, in today&apos;s dollars</h3>
+      <h3 className="mt-10 text-lg font-semibold [overflow-wrap:anywhere]">{savingsFinding(scenarios)}</h3>
+      <p className="mb-3 text-sm text-muted-foreground">Savings by age, in today&apos;s dollars</p>
       <ComparisonChart scenarios={scenarios} />
     </section>
   );
