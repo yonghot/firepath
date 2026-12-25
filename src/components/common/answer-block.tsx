@@ -1,19 +1,3 @@
-/**
- * AnswerBlock — server-rendered GEO passage (부속P CODE-01).
- *
- * Renders a GeoAnswerEntity (src/lib/seo/geo.ts) as the FIRST content block
- * on an entity/calculator page: query-phrased H2, 40-60 word answer
- * paragraph, a compact data table, a cost/factor list, and a freshness
- * marker. Pure server component (no 'use client', no hooks) so every
- * element lands in the initial server-rendered HTML — verifiable via
- * `curl` with JS disabled, per the CODE-01 acceptance criteria.
- *
- * Neutral tone only: this component does not add any superlative/promotional
- * wrapper copy — it renders exactly the strings the caller supplies via
- * `entity`, which must already be neutral (부속P CODE-01 "no promotional/
- * superlative tone" requirement enforced at the call site, not here).
- */
-
 import { DataTable } from '@/components/common/data-table';
 import type { GeoAnswerEntity } from '@/lib/seo/geo';
 import { formatIsoDate } from '@/lib/utils/format';
@@ -23,7 +7,7 @@ interface AnswerBlockProps {
   /** Distinguishes multiple answer blocks' heading ids on one page. */
   idPrefix?: string;
   className?: string;
-  /** Heading, answer, date and sources only: no table or factor list (for a hub that links to the pages carrying them). */
+  /** Heading, answer and sources only, for a page whose header already shows the date. */
   summaryOnly?: boolean;
 }
 
@@ -31,58 +15,45 @@ export function AnswerBlock({ entity, idPrefix = 'geo-answer', className, summar
   const { query, answer, lastUpdated, tableHeaders, tableRows, factors, stats } = entity;
 
   return (
-    <section
-      aria-labelledby={`${idPrefix}-heading`}
-      className={`rounded-xl border bg-card p-4 sm:p-6 space-y-4 ${className ?? ''}`}
-    >
-      <h2 id={`${idPrefix}-heading`} className="text-2xl font-bold">
+    <section aria-labelledby={`${idPrefix}-heading`} className={className}>
+      <h2 id={`${idPrefix}-heading`} className="max-w-read scroll-mt-20 text-2xl font-semibold text-balance">
         {query}
       </h2>
+      <p className="mt-3 max-w-read">{answer}</p>
 
-      <p className="text-base leading-relaxed">{answer}</p>
-
-      <p className="text-xs text-muted-foreground">
-        Updated{' '}
-        <time dateTime={lastUpdated} className="font-medium text-foreground">
-          {formatIsoDate(lastUpdated)}
-        </time>
-        .
-      </p>
-
-      {summaryOnly ? null : (
-      <DataTable bare caption={`Data breakdown for ${query}`} headers={tableHeaders} rows={tableRows.map((row) => [row.label, ...row.values])} />
+      {!summaryOnly && (
+        <>
+          <div className="mt-6">
+            <DataTable caption={`Data breakdown for ${query}`} headers={tableHeaders} rows={tableRows.map((row) => [row.label, ...row.values])} />
+          </div>
+          <h3 className="mt-8 text-lg font-semibold">Factors that affect this number</h3>
+          <ul className="mt-2 max-w-read list-disc space-y-1 pl-5">
+            {factors.map((f) => (
+              <li key={f}>{f}</li>
+            ))}
+          </ul>
+        </>
       )}
 
-      {summaryOnly ? null : (
-      <div>
-        <h3 className="text-sm font-semibold mb-2">Factors that affect this number</h3>
-        <ul className="list-disc list-inside space-y-1 text-sm text-muted-foreground">
-          {factors.map((f) => (
-            <li key={f}>{f}</li>
-          ))}
-        </ul>
-      </div>
-      )}
-
-      <ul className="space-y-1 text-xs text-muted-foreground border-t border-border pt-3">
+      <div className="mt-6 max-w-note space-y-1 text-sm text-muted-foreground empty:hidden">
+        {!summaryOnly && (
+          <p>
+            Updated <time dateTime={lastUpdated}>{formatIsoDate(lastUpdated)}</time>.
+          </p>
+        )}
         {stats.map((s, i) => (
-          <li key={i}>
+          <p key={i}>
             {s.text} —{' '}
             {s.sourceUrl ? (
-              <a
-                href={s.sourceUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline underline-offset-2 hover:text-foreground"
-              >
+              <a href={s.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-foreground">
                 {s.sourceLabel}
               </a>
             ) : (
               <span>{s.sourceLabel}</span>
             )}
-          </li>
+          </p>
         ))}
-      </ul>
+      </div>
     </section>
   );
 }

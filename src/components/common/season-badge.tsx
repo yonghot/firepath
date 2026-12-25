@@ -1,15 +1,11 @@
-import { BellRing } from 'lucide-react';
 import { getRetirementLimitsState } from '@/lib/data/retirement-limits';
+import { cn } from '@/lib/utils';
 
-export function SeasonBadge({ className }: { className?: string }) {
+interface SeasonBadgeProps {
+  className?: string;
+}
+
+export function SeasonBadge({ className }: SeasonBadgeProps) {
   const { irs } = getRetirementLimitsState();
-
-  return (
-    <span
-      className={`inline-flex items-center gap-1.5 rounded-md border border-border bg-muted/40 px-2.5 py-1 text-xs font-medium text-muted-foreground ${className ?? ''}`}
-    >
-      <BellRing className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-      Retirement limits shown are the {irs.current.year} figures
-    </span>
-  );
+  return <p className={cn('text-sm text-muted-foreground', className)}>Retirement limits shown are the {irs.current.year} figures</p>;
 }

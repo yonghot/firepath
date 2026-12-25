@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { calculateFIRE } from '@/lib/engine/fire-calculator';
 import { DEFAULT_INPUT } from '@/constants/fire-defaults';
 import { getPageLastModified } from '@/lib/content-pages';
+import { formatCurrencyFull, pointsText } from '@/lib/utils/format';
 import { Footer } from '@/components/layouts/footer';
 import { preloadPages, renderPage } from './helpers/render-pages';
 
@@ -35,8 +36,6 @@ function elementByAttr(html: string, attr: string, tag = 'p'): string {
   return match![0];
 }
 
-const fmtShort = (n: number) => (n >= 1_000_000 ? `$${(n / 1_000_000).toFixed(2)}M` : `$${Math.round(n / 1000)}K`);
-
 describe('UX P0-1 / D3: H1 question, then a one-line answer, then the tool', () => {
   it('there is exactly one H1 and it is a question', () => {
     const h1s = home.match(/<h1[\s>]/g) ?? [];
@@ -49,17 +48,19 @@ describe('UX P0-1 / D3: H1 question, then a one-line answer, then the tool', () 
     expect(textOf(lead).split(' ').length).toBeLessThanOrEqual(40);
   });
 
-  it('the answer line carries the figures, their condition, the named source and the page date', () => {
+  it('the answer line carries the figures of the default inputs', () => {
     const { results } = calculateFIRE(DEFAULT_INPUT);
-    const lead = elementByAttr(aboveTool, 'data-answer-lead');
-    const text = textOf(lead);
-    for (const type of ['regular', 'lean', 'fat'] as const) expect(text).toContain(fmtShort(results[type].targetAmount));
-    expect(text).toMatch(/default inputs \(age 30, \$40,000 a year in expenses, 4% safe withdrawal rate\)/);
-    expect(text).toContain('The rate is a FIREPath assumption you can adjust.');
+    const text = textOf(elementByAttr(aboveTool, 'data-answer-lead'));
+    expect(text).toContain(`Spending ${formatCurrencyFull(DEFAULT_INPUT.annualExpenses)} a year takes ${formatCurrencyFull(results.regular.targetAmount)}`);
+    expect(text).toContain(`${pointsText(DEFAULT_INPUT.safeWithdrawalRate)}% withdrawal rate`);
+  });
+
+  it('the page states the condition of the figures, names the rate as an assumption and dates them', () => {
+    const text = textOf(home);
+    expect(text).toContain('At the default inputs (age 30, retiring by 65, $40,000/yr expenses');
+    expect(text).toContain('FIREPath assumption you can adjust');
     expect(text).not.toMatch(/Trinity/);
-    const date = getPageLastModified('/');
-    expect(lead).toContain(`<time dateTime="${date}">`);
-    expect(text).toMatch(/Updated [A-Z][a-z]+ \d{1,2}, \d{4}/);
+    expect(home).toContain(`<time dateTime="${getPageLastModified('/')}">`);
   });
 
   it('the answer line makes no "checked", "verified" or "reviewed" claim (K30: no source-check record for the 4% rate)', () => {
@@ -67,8 +68,8 @@ describe('UX P0-1 / D3: H1 question, then a one-line answer, then the tool', () 
     expect(text).not.toMatch(/\b(checked|verified|reviewed)\b/i);
   });
 
-  it('the page shows its date once above the tool, inside the answer line, not as a separate pill', () => {
-    expect(aboveTool.match(/<time\b/g) ?? []).toHaveLength(1);
+  it('no date and no date pill stands between the heading and the fields', () => {
+    expect(aboveTool).not.toMatch(/<time\b/);
   });
 
   it('the season pill is not on the home page, which shows no retirement limits', () => {
@@ -77,9 +78,10 @@ describe('UX P0-1 / D3: H1 question, then a one-line answer, then the tool', () 
   });
 });
 
-describe('UX D2: the disclaimer is summarised on the first screen and written out once below the result', () => {
-  it('a one-line summary with a link to the full text sits above the tool', () => {
-    const summary = elementByAttr(aboveTool, 'data-disclaimer-summary');
+describe('UX D2: the disclaimer is summarised in the answer panel and written out once below the result', () => {
+  it('a short summary with a link to the full text stands in the answer panel', () => {
+    const panel = elementByAttr(home, 'id="fire-results"', 'section');
+    const summary = elementByAttr(panel, 'data-disclaimer-summary');
     const text = textOf(summary);
     expect(text.split(' ').length).toBeLessThanOrEqual(25);
     expect(text).toMatch(/not financial advice/i);
@@ -91,9 +93,10 @@ describe('UX D2: the disclaimer is summarised on the first screen and written ou
     expect(home.match(/id="results-disclaimer"/g) ?? []).toHaveLength(1);
   });
 
-  it('the full text comes directly after the result cards and before the long-form content and the FAQ', () => {
+  it('the full text comes after the answer and before the long-form content and the FAQ', () => {
     const at = home.indexOf('id="results-disclaimer"');
-    expect(at).toBeGreaterThan(home.indexOf('This Scenario'));
+    expect(at).toBeGreaterThan(home.indexOf('id="fire-results"'));
+    expect(at).toBeLessThan(home.indexOf('At the default inputs'));
     expect(at).toBeLessThan(home.indexOf('Frequently Asked Questions'));
   });
 

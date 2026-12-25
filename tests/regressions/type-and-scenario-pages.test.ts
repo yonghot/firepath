@@ -34,7 +34,7 @@ function firstAge(enough: (balance: number, age: number) => boolean): number {
   }
   throw new Error('not reached');
 }
-const card = (html: string, type: string) => visibleText(html.match(new RegExp(`<article id="${type}"[\\s\\S]*?</article>`))![0]);
+const typeSection = (html: string, type: string) => visibleText(html.match(new RegExp(`<section id="${type}"[\\s\\S]*?</section>`))![0]);
 
 describe('/fire-types says what the formulas give', () => {
   it('the first answer names the five amounts', async () => {
@@ -53,33 +53,41 @@ describe('/fire-types says what the formulas give', () => {
     expect(text).toContain(`Coast FIRE (seed needed today) discounted seed ${usd(seedAt(30))} Coast-ready at age ${firstAge((b, age) => b >= seedAt(age))}`);
   });
 
+  it('the table comes before the type sections and each name in it jumps to its section', async () => {
+    const html = await renderPage('/fire-types');
+    const table = html.match(/<table[\s\S]*?<\/table>/)![0];
+    expect([...table.matchAll(/<a href="#([a-z]+)"/g)].map((m) => m[1])).toEqual(['lean', 'regular', 'fat', 'coast', 'barista']);
+    expect(html.indexOf(table)).toBeLessThan(html.indexOf('<section id="lean"'));
+    expect((html.match(/<table\b/g) ?? []).length).toBe(1);
+  });
+
   it('the shares cannot be changed, and the answer about them lists the four', async () => {
     const text = visibleText(await renderPage('/fire-types'));
     expect(text).toContain("The shares (Lean FIRE 60%, Regular FIRE 100%, Fat FIRE 150%, Barista FIRE 50%) are FIREPath's own modelling choices and are fixed.");
   });
 
-  it('the Regular card gives the multiple of spending at three rates', async () => {
-    expect(card(await renderPage('/fire-types'), 'regular')).toContain('25× yearly spending at 4%, 28.6× at 3.5% and 33.3× at 3%');
+  it('the Regular section gives the multiple of spending at three rates', async () => {
+    expect(typeSection(await renderPage('/fire-types'), 'regular')).toContain('25× yearly spending at 4%, 28.6× at 3.5% and 33.3× at 3%');
   });
 
-  it('the Lean and Fat cards place their budgets on the right side of the 2027 income lines', async () => {
+  it('the Lean and Fat sections place their budgets on the right side of the 2027 income lines', async () => {
     const html = await renderPage('/fire-types');
     const line = ledgerNumber('hhs-2026-poverty-line-1');
     const medicaid = Math.round(line * 1.38);
     const limit = line * 4;
     expect(TARGET.lean * RATE).toBeGreaterThan(medicaid);
     expect(TARGET.lean * RATE).toBeLessThan(limit);
-    expect(card(html, 'lean')).toContain(`an income of ${usd(TARGET.lean * RATE)} is above ${usd(medicaid)}`);
+    expect(typeSection(html, 'lean')).toContain(`an income of ${usd(TARGET.lean * RATE)} is above ${usd(medicaid)}`);
     expect(TARGET.fat * RATE).toBeLessThan(limit);
-    expect(card(html, 'fat')).toContain(`For 2027 that is ${usd(limit)}`);
-    expect(card(html, 'fat')).toContain(`A Fat FIRE budget of ${usd(TARGET.fat * RATE)} is ${usd(limit - TARGET.fat * RATE)} under it. Tax on withdrawals`);
+    expect(typeSection(html, 'fat')).toContain(`For 2027 that is ${usd(limit)}`);
+    expect(typeSection(html, 'fat')).toContain(`A Fat FIRE budget of ${usd(TARGET.fat * RATE)} is ${usd(limit - TARGET.fat * RATE)} under it. Tax on withdrawals`);
   });
 
-  it('the Coast card quotes the backtest for 35 years at the default return', async () => {
+  it('the Coast section quotes the backtest for 35 years at the default return', async () => {
     const rows = SWR_BACKTEST.coast.rows.filter((r) => r.fromAge === 30);
     const share = (stocks: number) => `${rows.find((r) => r.stocksPct === stocks)!.reachedPct.toFixed(2)}%`;
     expect(SWR_BACKTEST.coast.realReturnPct).toBeCloseTo(REAL * 100, 3);
-    const text = card(await renderPage('/fire-types'), 'coast');
+    const text = typeSection(await renderPage('/fire-types'), 'coast');
     expect(text).toContain(`${share(75)} of start months with 75% stocks and ${share(50)} with 50%`);
     const ready = firstAge((b, age) => b >= seedAt(age));
     expect(text).toContain(`Coast-ready at age ${ready}: net worth of at least ${usd(seedAt(ready))}`);

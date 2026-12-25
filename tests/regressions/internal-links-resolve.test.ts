@@ -121,11 +121,11 @@ describe('K10: every internal link resolves to a route, and every fragment to an
     expect(check('/#lean', null)).not.toBeNull();
   });
 
-  it('a state hash is valid only where a page reads it, and only when it decodes (the home next-step link carries one)', () => {
+  it('a state hash is valid only where a page reads it, and only when it decodes; the home page links carry none (K58)', () => {
     expect(check('/healthcare-bridge#a=30&ra=54', null)).toBeNull();
     expect(check('/healthcare-bridge#a=5&ra=999', null)).not.toBeNull();
     expect(check('/fire-types#a=30&ra=54', null)).not.toBeNull();
-    expect(hrefsIn(rendered['/']).some((href) => href.startsWith('/healthcare-bridge#a='))).toBe(true);
+    expect(hrefsIn(rendered['/']).filter((href) => /[#&]a=/.test(href))).toEqual([]);
   });
 
   it('FIRE type cards no longer link to preset hashes the calculator does not read', () => {

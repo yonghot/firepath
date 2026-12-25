@@ -61,20 +61,20 @@ describe('UX P0-2 / D1: which results are an example and which are the visitor\'
       expect(gated.isExample).toBe(true);
       expect(gated.input).toEqual(DEFAULT_INPUT);
       expect(gated.output.results).toEqual(defaults.results);
-      expect(gated.caption).toBe('Example · default inputs');
+      expect(gated.caption).toBe('Example: default inputs');
     }
   });
 
   it('the default and preset scenarios are visible without consent, labelled as examples', () => {
     const defaults = gateResult({ input: DEFAULT_INPUT, output: calculateFIRE(DEFAULT_INPUT), accepted: false });
-    expect(defaults).toMatchObject({ withheld: false, isExample: true, caption: 'Example · default inputs' });
+    expect(defaults).toMatchObject({ withheld: false, isExample: true, caption: 'Example: default inputs' });
 
     const presetOutput = calculateFIRE(preset.input);
     const gated = gateResult({ input: preset.input, output: presetOutput, accepted: null });
     expect(gated.withheld).toBe(false);
     expect(gated.isExample).toBe(true);
     expect(gated.output).toBe(presetOutput);
-    expect(gated.caption).toBe('Example · 40, $120k income, 25% savings');
+    expect(gated.caption).toBe('Example: 40, $120k income, 25% savings');
   });
 
   it('after consent a custom scenario shows the visitor\'s own numbers', () => {

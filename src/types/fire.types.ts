@@ -41,7 +41,8 @@ export interface SliderConfig {
   step: number;
   defaultValue: number;
   unit: 'dollar' | 'percent' | 'year';
-  tooltip: string;
+  per?: string;
+  wide?: boolean;
   advanced?: boolean;
 }
 

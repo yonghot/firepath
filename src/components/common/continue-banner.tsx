@@ -1,16 +1,6 @@
 'use client';
 
-/**
- * ContinueBanner — dismissible "Continue where you left off" prompt (부속I T16).
- *
- * Rendered above the calculator when useCalculatorPersistence() finds a
- * saved state from a previous visit. Applying restores inputs and fires
- * state_restored (handled by the hook); dismissing leaves the saved state
- * untouched in storage (shown again next visit) without hydrating inputs.
- */
-
-import { History, X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 interface ContinueBannerProps {
   onApply: () => void;
@@ -18,29 +8,19 @@ interface ContinueBannerProps {
   className?: string;
 }
 
+const LINK =
+  'min-h-11 rounded-sm font-medium underline underline-offset-4 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+
 export function ContinueBanner({ onApply, onDismiss, className }: ContinueBannerProps) {
   return (
-    <div
-      role="status"
-      className={`flex items-center justify-between gap-3 rounded-xl border border-border bg-muted/40 px-4 py-3 ${className ?? ''}`}
-    >
-      <div className="flex items-center gap-2 text-sm">
-        <History className="h-4 w-4 shrink-0 text-[var(--brand-primary)]" aria-hidden="true" />
-        <span>Continue where you left off?</span>
-      </div>
-      <div className="flex items-center gap-2">
-        <Button size="sm" onClick={onApply}>
-          Restore
-        </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          onClick={onDismiss}
-          aria-label="Dismiss continue-where-you-left-off banner"
-        >
-          <X className="h-4 w-4" aria-hidden="true" />
-        </Button>
-      </div>
+    <div role="status" className={cn('flex flex-wrap items-center gap-x-4 text-sm', className)}>
+      <span className="text-muted-foreground">Continue where you left off?</span>
+      <button type="button" onClick={onApply} className={LINK}>
+        Restore
+      </button>
+      <button type="button" onClick={onDismiss} aria-label="No thanks, keep the numbers shown" className={LINK}>
+        No thanks
+      </button>
     </div>
   );
 }

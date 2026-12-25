@@ -15,7 +15,7 @@
   --fire-lean: #10B981;     /* 60% of expenses          */
   --fire-regular: #2563EB;  /* 100% of expenses         */
   --fire-fat: #7C3AED;      /* 150% of expenses         */
-  --fire-coast: #F59E0B;    /* compound growth (dashed 8 4) */
+  --fire-coast: #F59E0B;    /* compound growth; a dot like the others (K60, 2026-12-25) */
   --fire-barista: #EC4899;  /* 50% via part-time work   */
 
   /* --- Brand (locked) --- */
@@ -41,6 +41,7 @@
   --destructive: oklch(0.577 0.245 27.325);     /* ~#EF4444 error */
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
+  --field: oklch(0.63 0 0);                     /* form field border (K60) */
   --ring: oklch(0.708 0 0);
 
   /* Generic chart ramp — intentionally GRAYSCALE so FIRE hues stay the only
@@ -73,6 +74,7 @@
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
+  --field: oklch(0.55 0 0);
   --ring: oklch(0.556 0 0);
   /* FIRE-type + brand tokens are theme-invariant (locked hex). */
 }
@@ -82,20 +84,20 @@
  * --font-heading: aliases --font-sans (no second display face)
  * --font-mono:    system monospace stack, no web font (contract K49)
  *
- * Scale: h1 2.25rem/700 · h2 1.875rem/700 · h3 1.5rem/600 ·
- *        body 1rem/400 · small 0.875rem/400 · caption 0.75rem/400
+ * Scale (K60, 2026-12-25): h1 32px (40 from 640px)/700 · h2 26px/600 · h3 21px/600 ·
+ *        body 17px/400 · small 14px/400 · answer number 48px (64 from 1024px)/700
  * Rule: ALWAYS pair financial numbers with `tabular-nums`.
  */
 
 /* --- Spacing (reference) ---
  * Base unit 4px, comfortable density.
  * Scale: 1=4 2=8 3=12 4=16 5=20 6=24 8=32 10=40 12=48 16=64
- * Layout: max-width 1440px centered (px-4); desktop 320px sticky sidebar + fluid
- *         content; mobile bottom-sheet params + full-width content.
+ * Layout (K60, 2026-12-25): max-width 1152px centered (px-4); from 1024px a 24rem input
+ *         column beside the answer; phones one column, no bottom sheet.
  * Breakpoints (min-width): sm 640 · md 768 · lg 1024 · xl 1280
  */
 
 /* --- Motion (reference) ---
- * Minimal-functional, 150–300ms. hover 150 · default 200 · chart recalc 300 · sheet 300.
- * Card highlight: scale(1.02) + shadow-sm→shadow-md. No parallax / looping / entrance anim.
+ * Minimal-functional, 150–300ms. hover 150 · default 200. No chart animation, no card
+ * highlight, no parallax / looping / entrance anim (K60, 2026-12-25).
  */

@@ -26,18 +26,19 @@ result-adjacent action control on an ad-bearing page:
 
 | Selector | What it covers | Page(s) |
 |---|---|---|
-| `aside:has(input[aria-label$=" value"])` | Desktop sticky sidebar containing all 9 FIRE input sliders (`CalculatorPanel`) | `/` |
-| `[data-slot="sheet-content"]` | Mobile bottom-sheet parameter panel (same `CalculatorPanel` content, sheet-rendered) | `/` |
-| `[data-slot="sheet-trigger"]` | Mobile "Adjust Parameters" button that opens that sheet | `/` |
-| `[data-testid="calculator-presets"]` | One-click "Try:" scenario buttons directly above the inputs | `/` |
+| `[data-calculator-form]` | The input column: all nine fields, "More options", the terms row (or the phone "View results" button) and the example or restore links under it. The left column from 1024px, the top of the page on a phone (K60, 2026-12-25) | `/` |
+| `[data-field]` | One field with its label and slider, per-control cover (K60, 2026-12-25) | `/` |
+| `[data-testid="calculator-presets"]` | One-click example links under the fields and the terms row | `/` |
+| `#fire-results` | The answer panel: the number, the age line, the five rows with their links and, after agreement, Copy link, Share and Save | `/`, `/result`, `/embed` |
 | `form[aria-label="Healthcare bridge cost estimator"]` | Healthcare bridge estimator form (inputs and submit button); the page carries the Auto ads loader | `/healthcare-bridge` |
-| `.space-y-2:has(input[aria-label$=" value"])` | Individual slider+number-input row (`SliderInput`) — belt-and-suspenders per-control coverage | `/` |
 | `[aria-label="Financial advisor phone contact"]` | Primary-intent CTA (call variant) — a clickable action control, not itself an ad, but adjacent to the display slot | `/`, `/result`, guide pages |
 | `[aria-label="Financial advisor referral"]` | Primary-intent CTA (CPL variant) | `/`, `/result`, guide pages |
 | `[aria-label="Featured robo-advisor"]` | Primary-intent CTA (affiliate variant) | `/`, `/result`, guide pages |
-| `button:has(svg.lucide-share-2)` (Share button) | Share/Reset action row above the result cards | `/`, `/result` |
-| `[data-next-step]` | Next-step link cards (internal links to the healthcare tool, FIRE types, guides) under the result and at the end of content pages; real content links, not ads | `/`, `/result`, `/healthcare-bridge`, `/fire-types`, `/fire-guide`, `/guide`, `/embed` |
-| `#terms-consent` | Inline terms agreement (checkbox + "Agree and view results" button) shown below the result disclaimer until the visitor agrees | `/`, `/result`, `/embed` |
+| `button:has(svg.lucide-share-2)` (Share button) | Share button under the answer, on devices with Web Share, after agreement (K60, 2026-12-25) | `/`, `/result` |
+| `[data-next-step]` | "Next steps": one button and two text links (healthcare tool, FIRE types, guides) under the result and at the end of content pages; real content links, not ads | `/`, `/result`, `/healthcare-bridge`, `/fire-types`, `/fire-guide`, `/safe-withdrawal-rate-backtest`, `/guide`, `/embed` |
+| `#terms-consent` | Inline terms agreement (checkbox + "Agree and view results" button), under the fields on `/` and `/embed`, above the answer on `/result`, until the visitor agrees (K60, 2026-12-25) | `/`, `/result`, `/embed` |
+
+The owner registers these selectors in the AdSense console; nothing in the code does it.
 
 The `AdSlot`/`AdProvider` unit itself is always rendered inside an
 `<aside aria-label="Advertisement">` (or `"Advertisement placeholder"` when
@@ -51,20 +52,21 @@ isn't stacking a second unit inside the reserved slot.
 Verified by reading the DOM source order of every page that mounts an ad
 (`AdSlot` via `ResultMonetization`/`AdProvider`, or directly):
 
-- **`/` (home)** — `CalculatorPanel` (sliders) renders in a `position: sticky`
-  desktop sidebar **column**, never in the same vertical flow as the ad. In
-  the main content column, the ad (`ResultMonetization` → `DisplaySlot`) is
-  separated from the result cards by, in DOM order: `ResultDisclaimer` →
-  `ResultRelated` (the `[data-next-step]` block: three bordered link cards, always server-rendered, `mt-6` + `mb-32`) → `MonteCarloPanel` →
-  `PortfolioPanel` — each a full card section, not a spacer div. There is no
-  "Calculate" submit button on this page (the calculator recalculates live on
-  slider drag); the nearest action controls to inputs are "Reset"/"Share" in
-  `CalculatorPanel`'s own header, which never sits in the same column as the
-  ad. The one submit-style control in the result column is the "Agree and view
-  results" button of `#terms-consent` (shown only until the visitor agrees,
-  directly below `ResultDisclaimer`); the section carries `mb-28` and
-  `ResultMonetization` starts with `mt-8`, so at least 150px separate that
-  button from the display slot.
+- **`/` (home)** (K60, 2026-12-25) — DOM order: heading and lead → the input
+  column `[data-calculator-form]` (fields, "More options", terms row, examples)
+  → the answer panel `#fire-results` → `[data-next-step]` → "Compare two
+  scenarios" → premium panels when purchasable → the growth chart → the full
+  disclaimer `#results-disclaimer` → `ResultMonetization` (the ad area) → the
+  rest of the page. No ad sits inside the input column or between the inputs
+  and the answer. From 1024px the input column is on the left (24rem) and the
+  rest on the right; the ad area spans both, `lg:mt-40` (160px) below them. The
+  last control above it in the answer column is the "Methodology & sources"
+  link in the disclaimer, whose text follows the link: measured 2026-12-25 from
+  the bottom of that link to the ad area, 368px at 390px wide and 376px at
+  1024px and 1440px. In a window 1024px or wider and 864px (54rem) or taller
+  the input column is sticky while "More options" is closed, so at the end of
+  the two columns its last link (an example, or "No thanks") stops 160px above
+  the ad area; that is what `lg:mt-40` is for.
 - **`/result`** — Noindex, and in the `(utility)` route group: no ad loader and
   no display unit (`ResultMonetization` is mounted with `displayAd={false}`), so
   nothing is placed there and there is no proximity surface. No calculator

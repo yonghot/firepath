@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { ArticleSection, Cite } from '@/components/common/article-section';
 import { ChartFigure } from '@/components/common/chart-figure';
+import type { ContentsItem } from '@/components/common/page-contents';
 import { DataTable } from '@/components/common/data-table';
 import { DEFAULT_INPUT, FIRE_MULTIPLIERS, SLIDER_CONFIGS } from '@/constants/fire-defaults';
 import { formatDollars, getHsaLimits, getRetirementLimitsState } from '@/lib/data/retirement-limits';
@@ -23,7 +24,7 @@ import { regularReachSensitivity } from '@/lib/seo/reach-sensitivity';
 import { yearsBySavingsRate } from '@/lib/seo/scenario-tables';
 import { formatPercent } from '@/lib/utils/format';
 
-const LINK = 'underline underline-offset-2';
+const LINK = 'underline underline-offset-4 hover:text-primary';
 const usd = formatDollars;
 const whole = (rate: number) => `${Math.round(rate * 1000) / 10}%`;
 
@@ -37,10 +38,16 @@ const neverFailed = (years: number, stocks: number) => pct2(safemaxCell(SWR_BACK
 const EXAMPLE_SPENDING = DEFAULT_INPUT.annualExpenses;
 const TARGET = EXAMPLE_SPENDING / DEFAULT_INPUT.safeWithdrawalRate;
 
-interface GuideSection {
+interface GuideSubsection {
   id: string;
   heading: string;
   body: () => ReactNode;
+}
+
+interface GuideSection extends GuideSubsection {
+  /** The short name in the contents list. */
+  label: string;
+  sub?: GuideSubsection;
 }
 
 function TypesSection() {
@@ -167,7 +174,7 @@ function EarlyAccessSection() {
       </p>
       <ul className="list-disc space-y-2 pl-5">
         <li>
-          <strong>Leaving your job at {ledgerNumber('irs-separation-at-55')} or later.</strong> If you leave in or after{' '}
+          <strong className="font-medium">Leaving your job at {ledgerNumber('irs-separation-at-55')} or later.</strong> If you leave in or after{' '}
           <Cite id="irs-separation-at-55">the year you turn {ledgerNumber('irs-separation-at-55')}</Cite>, withdrawals from that employer&apos;s
           plan are free of the additional tax. Outside public safety jobs, leaving at 49 and waiting until 55 does not count. The exception
           does not follow the money into an IRA. Police, firefighters and other qualified public safety workers in a government plan, and
@@ -175,16 +182,16 @@ function EarlyAccessSection() {
           whichever comes first. Leaving before that and waiting does not count for them either.
         </li>
         <li>
-          <strong>Substantially equal periodic payments.</strong> You take yearly amounts based on life expectancy for{' '}
+          <strong className="font-medium">Substantially equal periodic payments.</strong> You take yearly amounts based on life expectancy for{' '}
           <Cite id="irs-sepp-duration">5 years or until 59½, whichever is later</Cite>. Changing them before then brings the tax back for the
           earlier years, with interest. From an employer&apos;s plan, they can start after you have left that job.
         </li>
         <li>
-          <strong>A state or local government 457(b) plan.</strong> The additional tax{' '}
+          <strong className="font-medium">A state or local government 457(b) plan.</strong> The additional tax{' '}
           <Cite id="irs-457b-early-distributions">does not apply</Cite>, except to money moved in from another kind of plan.
         </li>
         <li>
-          <strong>A Roth IRA.</strong> <Cite id="irs-roth-ira-ordering">Your own contributions come out first</Cite>, with no tax. Converted money
+          <strong className="font-medium">A Roth IRA.</strong> <Cite id="irs-roth-ira-ordering">Your own contributions come out first</Cite>, with no tax. Converted money
           comes next, and each conversion has its own {ledgerNumber('irs-roth-conversion-five-years')}-year period before the additional tax no
           longer applies. Earnings come out last, and before 59½ they are usually taxed and carry the additional tax.
         </li>
@@ -267,34 +274,47 @@ function SocialSecuritySection() {
 }
 
 export const GUIDE_SECTIONS: readonly GuideSection[] = [
-  { id: 'fire-types', heading: 'What are the five types of FIRE?', body: TypesSection },
-  { id: 'fire-number', heading: 'How do you work out your FIRE number?', body: NumberSection },
-  { id: 'four-percent', heading: `Is ${RULE}% safe for an early retirement?`, body: WithdrawalSection },
-  { id: 'sequence-risk', heading: 'What is sequence-of-returns risk?', body: SequenceSection },
-  { id: 'savings-rate', heading: 'How much does your savings rate change the date?', body: SavingsSection },
-  { id: 'early-access', heading: 'Can you use a 401(k) or IRA before 59½?', body: EarlyAccessSection },
-  { id: 'limits', heading: `How much can you save in tax-advantaged accounts in ${getRetirementLimitsState().irs.current.year}?`, body: LimitsSection },
-  { id: 'health-insurance', heading: 'How do you get health insurance before Medicare?', body: InsuranceSection },
-  { id: 'social-security', heading: 'What does stopping work early do to Social Security?', body: SocialSecuritySection },
+  { id: 'fire-types', label: 'The five FIRE types', heading: 'What are the five types of FIRE?', body: TypesSection },
+  { id: 'fire-number', label: 'Your FIRE number', heading: 'How do you work out your FIRE number?', body: NumberSection },
+  {
+    id: 'four-percent',
+    label: `Is ${RULE}% safe?`,
+    heading: `Is ${RULE}% safe for an early retirement?`,
+    body: WithdrawalSection,
+    sub: { id: 'sequence-risk', heading: 'What is sequence-of-returns risk?', body: SequenceSection },
+  },
+  { id: 'savings-rate', label: 'Savings rate and your date', heading: 'How much does your savings rate change the date?', body: SavingsSection },
+  {
+    id: 'early-access',
+    label: '401(k) access and limits',
+    heading: 'Can you use a 401(k) or IRA before 59½?',
+    body: EarlyAccessSection,
+    sub: {
+      id: 'limits',
+      heading: `How much can you save in tax-advantaged accounts in ${getRetirementLimitsState().irs.current.year}?`,
+      body: LimitsSection,
+    },
+  },
+  { id: 'health-insurance', label: 'Insurance before Medicare', heading: 'How do you get health insurance before Medicare?', body: InsuranceSection },
+  { id: 'social-security', label: 'Effect on Social Security', heading: 'What does stopping work early do to Social Security?', body: SocialSecuritySection },
 ];
+
+export const GUIDE_CONTENTS: ContentsItem[] = GUIDE_SECTIONS.map(({ id, label }) => ({ id, label }));
 
 export function GuideSections() {
   return (
     <>
-      <nav aria-label="In this guide" className="rounded-xl border bg-card p-4 text-sm">
-        <ul className="grid gap-2 sm:grid-cols-2">
-          {GUIDE_SECTIONS.map((s) => (
-            <li key={s.id}>
-              <a href={`#${s.id}`} className="underline-offset-2 hover:underline">
-                {s.heading}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-      {GUIDE_SECTIONS.map(({ id, heading, body: Body }) => (
+      {GUIDE_SECTIONS.map(({ id, heading, body: Body, sub }) => (
         <ArticleSection key={id} id={id} heading={heading}>
           <Body />
+          {sub && (
+            <>
+              <h3 id={sub.id} className="mt-8 mb-3 max-w-read scroll-mt-20 text-lg font-semibold text-balance">
+                {sub.heading}
+              </h3>
+              <sub.body />
+            </>
+          )}
         </ArticleSection>
       ))}
     </>

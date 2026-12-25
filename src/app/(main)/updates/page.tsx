@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Breadcrumbs } from '@/components/common/breadcrumbs';
+import { PageHeader } from '@/components/common/page-header';
 import { UpdatedBadge } from '@/components/common/updated-badge';
 import { buildMeta } from '@/lib/seo';
 import { getPageLastModified } from '@/lib/content-pages';
@@ -15,36 +15,45 @@ export const metadata: Metadata = buildMeta({
 
 export default function UpdatesPage() {
   const modified = getPageLastModified('/updates');
+  const link = 'underline underline-offset-4 hover:text-primary';
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8">
-      <Breadcrumbs items={[{ name: 'Updates', path: '/updates' }]} />
-      <div className="flex items-center gap-3 mb-2 flex-wrap">
-        <h1 className="text-4xl font-bold">Updates</h1>
-        <UpdatedBadge lastUpdated={modified} />
-      </div>
-      <p className="mb-6 text-muted-foreground">
-        Dated changes to FIREPath pages, data and sources, newest first. Feed: <a href="/updates.xml">Atom</a>. To request a
-        correction, see <Link href="/about">About FIREPath</Link>.
+    <div className="mx-auto max-w-6xl px-4 pt-5 sm:pt-10">
+      <PageHeader title="Updates" crumbs={[{ name: 'Updates', path: '/updates' }]}>
+        <p>Dated changes to FIREPath pages, data and sources, newest first.</p>
+      </PageHeader>
+      <UpdatedBadge lastUpdated={modified} className="mt-3" />
+      <p className="mt-4 max-w-read">
+        Feed:{' '}
+        <a href="/updates.xml" className={link}>
+          Atom
+        </a>
+        . To request a correction, see{' '}
+        <Link href="/about" className={link}>
+          About FIREPath
+        </Link>
+        .
       </p>
-      <ol className="space-y-8 list-none p-0">
+      <ol className="mt-12 max-w-read list-none space-y-16 p-0">
         {UPDATES.map((event) => (
-          <li key={updateAnchor(event)} id={updateAnchor(event)}>
-            <h2 className="text-xl font-semibold">{event.title}</h2>
-            <p className="text-sm text-muted-foreground">
+          <li key={updateAnchor(event)} id={updateAnchor(event)} className="scroll-mt-20">
+            <h2 className="text-2xl font-semibold text-balance">{event.title}</h2>
+            <p className="mt-3 text-sm text-muted-foreground">
               <time dateTime={event.date}>{formatIsoDate(event.date)}</time>
             </p>
-            <p className="mt-2">{event.summary}</p>
+            <p className="mt-3">{event.summary}</p>
             {event.pages.length > 0 && (
-              <p className="mt-2 text-sm">
-              Pages:{' '}
-              {event.pages.map((page, index) => (
-                <span key={page.path}>
-                  {index > 0 ? ', ' : ''}
-                  <Link href={page.path}>{page.label}</Link>
-                </span>
-              ))}
-            </p>
-)}
+              <p className="mt-3">
+                Pages:{' '}
+                {event.pages.map((page, index) => (
+                  <span key={page.path}>
+                    {index > 0 ? ', ' : ''}
+                    <Link href={page.path} className={link}>
+                      {page.label}
+                    </Link>
+                  </span>
+                ))}
+              </p>
+            )}
           </li>
         ))}
       </ol>

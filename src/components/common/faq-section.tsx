@@ -59,15 +59,15 @@ export function FAQSection({
   className,
 }: FAQSectionProps = {}) {
   return (
-    <section className={className ?? 'mx-auto max-w-3xl px-4 py-12'}>
-      <h2 className="text-3xl font-bold text-center mb-6">{title}</h2>
-      <Accordion keepMounted className="w-full">
+    <section className={className}>
+      <h2 className="text-2xl font-semibold">{title}</h2>
+      <Accordion keepMounted className="mt-2 max-w-read">
         {items.map((item, i) => (
           <AccordionItem key={i} value={`${idPrefix}-${i}`}>
-            <AccordionTrigger className="text-left text-base font-medium">
+            <AccordionTrigger className="min-h-12 items-center text-left text-base font-medium">
               {item.q}
             </AccordionTrigger>
-            <AccordionContent className="text-muted-foreground leading-relaxed">
+            <AccordionContent className="pb-4 text-base">
               <p>{item.a}</p>
             </AccordionContent>
           </AccordionItem>

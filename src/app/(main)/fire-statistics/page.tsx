@@ -1,18 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Calculator, BarChart3 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { AuthorByline } from "@/components/common/author-byline";
 import { DisclaimerBanner } from "@/components/common/disclaimer-banner";
 import { SourcesReferences } from "@/components/common/sources-references";
-import { Breadcrumbs } from "@/components/common/breadcrumbs";
+import { ArticleSection } from "@/components/common/article-section";
+import { NextStep } from "@/components/common/next-step";
+import { PageHeader } from "@/components/common/page-header";
+import { WithContents } from "@/components/common/page-contents";
 import { fireStatisticsDatasetJsonLd } from "@/components/common/json-ld";
 import { sourceList } from "@/lib/data/source-list";
+import { fireGuideNextSteps, type NextStepItem } from "@/lib/next-steps";
 import { buildMeta } from "@/lib/seo";
 import { chartImage, coastHistoryChart } from "@/lib/seo/charts";
 import { buildFireStatisticsDataset } from "@/lib/seo/statistics";
 import { safeJsonLd } from "@/lib/utils/json-ld";
-import { CoastAmounts, CoastHistory, ReachAges, SCENARIO_HEADINGS, TargetsByRate } from "./scenario-grids";
+import { CoastAmounts, CoastHistory, ReachAges, SCENARIO_HEADINGS, ScenarioAnswer, TargetsByRate } from "./scenario-grids";
 
 const IMAGE = chartImage(coastHistoryChart());
 
@@ -45,76 +46,83 @@ const SOURCES = sourceList([
   ["bls-cpi-u-cagr-1913-2026", "BLS: Consumer Price Index (CUUR0000SA0)", "Long-run U.S. inflation. The default inflation rate is a FIREPath assumption."],
 ]);
 
+const CONTENTS = [
+  { id: "swr-grid-heading", label: "By withdrawal rate" },
+  { id: "coast-grid-heading", label: "Coast FIRE amounts" },
+  { id: "reach-grid-heading", label: "Age you reach Regular FIRE" },
+  { id: "coast-history-heading", label: "How often Coast FIRE grew enough" },
+  { id: "downloads-heading", label: "Download the data" },
+];
+
+const [, typesStep, healthcareStep] = fireGuideNextSteps();
+const NEXT_STEPS: NextStepItem[] = [
+  {
+    slot: "calc",
+    href: "/",
+    path: "/",
+    title: "See your own numbers",
+    reason: "Replace the default inputs with your own to see your FIRE targets.",
+  },
+  typesStep,
+  healthcareStep,
+];
+
+const LINK = "underline underline-offset-4 hover:text-primary";
+const DOWNLOAD = `inline-flex min-h-11 items-center rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${LINK}`;
+
 export default function FireStatisticsPage() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8 space-y-8">
+    <div className="mx-auto max-w-6xl px-4 pt-5 sm:pt-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: datasetJson }} />
 
-      <Breadcrumbs items={[{ name: "FIRE Target Scenarios", path: "/fire-statistics" }]} />
-
-      <div>
-        <div className="flex items-center gap-2 mb-2">
-          <BarChart3 className="h-6 w-6 text-[var(--brand-primary)]" aria-hidden="true" />
-          <h1 className="text-4xl font-bold">FIRE Target Scenarios</h1>
-        </div>
-        <AuthorByline lastUpdated={dataset.lastUpdated} className="mb-4" />
-        <p className="text-muted-foreground">
-          Four tables that show how the amounts move when the inputs change. An input that a table does not name stays at the calculator&apos;s
-          default. These are calculated scenarios, not survey data.
+      <PageHeader
+        title="How much do you need at each withdrawal rate, and for Coast FIRE over time?"
+        crumbs={[{ name: "FIRE Target Scenarios", path: "/fire-statistics" }]}
+        updated={dataset.lastUpdated}
+      >
+        <ScenarioAnswer dataset={dataset} />
+        <p className="mt-2 max-w-note text-sm text-muted-foreground">
+          Four tables that show how the amounts move when the inputs change. An input that a table does not name stays at the
+          calculator&apos;s default. These are calculated scenarios, not survey data.
         </p>
-      </div>
+      </PageHeader>
 
-      <TargetsByRate dataset={dataset} />
-      <CoastAmounts dataset={dataset} />
-      <CoastHistory />
-      <ReachAges dataset={dataset} />
+      <WithContents items={CONTENTS}>
+        <TargetsByRate dataset={dataset} />
+        <CoastAmounts dataset={dataset} />
+        <ReachAges dataset={dataset} />
+        <CoastHistory />
 
-      <section aria-labelledby="downloads-heading" className="rounded-xl border bg-card p-6 space-y-3">
-        <h2 id="downloads-heading" className="text-xl font-semibold">
-          Download the data
-        </h2>
-        <p className="text-sm text-muted-foreground">
-          The target, Coast FIRE amount and age tables, free to reuse under{" "}
-          <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer" className="underline underline-offset-2">
-            CC BY 4.0
-          </a>{" "}
-          with credit to FIREPath. The market history table is not in the files.
-        </p>
-        <div className="flex flex-wrap gap-3">
-          {["data.json", "data.csv"].map((file) => (
-            <a
-              key={file}
-              href={`/${file}`}
-              className="inline-flex items-center rounded-md border px-3 py-1.5 text-xs font-medium underline underline-offset-2 hover:shadow-md transition-shadow duration-150"
-            >
-              {file}
-            </a>
-          ))}
-        </div>
-      </section>
+        <ArticleSection id="downloads-heading" heading="Download the data">
+          <p>
+            The target, Coast FIRE amount and age tables, free to reuse under{" "}
+            <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer" className={LINK}>
+              CC BY 4.0
+            </a>{" "}
+            with credit to FIREPath. The market history table is not in the files.
+          </p>
+          <ul className="flex flex-wrap gap-x-8">
+            {["data.json", "data.csv"].map((file) => (
+              <li key={file}>
+                <a href={`/${file}`} className={DOWNLOAD}>
+                  {file}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p>
+            The formulas are on{" "}
+            <Link href="/methodology" className={LINK}>
+              the methodology page
+            </Link>
+            .
+          </p>
+        </ArticleSection>
 
-      <p className="text-sm text-muted-foreground">
-        The formulas are on{" "}
-        <Link href="/methodology" className="underline underline-offset-2">
-          the methodology page
-        </Link>
-        .
-      </p>
-
-      <DisclaimerBanner />
-
-      <SourcesReferences sources={SOURCES} />
-
-      <div className="p-6 rounded-xl bg-primary/5 border border-primary/20 text-center">
-        <h2 className="text-2xl font-semibold mb-2">See your own numbers</h2>
-        <p className="text-sm text-muted-foreground mb-4">Replace the default inputs with your own to see your FIRE targets.</p>
-        <Link href="/">
-          <Button>
-            <Calculator className="h-4 w-4 mr-2" />
-            Open the Calculator
-          </Button>
-        </Link>
-      </div>
+        <NextStep items={NEXT_STEPS} />
+        <DisclaimerBanner />
+        <SourcesReferences sources={SOURCES} />
+      </WithContents>
     </div>
   );
 }

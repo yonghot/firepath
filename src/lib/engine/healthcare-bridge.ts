@@ -41,7 +41,7 @@ export interface HealthcareBridgeError {
 export const MEDICARE_ELIGIBILITY_AGE = 65 as const;
 
 /** The figures the calculator opens with. The premium is the 2027 average for the lowest-cost bronze plan at 50 (marketplace-premiums.json), to the nearest $100. */
-export const HEALTHCARE_EXAMPLE = { currentAge: 35, retirementAge: 50, annualPremium: 8700, annualGrowthRate: 0.05 };
+export const HEALTHCARE_EXAMPLE = { currentAge: 50, retirementAge: 50, annualPremium: 8700, annualGrowthRate: 0.05 };
 
 /** The example plan at another retirement age, priced along the federal age curve. */
 export const examplePremium = (age: number): number =>

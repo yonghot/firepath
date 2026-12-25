@@ -16,9 +16,8 @@
  *      must fire with ONLY calc_type (+result_bucket), no `preset` param,
  *      via the existing effect in calculator-client.tsx.
  *   3. It never mounts an ad component (부속M K05 ad-exclusion policy).
- *   4. It's wired into CalculatorClient, above CalculatorPanel/the mobile
- *      sheet trigger — i.e. above-fold and adjacent to the inputs on every
- *      viewport, not just the desktop sidebar.
+ *   4. It's wired into CalculatorClient's input column, under the fields and
+ *      the terms row, on every viewport (K60).
  */
 
 import { describe, it, expect } from 'vitest';
@@ -66,18 +65,16 @@ describe('CalculatorPresets — funnel-guard code path (부속U U-01)', () => {
   });
 });
 
-describe('CalculatorPresets wiring in CalculatorClient (above-fold, adjacent to inputs, every viewport)', () => {
+describe('CalculatorPresets wiring in CalculatorClient (in the input column, every viewport)', () => {
   it('CalculatorClient imports and renders <CalculatorPresets />', () => {
     expect(clientSrc).toMatch(/import \{ CalculatorPresets \}/);
-    expect(clientSrc).toMatch(/<CalculatorPresets\s*\/>/);
+    expect(clientSrc.match(/<CalculatorPresets\s*\/>/g)).toHaveLength(1);
   });
 
-  it('<CalculatorPresets /> renders before the desktop sidebar / mobile sheet (CalculatorPanel) — visible without opening the mobile sheet', () => {
-    const presetsIdx = clientSrc.indexOf('<CalculatorPresets');
-    const asideIdx = clientSrc.indexOf('<aside');
-    const sheetIdx = clientSrc.indexOf('<Sheet>');
-    expect(presetsIdx).toBeGreaterThan(-1);
-    expect(asideIdx).toBeGreaterThan(presetsIdx);
-    expect(sheetIdx).toBeGreaterThan(presetsIdx);
+  it('<CalculatorPresets /> sits in the input column after the fields and before the answer, never in a sheet or a sidebar of its own', () => {
+    const at = ['data-calculator-form', '<CalculatorPanel', '<CalculatorPresets', '<ResultsPanel'].map((mark) => clientSrc.indexOf(mark));
+    expect(at).not.toContain(-1);
+    expect(at).toEqual([...at].sort((a, b) => a - b));
+    expect(clientSrc).not.toMatch(/<aside\b|<Sheet\b/);
   });
 });

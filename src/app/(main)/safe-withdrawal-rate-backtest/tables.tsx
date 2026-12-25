@@ -19,9 +19,10 @@ import {
   yearSpans,
   type BacktestDataset,
 } from '@/lib/data/swr-backtest';
+import { cn } from '@/lib/utils';
 
-const PAD = 'px-0.5 py-2 text-left sm:px-4';
-const HEAD = `${PAD} align-bottom text-xs font-semibold text-muted-foreground`;
+const PAD = 'px-1 py-2 first:pl-0 last:pr-0 sm:px-3';
+const HEAD = 'px-1 pb-2 align-bottom text-sm font-normal text-muted-foreground first:pl-0 last:pr-0 sm:px-3';
 
 /** The mixes are read side by side, so on a phone this grid shrinks instead of turning into lines. */
 function SuccessGrid({ data, variant, horizon, caption, id }: { data: BacktestDataset; variant: string; horizon: number; caption: string; id: string }) {
@@ -34,32 +35,37 @@ function SuccessGrid({ data, variant, horizon, caption, id }: { data: BacktestDa
       <p className="text-sm text-muted-foreground">
         Share of the {int(windows)} {starts} from which the money lasted.
       </p>
-      <div role="group" aria-label={caption} tabIndex={0} className="overflow-x-auto rounded-xl border bg-card px-1.5 sm:px-0">
-        <table className="w-full border-collapse text-xs sm:text-sm" data-table={id}>
+      <div role="group" aria-label={caption} tabIndex={0} className="max-w-3xl overflow-x-auto rounded-sm">
+        <table className="w-full border-collapse text-sm tabular-nums" data-table={id}>
           <caption className="sr-only">{caption}</caption>
           <thead>
             <tr>
-              <th scope="col" rowSpan={2} className={HEAD}>Rate</th>
-              <th scope="colgroup" colSpan={allocations.length} className={HEAD}>Stocks/bonds</th>
+              <th scope="col" rowSpan={2} className={cn(HEAD, 'text-left')}>Rate</th>
+              <th scope="colgroup" colSpan={allocations.length} className={cn(HEAD, 'text-center')}>Stocks/bonds</th>
             </tr>
-            <tr className="border-b border-border">
+            <tr>
               {allocations.map((a) => (
-                <th key={a} scope="col" className={`${HEAD} tabular-nums`}>{stocksLabel(a)}</th>
+                <th key={a} scope="col" className={cn(HEAD, 'text-right')}>{stocksLabel(a)}</th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {rates.map((rate) => (
-              <tr key={rate} className="border-b border-border/60 last:border-b-0">
-                <th scope="row" className={`${PAD} font-medium tabular-nums`}>{pct2(rate)}</th>
-                {allocations.map((a) => {
-                  const c = successCell(data, variant, horizon, a, rate);
-                  return (
-                    <td key={a} className={`${PAD} tabular-nums`}>{c.successes === c.windows ? '100%' : pct2(c.successPct)}</td>
-                  );
-                })}
-              </tr>
-            ))}
+            {rates.map((rate) => {
+              const ruleRow = rate === data.fixedRate.ratePct;
+              return (
+                <tr key={rate} className="border-t">
+                  <th scope="row" className={cn(PAD, 'text-left', ruleRow ? 'font-semibold' : 'font-medium')}>{pct2(rate)}</th>
+                  {allocations.map((a) => {
+                    const c = successCell(data, variant, horizon, a, rate);
+                    return (
+                      <td key={a} className={cn(PAD, 'text-right', ruleRow && 'font-semibold')}>
+                        {c.successes === c.windows ? '100%' : pct2(c.successPct)}
+                      </td>
+                    );
+                  })}
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>

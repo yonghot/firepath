@@ -20,6 +20,11 @@ export function formatPercent(value: number): string {
   return `${(value * 100).toFixed(1)}%`;
 }
 
+/** 0.07 as "7", 0.0425 as "4.25". */
+export function pointsText(value: number): string {
+  return String(Number((value * 100).toFixed(2)));
+}
+
 export function formatIsoDate(iso: string): string {
   return new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', {
     year: 'numeric',

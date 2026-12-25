@@ -1,7 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Calculator, HeartPulse } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { AuthorByline } from "@/components/common/author-byline";
 import { DisclaimerBanner } from "@/components/common/disclaimer-banner";
 import { AdvisorCta } from "@/components/common/advisor-cta";
@@ -11,7 +8,8 @@ import { FAQSection, type FaqItem } from "@/components/common/faq-section";
 import { publisherJsonLd } from "@/components/common/json-ld";
 import { safeJsonLd } from "@/lib/utils/json-ld";
 import { buildMeta } from "@/lib/seo";
-import { Breadcrumbs } from "@/components/common/breadcrumbs";
+import { PageHeader } from "@/components/common/page-header";
+import { WithContents } from "@/components/common/page-contents";
 import { NextStep } from "@/components/common/next-step";
 import { healthcareNextSteps } from "@/lib/next-steps";
 import { HEALTHCARE_EXAMPLE, MEDICARE_ELIGIBILITY_AGE } from "@/lib/engine/healthcare-bridge";
@@ -72,7 +70,7 @@ const scenarios = bridgeScenarios();
 const totalAt = (age: number) => usd(scenarios.find((s) => s.retirementAge === age)!.total);
 
 const HEALTHCARE_BRIDGE_ANSWER: GeoAnswerEntity = buildAnswerBlock({
-  query: "How much does health insurance cost if you retire before 65?",
+  query: "What the example plan adds up to by 65",
   answer:
     `If you retire now at ${retirementAge}, a plan that costs ${usd(annualPremium)} a year adds up to ${totalAt(50)} by ${MEDICARE_ELIGIBILITY_AGE}. If you retire now at 60, the same plan adds up to ${totalAt(60)}. ` +
     `That is before Marketplace savings, with prices rising with age and by ${annualGrowthRate * 100}% a year. The ${usd(annualPremium)} is the 2027 average for the lowest-cost bronze plan at ${retirementAge} in the ${PRICE_STATES} states that use HealthCare.gov.`,
@@ -97,7 +95,7 @@ const HEALTHCARE_BRIDGE_ANSWER: GeoAnswerEntity = buildAnswerBlock({
 const HEALTHCARE_BRIDGE_FAQ: FaqItem[] = [
   {
     q: "What premium should I enter?",
-    a: "The price of an individual plan for someone your age at retirement, from HealthCare.gov or your state's marketplace. COBRA is temporary and priced differently, so do not use the price in a COBRA notice for all the years to 65. With a price from today, the total is what those years would cost someone who is that age and retires now. Prices in your own year may differ.",
+    a: "The price of an individual plan for someone your age at retirement, from HealthCare.gov or your state's marketplace. COBRA is temporary and priced differently, so do not use the price in a COBRA notice for all the years to 65. With a price from today, the total is what those years would cost someone who is that age and retires now. Prices in your own year may differ, and will likely be higher when you retire.",
   },
   {
     q: "What if I retire at 65 or later?",
@@ -126,74 +124,69 @@ const toolJsonLd = {
   publisher: publisherJsonLd(),
 };
 
+const CONTENTS = [
+  { id: "retirement-age-heading", label: "Cost by the age you retire" },
+  { id: "price-by-age-heading", label: "Plan prices by age and state" },
+  { id: "income-heading", label: "Income limits and Medicaid" },
+  { id: "dates-heading", label: "Sign-up dates and COBRA" },
+  { id: "hsa-heading", label: "Paying with an HSA" },
+  { id: "method-heading", label: "How the total is worked out" },
+  { id: "faq", label: "Questions and answers" },
+];
+
 export default function HealthcareBridgePage() {
   const toolJson = safeJsonLd(toolJsonLd);
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8 space-y-8">
+    <div className="mx-auto max-w-6xl px-4 pt-5 sm:pt-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toolJson }} />
 
-      <Breadcrumbs items={[{ name: "Healthcare Bridge Estimator", path: "/healthcare-bridge" }]} />
+      <PageHeader
+        crumbs={[{ name: "Healthcare Bridge Estimator", path: "/healthcare-bridge" }]}
+        title={`How much does health insurance cost if you retire before ${MEDICARE_ELIGIBILITY_AGE}?`}
+      >
+        {`Retiring now at ${retirementAge} with an example bronze plan adds up to ${totalAt(retirementAge)} by ${MEDICARE_ELIGIBILITY_AGE}, before Marketplace savings.`}
+      </PageHeader>
 
-      <div>
-        <div className="mb-2 flex items-center gap-2">
-          <HeartPulse className="h-6 w-6 shrink-0 text-[var(--brand-primary)]" aria-hidden="true" />
-          <h1 className="text-3xl font-bold sm:text-4xl">Healthcare Bridge Estimator</h1>
-        </div>
-        <AuthorByline lastUpdated={PAGE_UPDATED} />
-      </div>
-
-      <AnswerBlock entity={HEALTHCARE_BRIDGE_ANSWER} idPrefix="healthcare-bridge-geo" summaryOnly />
-
-      <section aria-labelledby="calculator-heading">
-        <h2 id="calculator-heading" className="mb-4 text-2xl font-semibold">
+      <section aria-labelledby="calculator-heading" className="mt-5 lg:mt-10">
+        <h2 id="calculator-heading" className="sr-only">
           Estimate your bridge cost
         </h2>
         <HealthcareBridgeCalculator />
       </section>
 
-      <NextStep items={healthcareNextSteps()} />
+      <AuthorByline lastUpdated={PAGE_UPDATED} className="mt-10" />
 
-      <ArticleSection id="retirement-age-heading" heading="How much does the age you retire change the cost?">
-        <p>
-          Each earlier year of retirement adds another year of premiums. Each row is for someone who is that age and retires now. It starts
-          from the price of the example plan at that age on the federal age curve, and prices then rise by {annualGrowthRate * 100}% a year.
-        </p>
-        <DataTable
-          caption="Example premiums from retirement to Medicare at 65, by the age you retire"
-          headers={["Retire at", "First-year premium", "Years to cover", "Total premiums"]}
-          rows={scenarios.map((s) => [String(s.retirementAge), usd(s.firstYear), String(s.bridgeYears), usd(s.total)])}
-        />
-        <ChartFigure chart={chart} />
-      </ArticleSection>
+      <NextStep items={healthcareNextSteps()} className="mt-10" />
 
-      <InsuranceFacts />
+      <WithContents items={CONTENTS} className="mt-16 lg:mt-20">
+        <AnswerBlock entity={HEALTHCARE_BRIDGE_ANSWER} idPrefix="healthcare-bridge-geo" summaryOnly />
 
-      <FAQSection
-        items={HEALTHCARE_BRIDGE_FAQ}
-        title="Healthcare Bridge FAQ"
-        idPrefix="healthcare-bridge-faq"
-        className="pt-2"
-      />
+        <ArticleSection id="retirement-age-heading" heading="Each earlier year of retirement adds a year of premiums">
+          <p>
+            Each row is for someone who is that age and retires now. It starts from the price of the example plan at that age on the
+            federal age curve, and prices then rise by {annualGrowthRate * 100}% a year.
+          </p>
+          <DataTable
+            caption="Example premiums from retirement to Medicare at 65, by the age you retire"
+            headers={["Retire at", "First-year premium", "Years to cover", "Total premiums"]}
+            rows={scenarios.map((s) => [String(s.retirementAge), usd(s.firstYear), String(s.bridgeYears), usd(s.total)])}
+          />
+          <ChartFigure chart={chart} />
+        </ArticleSection>
 
-      <DisclaimerBanner />
+        <InsuranceFacts />
 
-      <AdvisorCta />
+        <div id="faq" className="scroll-mt-20">
+          <FAQSection items={HEALTHCARE_BRIDGE_FAQ} title="Healthcare Bridge FAQ" idPrefix="healthcare-bridge-faq" />
+        </div>
 
-      <SourcesReferences sources={SOURCES} />
+        <DisclaimerBanner />
 
-      <div className="p-6 rounded-xl bg-primary/5 border border-primary/20 text-center">
-        <h2 className="text-2xl font-semibold mb-2">Factor healthcare into your FIRE number</h2>
-        <p className="text-sm text-muted-foreground mb-4">
-          Use the main calculator to see all 5 FIRE types on one interactive timeline.
-        </p>
-        <Link href="/">
-          <Button>
-            <Calculator className="h-4 w-4 mr-2" />
-            Open the FIRE Calculator
-          </Button>
-        </Link>
-      </div>
+        <AdvisorCta />
+
+        <SourcesReferences sources={SOURCES} />
+      </WithContents>
     </div>
   );
 }

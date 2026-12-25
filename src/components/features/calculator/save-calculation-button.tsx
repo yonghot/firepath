@@ -52,12 +52,12 @@ export function SaveCalculationButton() {
   if (saved) {
     return (
       <div className="flex items-center gap-2">
-        <Button variant="outline" size="sm" disabled>
-          <Check className="h-3.5 w-3.5 mr-1 text-green-500" />
+        <Button variant="ghost" className="text-sm" disabled>
+          <Check className="mr-1 h-4 w-4" aria-hidden="true" />
           Saved
         </Button>
-        <Link href="/saved" className="text-xs text-muted-foreground hover:text-foreground transition-colors">
-          View saved &rarr;
+        <Link href="/saved" className="inline-flex min-h-11 items-center text-sm underline underline-offset-4 hover:text-primary">
+          View saved
         </Link>
       </div>
     );
@@ -70,15 +70,15 @@ export function SaveCalculationButton() {
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="Calculation name"
-          className="h-11 w-44 text-base md:h-8 md:text-sm"
+          className="h-11 w-44 border-field text-base md:text-base"
           aria-label="Calculation name"
           onKeyDown={(e) => e.key === 'Enter' && handleSave()}
           autoFocus
         />
-        <Button size="sm" className="h-11 md:h-8" onClick={handleSave} disabled={saveMutation.isPending}>
+        <Button variant="outline" className="border-field text-sm" onClick={handleSave} disabled={saveMutation.isPending}>
           {saveMutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : 'Save'}
         </Button>
-        <Button variant="ghost" size="sm" className="h-11 md:h-8" onClick={() => setIsOpen(false)}>
+        <Button variant="ghost" className="text-sm" onClick={() => setIsOpen(false)}>
           Cancel
         </Button>
       </div>
@@ -86,8 +86,8 @@ export function SaveCalculationButton() {
   }
 
   return (
-    <Button variant="outline" size="sm" onClick={() => setIsOpen(true)}>
-      <Save className="h-3.5 w-3.5 mr-1" />
+    <Button variant="ghost" className="text-sm" onClick={() => setIsOpen(true)}>
+      <Save className="mr-1 h-4 w-4" aria-hidden="true" />
       Save to Account
     </Button>
   );

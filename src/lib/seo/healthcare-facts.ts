@@ -17,9 +17,9 @@ export interface BridgeScenario {
 
 /** The example plan bought at another retirement age, priced along the federal age curve. */
 export function bridgeScenario(retirementAge: number): BridgeScenario {
-  const { currentAge, annualGrowthRate } = HEALTHCARE_EXAMPLE;
+  const { annualGrowthRate } = HEALTHCARE_EXAMPLE;
   const firstYear = examplePremium(retirementAge);
-  const computed = calculateHealthcareBridge({ currentAge, retirementAge, annualPremium: firstYear, annualGrowthRate, priceByAge: true });
+  const computed = calculateHealthcareBridge({ currentAge: retirementAge, retirementAge, annualPremium: firstYear, annualGrowthRate, priceByAge: true });
   if (!computed.ok) throw new Error(`healthcare scenario ${retirementAge} is invalid`);
   const { bridgeYears, lastYearPremium, totalEstimatedCost } = computed.result;
   return { retirementAge, firstYear: Math.round(firstYear), bridgeYears, lastYear: lastYearPremium, total: totalEstimatedCost };

@@ -29,15 +29,15 @@ export function SavedCalculationsList() {
 
   if (!data?.items.length) {
     return (
-      <div className="text-center py-12 text-muted-foreground">
+      <div>
         <p>No saved calculations yet.</p>
-        <p className="text-sm mt-1">Use the calculator and save your results!</p>
+        <p className="mt-1 text-sm text-muted-foreground">Use the calculator and save your results!</p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-3">
+    <ul className="divide-y">
       {data.items.map((item) => (
         <SavedItem
           key={item.id}
@@ -46,6 +46,6 @@ export function SavedCalculationsList() {
           isDeleting={deleteMutation.isPending}
         />
       ))}
-    </div>
+    </ul>
   );
 }

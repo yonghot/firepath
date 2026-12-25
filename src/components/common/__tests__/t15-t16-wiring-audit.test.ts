@@ -6,9 +6,9 @@
  * components actually render in the result area and to wire ONLY whatever
  * is un-wired (no re-implementation). This repo's audit result: BOTH are
  * already fully wired —
- *   - ShareResultButtons (T15) renders in the result-cards header on both
- *     the home calculator (CalculatorClient) and /result (ResultClient), and
- *     fires `result_share` on click (see share-result-buttons.tsx).
+ *   - ShareResultButtons (T15) renders under the result rows in ResultsPanel,
+ *     which both the home calculator (CalculatorClient) and /result
+ *     (ResultClient) render, and fires `result_share` on click.
  *   - ContinueBanner (T16) renders above the calculator whenever
  *     useCalculatorPersistence() finds a saved state (CalculatorClient), and
  *     applying it fires `state_restored` (see use-calculator-persistence.ts).
@@ -31,22 +31,22 @@ function read(relPath: string): string {
 }
 
 describe('T15 — ShareResultButtons renders in the result area (부속I T15 / 부속U U-04 audit)', () => {
-  it('CalculatorClient (home page, "/") renders the ResultsPanel, whose header renders <ShareResultButtons /> next to the result cards', () => {
+  it('CalculatorClient (home page, "/") renders the ResultsPanel, which renders <ShareResultButtons /> under the result rows', () => {
     expect(read('calculator-client.tsx')).toMatch(/<ResultsPanel/);
     const src = read('results-panel.tsx');
     expect(src).toMatch(/import \{ ShareResultButtons \}/);
-    const resultCardsIdx = src.indexOf('<FIREResultCards');
+    const rowsIdx = src.indexOf('<FIREResultRows');
     const shareIdx = src.indexOf('<ShareResultButtons');
-    expect(shareIdx).toBeGreaterThan(-1);
-    // Rendered in the same header block as the result cards, not buried
-    // elsewhere on the page.
-    expect(Math.abs(resultCardsIdx - shareIdx)).toBeLessThan(500);
+    expect(rowsIdx).toBeGreaterThan(-1);
+    expect(shareIdx).toBeGreaterThan(rowsIdx);
+    // Rendered in the same block as the result, not buried elsewhere on the page.
+    expect(shareIdx - rowsIdx).toBeLessThan(500);
   });
 
-  it('ResultClient (/result, shared-link destination) imports and renders <ShareResultButtons />', () => {
+  it('ResultClient (/result, shared-link destination) renders the same ResultsPanel, so it has the same buttons', () => {
     const src = read('result-client.tsx');
-    expect(src).toMatch(/import \{ ShareResultButtons \}/);
-    expect(src).toMatch(/<ShareResultButtons/);
+    expect(src).toMatch(/import \{ ResultsPanel \}/);
+    expect(src).toMatch(/<ResultsPanel/);
   });
 
   it('share-result-buttons.tsx fires the result_share GA4 event on both the copy-link and Web Share paths', () => {

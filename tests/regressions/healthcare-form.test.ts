@@ -4,6 +4,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HealthcareBridgeCalculator } from '@/components/features/healthcare/healthcare-bridge-calculator';
 import { HEALTHCARE_EXAMPLE, examplePremium } from '@/lib/engine/healthcare-bridge';
+import { carryAges } from '@/lib/carried-ages';
 import { bridgeScenario } from '@/lib/seo/healthcare-facts';
 import { formatCurrencyFull } from '@/lib/utils/format';
 import { AGREE_ALERT } from '@/lib/terms-consent';
@@ -39,6 +40,22 @@ const type = (id: string, value: string) =>
 const agree = () => act(async () => field('hb-terms-checkbox').click());
 const press = () => act(async () => void host.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })));
 const result = () => host.querySelector('[aria-live="polite"]')!.textContent!.replace(/\s+/g, ' ');
+const answer = () => host.querySelector('[data-answer-number]')?.textContent ?? null;
+const EXAMPLE_CAPTION = `Example: retire now at ${HEALTHCARE_EXAMPLE.retirementAge}`;
+const EXAMPLE_TOTAL = formatCurrencyFull(bridgeScenario(HEALTHCARE_EXAMPLE.retirementAge).total);
+const STALE = 'Press Estimate Bridge Cost for the new total.';
+/** Nothing has been worked out from the visitor's entries: the panel still shows the labelled example. */
+const expectOnlyTheExample = () => {
+  expect(result()).toContain(EXAMPLE_CAPTION);
+  expect(result()).not.toContain('Your inputs');
+  expect(answer()).toBe(EXAMPLE_TOTAL);
+};
+/** An old number is never left standing beside changed fields. */
+const expectNoNumber = () => {
+  expect(result()).toContain(STALE);
+  expect(answer()).toBeNull();
+  expect(result()).not.toContain('$');
+};
 const errorAt = (id: string) => host.querySelector(`#${id}-error`)?.textContent ?? null;
 const errorIds = () => [...host.querySelectorAll('[role="alert"]')].filter((el) => el.textContent).map((el) => el.id);
 
@@ -60,7 +77,7 @@ describe('the health insurance form never answers for numbers the visitor did no
     expect(field(id).getAttribute('aria-invalid')).toBe('true');
     expect(field(id).getAttribute('aria-describedby')).toContain(`${id}-error`);
     expect(document.activeElement).toBe(field(id));
-    expect(result()).toBe('');
+    expectOnlyTheExample();
   });
 
   it('a blank yearly increase counts as 0%, as the note under the field says', async () => {
@@ -91,9 +108,30 @@ describe('the health insurance form never answers for numbers the visitor did no
   it('an edit after a result takes the old result away', async () => {
     await agree();
     await press();
-    expect(result()).toContain('Estimated premiums until Medicare at 65');
+    expect(result()).toContain('Your inputs');
     await type('hb-annual-premium', '12000');
-    expect(result()).toBe('');
+    expectNoNumber();
+    await type('hb-annual-premium', 'twelve');
+    await press();
+    expectNoNumber();
+  });
+
+  it('a wrong entry inside More options opens it, so the message and the field can be seen', async () => {
+    await agree();
+    const more = host.querySelector('details')!;
+    expect(more.open).toBe(false);
+    await type('hb-growth-rate', 'five');
+    await press();
+    expect(more.open).toBe(true);
+    expect(more.contains(host.querySelector('#hb-growth-rate-error'))).toBe(true);
+  });
+
+  it('More options names the values in use while it is closed', async () => {
+    const summary = () => host.querySelector('summary')!.textContent;
+    expect(summary()).toBe('More options: 5% yearly increase, price rises with age');
+    await type('hb-growth-rate', '');
+    await act(async () => field('hb-price-by-age').click());
+    expect(summary()).toBe('More options: 0% yearly increase, one price for all ages');
   });
 });
 
@@ -102,11 +140,12 @@ describe('the agreement comes before the result', () => {
     await press();
     expect(host.querySelector('#hb-terms-alert')!.textContent).toBe(AGREE_ALERT);
     expect(document.activeElement).toBe(field('hb-terms-checkbox'));
-    expect(result()).toBe('');
+    expectOnlyTheExample();
     expect(window.localStorage.length).toBe(0);
     await agree();
     expect(host.querySelector('#hb-terms-alert')!.textContent).toBe('');
     await press();
+    expect(result()).toContain('Your inputs');
     expect(result()).toContain('Estimated premiums until Medicare at 65');
   });
 
@@ -119,6 +158,12 @@ describe('the agreement comes before the result', () => {
 });
 
 describe('the result', () => {
+  it('before any estimate the panel shows the example, named as one, with its own total', () => {
+    expectOnlyTheExample();
+    expect(result()).toContain('Informational estimate only.');
+    expect(result()).not.toContain('from today');
+  });
+
   it('no years to cover from 65 on', async () => {
     await agree();
     await type('hb-retirement-age', '67');
@@ -201,13 +246,34 @@ describe('a price from today', () => {
     await agree();
     await type('hb-current-age', '50');
     await press();
-    expect(result()).toContain('Estimated premiums');
+    expect(result()).toContain('Your inputs');
     expect(result()).not.toContain('from today');
     await type('hb-current-age', '40');
     await type('hb-growth-rate', '');
     await press();
-    expect(result()).toContain('Estimated premiums');
+    expect(result()).toContain('Your inputs');
     expect(result()).not.toContain('from today');
+  });
+});
+
+describe('ages carried from the calculator', () => {
+  const mountAgain = () =>
+    act(async () => {
+      root.unmount();
+      root = createRoot(host);
+      root.render(createElement(HealthcareBridgeCalculator));
+    });
+
+  it('open the form, stay out of the address and survive a reload', async () => {
+    carryAges({ currentAge: 41, retirementAge: 58 });
+    await mountAgain();
+    expect([field('hb-current-age').value, field('hb-retirement-age').value]).toEqual(['41', '58']);
+    expect(window.location.href).not.toContain('41');
+    await mountAgain();
+    expect([field('hb-current-age').value, field('hb-retirement-age').value]).toEqual(['41', '58']);
+    window.history.replaceState(null, '');
+    await mountAgain();
+    expect(field('hb-current-age').value).toBe(String(HEALTHCARE_EXAMPLE.currentAge));
   });
 });
 
@@ -221,7 +287,7 @@ describe('a link pasted into the open page', () => {
     });
     expect([field('hb-current-age').value, field('hb-retirement-age').value]).toEqual(['41', '58']);
     expect(field('hb-annual-premium').value).toBe(String(Math.round(examplePremium(58))));
-    expect(result()).toBe('');
+    expectNoNumber();
     expect(window.location.hash).toBe('');
   });
 });

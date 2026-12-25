@@ -3,7 +3,8 @@
 import type { Metadata } from 'next';
 import { buildMeta } from '@/lib/seo';
 import Link from 'next/link';
-import { Breadcrumbs } from '@/components/common/breadcrumbs';
+import { PageHeader } from '@/components/common/page-header';
+import { WithContents } from '@/components/common/page-contents';
 import { PUBLISHER } from '@/lib/site';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { isPremiumPurchasable } from '@/lib/premium-availability';
@@ -54,17 +55,25 @@ export default function PrivacyPage() {
   const sub2 = (id: string) => `2${String.fromCharCode(97 + SECTION_2.indexOf(id))}`;
   const processors = [ACCOUNTS && 'Supabase', PAYMENTS && 'Stripe', 'Google', 'Vercel'].filter(Boolean).join(', ');
 
-  return (
-    <div className="mx-auto max-w-3xl px-4 py-12">
-      <Breadcrumbs items={[{ name: 'Privacy Policy', path: '/privacy' }]} />
-      <div className="mb-8">
-        <h1 className="text-4xl font-bold mb-2">Privacy Policy</h1>
-        <p className="text-sm text-muted-foreground">
-          Effective date: June 28, 2026 &mdash; Last updated: {formatIsoDate(DEPLOY_DAY)}
-        </p>
-      </div>
+  const contents = [
+    { id: 'information-we-collect', label: 'What is collected' },
+    { id: 'what-we-do-not-collect', label: 'What is not collected' },
+    { id: '4-cookies-and-tracking-technologies', label: 'Cookies and opting out' },
+    { id: 'sharing-your-information', label: 'Who receives your data' },
+    { id: 'data-retention', label: 'How long data is kept' },
+    { id: 'your-rights', label: 'Your rights' },
+    { id: 'contact-us', label: 'Contact' },
+  ];
 
-      <div className="prose prose-neutral dark:prose-invert max-w-none space-y-8">
+  return (
+    <div className="mx-auto max-w-6xl px-4 pt-5 sm:pt-10">
+      <PageHeader title="Privacy Policy" crumbs={[{ name: 'Privacy Policy', path: '/privacy' }]} />
+      <p className="mt-2 max-w-note text-sm text-muted-foreground">
+        Effective date: June 28, 2026 &mdash; Last updated: {formatIsoDate(DEPLOY_DAY)}
+      </p>
+
+      <WithContents items={contents}>
+      <div className="prose prose-neutral dark:prose-invert [&>section:first-child>h2]:mt-0">
 
         <section>
           <h2>1. Who We Are</h2>
@@ -82,7 +91,7 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2>2. Information We Collect</h2>
+          <h2 id="information-we-collect" className="scroll-mt-20">2. Information We Collect</h2>
 
           {ACCOUNTS && (
             <>
@@ -199,7 +208,7 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2>3. What We Do Not Collect</h2>
+          <h2 id="what-we-do-not-collect" className="scroll-mt-20">3. What We Do Not Collect</h2>
           <ul>
             <li>We do not collect your Social Security Number, government ID, or passport details.</li>
             <li>We do not collect precise geolocation.</li>
@@ -228,7 +237,7 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 id="4-cookies-and-tracking-technologies">4. Cookies and Tracking Technologies</h2>
+          <h2 id="4-cookies-and-tracking-technologies" className="scroll-mt-20">4. Cookies and Tracking Technologies</h2>
           <p>We use the following types of cookies and similar technologies:</p>
 
           <h3>4a. Strictly Necessary Cookies</h3>
@@ -504,7 +513,7 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2>8. Sharing Your Information</h2>
+          <h2 id="sharing-your-information" className="scroll-mt-20">8. Sharing Your Information</h2>
           <p>We share your personal data only in the following circumstances:</p>
           <ul>
             {ACCOUNTS && (
@@ -570,7 +579,7 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2>9. Data Retention</h2>
+          <h2 id="data-retention" className="scroll-mt-20">9. Data Retention</h2>
           <ul>
             {ACCOUNTS && (
               <>
@@ -602,7 +611,7 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2>10. Your Rights</h2>
+          <h2 id="your-rights" className="scroll-mt-20">10. Your Rights</h2>
 
           <h3>10a. GDPR Rights (EEA and UK Residents)</h3>
           <p>
@@ -717,7 +726,7 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2>15. Contact Us</h2>
+          <h2 id="contact-us" className="scroll-mt-20">15. Contact Us</h2>
           <p>
             If you have any questions, concerns, or requests regarding this Privacy Policy
             or your personal data, please contact us:
@@ -733,16 +742,17 @@ export default function PrivacyPage() {
           </p>
         </section>
 
-        <section className="border-t pt-6">
+        <section className="mt-16">
           <p className="text-sm text-muted-foreground">
             See also:{' '}
-            <Link href="/terms" className="underline hover:text-foreground transition-colors duration-200">
+            <Link href="/terms" className="underline">
               Terms of Service
             </Link>
           </p>
         </section>
 
       </div>
+      </WithContents>
     </div>
   );
 }

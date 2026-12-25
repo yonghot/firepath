@@ -89,7 +89,19 @@ const inPageOrder = (row: (label: string, multiplier: number) => Cell[], coast: 
   rows.splice(3, 0, coast);
   return rows;
 };
-const monthly = (target: number) => `${money(Math.round((target * BASE.safeWithdrawalRate) / 12))}/mo`;
+const monthlyAmount = (target: number) => money(Math.round((target * BASE.safeWithdrawalRate) / 12));
+
+/** The home result rows: youngest age first, and Coast holds the amount needed at its age, to the nearest thousand. */
+function resultRule(): Rule {
+  const rows = TYPES.map(([label, multiplier]) => {
+    const pays = `pays ${monthlyAmount(targetOf(multiplier))} a month`;
+    const meaning = label === 'Barista' ? `${pays}, part-time work the rest` : pays;
+    return { age: firstAge(() => targetOf(multiplier))!, amount: targetOf(multiplier), text: `${label} ${meaning}` };
+  });
+  const coastAge = firstAge((age) => seedAt(RETIRE_AT - age))!;
+  rows.push({ age: coastAge, amount: Math.round(seedAt(RETIRE_AT - coastAge) / 1000) * 1000, text: 'Coast saving can stop, growth does the rest' });
+  return rows.sort((a, b) => a.age - b.age || a.amount - b.amount).map((r) => [r.text, String(r.age), money(r.amount)]);
+}
 
 type RawRow = { variant: string; kind: string; horizonYears: number; stocksPct: number; ratePct?: number; windows: number; successes?: number; successPct?: number; safemaxPct?: number; worstStart?: string; nonOverlappingWindows?: number };
 const rawRows = raw.rows as unknown as RawRow[];
@@ -133,9 +145,10 @@ const yearly = (monthly: number) => money(Math.round((monthly * 12) / 100) * 100
 
 const RULES: Record<string, Record<string, Rule>> = {
   '/': {
+    'The age this scenario reaches each FIRE type, and the amount it needs by then': resultRule(),
     'Data breakdown for How much do you need to retire early (FIRE)?': inPageOrder(
-      (label, m) => [label, pct0(m), money(targetOf(m)), monthly(targetOf(m))],
-      ['Coast (seed needed today)', null, money(seedAt(RETIRE_AT - AGE)), `${monthly(targetOf(1))} at retirement`],
+      (label, m) => [`${label} (${pct0(m)})`, money(targetOf(m)), monthlyAmount(targetOf(m))],
+      ['Coast (seed needed today)', money(seedAt(RETIRE_AT - AGE)), `${monthlyAmount(targetOf(1))} at retirement`],
     ),
   },
   '/fire-types': {

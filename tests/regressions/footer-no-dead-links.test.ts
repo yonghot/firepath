@@ -39,10 +39,10 @@ describe('footer links never point at pages that do not exist', () => {
     }
   });
 
-  it('FIRE type cards leave room for the sticky header when jumped to', () => {
+  it('FIRE type sections leave room for the sticky header when jumped to', () => {
     const fireTypesHtml = renderToStaticMarkup(createElement(FireTypesPage));
-    const cards = fireTypesHtml.match(/<article id="[a-z]+" class="[^"]*"/g) ?? [];
-    expect(cards).toHaveLength(5);
-    for (const card of cards) expect(card).toContain('scroll-mt-20');
+    const sections = fireTypesHtml.match(/<section id="(?:lean|regular|fat|coast|barista)"[^>]*>/g) ?? [];
+    expect(sections).toHaveLength(5);
+    for (const section of sections) expect(section).toContain('scroll-mt-20');
   });
 });

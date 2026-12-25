@@ -1,6 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import { Flame } from 'lucide-react';
 import { CalculatorClient } from '@/components/features/calculator/calculator-client';
 import { FAQSection } from '@/components/common/faq-section';
 import { calculatorAppJsonLd, breadcrumbJsonLd } from '@/components/common/json-ld';
@@ -17,7 +15,6 @@ import { getPremiumStatus } from '@/lib/subscription/premium';
 import { isPremiumPurchasable } from '@/lib/premium-availability';
 import { getPageLastModified } from '@/lib/content-pages';
 import { buildMeta } from '@/lib/seo';
-import { formatIsoDate } from '@/lib/utils/format';
 
 // Absolute title bypasses the "%s | FIREPath" template; it is the same text as the H1 so search engines have nothing to rewrite.
 const HOME_TITLE = 'FIRE Calculator: How Much Do You Need to Retire Early?';
@@ -56,77 +53,34 @@ export default async function CalculatorPage() {
           __html: JSON.stringify(breadcrumbJsonLd([{ name: 'Home', path: '/' }])),
         }}
       />
-      <div className="mx-auto max-w-7xl px-4 py-6">
-        <div className="mb-6">
-          <div className="mb-2 flex items-start gap-2">
-            <Flame className="mt-1 h-7 w-7 shrink-0 text-[var(--fire-coast)]" aria-hidden="true" />
-            <h1 className="text-3xl font-bold sm:text-4xl">{HOME_TITLE}</h1>
-          </div>
-          <p data-answer-lead="true" className="max-w-2xl text-base leading-relaxed">
-            With the default inputs ({HOME_ANSWER_LEAD.conditions}), Regular FIRE needs {HOME_ANSWER_LEAD.regular}, Lean
-            FIRE {HOME_ANSWER_LEAD.lean} and Fat FIRE {HOME_ANSWER_LEAD.fat}. The rate is a FIREPath assumption you can adjust. Updated <time dateTime={pageUpdated}>{formatIsoDate(pageUpdated)}</time>.
-          </p>
-          <p data-disclaimer-summary="true" className="mt-2 max-w-2xl text-sm text-muted-foreground">
-            Estimates for general information only, not financial advice.{' '}
-            <a href="#results-disclaimer" className="underline underline-offset-2 hover:text-foreground">
-              Read the full disclaimer
-            </a>
-            .
-          </p>
-          <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
-            New to FIRE? See how each type works in{' '}
-            <Link href="/fire-types" className="underline underline-offset-2 hover:text-primary">
-              FIRE Types Explained
-            </Link>{' '}
-            or read{' '}
-            <Link href="/fire-guide" className="underline underline-offset-2 hover:text-primary">
-              The Complete FIRE Guide
-            </Link>
-            . Change any input to try your own numbers; you agree to the terms before they are shown.
-          </p>
+      <div className="mx-auto max-w-6xl px-4 pt-5 sm:pt-10">
+        <h1 className="max-w-4xl text-3xl font-bold text-balance sm:text-4xl">{HOME_TITLE}</h1>
+        <p data-answer-lead="true" className="mt-2 max-w-2xl text-pretty lg:mt-3 lg:text-lg">
+          Spending {HOME_ANSWER_LEAD.spending} a year takes {HOME_ANSWER_LEAD.target} at a {HOME_ANSWER_LEAD.rate} withdrawal
+          rate. Enter your numbers to see your amount and age.
+        </p>
+
+        <div className="mt-5 lg:mt-10">
+          <CalculatorClient premiumAvailable={isPremiumPurchasable()} lastUpdated={pageUpdated} />
         </div>
 
-        {/* 부속I T16 — renders nothing until localStorage has entries (client-only, no hydration mismatch). */}
-        <RecentCalculations className="mb-6" />
-
-        <CalculatorClient premiumAvailable={isPremiumPurchasable()} />
-
-        {/* Unified monetization stack — below calculator result output, env-gated.
-            Includes CTA, programmatic ad, featured partners, sponsor, email capture.
-            Premium users see no programmatic ads. */}
+        {/* Below the result and at least 150px from any button or link of it (docs/ad-exclusion-zones.md). */}
         <ResultMonetization
           isPremium={isPremium}
           featuredPartners={parseFeaturedPartners(process.env.MON_FEATURED_PARTNERS)}
         />
-
-        {/* 부속I T17 — env-gated "Email my results" (transactional-only,
-            distinct from ResultMonetization's general newsletter capture).
-            Absent from the DOM entirely unless EMAIL_CAPTURE_ENDPOINT +
-            NEXT_PUBLIC_EMAIL_CAPTURE_ENABLED=1 + NEXT_PUBLIC_POSTAL_ADDRESS are all set. */}
         <div className="mt-6">
           <EmailMyResultsGate />
         </div>
-      </div>
 
-      {/* 부속P CODE-01 — GEO answer block, server-rendered, placed right
-          after the calculator/monetization block (before the longer-form
-          HowItWorksFire prose) so it stays a high, extractable passage. */}
-      <div className="mx-auto max-w-7xl px-4">
-        <AnswerBlock entity={MAIN_CALCULATOR_ANSWER} idPrefix="home-geo" className="mb-8" />
-        <HomeExplore className="mb-8" />
-      </div>
-
-      {/* 부속M K01 — on-page editorial depth (how-it-works + worked example),
-          server-rendered, placed below the calculator/monetization block so
-          LCP and the TermsGate overlay above are unaffected. */}
-      <HowItWorksFire />
-
-      <FAQSection />
-
-      {/* 부속P CODE-03 — "Embed this calculator" copy-to-clipboard panel on
-          the main calculator page (same component as /embed-this). */}
-      <div className="mx-auto max-w-3xl px-4 pb-12">
-        <EmbedSnippet />
+        <div className="mt-16 space-y-16">
+          <RecentCalculations />
+          <AnswerBlock entity={MAIN_CALCULATOR_ANSWER} idPrefix="home-geo" />
+          <HowItWorksFire />
+          <FAQSection />
+          <EmbedSnippet />
+          <HomeExplore />
+        </div>
       </div>
     </>
   );

@@ -8,9 +8,9 @@ These literal patterns cause the edit hook to fail. Do not introduce them:
 
 | Pattern | Why it's slop | Do instead |
 |---------|---------------|------------|
-| `from-purple-*` | Purple→blue gradient is the #1 AI-generated tell | Use `--brand-primary` (#065F53 teal) solid or the documented chart gradient |
-| `to-blue-*` | Same gradient cliché | Solid brand color; gradients only on the chart area fill (20%→0%) |
-| `hover:scale-105` | Generic "pop" hover with no meaning | Use the documented `scale(1.02)` card-highlight that links card↔chart, or a `shadow-sm→shadow-md` lift |
+| `from-purple-*` | Purple→blue gradient is the #1 AI-generated tell | Use `--brand-primary` (#065F53 teal) solid (K60, 2026-12-25) |
+| `to-blue-*` | Same gradient cliché | Solid brand color; no gradients, the chart included (K60, 2026-12-25) |
+| `hover:scale-105` | Generic "pop" hover with no meaning | Change the color or the underline; nothing grows, nothing gets a shadow (K60, 2026-12-25) |
 | `#000000` | Pure black — never used; harsh, off-system | Use `--foreground` / OKLCH neutrals (`oklch(0.145 0 0)`) |
 
 > **`Inter` is EXEMPT.** The generic anti-slop list normally flags `Inter` as a default-font tell, but FIREPath uses Inter **deliberately** for `tabular-nums` financial alignment (documented in DESIGN.md and `.impeccable.md`). The `\bInter\b` pattern is therefore **intentionally removed** from the PostToolUse hook for this project. If the brand font ever changes, re-add it. See `docs/PROGRESS.md` → "판단 필요".
@@ -26,9 +26,9 @@ Avoid these; they are flagged by `impeccable detect` and design review even thou
 - **Off-grid magic numbers** for spacing — stick to the 4px scale.
 - **Repurposing FIRE-type colors** (`#10B981/#2563EB/#7C3AED/#F59E0B/#EC4899`) for non-FIRE meaning.
 - **Hardcoded color literals** where a token exists — pull from `FIRE_COLORS` / `--fire-*` / `--brand-*` / OKLCH vars.
-- **Oversized consumer-app rounding** (e.g. `rounded-3xl` on dense data cards) — cards are `rounded-xl`.
+- **Oversized consumer-app rounding** (e.g. `rounded-3xl`) — the answer panel is `rounded-xl`, nothing else is a card (K60, 2026-12-25).
 - **Removing focus rings** (`outline-none` without a visible `focus-visible` replacement).
-- **Fake precision / dark patterns** in copy — projections are estimates; show honest edge states ("80+").
+- **Fake precision / dark patterns** in copy — projections are estimates; show honest edge states ("After 80") (K60, 2026-12-25).
 
 ## How to override intentionally
 

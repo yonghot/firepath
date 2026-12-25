@@ -133,7 +133,7 @@ describe('the rendered page prints the committed dataset', () => {
     const html = await renderPage('/safe-withdrawal-rate-backtest');
     expect(validateTitle(backtestTitle()).lengthOk).toBe(true);
     expect(titleLeadPhrase(backtestTitle())).toBe('Safe Withdrawal Rate Backtest');
-    expect(html).toMatch(/<h1[^>]*>Safe Withdrawal Rate Backtest<\/h1>/);
+    expect(html).toMatch(/<h1[^>]*>How safe is a 4% withdrawal rate\?<\/h1>/);
     expect(html).toContain(backtestLead());
     const raw = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)!.map((s) => s.replace(/<\/?script[^>]*>/g, ''));
     const parsed = raw.map((r) => JSON.parse(r.replace(/\\u003c/g, '<').replace(/\\u003e/g, '>').replace(/\\u0026/g, '&')));

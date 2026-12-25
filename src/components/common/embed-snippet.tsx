@@ -67,28 +67,21 @@ export function EmbedSnippet() {
   };
 
   return (
-    <div className="rounded-xl border bg-card p-4">
-      <div className="flex items-center justify-between mb-2">
-        <h2 className="text-sm font-semibold">Embed this calculator</h2>
-        <Button variant="outline" size="sm" onClick={handleCopy}>
-          {copied ? (
-            <>
-              <Check className="h-4 w-4 mr-1" /> Copied
-            </>
-          ) : (
-            <>
-              <Copy className="h-4 w-4 mr-1" /> Copy
-            </>
-          )}
-        </Button>
-      </div>
-      <p className="text-xs text-muted-foreground mb-3">
+    <section aria-labelledby="embed-snippet-heading">
+      <h2 id="embed-snippet-heading" className="text-2xl font-semibold">
+        Embed this calculator
+      </h2>
+      <p className="mt-3 max-w-read">
         Paste this into your site. Keep the &quot;Powered by FIREPath&quot; line —
         keep the attribution link visible to your readers.
       </p>
-      <pre className="overflow-x-auto rounded-md bg-muted/50 p-3 text-xs font-mono">
+      <pre tabIndex={0} aria-label="Embed code" className="mt-4 max-h-72 max-w-3xl overflow-auto rounded-lg border border-field bg-card p-4 font-mono text-sm">
         <code>{SNIPPET}</code>
       </pre>
-    </div>
+      <Button variant="outline" className="mt-3 h-12 border-field px-5 text-base" onClick={handleCopy}>
+        {copied ? <Check className="mr-1 size-4" aria-hidden="true" /> : <Copy className="mr-1 size-4" aria-hidden="true" />}
+        {copied ? 'Copied' : 'Copy the code'}
+      </Button>
+    </section>
   );
 }

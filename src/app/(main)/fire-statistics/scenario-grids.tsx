@@ -19,36 +19,50 @@ export const SCENARIO_HEADINGS = {
 const usd = formatCurrencyFull;
 const percent = (fraction: number, digits = 0) => `${(fraction * 100).toFixed(digits)}%`;
 
-export function TargetsByRate({ dataset }: { dataset: FireStatisticsDataset }) {
+interface ScenarioProps {
+  dataset: FireStatisticsDataset;
+}
+
+/** The first answer of the page, shown as its lead. */
+export function ScenarioAnswer({ dataset }: ScenarioProps) {
   const regular = (swr: number) => usd(dataset.swrTargets.find((r) => r.swr === swr)!.targets.regular);
   const [low] = dataset.swrTargets;
   return (
+    <p>
+      If you spend {usd(DEFAULT_INPUT.annualExpenses)} a year, Regular FIRE needs {regular(DEFAULT_INPUT.safeWithdrawalRate)} at{' '}
+      {percent(DEFAULT_INPUT.safeWithdrawalRate)} and {regular(low.swr)} at {percent(low.swr)}. The Coast FIRE amount depends on how long the
+      money has to grow.
+    </p>
+  );
+}
+
+export function TargetsByRate({ dataset }: ScenarioProps) {
+  return (
     <ArticleSection id="swr-grid-heading" heading={SCENARIO_HEADINGS.swr}>
-      <p>
-        If you spend {usd(DEFAULT_INPUT.annualExpenses)} a year, Regular FIRE needs {regular(DEFAULT_INPUT.safeWithdrawalRate)} at{' '}
-        {percent(DEFAULT_INPUT.safeWithdrawalRate)} and {regular(low.swr)} at {percent(low.swr)}. A lower rate needs a larger portfolio, because
-        you take out a smaller share each year.
-      </p>
+      <p>A lower rate needs a larger portfolio, because you take out a smaller share each year.</p>
       <DataTable
         caption="FIRE targets by withdrawal rate"
         headers={['Withdrawal rate', 'Barista', 'Lean', 'Regular', 'Fat']}
-        rows={dataset.swrTargets.map(({ swr, targets }) => [
-          percent(swr, 2),
-          usd(targets.barista),
-          usd(targets.lean),
-          usd(targets.regular),
-          usd(targets.fat),
-        ])}
+        rows={dataset.swrTargets.map(({ swr, targets }) => {
+          const cells = [percent(swr, 2), usd(targets.barista), usd(targets.lean), usd(targets.regular), usd(targets.fat)];
+          return swr === DEFAULT_INPUT.safeWithdrawalRate
+            ? cells.map((cell, i) => (
+                <span key={i} className="font-semibold">
+                  {cell}
+                </span>
+              ))
+            : cells;
+        })}
       />
       <p>
-        The <Link href="/safe-withdrawal-rate-backtest" className="underline underline-offset-2">Safe Withdrawal Rate Backtest</Link> shows how
+        The <Link href="/safe-withdrawal-rate-backtest" className="underline underline-offset-4 hover:text-primary">Safe Withdrawal Rate Backtest</Link> shows how
         often each of these rates lasted 30 to 60 years in U.S. data.
       </p>
     </ArticleSection>
   );
 }
 
-export function CoastAmounts({ dataset }: { dataset: FireStatisticsDataset }) {
+export function CoastAmounts({ dataset }: ScenarioProps) {
   const grid = dataset.coastSeedGrid;
   const column = grid.columns.findIndex((c) => c.nominalReturn === DEFAULT_INPUT.expectedReturn);
   const longest = grid.rows.find((r) => r.startAge === DEFAULT_INPUT.currentAge)!;
@@ -56,9 +70,9 @@ export function CoastAmounts({ dataset }: { dataset: FireStatisticsDataset }) {
   return (
     <ArticleSection id="coast-grid-heading" heading={SCENARIO_HEADINGS.coast}>
       <p>
-        It depends on how long the money has to grow. At a {percent(grid.columns[column].nominalReturn)} return and {percent(grid.inflation)}{' '}
-        inflation, {usd(longest.seeds[column])} grows into the {usd(grid.regularTarget)} Regular target in {longest.yearsToRetirement} years. With{' '}
-        {shortest.yearsToRetirement} years left you need {usd(shortest.seeds[column])}.
+        At a {percent(grid.columns[column].nominalReturn)} return and {percent(grid.inflation)} inflation, {usd(longest.seeds[column])} grows into
+        the {usd(grid.regularTarget)} Regular target in {longest.yearsToRetirement} years. With {shortest.yearsToRetirement} years left you need{' '}
+        {usd(shortest.seeds[column])}.
       </p>
       <DataTable
         caption="Coast FIRE seed by years to retirement and nominal return"
@@ -107,7 +121,7 @@ export function CoastHistory() {
   );
 }
 
-export function ReachAges({ dataset }: { dataset: FireStatisticsDataset }) {
+export function ReachAges({ dataset }: ScenarioProps) {
   const { annualIncome, rows, savingsRates } = dataset.regularReachGrid;
   const { annualExpenses, savingsRate, currentAge, currentNetWorth, expectedReturn, inflation, safeWithdrawalRate } = DEFAULT_INPUT;
   const at = rows.find((r) => r.annualExpenses === annualExpenses)!.reachAges[savingsRates.findIndex((r) => r === savingsRate)];

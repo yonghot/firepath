@@ -3,18 +3,6 @@ import { calculateFIRE } from '@/lib/engine/fire-calculator';
 import { DEFAULT_INPUT, FIRE_MULTIPLIERS } from '@/constants/fire-defaults';
 import { formatCurrencyFull } from '@/lib/utils/format';
 
-/**
- * HowItWorksFire — 부속M K01 on-page editorial depth for the home
- * calculator (fire_timeline). Server component, zero client JS, rendered
- * BELOW the calculator/ResultMonetization block so LCP and the TermsGate
- * overlay are unaffected.
- *
- * All figures below are computed by the SAME calculateFIRE() engine the
- * live calculator uses, fed the SAME DEFAULT_INPUT the calculator starts
- * from (src/constants/fire-defaults.ts) — nothing here is hand-typed or
- * invented. This mirrors the pattern already used on /fire-types
- * (defaultOutput = calculateFIRE(DEFAULT_INPUT)).
- */
 export function HowItWorksFire() {
   const output = calculateFIRE(DEFAULT_INPUT);
   const { results } = output;
@@ -33,33 +21,30 @@ export function HowItWorksFire() {
   const realReturn = (1 + expectedReturn) / (1 + inflation) - 1;
 
   return (
-    <section
-      aria-labelledby="how-it-works-heading"
-      className="mx-auto max-w-3xl px-4 py-10 space-y-6"
-    >
-      <div>
-        <h2 id="how-it-works-heading" className="text-3xl font-bold mb-3">
-          How the FIRE Calculator Works
-        </h2>
-        <p className="text-muted-foreground">
+    <section aria-labelledby="how-it-works-heading" className="max-w-read">
+      <h2 id="how-it-works-heading" className="text-2xl font-semibold">
+        How the FIRE Calculator Works
+      </h2>
+      <div className="mt-3 space-y-3">
+        <p>
           FIREPath runs five independent FIRE projections from the same nine
           inputs — current age, retirement age, income, net worth, savings
           rate, expenses, expected return, inflation, and safe withdrawal
           rate (SWR). Calculations run{' '}
-          <strong>in your browser</strong>; no input is sent to a
-          server. Adjust any slider and all five timelines recompute
+          in your browser; no input is sent to a
+          server. Change any input and all five timelines recompute
           instantly.
         </p>
       </div>
 
-      <div className="prose prose-neutral dark:prose-invert max-w-none text-sm">
+      <div className="prose">
         <h3>The core formula</h3>
         <p>
           Four of the five FIRE types (Lean, Regular, Fat, Barista) use the
           same shape of formula — a percentage of your annual expenses,
           divided by your safe withdrawal rate:
         </p>
-        <p className="font-mono text-sm bg-muted/50 rounded px-3 py-2">
+        <p className="font-mono">
           FIRE target = (annual expenses × type multiplier) ÷ SWR
         </p>
         <p>
@@ -128,8 +113,8 @@ export function HowItWorksFire() {
             balance each year at the real (inflation-adjusted) return and
             adds annual savings, until the
             portfolio crosses each FIRE type&apos;s target — that crossing
-            year becomes the &quot;reach age&quot; shown on the chart and
-            result cards. In this scenario, Regular FIRE is reached at age{' '}
+            year becomes the &quot;reach age&quot; shown in the results and
+            on the chart. In this scenario, Regular FIRE is reached at age{' '}
             {results.regular.reachAge ?? '80+'}, with projected monthly
             passive income of{' '}
             {formatCurrencyFull(results.regular.monthlyPassiveIncome)}/mo
@@ -143,14 +128,14 @@ export function HowItWorksFire() {
         </p>
       </div>
 
-      <p className="text-xs text-muted-foreground border-t border-border pt-4">
+      <p className="mt-6 max-w-note text-sm text-muted-foreground">
         Figures on this page are calculated with the same formulas as the
         calculator above, using its default input values. The default assumptions
         (return, inflation, SWR) and their sources are listed on the{' '}
         <Link href="/methodology" className="underline underline-offset-2">
           methodology page
         </Link>
-        . Adjust any slider above to see your own numbers.
+        . Change any input above to see your own numbers.
       </p>
     </section>
   );

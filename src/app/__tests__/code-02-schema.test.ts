@@ -58,10 +58,11 @@ describe('부속P CODE-02 — BreadcrumbList wired via the shared Breadcrumbs co
     expect(result.itemListElement[0].position).toBe(1);
   });
 
-  it('/fire-types and /healthcare-bridge both render <Breadcrumbs>', () => {
+  it('/fire-types and /healthcare-bridge both render <Breadcrumbs>, through the shared page header', () => {
+    expect(readSource('src/components/common/page-header.tsx')).toMatch(/<Breadcrumbs items=\{crumbs\} \/>/);
     for (const p of ['src/app/(main)/fire-types/page.tsx', 'src/app/(main)/healthcare-bridge/page.tsx']) {
       const source = readSource(p);
-      expect(source).toMatch(/<Breadcrumbs\s/);
+      expect(source, p).toMatch(/<Breadcrumbs\s|<PageHeader\b[^>]*?\bcrumbs=/);
     }
   });
 });

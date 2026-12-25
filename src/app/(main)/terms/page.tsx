@@ -3,7 +3,8 @@
 import type { Metadata } from 'next';
 import { buildMeta } from '@/lib/seo';
 import Link from 'next/link';
-import { Breadcrumbs } from '@/components/common/breadcrumbs';
+import { PageHeader } from '@/components/common/page-header';
+import { WithContents } from '@/components/common/page-contents';
 import { NOVEMBER_RELEASE } from '@/lib/data/deploy-day';
 import { formatIsoDate } from '@/lib/utils/format';
 import { PUBLISHER } from '@/lib/site';
@@ -46,17 +47,26 @@ export default function TermsPage() {
     premium && 'a premium subscription tier with additional features',
   ].filter(Boolean) as string[];
 
-  return (
-    <div className="mx-auto max-w-3xl px-4 py-12">
-      <Breadcrumbs items={[{ name: 'Terms of Service', path: '/terms' }]} />
-      <div className="mb-8">
-        <h1 className="text-4xl font-bold mb-2">Terms of Service</h1>
-        <p className="text-sm text-muted-foreground">
-          Effective date: June 28, 2026 &mdash; Last updated: {formatIsoDate(NOVEMBER_RELEASE)}
-        </p>
-      </div>
+  const contents = [
+    { id: 'not-financial-advice', label: 'Not financial advice' },
+    ...(premium ? [{ id: 'premium-billing', label: 'Billing and refunds' }] : []),
+    { id: 'acceptable-use', label: 'What is not allowed' },
+    { id: 'intellectual-property', label: 'Copying and embedding' },
+    { id: 'warranties', label: 'No warranties' },
+    { id: 'liability', label: 'Limits of liability' },
+    ...(premium ? [] : [{ id: 'changes', label: 'Changes to the terms' }]),
+    { id: 'contact-us', label: 'Contact' },
+  ];
 
-      <div className="prose prose-neutral dark:prose-invert max-w-none space-y-8">
+  return (
+    <div className="mx-auto max-w-6xl px-4 pt-5 sm:pt-10">
+      <PageHeader title="Terms of Service" crumbs={[{ name: 'Terms of Service', path: '/terms' }]} />
+      <p className="mt-2 max-w-note text-sm text-muted-foreground">
+        Effective date: June 28, 2026 &mdash; Last updated: {formatIsoDate(NOVEMBER_RELEASE)}
+      </p>
+
+      <WithContents items={contents}>
+      <div className="prose prose-neutral dark:prose-invert [&>section:first-child>h2]:mt-0">
 
         <section>
           <h2>{num('acceptance')}. Acceptance of Terms</h2>
@@ -88,7 +98,7 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2>{num('advice')}. Informational Estimates Only — Not Financial Advice</h2>
+          <h2 id="not-financial-advice" className="scroll-mt-20">{num('advice')}. Informational Estimates Only — Not Financial Advice</h2>
           <p>
             <strong>
               THE SERVICE PROVIDES EDUCATIONAL AND INFORMATIONAL ESTIMATES ONLY. NOTHING ON
@@ -138,7 +148,7 @@ export default function TermsPage() {
 
         {premium && (
           <section>
-            <h2>{num('premium')}. Premium Subscription and Billing</h2>
+            <h2 id="premium-billing" className="scroll-mt-20">{num('premium')}. Premium Subscription and Billing</h2>
 
             <h3>{num('premium')}a. Subscription Plans</h3>
             <p>
@@ -196,7 +206,7 @@ export default function TermsPage() {
         )}
 
         <section>
-          <h2>{num('use')}. Acceptable Use</h2>
+          <h2 id="acceptable-use" className="scroll-mt-20">{num('use')}. Acceptable Use</h2>
           <p>You agree not to:</p>
           <ul>
             <li>Use the Service for any unlawful purpose or in violation of these Terms;</li>
@@ -223,7 +233,7 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2>{num('ip')}. Intellectual Property</h2>
+          <h2 id="intellectual-property" className="scroll-mt-20">{num('ip')}. Intellectual Property</h2>
           <p>
             The Service and its original content, features, functionality, design, and code
             are owned by FIREPath and are protected by applicable copyright, trademark, and
@@ -271,7 +281,7 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2>{num('warranty')}. Disclaimer of Warranties</h2>
+          <h2 id="warranties" className="scroll-mt-20">{num('warranty')}. Disclaimer of Warranties</h2>
           <p>
             THE SERVICE IS PROVIDED &ldquo;AS IS&rdquo; AND &ldquo;AS AVAILABLE&rdquo; WITHOUT
             WARRANTIES OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
@@ -283,7 +293,7 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2>{num('liability')}. Limitation of Liability</h2>
+          <h2 id="liability" className="scroll-mt-20">{num('liability')}. Limitation of Liability</h2>
           <p>
             TO THE FULLEST EXTENT PERMITTED BY APPLICABLE LAW, FIREPATH AND ITS PUBLISHER,
             OWNERS, AFFILIATES, AND CONTRIBUTORS SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL,
@@ -316,7 +326,7 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2>{num('changes')}. Modifications to the Service and Terms</h2>
+          <h2 id="changes" className="scroll-mt-20">{num('changes')}. Modifications to the Service and Terms</h2>
           <p>
             We reserve the right to modify, suspend, or discontinue the Service (or any
             feature thereof) at any time with or without notice. We will not be liable for
@@ -343,7 +353,7 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2>{num('contact')}. Contact Us</h2>
+          <h2 id="contact-us" className="scroll-mt-20">{num('contact')}. Contact Us</h2>
           <p>
             If you have any questions about these Terms of Service, please contact us:
           </p>
@@ -358,16 +368,17 @@ export default function TermsPage() {
           </p>
         </section>
 
-        <section className="border-t pt-6">
+        <section className="mt-16">
           <p className="text-sm text-muted-foreground">
             See also:{' '}
-            <Link href="/privacy" className="underline hover:text-foreground transition-colors duration-200">
+            <Link href="/privacy" className="underline">
               Privacy Policy
             </Link>
           </p>
         </section>
 
       </div>
+      </WithContents>
     </div>
   );
 }

@@ -52,7 +52,7 @@ export function ShareResultButtons({ className }: { className?: string }) {
 
   return (
     <div className={`flex gap-2 ${className ?? ''}`}>
-      <Button variant="outline" size="sm" onClick={handleCopyLink} aria-label="Copy link to this result">
+      <Button variant="ghost" className="text-sm" onClick={handleCopyLink} aria-label="Copy link to this result">
         {copied ? (
           <Check className="h-4 w-4 mr-1" aria-hidden="true" />
         ) : (
@@ -61,7 +61,7 @@ export function ShareResultButtons({ className }: { className?: string }) {
         {copied ? 'Copied!' : 'Copy link'}
       </Button>
       {canWebShare && (
-        <Button variant="outline" size="sm" onClick={handleWebShare} aria-label="Share this result">
+        <Button variant="ghost" className="text-sm" onClick={handleWebShare} aria-label="Share this result">
           <Share2 className="h-4 w-4 mr-1" aria-hidden="true" />
           Share
         </Button>

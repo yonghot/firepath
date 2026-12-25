@@ -1,13 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Card, CardContent } from '@/components/ui/card';
-import { Plus, Trash2, GitCompareArrows } from 'lucide-react';
 import { useScenarioStore } from '@/stores/scenario.store';
 import { useCalculatorStore } from '@/stores/calculator.store';
-import { formatCurrency, formatPercent } from '@/lib/utils/format';
+import { formatCurrencyFull, pointsText } from '@/lib/utils/format';
 import { toast } from 'sonner';
 
 interface ScenarioManagerProps {
@@ -16,15 +14,14 @@ interface ScenarioManagerProps {
 
 export function ScenarioManager({ onCompare }: ScenarioManagerProps) {
   const { input } = useCalculatorStore();
-  const { scenarios, addScenario, removeScenario, setCompare, canAddScenario } =
-    useScenarioStore();
+  const { scenarios, addScenario, removeScenario, setCompare, canAddScenario } = useScenarioStore();
   const [newName, setNewName] = useState('');
   const [isAdding, setIsAdding] = useState(false);
+  const nameId = useId();
 
   const handleAdd = () => {
     const name = newName.trim() || `Scenario ${scenarios.length + 1}`;
-    const success = addScenario(name, input);
-    if (success) {
+    if (addScenario(name, input)) {
       setNewName('');
       setIsAdding(false);
       toast.success(`"${name}" saved`);
@@ -34,84 +31,71 @@ export function ScenarioManager({ onCompare }: ScenarioManagerProps) {
   };
 
   const handleCompare = () => {
-    if (scenarios.length < 2) {
-      toast.error('Save 2 scenarios to compare');
-      return;
-    }
     setCompare([scenarios[0].id, scenarios[1].id]);
     onCompare();
   };
 
   return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between">
-        <h3 className="text-base font-semibold">Scenarios</h3>
-        <span className="text-xs text-muted-foreground">{scenarios.length}/2</span>
-      </div>
+    <section aria-labelledby="scenarios-heading">
+      <h2 id="scenarios-heading" className="text-2xl font-semibold">
+        Compare two scenarios
+      </h2>
+      <p className="mt-3 max-w-read">
+        {scenarios.length === 0
+          ? 'Save the numbers entered now, change one of them, save again, then see both side by side.'
+          : scenarios.length === 1
+            ? 'Change a number, then save a second scenario to compare it with the first.'
+            : 'Both scenarios are saved in this browser.'}
+      </p>
 
-      {scenarios.map((scenario) => (
-        <Card key={scenario.id} className="shadow-sm">
-          <CardContent className="p-3 space-y-1">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-medium truncate">{scenario.name}</span>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-6 w-6 p-0"
-                onClick={() => removeScenario(scenario.id)}
-              >
-                <Trash2 className="h-3 w-3" />
+      {scenarios.length > 0 && (
+        <ul className="mt-4 max-w-read">
+          {scenarios.map((scenario) => (
+            <li key={scenario.id} className="flex items-center justify-between gap-3 border-t py-2 last:border-b">
+              <span className="min-w-0">
+                <span className="block truncate font-medium">{scenario.name}</span>
+                <span className="block text-sm text-muted-foreground tabular-nums">
+                  Age {scenario.input.currentAge}, {formatCurrencyFull(scenario.input.annualIncome)} income, saves{' '}
+                  {pointsText(scenario.input.savingsRate)}%, {pointsText(scenario.input.expectedReturn)}% return
+                </span>
+              </span>
+              <Button variant="ghost" onClick={() => removeScenario(scenario.id)} aria-label={`Remove ${scenario.name}`}>
+                Remove
               </Button>
-            </div>
-            <div className="grid grid-cols-2 gap-x-3 text-xs text-muted-foreground">
-              <span>Age: {scenario.input.currentAge}</span>
-              <span>Income: {formatCurrency(scenario.input.annualIncome)}</span>
-              <span>Save: {formatPercent(scenario.input.savingsRate)}</span>
-              <span>Return: {formatPercent(scenario.input.expectedReturn)}</span>
-            </div>
-          </CardContent>
-        </Card>
-      ))}
+            </li>
+          ))}
+        </ul>
+      )}
 
       {isAdding ? (
-        <div className="flex gap-2">
-          <Input
-            value={newName}
-            onChange={(e) => setNewName(e.target.value)}
-            placeholder="Scenario name"
-            className="h-11 text-base md:text-base lg:h-8 lg:text-sm"
-            aria-label="Scenario name"
-            onKeyDown={(e) => e.key === 'Enter' && handleAdd()}
-            autoFocus
-          />
-          <Button size="sm" className="h-11 shrink-0 lg:h-8" onClick={handleAdd}>
-            Save
-          </Button>
+        <div className="mt-4 max-w-sm">
+          <label htmlFor={nameId} className="mb-1 block text-sm font-medium">
+            Scenario name
+          </label>
+          <div className="flex gap-2">
+            <Input
+              id={nameId}
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
+              placeholder={`Scenario ${scenarios.length + 1}`}
+              className="h-12 border-field text-base md:text-base"
+              onKeyDown={(e) => e.key === 'Enter' && handleAdd()}
+              autoFocus
+            />
+            <Button variant="outline" className="h-12 shrink-0 border-field px-5 text-base" onClick={handleAdd}>
+              Save
+            </Button>
+          </div>
         </div>
       ) : (
         <Button
           variant="outline"
-          size="sm"
-          className="w-full"
-          onClick={() => setIsAdding(true)}
-          disabled={!canAddScenario()}
+          className="mt-4 h-12 border-field px-5 text-base"
+          onClick={canAddScenario() ? () => setIsAdding(true) : handleCompare}
         >
-          <Plus className="h-3 w-3 mr-1" />
-          Save Current as Scenario
+          {canAddScenario() ? 'Save this scenario' : 'Compare the two scenarios'}
         </Button>
       )}
-
-      {scenarios.length >= 2 && (
-        <Button
-          variant="default"
-          size="sm"
-          className="w-full"
-          onClick={handleCompare}
-        >
-          <GitCompareArrows className="h-3 w-3 mr-1" />
-          Compare Scenarios
-        </Button>
-      )}
-    </div>
+    </section>
   );
 }

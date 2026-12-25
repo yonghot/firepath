@@ -1,11 +1,12 @@
 import type { FIREInput, FIREOutput } from '@/types/fire.types';
+import type { BridgeAges } from '@/lib/carried-ages';
 import { MEDICARE_ELIGIBILITY_AGE } from '@/lib/engine/healthcare-bridge';
-import { canCarryBridgeAge, healthcareBridgeHref } from '@/lib/engine/url-state';
+import { canCarryBridgeAge } from '@/lib/engine/url-state';
 import { formatCurrency, formatCurrencyFull, formatPercent } from '@/lib/utils/format';
 
 export const NEXT_STEP_HEADING = 'Next steps';
 
-export type NextStepSlot = 'healthcare' | 'formula' | 'guide' | 'calc' | 'types';
+export type NextStepSlot = 'healthcare' | 'formula' | 'guide' | 'calc' | 'types' | 'scenarios';
 
 export interface NextStepItem {
   slot: NextStepSlot;
@@ -13,6 +14,8 @@ export interface NextStepItem {
   path: string;
   title: string;
   reason: string;
+  /** What the healthcare tool opens with; without a usable age it opens on its own defaults. */
+  ages?: BridgeAges;
 }
 
 const years = (n: number) => `${n} ${n === 1 ? 'year' : 'years'}`;
@@ -29,7 +32,7 @@ const HEALTHCARE_ITEM: NextStepItem = {
   slot: 'healthcare',
   href: '/healthcare-bridge',
   path: '/healthcare-bridge',
-  title: 'Estimate your health insurance before Medicare',
+  title: 'Estimate your health insurance',
   reason: 'Add up the premiums until 65, with 2027 income limits and sign-up dates.',
 };
 
@@ -61,7 +64,7 @@ function healthcareItemForScenario(input: FIREInput, output: FIREOutput): NextSt
   const lead = age === reach ? `Reaching Regular FIRE at ${age}` : `Retiring at ${age}`;
   return {
     ...HEALTHCARE_ITEM,
-    href: healthcareBridgeHref(input.currentAge, age),
+    ages: { currentAge: input.currentAge, retirementAge: age },
     reason: `${lead} leaves ${years(MEDICARE_ELIGIBILITY_AGE - age)} before Medicare at ${MEDICARE_ELIGIBILITY_AGE}. Estimate what health insurance could cost.`,
   };
 }

@@ -4,7 +4,7 @@ import { useRef, useState } from 'react';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Send, CheckCircle, AlertCircle } from 'lucide-react';
+import { CheckCircle, AlertCircle } from 'lucide-react';
 import { useEarlyInput } from '@/hooks/use-early-input';
 import { PUBLISHER } from '@/lib/site';
 
@@ -81,11 +81,11 @@ export function ContactForm() {
   return (
     <form ref={formRef} method="dialog" onSubmit={handleSubmit} noValidate className="space-y-5">
       {/* Name */}
-      <div className="space-y-1.5">
+      <div className="space-y-2">
         <Label htmlFor="contact-name">Name</Label>
         <Input
           id="contact-name"
-          className="max-md:h-11"
+          className="h-12 border-field bg-card px-3 md:text-base"
           type="text"
           autoComplete="name"
           required
@@ -99,11 +99,11 @@ export function ContactForm() {
       </div>
 
       {/* Email */}
-      <div className="space-y-1.5">
+      <div className="space-y-2">
         <Label htmlFor="contact-email">Email</Label>
         <Input
           id="contact-email"
-          className="max-md:h-11"
+          className="h-12 border-field bg-card px-3 md:text-base"
           type="email"
           autoComplete="email"
           required
@@ -117,7 +117,7 @@ export function ContactForm() {
       </div>
 
       {/* Message */}
-      <div className="space-y-1.5">
+      <div className="space-y-2">
         <Label htmlFor="contact-message">Message</Label>
         <textarea
           id="contact-message"
@@ -129,9 +129,9 @@ export function ContactForm() {
           rows={5}
           disabled={status === 'submitting' || status === 'success'}
           aria-required="true"
-          className="w-full rounded-lg border border-input bg-transparent px-2.5 py-2 text-base md:text-sm transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 resize-y min-h-[120px] dark:bg-input/30"
+          className="w-full rounded-lg border border-field bg-card px-3 py-2 text-base transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 resize-y min-h-[120px]"
         />
-        <p className="text-xs text-muted-foreground text-right">
+        <p className="text-sm text-muted-foreground text-right">
           {message.length}/2,000
         </p>
       </div>
@@ -140,16 +140,9 @@ export function ContactForm() {
       <Button
         type="submit"
         disabled={status === 'submitting' || status === 'success'}
-        className="w-full max-md:h-11 sm:w-auto"
+        className="h-12 w-full px-5 text-base sm:w-auto"
       >
-        {status === 'submitting' ? (
-          'Sending…'
-        ) : (
-          <>
-            <Send className="h-4 w-4 mr-2" aria-hidden="true" />
-            Send Message
-          </>
-        )}
+        {status === 'submitting' ? 'Sending…' : 'Send Message'}
       </Button>
 
       {/* Status message — aria-live so screen readers announce it */}

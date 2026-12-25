@@ -1,4 +1,4 @@
-import { formatCurrencyFull, formatPercent } from '@/lib/utils/format';
+import { formatCurrencyFull, pointsText } from '@/lib/utils/format';
 
 export type FieldUnit = 'dollar' | 'percent' | 'year';
 
@@ -7,12 +7,13 @@ export interface FieldDraft {
   base: number;
 }
 
+/** The number alone: the field shows its unit beside it. */
 export function formatFieldValue(value: number, unit: FieldUnit): string {
   switch (unit) {
     case 'dollar':
-      return formatCurrencyFull(value);
+      return formatCurrencyFull(value).replace('$', '');
     case 'percent':
-      return formatPercent(value);
+      return pointsText(value);
     case 'year':
       return String(value);
   }
@@ -34,6 +35,14 @@ export function startDraft(text: string, base: number): FieldDraft {
 /** The draft only counts while the value it was typed against is still current. */
 export function fieldText(draft: FieldDraft | null, value: number, unit: FieldUnit): string {
   return draft !== null && draft.base === value ? draft.text : formatFieldValue(value, unit);
+}
+
+/** What to say beside the field when the typed number was moved into its range. */
+export function rangeNote(text: string, unit: FieldUnit, min: number, max: number): string | null {
+  const parsed = parseFieldText(text, unit);
+  if (parsed === null || (parsed >= min && parsed <= max)) return null;
+  const show = (n: number) => `${unit === 'dollar' ? '$' : ''}${formatFieldValue(n, unit)}${unit === 'percent' ? '%' : ''}`;
+  return parsed < min ? `Lowest: ${show(min)}` : `Highest: ${show(max)}`;
 }
 
 /** The value to report on blur or Enter, clamped to the field's range; null when there is nothing to change. */

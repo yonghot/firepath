@@ -1,14 +1,14 @@
-import Link from 'next/link';
-import { Button } from '@/components/ui/button';
+import { ButtonLink } from '@/components/common/button-link';
+import { PageHeader } from '@/components/common/page-header';
 
 export default function NotFound() {
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen gap-4 px-4">
-      <h1 className="text-6xl font-bold text-muted-foreground">404</h1>
-      <p className="text-lg text-muted-foreground">Page not found</p>
-      <Link href="/">
-        <Button>Back to Calculator</Button>
-      </Link>
+    <div className="mx-auto w-full max-w-6xl px-4 pt-5 pb-16 sm:pt-10">
+      <PageHeader title="Page not found" />
+      <p className="mt-2 text-sm text-muted-foreground">404</p>
+      <ButtonLink href="/" className="mt-6">
+        Back to Calculator
+      </ButtonLink>
     </div>
   );
 }

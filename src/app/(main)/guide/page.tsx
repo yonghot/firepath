@@ -1,8 +1,6 @@
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/server';
 import { createGuideService, GuideService } from '@/lib/services/guide.service';
-import { Badge } from '@/components/ui/badge';
 import { GuideCardLink } from './guide-card-link';
-import { BookOpen } from 'lucide-react';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { resolveAdSlot } from '@/lib/ad-slots';
@@ -10,7 +8,7 @@ import { AdSlot } from '@/components/common/ad-slot';
 import { getPremiumStatus } from '@/lib/subscription/premium';
 import { safeJsonLd } from '@/lib/utils/json-ld';
 import { buildMeta } from '@/lib/seo';
-import { Breadcrumbs } from '@/components/common/breadcrumbs';
+import { PageHeader } from '@/components/common/page-header';
 import { NextStep } from '@/components/common/next-step';
 import { guideHubNextSteps } from '@/lib/next-steps';
 import { AnswerBlock } from '@/components/common/answer-block';
@@ -47,12 +45,12 @@ const GUIDE_HUB_ANSWER: GeoAnswerEntity = buildAnswerBlock({
 });
 
 const PUBLISHED_GUIDES = [
-  { href: '/fire-guide', title: 'The Complete FIRE Guide', description: 'How long 4% has lasted, using a 401(k) before 59½, 2027 contribution limits, health insurance and Social Security.', fire_type: 'Guide' },
-  { href: '/fire-types', title: 'Compare the Five FIRE Types', description: 'The formula for each type, the amount it needs, and what to check on health insurance.', fire_type: 'Comparison' },
-  { href: '/healthcare-bridge', title: 'Healthcare Before Medicare', description: 'Add up the premiums from the day you stop work to 65, with the 2027 rules for savings, Medicaid and sign-up.', fire_type: 'Healthcare' },
-  { href: '/methodology', title: 'How We Calculate', description: 'The formulas, the default inputs, and the source behind each published figure.', fire_type: 'Methodology' },
-  { href: '/safe-withdrawal-rate-backtest', title: 'Safe Withdrawal Rate Backtest', description: backtestCardDescription(), fire_type: 'Data' },
-  { href: '/fire-statistics', title: 'FIRE Target Scenarios', description: 'Targets at nine withdrawal rates, Coast FIRE amounts by years to retirement, and the tables to download.', fire_type: 'Data' },
+  { href: '/fire-guide', title: 'The Complete FIRE Guide', description: 'How long 4% has lasted, using a 401(k) before 59½, 2027 contribution limits, health insurance and Social Security.' },
+  { href: '/fire-types', title: 'Compare the Five FIRE Types', description: 'The formula for each type, the amount it needs, and what to check on health insurance.' },
+  { href: '/healthcare-bridge', title: 'Healthcare Before Medicare', description: 'Add up the premiums from the day you stop work to 65, with the 2027 rules for savings, Medicaid and sign-up.' },
+  { href: '/methodology', title: 'How We Calculate', description: 'The formulas, the default inputs, and the source behind each published figure.' },
+  { href: '/safe-withdrawal-rate-backtest', title: 'Safe Withdrawal Rate Backtest', description: backtestCardDescription() },
+  { href: '/fire-statistics', title: 'FIRE Target Scenarios', description: 'Targets at nine withdrawal rates, Coast FIRE amounts by years to retirement, and the tables to download.' },
 ];
 
 export default async function GuidesIndexPage() {
@@ -85,57 +83,59 @@ export default async function GuidesIndexPage() {
     })),
   };
 
+  const [startGuide, ...otherGuides] = publishedGuides;
+
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8">
+    <div className="mx-auto max-w-6xl px-4 pt-5 sm:pt-10">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(itemListJsonLd) }}
       />
-      <Breadcrumbs items={[{ name: 'FIRE Guides', path: '/guide' }]} />
-      <div className="mb-8">
-        <div className="flex items-center gap-2 mb-2">
-          <BookOpen className="h-6 w-6 text-[var(--brand-primary)]" />
-          <h1 className="text-4xl font-bold">FIRE Guides</h1>
-        </div>
-        <p className="text-muted-foreground max-w-2xl">
-          FIRE means financial independence, retire early. Start with a guide, or go straight to a short answer below. Each answer links to
-          the page with the full explanation and its sources.
+      <PageHeader title="FIRE Guides" crumbs={[{ name: 'FIRE Guides', path: '/guide' }]} updated={getPageLastModified('/guide')}>
+        <p>
+          FIRE means financial independence, retire early. Start with a guide, or go straight to a short answer that links to the full
+          explanation and its sources.
         </p>
-      </div>
+      </PageHeader>
 
-      <AnswerBlock entity={GUIDE_HUB_ANSWER} idPrefix="guide-hub-geo" className="mb-8" summaryOnly />
-
-      <div className="grid gap-4 md:grid-cols-2">
-        {publishedGuides.map((guide) => (
+      <div data-guide-list="true" className="mt-10 max-w-read">
+        <h2 className="text-2xl font-semibold">
           <GuideCardLink
-            key={guide.href}
-            href={guide.href}
-            className="group block rounded-xl border bg-card p-6 shadow-sm hover:shadow-md transition-shadow duration-200"
+            href={startGuide.href}
+            className="inline-block rounded-sm underline underline-offset-4 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
-            <Badge variant="secondary" className="mb-3 capitalize">
-              {guide.fire_type}
-            </Badge>
-            <h2 className="text-xl font-semibold group-hover:text-[var(--brand-primary)] transition-colors duration-200">
-              {guide.title}
-            </h2>
-            <p className="text-sm text-muted-foreground mt-2 line-clamp-3">
-              {guide.description}
-            </p>
+            {startGuide.title}
           </GuideCardLink>
-        ))}
+        </h2>
+        <p className="mt-3">{startGuide.description}</p>
+        <ul className="mt-8 space-y-4">
+          {otherGuides.map((guide) => (
+            <li key={guide.href}>
+              <GuideCardLink
+                href={guide.href}
+                className="inline-flex min-h-8 items-center rounded-sm font-medium underline underline-offset-4 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              >
+                {guide.title}
+              </GuideCardLink>
+              <p className="text-sm text-muted-foreground">{guide.description}</p>
+            </li>
+          ))}
+        </ul>
       </div>
 
-      <section aria-labelledby="short-answers-heading" className="mt-12">
-        <h2 id="short-answers-heading" className="mb-6 text-2xl font-bold">
+      <AnswerBlock entity={GUIDE_HUB_ANSWER} idPrefix="guide-hub-geo" className="mt-16" summaryOnly />
+
+      <section aria-labelledby="short-answers-heading" className="mt-16">
+        <h2 id="short-answers-heading" className="text-2xl font-semibold">
           Short answers
         </h2>
-        <div className="grid gap-x-8 gap-y-6 md:grid-cols-2">
+        <div className="mt-4 grid gap-x-16 gap-y-8 lg:grid-cols-2">
           {guideAnswers().map(({ question, answer, href, page }) => (
-            <div key={href} className="space-y-2">
-              <h3 className="text-lg font-semibold">{question}</h3>
-              <p className="text-base leading-relaxed">{answer}</p>
-              <p className="text-sm">
-                <Link href={href} className="underline underline-offset-2 hover:text-primary">
+            <div key={href} className="max-w-read">
+              <h3 className="text-lg font-semibold text-balance">{question}</h3>
+              <p className="mt-3">{answer}</p>
+              <p className="mt-2">
+                <Link href={href} className="inline-block underline underline-offset-4 hover:text-primary">
                   {page}
                 </Link>
               </p>

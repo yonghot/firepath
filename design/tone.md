@@ -10,7 +10,7 @@ Evidence in the codebase:
 - Tagline: "All FIRE types in one beautiful calculator" — plain, confident, benefit-first.
 - Meta description: "Compare 5 FIRE types … on one interactive timeline. Free FIRE calculator with real-time charts." — declarative, feature-true, no hype.
 - FIRE descriptions (`fire-colors.ts`) are crisp and definitional: "Minimalist retirement with 60% of current expenses"; "Investments grow to retirement goal without additional savings."
-- UI microcopy is terse and literal: "Target", "Monthly", "In {n} years", "80+".
+- UI microcopy is terse and literal: "Target", "Monthly", "In {n} years", "After 80" (K60, 2026-12-25).
 
 [TODO: confirm — is the intended voice closer to neutral "instrument" (sober, restrained) or "empowering coach" (warmer, motivational)? The aesthetic says instrument; "beautiful/empowering" framing hints coach.]
 
@@ -19,7 +19,7 @@ Evidence in the codebase:
 1. **Plain and precise.** Prefer the literal word. "Reach age", "Target amount", "Monthly passive income" — not jargon dressed up, not slang dressed down.
 2. **Confident, not salesy.** State capabilities and results; never oversell or manufacture urgency. No "!!!", no growth-hacky CTAs.
 3. **Empowering, not preachy.** The user is in control of their numbers. Frame outcomes as theirs ("your timeline", "your target"), not lectures about saving more. [TODO: confirm second-person voice and how much encouragement is wanted.]
-4. **Honest about uncertainty.** FIRE projections are estimates. Tone should acknowledge assumptions (returns, inflation, SWR) rather than imply guarantees. Edge states stay truthful ("80+").
+4. **Honest about uncertainty.** FIRE projections are estimates. Tone should acknowledge assumptions (returns, inflation, SWR) rather than imply guarantees. Edge states stay truthful ("After 80") (K60, 2026-12-25).
 5. **Calm under data.** Even with dense figures, copy stays unhurried and legible — short labels, full words where space allows, mono only for the raw values.
 
 ## Person & address (draft)
@@ -33,10 +33,10 @@ Evidence in the codebase:
 | Do | Don't |
 |----|-------|
 | "Compare all 5 FIRE types on one timeline." | "🔥 Unlock your dream retirement NOW!" |
-| "Target: $1.2M · Reach age: 47" | "You'll be a millionaire in no time!" |
+| "$1,200,000 needed, reached at age 47" (K60, 2026-12-25) | "You'll be a millionaire in no time!" |
 | "Investments grow to your goal without extra saving." | "The secret rich people don't want you to know." |
 | "Estimates based on your return and inflation assumptions." | Implying projections are guarantees. |
-| "80+" when a goal isn't reached by 80. | Hiding or faking an unreachable result. |
+| "After 80" when a goal isn't reached by 80 (K60, 2026-12-25). | Hiding or faking an unreachable result. |
 
 ## Terminology (observed — keep consistent)
 

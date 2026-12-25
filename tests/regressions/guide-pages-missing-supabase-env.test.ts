@@ -28,10 +28,8 @@ vi.mock('@/lib/analytics', async (importOriginal) => ({
 }));
 
 function cardHrefs(html: string): string[] {
-  return [...html.matchAll(/<a [^>]*>/g)]
-    .map((m) => m[0])
-    .filter((tag) => /class="group block/.test(tag))
-    .map((tag) => /href="([^"]+)"/.exec(tag)?.[1] ?? '');
+  const list = /<div data-guide-list="true"[\s\S]*?<\/ul><\/div>/.exec(html)?.[0] ?? '';
+  return [...list.matchAll(/<a [^>]*>/g)].map((m) => /href="([^"]+)"/.exec(m[0])?.[1] ?? '');
 }
 
 function itemList(html: string): { itemListElement: { url: string }[]; '@type': string } {

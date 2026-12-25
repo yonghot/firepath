@@ -28,19 +28,19 @@ export function SourcesReferences({ sources, className }: SourcesReferencesProps
   return (
     <section
       aria-label="Sources and references"
-      className={`mt-10 border-t border-border pt-8 ${className ?? ''}`}
+      className={className}
     >
-      <h2 className="text-xl font-semibold mb-4">Sources &amp; References</h2>
-      <ol role="list" className="space-y-3 text-sm text-muted-foreground list-none p-0">
+      <h2 className="text-2xl font-semibold">Sources &amp; References</h2>
+      <ol role="list" className="mt-3 max-w-read list-none space-y-2 p-0 text-sm text-muted-foreground">
         {sources.map((s) => (
           <li key={s.id} className="flex gap-2">
-            <span className="shrink-0 font-medium text-foreground tabular-nums">[{s.id}]</span>
+            <span className="shrink-0 tabular-nums">[{s.id}]</span>
             <span>
               <a
                 href={s.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-medium text-foreground underline underline-offset-2 hover:text-primary transition-colors duration-150"
+                className="text-foreground underline underline-offset-2 hover:text-primary"
                 onClick={() => {
                   let link_domain = 'unknown';
                   try {

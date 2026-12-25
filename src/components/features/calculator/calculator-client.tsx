@@ -7,18 +7,17 @@ import { useScenarioHistory } from '@/hooks/use-scenario-history';
 import { CalculatorPanel } from '@/components/features/calculator/calculator-panel';
 import { CalculatorPresets } from '@/components/features/calculator/calculator-presets';
 import { ResultsPanel } from '@/components/features/calculator/results-panel';
-import { ResultSummaryChips } from '@/components/features/calculator/result-summary-chips';
+import { GrowthChartSection } from '@/components/features/calculator/growth-chart-section';
 import { ScenarioManager } from '@/components/features/scenario/scenario-manager';
 import { ScenarioComparison } from '@/components/features/scenario/scenario-comparison';
 import { MonteCarloPanel } from '@/components/features/monte-carlo/monte-carlo-panel';
 import { PortfolioPanel } from '@/components/features/portfolio/portfolio-panel';
 import { ResultRelated } from '@/components/features/calculator/result-related';
-import { TermsGate, focusTermsConsent } from '@/components/compliance/TermsGate';
+import { TermsConsentRow, focusTermsConsent, showResults } from '@/components/compliance/TermsGate';
+import { ResultDisclaimer } from '@/components/compliance/ResultDisclaimer';
 import { ContinueBanner } from '@/components/common/continue-banner';
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
-import { Separator } from '@/components/ui/separator';
-import { SlidersHorizontal } from 'lucide-react';
-import type { FIREType, FIREInput, Scenario } from '@/types/fire.types';
+import { Button } from '@/components/ui/button';
+import type { FIREInput, Scenario } from '@/types/fire.types';
 import { trackEvent, IS_SENSITIVE_SITE } from '@/lib/analytics';
 import { useCalculatorPersistence } from '@/hooks/use-calculator-persistence';
 import { useGatedResult } from '@/hooks/use-gated-result';
@@ -44,16 +43,16 @@ function bucketTargetAmount(targetAmount: number): string {
   return 'over_2.5m';
 }
 
-export function CalculatorClient({
-  premiumAvailable = false,
-  embedded = false,
-}: {
+interface CalculatorClientProps {
   premiumAvailable?: boolean;
   embedded?: boolean;
-}) {
+  /** ISO date of the page's last real content change, shown with the disclaimer. */
+  lastUpdated?: string;
+}
+
+export function CalculatorClient({ premiumAvailable = false, embedded = false, lastUpdated }: CalculatorClientProps) {
   const { input, output, interactionCount, setInput } = useCalculatorStore();
   const { scenarios, compareIds } = useScenarioStore();
-  const [highlightedType, setHighlightedType] = useState<FIREType | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode>('calculator');
 
   useScenarioHistory();
@@ -62,9 +61,10 @@ export function CalculatorClient({
   const handleCompare = () => {
     if (accepted === true) {
       setViewMode('compare');
+      requestAnimationFrame(showResults);
       return;
     }
-    toast('Agree to the terms below to compare scenarios.');
+    toast('Agree to the terms to compare scenarios.');
     focusTermsConsent();
   };
 
@@ -130,87 +130,52 @@ export function CalculatorClient({
     return first && second ? [first, second] : null;
   })();
 
+  const comparing = viewMode === 'compare' && compareScenarios !== null;
+
   return (
-    <div className="space-y-4">
-      <ResultSummaryChips gated={gated} />
-
-      {/* 부속U U-01 — one-click preset scenarios, above-fold and adjacent to
-          the calculator inputs on EVERY viewport (unlike CalculatorPanel,
-          which lives inside a collapsed bottom sheet on mobile). */}
-      <CalculatorPresets />
-
-      {/* 부속I T16 — "Continue where you left off" banner */}
-      {pendingRestore !== null && (
-        <ContinueBanner onApply={applyRestore} onDismiss={dismissRestore} />
-      )}
-
-      <div className="flex flex-col lg:flex-row gap-6">
-        {/* Desktop sidebar */}
-        <aside className="hidden lg:block w-[320px] shrink-0">
-          <div className="sticky top-20 overflow-y-auto max-h-[calc(100vh-6rem)] pr-2 space-y-4">
-            <CalculatorPanel />
-            <Separator />
-            <ScenarioManager onCompare={handleCompare} />
-          </div>
-        </aside>
-
-        {/* Main content */}
-        <div className="flex-1 space-y-6 min-w-0">
-          {/* Mobile trigger */}
-          <div className="lg:hidden">
-            <Sheet>
-              <SheetTrigger className="inline-flex min-h-11 w-full items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-base font-medium hover:bg-accent hover:text-accent-foreground">
-                <SlidersHorizontal className="h-4 w-4 mr-2" />
-                Adjust Parameters
-              </SheetTrigger>
-              <SheetContent side="bottom" className="h-[80vh] overflow-y-auto">
-                <div className="px-4 pt-4 pb-28 space-y-4">
-                  <CalculatorPanel />
-                  <Separator />
-                  <ScenarioManager onCompare={handleCompare} />
-                </div>
-              </SheetContent>
-            </Sheet>
-          </div>
-
-          {viewMode === 'compare' && compareScenarios ? (
-            <ScenarioComparison
-              scenarios={compareScenarios}
-              onBack={() => setViewMode('calculator')}
-            />
+    <div className="lg:grid lg:grid-cols-[24rem_minmax(0,1fr)] lg:items-start lg:gap-x-12">
+      <div
+        data-calculator-form="true"
+        className="lg:top-20 lg:[@media(min-height:54rem)]:not-has-[details[open]]:sticky"
+      >
+        <CalculatorPanel />
+        {accepted === true ? (
+          <Button type="button" onClick={showResults} className="mt-4 h-12 w-full text-base lg:hidden">
+            View results
+          </Button>
+        ) : (
+          <TermsConsentRow className="mt-2" />
+        )}
+        <div className="mt-4">
+          {pendingRestore !== null ? (
+            <ContinueBanner onApply={applyRestore} onDismiss={dismissRestore} />
           ) : (
-            <>
-              <TermsGate className="space-y-6">
-                <ResultsPanel
-                  gated={gated}
-                  accepted={accepted}
-                  embedded={embedded}
-                  highlightedType={highlightedType}
-                  onHighlight={setHighlightedType}
-                />
-              </TermsGate>
-
-              <ResultRelated output={gated.output} input={gated.input} embedded={embedded} />
-
-              {premiumAvailable && (
-                <>
-                  <MonteCarloPanel
-                    input={gated.input}
-                    results={gated.output.results}
-                    isPremium={false}
-                    embedded={embedded}
-                  />
-                  <PortfolioPanel
-                    input={gated.input}
-                    results={gated.output.results}
-                    isPremium={false}
-                    embedded={embedded}
-                  />
-                </>
-              )}
-            </>
+            <CalculatorPresets />
           )}
         </div>
+      </div>
+
+      <div className="mt-10 min-w-0 space-y-16 lg:mt-0">
+        {comparing ? (
+          <ScenarioComparison scenarios={compareScenarios} onBack={() => setViewMode('calculator')} />
+        ) : (
+          <ResultsPanel gated={gated} accepted={accepted} embedded={embedded} />
+        )}
+
+        <ResultRelated output={gated.output} input={gated.input} embedded={embedded} />
+
+        <ScenarioManager onCompare={handleCompare} />
+
+        {premiumAvailable && !comparing && (
+          <>
+            <MonteCarloPanel input={gated.input} results={gated.output.results} isPremium={false} embedded={embedded} />
+            <PortfolioPanel input={gated.input} results={gated.output.results} isPremium={false} embedded={embedded} />
+          </>
+        )}
+
+        {!comparing && <GrowthChartSection input={gated.input} output={gated.output} />}
+
+        <ResultDisclaimer lastUpdated={lastUpdated} embedded={embedded} />
       </div>
     </div>
   );

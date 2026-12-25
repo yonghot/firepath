@@ -28,7 +28,8 @@ const visibleText = (html: string) =>
   );
 
 function listItems(html: string): string[] {
-  return [...html.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map((m) => visibleText(m[1]).trim());
+  // A list item or a paragraph: the answer block prints each cited figure as its own paragraph.
+  return [...html.matchAll(/<(li|p)\b[^>]*>([\s\S]*?)<\/\1>/g)].map((m) => visibleText(m[2]).trim());
 }
 
 await preloadPages();

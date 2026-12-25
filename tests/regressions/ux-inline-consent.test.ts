@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { calculateFIRE } from '@/lib/engine/fire-calculator';
 import { gateResult } from '@/lib/engine/example-scenarios';
 import { DEFAULT_INPUT } from '@/constants/fire-defaults';
-import { formatCurrency } from '@/lib/utils/format';
+import { formatCurrencyFull } from '@/lib/utils/format';
 import type { FIREInput } from '@/types/fire.types';
 import { CalculatorClient } from '@/components/features/calculator/calculator-client';
 import { ResultClient } from '@/components/features/calculator/result-client';
@@ -33,8 +33,13 @@ const custom: FIREInput = { ...DEFAULT_INPUT, currentAge: 33, annualExpenses: 52
 const defaults = calculateFIRE(DEFAULT_INPUT);
 const customOutput = calculateFIRE(custom);
 
-function cardLabels(html: string): string[] {
-  return [...html.matchAll(/role="button" aria-label="([^"]*)"/g)].map((m) => decode(m[1]));
+function answerNumber(html: string): string {
+  return textOf(html.match(/<p[^>]*data-answer-number="true"[^>]*>[\s\S]*?<\/p>/)![0]);
+}
+
+function resultRows(html: string): string[] {
+  const table = html.match(/<table[^>]*data-result-rows[\s\S]*?<\/table>/)![0];
+  return [...table.split('<tbody')[1].matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)].map((m) => textOf(m[1]));
 }
 
 function consentSection(html: string): string {
@@ -43,10 +48,10 @@ function consentSection(html: string): string {
   return match![0];
 }
 
-function panelHtml(accepted: boolean | null, input: FIREInput, showActions = true): string {
+function panelHtml(accepted: boolean | null, input: FIREInput): string {
   const gated = gateResult({ input, output: calculateFIRE(input), accepted });
   return renderWithProviders(
-    createElement(ResultsPanel, { gated, accepted, showActions, highlightedType: null, onHighlight: () => undefined }),
+    createElement(ResultsPanel, { gated, accepted }),
   );
 }
 
@@ -59,7 +64,7 @@ describe('UX P0-2 / D1: no veil over the results', () => {
     });
 
     it(`${name}: the results wrapper is not hidden, inert or blurred`, () => {
-      const open = html.match(/<div[^>]*id="fire-results"[^>]*>/)?.[0] ?? '';
+      const open = html.match(/<section[^>]*id="fire-results"[^>]*>/)?.[0] ?? '';
       expect(open).not.toBe('');
       expect(open).not.toMatch(/aria-hidden|inert|blur|opacity-|pointer-events-none|invisible/);
     });
@@ -73,13 +78,12 @@ describe('UX P0-2 / D1: no veil over the results', () => {
 });
 
 describe('UX P0-2 / D1: the example results are always visible and labelled', () => {
-  it('a first-time visitor sees the default example with its label and all five cards', () => {
-    expect(home).toContain('data-result-caption');
+  it('a first-time visitor sees the default example, labelled directly above the big number, and five rows', () => {
     const caption = home.match(/<div[^>]*data-result-caption[^>]*>[\s\S]*?<\/div>/)![0];
-    expect(textOf(caption)).toContain('Example · default inputs');
-    const labels = cardLabels(home);
-    expect(labels).toHaveLength(5);
-    expect(labels.join(' ')).toContain(formatCurrency(defaults.results.regular.targetAmount));
+    expect(textOf(caption)).toBe('Example: default inputs');
+    expect(home).toMatch(/Example: default inputs<\/p><\/div><p[^>]*data-answer-number="true"/);
+    expect(answerNumber(home)).toBe(formatCurrencyFull(defaults.results.regular.targetAmount));
+    expect(resultRows(home)).toHaveLength(5);
   });
 
   it('the caption is a polite live region so a change from example to own numbers is announced', () => {
@@ -90,10 +94,10 @@ describe('UX P0-2 / D1: the example results are always visible and labelled', ()
     expect(customOutput.results.regular.targetAmount).not.toBe(defaults.results.regular.targetAmount);
     for (const accepted of [false, null] as const) {
       const html = panelHtml(accepted, custom);
-      const labels = cardLabels(html).join(' ');
-      expect(labels).toContain(formatCurrency(defaults.results.regular.targetAmount));
-      expect(labels).not.toContain(formatCurrency(customOutput.results.regular.targetAmount));
-      expect(textOf(html)).toContain('Example · default inputs');
+      expect(answerNumber(html)).toBe(formatCurrencyFull(defaults.results.regular.targetAmount));
+      expect(textOf(html)).not.toContain(formatCurrencyFull(customOutput.results.regular.targetAmount));
+      expect(html).toBe(panelHtml(accepted, { ...custom, annualExpenses: 61_000 }));
+      expect(textOf(html)).toContain('Example: default inputs');
       expect(textOf(html)).toContain('These are not your numbers yet');
     }
   });
@@ -101,20 +105,20 @@ describe('UX P0-2 / D1: the example results are always visible and labelled', ()
   it('the pointer to the consent row is a button, not an anchor, so the share hash is never replaced', () => {
     const html = panelHtml(false, custom);
     expect(html).not.toMatch(/href="#terms-consent"/);
-    expect(html).toMatch(/<button[^>]*type="button"[^>]*>Agree to the terms below<\/button>/);
+    expect(html).toMatch(/<button[^>]*type="button"[^>]*>Agree to the terms<\/button>/);
   });
 
   it('a preset example is shown without agreement and labelled with the preset', () => {
     const preset: FIREInput = { ...DEFAULT_INPUT, currentAge: 40, annualIncome: 120000, savingsRate: 0.25 };
     const html = panelHtml(false, preset);
-    expect(textOf(html)).toContain('Example · 40, $120k income, 25% savings');
+    expect(textOf(html)).toContain('Example: 40, $120k income, 25% savings');
     expect(textOf(html)).not.toContain('These are not your numbers yet');
-    expect(cardLabels(html).join(' ')).toContain(formatCurrency(calculateFIRE(preset).results.regular.targetAmount));
+    expect(answerNumber(html)).toBe(formatCurrencyFull(calculateFIRE(preset).results.regular.targetAmount));
   });
 
   it('after agreement the visitor\'s own numbers show, labelled "Your inputs"', () => {
     const html = panelHtml(true, custom);
-    expect(cardLabels(html).join(' ')).toContain(formatCurrency(customOutput.results.regular.targetAmount));
+    expect(answerNumber(html)).toBe(formatCurrencyFull(customOutput.results.regular.targetAmount));
     expect(textOf(html)).toContain('Your inputs');
     expect(textOf(html)).not.toContain('Example');
   });
@@ -130,14 +134,14 @@ describe('UX P0-2 / D1: share and save stay behind agreement', () => {
     expect(panelHtml(false, DEFAULT_INPUT)).not.toContain('Copy link');
     expect(panelHtml(null, DEFAULT_INPUT)).not.toContain('Copy link');
     expect(panelHtml(true, DEFAULT_INPUT)).toContain('Copy link');
-    expect(panelHtml(true, DEFAULT_INPUT, false)).not.toContain('Copy link');
   });
 
-  it('the parameters panel has no Share button before agreement but keeps Reset', () => {
-    expect(home).not.toMatch(/lucide-share-2/);
-    expect(textOf(home)).toMatch(/\bReset\b/);
-    expect(stripComments(read('src/components/features/calculator/calculator-panel.tsx'))).toMatch(
-      /accepted === true && \(\s*<Button[^>]*onClick=\{handleShare\}/,
+  it('the input column has no share button, and keeps Reset', () => {
+    const column = home.slice(home.indexOf('data-calculator-form'), home.indexOf('id="fire-results"'));
+    expect(column).not.toMatch(/lucide-share-2|Copy link/);
+    expect(textOf(column)).toContain('Reset all to the defaults');
+    expect(stripComments(read('src/components/features/calculator/results-panel.tsx'))).toMatch(
+      /accepted === true && \(\s*<div[^>]*>\s*<ShareResultButtons/,
     );
   });
 
@@ -149,15 +153,13 @@ describe('UX P0-2 / D1: share and save stay behind agreement', () => {
 describe('UX P0-2 / D1: the inline consent row', () => {
   const section = consentSection(home);
 
-  it('is server-rendered with reserved height, below the full disclaimer, after the result cards', () => {
-    expect(section).toMatch(/class="[^"]*\bmin-h-\[\d+rem\]/);
-    expect(section).toMatch(/class="[^"]*\bmd:min-h-\[\d+rem\]/);
-    const cards = home.indexOf('role="button" aria-label=');
-    const disclaimer = home.indexOf('id="results-disclaimer"');
+  it('is server-rendered under the first field and before the answer', () => {
+    const field = home.indexOf('data-field="true"');
     const consent = home.indexOf('id="terms-consent"');
-    expect(cards).toBeGreaterThan(-1);
-    expect(disclaimer).toBeGreaterThan(cards);
-    expect(consent).toBeGreaterThan(disclaimer);
+    expect(field).toBeGreaterThan(-1);
+    expect(consent).toBeGreaterThan(field);
+    expect(home.indexOf('id="fire-results"')).toBeGreaterThan(consent);
+    expect(home.match(/id="terms-consent"/g)).toHaveLength(1);
   });
 
   it('keeps the checkbox unticked, with the unchanged agreement wording and a Terms link', () => {
@@ -187,35 +189,28 @@ describe('UX P0-2 / D1: the inline consent row', () => {
     expect(plainClasses.filter((token) => /^opacity-|^cursor-not-allowed$/.test(token))).toEqual([]);
   });
 
-  it('has an empty role="alert" region with reserved height and no separate Continue button', () => {
+  it('has an empty role="alert" region and no separate Continue button', () => {
     const alert = section.match(/<p[^>]*role="alert"[^>]*>([\s\S]*?)<\/p>/);
     expect(alert).not.toBeNull();
-    expect(alert![0]).toMatch(/class="[^"]*\bmin-h-\d/);
     expect(textOf(alert![1])).toBe('');
     expect(textOf(section)).not.toMatch(/\bContinue\b/);
   });
 
-  it('is also on /result, after the disclaimer', () => {
+  it('is also on /result, above the answer', () => {
     const consent = consentSection(resultPage);
     expect(consent).toContain('Agree and view results');
-    expect(resultPage.indexOf('id="results-disclaimer"')).toBeLessThan(resultPage.indexOf('id="terms-consent"'));
+    expect(resultPage.indexOf('id="terms-consent"')).toBeLessThan(resultPage.indexOf('id="fire-results"'));
   });
 });
 
 describe('UX P0-2 / K26-7: the consent button keeps its distance from the ad slot', () => {
-  const spacing = (token: string) => Number(token) * 4;
-
-  it('at least 150px separate the primary button from the display slot that follows the calculator', () => {
-    const section = consentSection(home);
-    const classes = section.match(/<section[^>]*class="([^"]*)"/)![1].split(/\s+/);
-    const marginBottom = classes.find((c) => /^mb-\d+$/.test(c));
-    expect(marginBottom, 'consent section has a bottom margin').toBeDefined();
-    const paddingBottom = classes.includes('p-4') ? 16 : 24;
-    const monetization = stripComments(read('src/components/monetization/ResultMonetization.tsx'));
-    const slotTop = monetization.match(/aria-label="Related offers and resources"[\s\S]{0,40}className="(?:[^"]*\s)?mt-(\d+)(?:\s|")/);
-    expect(slotTop, 'ResultMonetization has a top margin').not.toBeNull();
-    const gap = spacing(marginBottom!.slice(3)) + spacing(slotTop![1]) + paddingBottom;
-    expect(gap).toBeGreaterThanOrEqual(150);
+  it('the whole answer column and the full disclaimer come between the button and the ad area', () => {
+    const order = ['id="terms-consent"', 'id="fire-results"', 'data-next-step', 'id="results-disclaimer"'].map((mark) => home.indexOf(mark));
+    expect(order).not.toContain(-1);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    const page = stripComments(read('src/app/(main)/page.tsx'));
+    expect(page.indexOf('<CalculatorClient')).toBeLessThan(page.indexOf('<ResultMonetization'));
+    expect(stripComments(read('src/components/compliance/TermsGate.tsx'))).not.toMatch(/AdSlot|DisplaySlot/);
   });
 
   it('the exclusion-zone reference lists the consent row for the owner console', () => {
@@ -258,6 +253,7 @@ describe('UX P0-2 / D1: personalised output cannot reach the screen around the g
     expect(client).toMatch(/<ResultRelated[\s\S]{0,120}output=\{gated\.output\}[\s\S]{0,40}input=\{gated\.input\}/);
     expect(client).not.toMatch(/<ResultRelated[\s\S]{0,120}output=\{output\}/);
     expect(client).toMatch(/<MonteCarloPanel[\s\S]*?input=\{gated\.input\}[\s\S]*?results=\{gated\.output\.results\}/);
+    expect(client).toMatch(/<GrowthChartSection input=\{gated\.input\} output=\{gated\.output\} \/>/);
   });
 
   it('the scenario comparison opens only after agreement', () => {

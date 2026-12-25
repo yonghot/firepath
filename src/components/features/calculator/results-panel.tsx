@@ -1,55 +1,66 @@
 'use client';
 
-import type { FIREType } from '@/types/fire.types';
 import type { GatedResult } from '@/lib/engine/example-scenarios';
-import { FIRETimelineChart } from '@/components/features/calculator/fire-timeline-chart';
-import { FIREResultCards } from '@/components/features/calculator/fire-result-cards';
+import { answerSentence, resultRows } from '@/lib/engine/result-view';
+import { AgeLine } from '@/components/common/age-line';
+import { FIREResultRows } from '@/components/features/calculator/fire-result-rows';
 import { ResultCaption } from '@/components/features/calculator/result-caption';
 import { ShareResultButtons } from '@/components/features/calculator/share-result-buttons';
 import { SaveCalculationButton } from '@/components/features/calculator/save-calculation-button';
-import { ResultDisclaimer } from '@/components/compliance/ResultDisclaimer';
+import { FIRE_COLORS } from '@/constants/fire-colors';
+import { MAX_SIMULATION_AGE } from '@/constants/fire-defaults';
+import { formatCurrencyFull } from '@/lib/utils/format';
 
 interface ResultsPanelProps {
   gated: GatedResult;
   accepted: boolean | null;
   embedded?: boolean;
-  showActions?: boolean;
-  highlightedType?: FIREType | null;
-  onHighlight?: (type: FIREType | null) => void;
 }
 
-export function ResultsPanel({
-  gated,
-  accepted,
-  embedded,
-  showActions = true,
-  highlightedType = null,
-  onHighlight,
-}: ResultsPanelProps) {
-  const { output } = gated;
+export function ResultsPanel({ gated, accepted, embedded }: ResultsPanelProps) {
+  const { input, output } = gated;
+  const rows = resultRows(input, output);
+  const reached = rows.filter((row) => row.age !== null);
+  const regularAge = output.results.regular.reachAge;
   return (
-    <div id="fire-results" tabIndex={-1} className="space-y-6 outline-none">
+    <section
+      id="fire-results"
+      tabIndex={-1}
+      aria-label="Result"
+      className="scroll-mt-20 rounded-xl border bg-card p-4 outline-none sm:p-8"
+    >
       <ResultCaption gated={gated} />
-
-      <div className="rounded-xl border bg-card p-4 md:p-6">
-        <h2 className="text-3xl font-bold mb-4">FIRE Timeline</h2>
-        <FIRETimelineChart timeline={output.timeline} results={output.results} highlightedType={highlightedType} />
+      <p data-answer-number="true" className="mt-3 text-5xl font-bold tracking-tight text-primary tabular-nums lg:text-6xl">
+        {formatCurrencyFull(output.results.regular.targetAmount)}
+      </p>
+      <p className="mt-2 text-sm text-muted-foreground">Amount needed to retire, in today&apos;s dollars</p>
+      <p className="mt-4 max-w-read text-lg text-balance">{answerSentence(input, output)}</p>
+      <p data-disclaimer-summary="true" className="mt-3 text-sm text-muted-foreground">
+        Estimates for general information only, not financial advice.{' '}
+        <a href="#results-disclaimer" className="underline underline-offset-2 hover:text-foreground">
+          Read the full disclaimer
+        </a>
+        .
+      </p>
+      <AgeLine
+        className="mt-6"
+        from={input.currentAge}
+        to={MAX_SIMULATION_AGE}
+        segment={[input.currentAge, regularAge ?? MAX_SIMULATION_AGE]}
+        marks={reached.map((row) => ({ key: row.type, age: row.age!, color: FIRE_COLORS[row.type], strong: row.type === 'regular' }))}
+        label={`Ages from ${input.currentAge} to ${MAX_SIMULATION_AGE}. ${
+          reached.length ? `Reached: ${reached.map((row) => `${row.name} at ${row.ageText}`).join(', ')}.` : 'No FIRE type is reached.'
+        }`}
+      />
+      <div className="mt-6">
+        <FIREResultRows rows={rows} embedded={embedded} />
       </div>
-
-      <div>
-        <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
-          <h2 className="text-3xl font-bold">This Scenario&apos;s FIRE Numbers</h2>
-          {showActions && accepted === true && (
-            <div className="flex items-center gap-2">
-              <ShareResultButtons />
-              <SaveCalculationButton />
-            </div>
-          )}
+      {accepted === true && (
+        <div className="mt-4 flex flex-wrap items-center gap-x-2">
+          <ShareResultButtons className="-ml-3" />
+          <SaveCalculationButton />
         </div>
-        <FIREResultCards results={output.results} input={gated.input} onHighlight={onHighlight} embedded={embedded} />
-      </div>
-
-      <ResultDisclaimer embedded={embedded} />
-    </div>
+      )}
+    </section>
   );
 }

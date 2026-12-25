@@ -18,14 +18,29 @@ const SELECTORS: Array<{ selector: string; markup: string; file: string }> = [
     file: 'src/components/features/calculator/calculator-presets.tsx',
   },
   {
-    selector: '[data-slot="sheet-trigger"]',
-    markup: 'data-slot="sheet-trigger"',
-    file: 'src/components/ui/sheet.tsx',
+    selector: '[data-calculator-form]',
+    markup: 'data-calculator-form="true"',
+    file: 'src/components/features/calculator/calculator-client.tsx',
   },
   {
-    selector: 'aside:has(input[aria-label$=" value"])',
-    markup: 'aria-label={`${label} value`}',
-    file: 'src/components/features/calculator/slider-input.tsx',
+    selector: '[data-field]',
+    markup: 'data-field="true"',
+    file: 'src/components/features/calculator/number-field.tsx',
+  },
+  {
+    selector: '#fire-results',
+    markup: 'id="fire-results"',
+    file: 'src/components/features/calculator/results-panel.tsx',
+  },
+  {
+    selector: '[data-next-step]',
+    markup: 'data-next-step="true"',
+    file: 'src/components/common/next-step.tsx',
+  },
+  {
+    selector: '#terms-consent',
+    markup: 'id="terms-consent"',
+    file: 'src/components/compliance/TermsGate.tsx',
   },
 ];
 
@@ -41,9 +56,14 @@ describe('W10: the Auto ads exclusion list matches the markup it names', () => {
     expect(doc).not.toContain('aside:has(> div > [role="slider"])');
   });
 
-  it('the sidebar markup is an aside that holds the slider inputs', () => {
+  it('selectors for the removed sidebar, bottom sheet and slider rows are gone', () => {
+    for (const old of ['aside:has', 'data-slot="sheet-', '.space-y-2:has', 'input[aria-label$=']) expect(doc).not.toContain(old);
+  });
+
+  it('the input column is one element that holds the fields, and the owner is told the console step is theirs', () => {
     const client = read('src/components/features/calculator/calculator-client.tsx');
-    expect(client).toMatch(/<aside className="hidden lg:block[^"]*">/);
+    expect(client).toMatch(/data-calculator-form="true"[\s\S]*?<CalculatorPanel \/>[\s\S]*?<TermsConsentRow[\s\S]*?<CalculatorPresets \/>/);
+    expect(doc).toMatch(/owner registers these selectors in the AdSense console/);
   });
 
   it('the healthcare-bridge bullet admits that the page carries the Auto ads loader', () => {

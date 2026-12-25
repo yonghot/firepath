@@ -15,7 +15,7 @@ export interface GatedResult {
 
 const EXAMPLE_OUTPUT = calculateFIRE(DEFAULT_INPUT);
 const INPUT_KEYS = Object.keys(DEFAULT_INPUT) as Array<keyof FIREInput>;
-const EXAMPLE_PREFIX = 'Example · ';
+const EXAMPLE_PREFIX = 'Example: ';
 
 function sameInput(a: FIREInput, b: FIREInput): boolean {
   return INPUT_KEYS.every((key) => a[key] === b[key]);

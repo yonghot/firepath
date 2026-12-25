@@ -1,107 +1,67 @@
 'use client';
 
 import { useRef } from 'react';
-import { SliderInput } from './slider-input';
+import { ChevronDown } from 'lucide-react';
+import { NumberField } from '@/components/features/calculator/number-field';
 import { Button } from '@/components/ui/button';
-import { ChevronRight, RotateCcw, Share2 } from 'lucide-react';
 import { useCalculatorStore } from '@/stores/calculator.store';
 import { useEarlyInput } from '@/hooks/use-early-input';
-import { useTermsConsent } from '@/hooks/use-terms-consent';
 import { SLIDER_CONFIGS } from '@/constants/fire-defaults';
-import { shareUrl } from '@/lib/engine/url-state';
-import { countChangedAdvanced } from '@/lib/utils/advanced-inputs';
-import { toast } from 'sonner';
+import { advancedSummary } from '@/lib/utils/advanced-inputs';
+import type { SliderConfig } from '@/types/fire.types';
 
 const PRIMARY_CONFIGS = SLIDER_CONFIGS.filter((config) => !config.advanced);
 const ADVANCED_CONFIGS = SLIDER_CONFIGS.filter((config) => config.advanced);
 
 export function CalculatorPanel() {
   const { input, updateInput, resetToDefaults, advancedOpen, setAdvancedOpen } = useCalculatorStore();
-  const accepted = useTermsConsent();
-  const changedAdvanced = countChangedAdvanced(input);
   const rootRef = useRef<HTMLDivElement>(null);
   useEarlyInput(rootRef);
 
-  const handleShare = async () => {
-    try {
-      await navigator.clipboard.writeText(shareUrl(input, { origin: window.location.origin, pathname: '/result' }));
-      toast.success('Link copied to clipboard!');
-    } catch {
-      toast.error('Failed to copy link');
-    }
-  };
+  const field = (config: SliderConfig, thumbAlignment: 'center' | 'edge') => (
+    <NumberField
+      key={config.key}
+      label={config.label}
+      value={input[config.key]}
+      min={config.min}
+      max={config.max}
+      step={config.step}
+      unit={config.unit}
+      per={config.per}
+      className={config.wide ? 'col-span-2' : undefined}
+      thumbAlignment={thumbAlignment}
+      onChange={(value) => updateInput(config.key, value)}
+    />
+  );
 
   return (
-    <div ref={rootRef} className="space-y-5">
-      <div className="flex items-center justify-between max-lg:pr-10">
-        <h2 className="text-xl font-semibold">Parameters</h2>
-        <div className="flex gap-2">
-          <Button variant="ghost" size="sm" className="max-lg:h-11" onClick={resetToDefaults}>
-            <RotateCcw className="h-4 w-4 mr-1" />
-            Reset
-          </Button>
-          {accepted === true && (
-            <Button variant="outline" size="sm" className="max-lg:h-11" onClick={handleShare}>
-              <Share2 className="h-4 w-4 mr-1" />
-              Share
-            </Button>
-          )}
-        </div>
-      </div>
-
-      <div className="space-y-4">
-        {PRIMARY_CONFIGS.map((config) => (
-          <SliderInput
-            key={config.key}
-            label={config.label}
-            value={input[config.key]}
-            min={config.min}
-            max={config.max}
-            step={config.step}
-            unit={config.unit}
-            tooltip={config.tooltip}
-            onChange={(value) => updateInput(config.key, value)}
-          />
-        ))}
+    <div ref={rootRef} data-calculator-inputs="true">
+      <div className="grid grid-cols-2 gap-x-3 gap-y-4 sm:max-lg:grid-cols-3">
+        {PRIMARY_CONFIGS.map((config) => field(config, 'edge'))}
       </div>
 
       <details
         open={advancedOpen}
         onToggle={(event) => setAdvancedOpen(event.currentTarget.open)}
-        className="group rounded-xl border border-border"
+        className="group mt-2"
       >
-        <summary className="block min-h-11 cursor-pointer list-none rounded-xl px-3 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
-          <span className="flex items-center gap-2">
-            <ChevronRight
-              className="h-4 w-4 shrink-0 transition-transform duration-200 group-open:rotate-90 motion-reduce:transition-none"
-              aria-hidden="true"
-            />
-            <span className="text-sm font-medium">Advanced</span>
-            <span className="ml-auto min-w-20 text-right text-sm text-muted-foreground tabular-nums">
-              {changedAdvanced > 0 ? `${changedAdvanced} changed` : ''}
-            </span>
-          </span>{' '}
-          <span className="mt-1 block pl-6 text-sm text-muted-foreground">
-            Net worth, retirement age, return, inflation, withdrawal rate
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-md py-1.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+          <ChevronDown
+            className="size-4 shrink-0 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"
+            aria-hidden="true"
+          />
+          <span>
+            <span className="font-medium">More options</span>
+            <span className="text-muted-foreground tabular-nums">: {advancedSummary(input)}</span>
           </span>
         </summary>
-        <div className="space-y-4 px-3 pb-4 pt-2">
+        <div className="grid grid-cols-2 gap-x-3 gap-y-4 pt-2 pb-3 sm:max-lg:grid-cols-3">
           {/* A closed <details> has no layout to measure, so edge-aligned thumbs would sit at the wrong place; keep center. */}
-          {ADVANCED_CONFIGS.map((config) => (
-            <SliderInput
-              key={config.key}
-              label={config.label}
-              value={input[config.key]}
-              min={config.min}
-              max={config.max}
-              step={config.step}
-              unit={config.unit}
-              tooltip={config.tooltip}
-              thumbAlignment="center"
-              onChange={(value) => updateInput(config.key, value)}
-            />
-          ))}
+          {ADVANCED_CONFIGS.map((config) => field(config, 'center'))}
         </div>
+        <Button type="button" variant="ghost" className="-ml-2.5" onClick={resetToDefaults}>
+          Reset all to the defaults
+        </Button>
       </details>
     </div>
   );

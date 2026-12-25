@@ -31,7 +31,7 @@ function visibleText(html: string): string {
     .trim();
 }
 
-const COAST_ROW_TAIL = `discounted seed ${money(coast.targetAmount)} ${money(coast.monthlyPassiveIncome)}/mo at retirement`;
+const COAST_ROW_TAIL = `${money(coast.targetAmount)} ${money(coast.monthlyPassiveIncome)} at retirement`;
 
 describe('W1 (K4): the Coast seed never sits next to a bare "Target" or "Monthly" label', () => {
   it('the /fire-types table names the seed and the coast-ready age, and no other row uses those words', async () => {

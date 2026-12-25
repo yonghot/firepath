@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { ArticleSection, Cite } from '@/components/common/article-section';
 import { DataTable } from '@/components/common/data-table';
 import { getHsaLimits } from '@/lib/data/retirement-limits';
@@ -8,18 +9,35 @@ import { CREDIT_LIMIT_PCT, PRICE_AGE, PRICE_STATES, SCENARIO_AGES, bridgeScenari
 import { formatCurrencyFull, formatIsoDate } from '@/lib/utils/format';
 
 export const FACT_HEADINGS = {
-  price: 'What does a Marketplace plan cost at 50, 55 and 60?',
-  states: 'What does a bronze plan cost in your state?',
-  income: 'What income qualifies for savings on a 2027 plan?',
-  work: 'Do early retirees have to work to get Medicaid?',
-  dates: 'When can you sign up?',
-  employer: 'Can you stay on your employer’s plan?',
-  hsa: 'Can an HSA pay the premiums?',
-  method: 'How is the estimate worked out?',
+  price: 'Plan prices rise with age outside New York and Vermont',
+  states: 'A bronze plan’s price depends on your state',
+  income: `Savings stop above ${CREDIT_LIMIT_PCT}% of the poverty line`,
+  work: 'The Medicaid work rule can be met without a job',
+  dates: 'Sign up in open enrollment or when job coverage ends',
+  employer: 'COBRA can keep you on your employer’s plan for a while',
+  hsa: 'An HSA can pay some kinds of premiums',
+  method: 'The total adds up each year’s premium to age 64',
 } as const;
 
 const usd = formatCurrencyFull;
 const usdMonth = (n: number) => `${usd(n)} a month`;
+
+interface SubsectionProps {
+  id: string;
+  heading: string;
+  children: ReactNode;
+}
+
+function Subsection({ id, heading, children }: SubsectionProps) {
+  return (
+    <section aria-labelledby={id} className="space-y-4 pt-4 [&>p]:max-w-read [&>ul]:max-w-read">
+      <h3 id={id} className="max-w-read scroll-mt-20 text-lg font-semibold text-balance">
+        {heading}
+      </h3>
+      {children}
+    </section>
+  );
+}
 
 export function InsuranceFacts() {
   const hsa = getHsaLimits(2027);
@@ -55,22 +73,22 @@ export function InsuranceFacts() {
           <Cite id="ecfr-family-premium">the prices are added</Cite>, counting up to three children under 21, starting with the oldest. States
           without age pricing can set family prices another way.
         </p>
-      </ArticleSection>
 
-      <ArticleSection id="price-by-state-heading" heading={FACT_HEADINGS.states}>
-        <p>
-          The rows give the average yearly price of the lowest-cost bronze plan in 2027, before savings and to the nearest hundred dollars. If you have
-          no quote yet, you can enter one in the calculator. A state that is not listed runs its own marketplace, which shows its prices.
-        </p>
-        <DataTable
-          caption="2027 average yearly premium of the lowest-cost bronze plan by state, before savings"
-          headers={['State', 'At age 50', 'At age 60']}
-          rows={statePremiumRows().map((r) => [r.state, usd(r.at50), usd(r.at60)])}
-        />
-        <p>
-          The file lists a plan under each county it serves, even in part, so the lowest-cost bronze plan there may not be sold at your
-          address.
-        </p>
+        <Subsection id="price-by-state-heading" heading={FACT_HEADINGS.states}>
+          <p>
+            The rows give the average yearly price of the lowest-cost bronze plan in 2027, before savings and to the nearest hundred dollars. If you have
+            no quote yet, you can enter one in the calculator. A state that is not listed runs its own marketplace, which shows its prices.
+          </p>
+          <DataTable
+            caption="2027 average yearly premium of the lowest-cost bronze plan by state, before savings"
+            headers={['State', 'At age 50', 'At age 60']}
+            rows={statePremiumRows().map((r) => [r.state, usd(r.at50), usd(r.at60)])}
+          />
+          <p>
+            The file lists a plan under each county it serves, even in part, so the lowest-cost bronze plan there may not be sold at your
+            address.
+          </p>
+        </Subsection>
       </ArticleSection>
 
       <ArticleSection id="income-heading" heading={FACT_HEADINGS.income}>
@@ -101,33 +119,33 @@ export function InsuranceFacts() {
           <Cite id="healthcare-gov-roth-income">do not count</Cite>. If you were paid more credit in advance than your tax return allows, you{' '}
           <Cite id="irs-ptc-repayment">repay all of the difference</Cite>.
         </p>
-      </ArticleSection>
 
-      <ArticleSection id="work-rule-heading" heading={FACT_HEADINGS.work}>
-        <p>
-          Not necessarily. From January 1, 2027, adults aged 19 to 64 who get Medicaid on income alone have to show{' '}
-          <Cite id="cms-medicaid-work-hours">one of these</Cite> when they apply and when their coverage is renewed. Some states started
-          earlier, and a state <Cite id="fr-medicaid-later-start">can be allowed to start later</Cite>.
-        </p>
-        <ul className="list-disc pl-5 space-y-1">
-          <li>{ledgerNumber('cms-medicaid-work-hours')} hours a month of work, community service or a work program, or a mix of these with study</li>
-          <li>enrollment in school at least half-time</li>
-          <li>
-            a monthly income of at least {usd(ledgerNumber('cms-medicaid-work-income'))} (2026 figure), which{' '}
-            <Cite id="fr-medicaid-work-income-kind">can include unearned household income</Cite> as Medicaid counts it
-          </li>
-          <li>
-            for seasonal workers, income that averaged at least {usd(ledgerNumber('cms-medicaid-work-income'))} a month (2026 figure) over the
-            past 6 months
-          </li>
-        </ul>
-        <p>
-          Some people are exempt, including parents and caregivers of a child aged 13 or younger or of a disabled person, and people who are
-          pregnant or medically frail. Through June 30, 2027, a state can choose{' '}
-          <Cite id="cms-medicaid-hold-harmless">not to refuse or remove anyone for missing this rule alone</Cite>. If you are refused Medicaid
-          for missing it, you can buy a Marketplace plan, but{' '}
-          <Cite id="healthcare-gov-work-requirement-savings">without savings</Cite>.
-        </p>
+        <Subsection id="work-rule-heading" heading={FACT_HEADINGS.work}>
+          <p>
+            From January 1, 2027, adults aged 19 to 64 who get Medicaid on income alone have to show{' '}
+            <Cite id="cms-medicaid-work-hours">one of these</Cite> when they apply and when their coverage is renewed. Some states started
+            earlier, and a state <Cite id="fr-medicaid-later-start">can be allowed to start later</Cite>.
+          </p>
+          <ul className="list-disc pl-5 space-y-1">
+            <li>{ledgerNumber('cms-medicaid-work-hours')} hours a month of work, community service or a work program, or a mix of these with study</li>
+            <li>enrollment in school at least half-time</li>
+            <li>
+              a monthly income of at least {usd(ledgerNumber('cms-medicaid-work-income'))} (2026 figure), which{' '}
+              <Cite id="fr-medicaid-work-income-kind">can include unearned household income</Cite> as Medicaid counts it
+            </li>
+            <li>
+              for seasonal workers, income that averaged at least {usd(ledgerNumber('cms-medicaid-work-income'))} a month (2026 figure) over the
+              past 6 months
+            </li>
+          </ul>
+          <p>
+            Some people are exempt, including parents and caregivers of a child aged 13 or younger or of a disabled person, and people who are
+            pregnant or medically frail. Through June 30, 2027, a state can choose{' '}
+            <Cite id="cms-medicaid-hold-harmless">not to refuse or remove anyone for missing this rule alone</Cite>. If you are refused Medicaid
+            for missing it, you can buy a Marketplace plan, but{' '}
+            <Cite id="healthcare-gov-work-requirement-savings">without savings</Cite>.
+          </p>
+        </Subsection>
       </ArticleSection>
 
       <ArticleSection id="dates-heading" heading={FACT_HEADINGS.dates}>
@@ -138,22 +156,22 @@ export function InsuranceFacts() {
           <Cite id="healthcare-gov-sep-window">opens a separate window</Cite>, from {ledgerNumber('healthcare-gov-sep-window')} days before to{' '}
           {ledgerNumber('healthcare-gov-sep-window')} days after <Cite id="ecfr-sep-coverage-end">the last day of that coverage</Cite>.
         </p>
-      </ArticleSection>
 
-      <ArticleSection id="employer-heading" heading={FACT_HEADINGS.employer}>
-        <p>
-          For a while, if your former employer offers COBRA. The price is in your COBRA notice. Check first how you could leave it. Outside
-          open enrollment you can still move to a Marketplace plan if your COBRA is running out, if your former employer stops paying toward it
-          altogether, or within {ledgerNumber('healthcare-gov-sep-window')} days of losing the job coverage. After those{' '}
-          {ledgerNumber('healthcare-gov-sep-window')} days, dropping COBRA by choice or not paying for it means{' '}
-          <Cite id="healthcare-gov-cobra-switch">waiting for the next open enrollment</Cite>, unless another life event such as a move or a
-          marriage opens a window. If you are enrolled in retiree coverage from an employer, you{' '}
-          <Cite id="healthcare-gov-retirees">cannot get Marketplace savings</Cite>.
-        </p>
-        <p>
-          At {MEDICARE_ELIGIBILITY_AGE}, <Cite id="medicare-gov-cobra-at-65">sign up for Medicare</Cite> even if you have COBRA or retiree
-          coverage. COBRA does not extend the time to sign up, and signing up late can add a penalty to your Part B premium.
-        </p>
+        <Subsection id="employer-heading" heading={FACT_HEADINGS.employer}>
+          <p>
+            If your former employer offers COBRA, the price is in your COBRA notice. Check first how you could leave it. Outside
+            open enrollment you can still move to a Marketplace plan if your COBRA is running out, if your former employer stops paying toward it
+            altogether, or within {ledgerNumber('healthcare-gov-sep-window')} days of losing the job coverage. After those{' '}
+            {ledgerNumber('healthcare-gov-sep-window')} days, dropping COBRA by choice or not paying for it means{' '}
+            <Cite id="healthcare-gov-cobra-switch">waiting for the next open enrollment</Cite>, unless another life event such as a move or a
+            marriage opens a window. If you are enrolled in retiree coverage from an employer, you{' '}
+            <Cite id="healthcare-gov-retirees">cannot get Marketplace savings</Cite>.
+          </p>
+          <p>
+            At {MEDICARE_ELIGIBILITY_AGE}, <Cite id="medicare-gov-cobra-at-65">sign up for Medicare</Cite> even if you have COBRA or retiree
+            coverage. COBRA does not extend the time to sign up, and signing up late can add a penalty to your Part B premium.
+          </p>
+        </Subsection>
       </ArticleSection>
 
       <ArticleSection id="hsa-heading" heading={FACT_HEADINGS.hsa}>
@@ -176,7 +194,7 @@ export function InsuranceFacts() {
           The first-year premium is raised for each birthday on the federal curve and by the yearly increase you enter. The total is the sum of
           those yearly premiums up to age {lastAge}.
         </p>
-        <p className="font-mono text-sm bg-muted/50 rounded px-3 py-2">
+        <p className="font-mono text-sm">
           Premium in year n = first-year premium × curve at that age ÷ curve at retirement age × (1 + yearly increase)^(n − 1)
         </p>
         <p>

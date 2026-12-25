@@ -26,7 +26,7 @@ describe('SeasonBadge — text from the data state', () => {
     expect(text).toBe(`Retirement limits shown are the ${irs.current.year} figures`);
   });
 
-  it('forwards className to the pill', () => {
+  it('forwards className to the line', () => {
     const html = renderToStaticMarkup(createElement(SeasonBadge, { className: 'ml-0' }));
     expect(html).toMatch(/class="[^"]*\bml-0\b/);
   });
@@ -35,8 +35,8 @@ describe('SeasonBadge — text from the data state', () => {
 describe('SeasonBadge — token styling and honest framing (부속U §7: no fabricated dates)', () => {
   const src = readFileSync(join(__dirname, '..', 'season-badge.tsx'), 'utf-8');
 
-  it('uses the same subtle token pill styling as UpdatedBadge, never AdSlot\'s dashed placeholder', () => {
-    expect(src).toMatch(/border-border bg-muted\/40/);
+  it('is a quiet line of note text from the tokens, never AdSlot\'s dashed placeholder', () => {
+    expect(src).toMatch(/text-sm text-muted-foreground/);
     expect(src.replace(/\/\*[\s\S]*?\*\//g, '')).not.toMatch(/border-dashed/);
   });
 

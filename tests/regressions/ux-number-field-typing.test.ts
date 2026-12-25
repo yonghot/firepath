@@ -8,14 +8,15 @@ import {
   fieldText,
   formatFieldValue,
   parseFieldText,
+  rangeNote,
   startDraft,
   type FieldDraft,
 } from '@/lib/utils/number-field';
-import { SliderInput } from '@/components/features/calculator/slider-input';
+import { NumberField } from '@/components/features/calculator/number-field';
 import { renderWithProviders } from './helpers/render-pages';
 
 const ROOT = path.resolve(__dirname, '../..');
-const source = readFileSync(path.join(ROOT, 'src/components/features/calculator/slider-input.tsx'), 'utf8');
+const source = readFileSync(path.join(ROOT, 'src/components/features/calculator/number-field.tsx'), 'utf8');
 
 const income = SLIDER_CONFIGS.find((c) => c.key === 'annualIncome')!;
 const age = SLIDER_CONFIGS.find((c) => c.key === 'currentAge')!;
@@ -135,9 +136,17 @@ describe('UX P1-1: number fields accept typing one keystroke at a time (K26-5)',
   });
 
   it('without a draft the field shows the formatted value, so the slider and presets still drive it', () => {
-    expect(fieldText(null, 80000, 'dollar')).toBe('$80,000');
-    expect(fieldText(null, 0.04, 'percent')).toBe('4.0%');
+    expect(fieldText(null, 80000, 'dollar')).toBe('80,000');
+    expect(fieldText(null, 0.04, 'percent')).toBe('4');
     expect(fieldText(null, 30, 'year')).toBe('30');
+  });
+
+  it('says which limit a typed number was moved to, and says nothing for a number inside the range or no number', () => {
+    expect(rangeNote('5', 'dollar', income.min, income.max)).toBe('Lowest: $10,000');
+    expect(rangeNote('99999999', 'dollar', income.min, income.max)).toBe('Highest: $1,000,000');
+    expect(rangeNote('9', 'percent', swr.min, swr.max)).toBe('Highest: 6%');
+    expect(rangeNote('200', 'year', age.min, age.max)).toBe('Highest: 70');
+    for (const text of ['80,000', '$80,000', '', 'abc']) expect(rangeNote(text, 'dollar', income.min, income.max), text).toBeNull();
   });
 });
 
@@ -150,40 +159,31 @@ describe('UX P1-1: the component uses the draft model, not the per-keystroke ran
     expect(source).toMatch(/startDraft\(/);
   });
 
-  it('the slider still reports every drag value straight through', () => {
-    expect(source).toMatch(/onValueChange=\{\(val\) => \{[\s\S]*?onChange\(v\)/);
+  it('shows the range note beside the field, announced to screen readers', () => {
+    expect(source).toMatch(/setNote\(rangeNote\(/);
+    expect(source).toMatch(/<p id=\{`\$\{inputId\}-note`\} role="status"/);
   });
 
-  it('renders the formatted value, a numeric keypad hint and the existing accessible names', () => {
-    const html = renderWithProviders(
-      createElement(SliderInput, {
-        label: 'Annual Income',
-        value: 80000,
-        min: income.min,
-        max: income.max,
-        step: income.step,
-        unit: 'dollar',
-        onChange: () => undefined,
-      }),
-    );
-    expect(html).toContain('value="$80,000"');
+  it('the slider still reports every drag value straight through', () => {
+    expect(source).toMatch(/onValueChange=\{\(val\) => \{[\s\S]*?onChange\(Array\.isArray\(val\) \? val\[0\] : val\)/);
+  });
+
+  const field = (props: { label: string; value: number; min: number; max: number; step: number; unit: 'dollar' | 'year' }) =>
+    renderWithProviders(createElement(NumberField, { ...props, onChange: () => undefined }));
+
+  it('renders the formatted value with its unit, a numeric keypad hint, a label for the box and a named slider', () => {
+    const html = field({ label: 'Income before tax', value: 80000, min: income.min, max: income.max, step: income.step, unit: 'dollar' });
+    expect(html).toContain('value="80,000"');
     expect(html).toMatch(/inputMode="decimal"|inputmode="decimal"/);
-    expect(html).toContain('aria-label="Annual Income value"');
-    expect(html).toContain('aria-label="Annual Income"');
+    const id = html.match(/<label for="([^"]+)"[^>]*>Income before tax<\/label>/)![1];
+    expect(html).toContain(`<input id="${id}"`);
+    expect(html).toMatch(/<span aria-hidden="true"[^>]*>\$<\/span>/);
+    expect(html).toContain('>dollars</span>');
+    expect(html).toContain('aria-label="Income before tax"');
   });
 
   it('whole-number fields ask for the digit keypad', () => {
-    const html = renderWithProviders(
-      createElement(SliderInput, {
-        label: 'Current Age',
-        value: 30,
-        min: age.min,
-        max: age.max,
-        step: 1,
-        unit: 'year',
-        onChange: () => undefined,
-      }),
-    );
+    const html = field({ label: 'Age now', value: 30, min: age.min, max: age.max, step: 1, unit: 'year' });
     expect(html).toMatch(/inputMode="numeric"|inputmode="numeric"/);
   });
 });

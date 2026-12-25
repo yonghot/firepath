@@ -29,6 +29,8 @@ export interface CalculatorPreset {
   id: string;
   /** Button label, matches the "Try: ..." pattern from 부속U §5. */
   label: string;
+  /** What the link in the form says. */
+  short: string;
   /** Full FIREInput to inject via updateInput() for every key. */
   input: FIREInput;
 }
@@ -37,17 +39,20 @@ export const CALCULATOR_PRESETS: CalculatorPreset[] = [
   {
     id: 'young-saver',
     label: 'Try: 25, $60k income, 40% savings',
+    short: 'Saver at 25',
     input: { ...DEFAULT_INPUT, currentAge: 25, annualIncome: 60000, savingsRate: 0.4 },
   },
   {
     id: 'mid-career',
     label: 'Try: 40, $120k income, 25% savings',
+    short: 'Saver at 40',
     input: { ...DEFAULT_INPUT, currentAge: 40, annualIncome: 120000, savingsRate: 0.25 },
   },
   {
     // Net worth must cover the Coast seed for the default retirement age or the Coast card reads 80+ (pinned in constants/__tests__).
     id: 'coast-fire-35',
     label: 'Try: Coast FIRE at 35',
+    short: 'Coast at 35',
     input: { ...DEFAULT_INPUT, currentAge: 35, savingsRate: 0, currentNetWorth: 320000 },
   },
 ];

@@ -1,5 +1,6 @@
 import type { FIREInput } from '@/types/fire.types';
 import { DEFAULT_INPUT, SLIDER_CONFIGS } from '@/constants/fire-defaults';
+import type { BridgeAges } from '@/lib/carried-ages';
 import { MEDICARE_ELIGIBILITY_AGE } from '@/lib/engine/healthcare-bridge';
 
 /** Build a quick lookup from FIREInput key → SliderConfig for bounds clamping */
@@ -44,8 +45,6 @@ export function encodeState(input: FIREInput): string {
   return params.toString();
 }
 
-const HEALTHCARE_BRIDGE_PATH = '/healthcare-bridge';
-
 /** An age the healthcare tool can open with: a real bridge before Medicare, inside the range the hash decoder accepts. */
 export function canCarryBridgeAge(currentAge: number, age: number | null): age is number {
   if (age === null || age < currentAge || age >= MEDICARE_ELIGIBILITY_AGE) return false;
@@ -53,14 +52,8 @@ export function canCarryBridgeAge(currentAge: number, age: number | null): age i
   return age >= min && age <= max;
 }
 
-/** The healthcare tool reads only the two ages from the hash, so nothing else leaves the calculator; without a usable age it opens on its own defaults. */
-export function healthcareBridgeHref(currentAge: number, retireAge: number | null): string {
-  if (!canCarryBridgeAge(currentAge, retireAge)) return HEALTHCARE_BRIDGE_PATH;
-  const params = new URLSearchParams({
-    [KEY_MAP.currentAge]: String(currentAge),
-    [KEY_MAP.retirementAge]: String(retireAge),
-  });
-  return `${HEALTHCARE_BRIDGE_PATH}#${params.toString()}`;
+export function encodeAges({ currentAge, retirementAge }: BridgeAges): string {
+  return new URLSearchParams({ [KEY_MAP.currentAge]: String(currentAge), [KEY_MAP.retirementAge]: String(retirementAge) }).toString();
 }
 
 export function decodeAges(hash: string): { currentAge: number; retirementAge: number } | null {

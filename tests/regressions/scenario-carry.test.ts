@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { calculateFIRE } from '@/lib/engine/fire-calculator';
 import { calculateHealthcareBridge } from '@/lib/engine/healthcare-bridge';
-import { decodeAges, healthcareBridgeHref } from '@/lib/engine/url-state';
+import { canCarryBridgeAge, decodeAges, encodeAges } from '@/lib/engine/url-state';
 import { resultNextSteps } from '@/lib/next-steps';
 import { DEFAULT_INPUT } from '@/constants/fire-defaults';
 import { ResultRelated } from '@/components/features/calculator/result-related';
@@ -23,7 +23,7 @@ const decode = (value: string) => value.replace(/&amp;/g, '&').replace(/&#x27;/g
 
 const SCENARIO = { ...DEFAULT_INPUT, currentAge: 41, retirementAge: 52, annualIncome: 123456, currentNetWorth: 777777 };
 
-const DEFAULT_FORM = { currentAge: '35', retirementAge: '50', annualPremium: '8700', annualGrowthRate: '5', priceByAge: true };
+const DEFAULT_FORM = { currentAge: '50', retirementAge: '50', annualPremium: '8700', annualGrowthRate: '5', priceByAge: true };
 
 function hrefsIn(html: string): string[] {
   return [...html.matchAll(/<a\s[^>]*?href="([^"]*)"/g)].map((m) => decode(m[1]));
@@ -33,29 +33,29 @@ describe('FIRE-36 (K26-2): next-step links carry the scenario to the page that r
   const output = calculateFIRE(SCENARIO);
   const reach = output.results.regular.reachAge;
 
-  it('the healthcare link carries the two ages and nothing else from the scenario', () => {
-    const href = healthcareBridgeHref(41, 52);
-    expect(href).toBe('/healthcare-bridge#a=41&ra=52');
-    expect(href).not.toMatch(/123456|777777/);
+  it('the two ages go with the healthcare step in memory, nothing else does, and its link carries no value (K58)', () => {
+    const [bridge] = resultNextSteps(SCENARIO, output);
+    expect(bridge.ages).toEqual({ currentAge: 41, retirementAge: reach });
+    expect(bridge.href).toBe('/healthcare-bridge');
   });
 
   it('an age that leaves no bridge, predates the current age or is outside the decoder range opens the tool on its own defaults', () => {
-    for (const age of [65, 70, 40, 24, 81, null]) expect(healthcareBridgeHref(41, age), String(age)).toBe('/healthcare-bridge');
+    for (const age of [65, 70, 40, 24, 81, null]) expect(canCarryBridgeAge(41, age), String(age)).toBe(false);
+    expect(canCarryBridgeAge(41, 52)).toBe(true);
   });
 
-  it('every other next step keeps its exact path, including in-page anchors', () => {
-    const others = resultNextSteps(SCENARIO, output).filter((item) => item.slot !== 'healthcare');
-    expect(others.map((item) => item.href)).toContain('/fire-types#regular');
-    for (const item of others) expect(item.href, item.slot).toBe(item.path);
+  it('every next step keeps its exact path, including in-page anchors', () => {
+    const items = resultNextSteps(SCENARIO, output);
+    expect(items.map((item) => item.href)).toContain('/fire-types#regular');
+    for (const item of items) expect(item.href, item.slot).toBe(item.path);
   });
 
-  it('the result module links the healthcare tool with the age Regular FIRE is reached and no other link carries a hash it cannot read', () => {
+  it('the result module names the age Regular FIRE is reached beside the healthcare link, and no link carries a value', () => {
     expect(reach).not.toBeNull();
     const html = renderToStaticMarkup(createElement(ResultRelated, { output, input: SCENARIO }));
     const hrefs = hrefsIn(html);
-    const expected = `/healthcare-bridge#a=41&ra=${reach}`;
-    expect(hrefs).toContain(expected);
-    expect(hrefs.filter((href) => /#a=/.test(href))).toEqual([expected]);
+    expect(hrefs).toContain('/healthcare-bridge');
+    expect(hrefs.filter((href) => href.includes('='))).toEqual([]);
     expect(hrefs).toContain('/fire-guide');
     expect(html).toContain(`Reaching Regular FIRE at ${reach} leaves ${65 - (reach as number)} years before Medicare at 65`);
   });
@@ -71,9 +71,8 @@ describe('FIRE-36: the healthcare calculator starts from the carried ages', () =
     expect(initialFormFromHash('#a=41&ra=52')).toEqual({ ...DEFAULT_FORM, currentAge: '41', retirementAge: '52' });
   });
 
-  it('a link built by the result module round-trips into the form', () => {
-    const hash = healthcareBridgeHref(41, 52).split('#')[1];
-    const form = initialFormFromHash(hash);
+  it('ages carried from the result module round-trip into the form', () => {
+    const form = initialFormFromHash(encodeAges({ currentAge: 41, retirementAge: 52 }));
     expect([form.currentAge, form.retirementAge]).toEqual(['41', '52']);
     const computed = calculateHealthcareBridge({
       currentAge: Number(form.currentAge),
@@ -98,7 +97,7 @@ describe('FIRE-36: the healthcare calculator starts from the carried ages', () =
 
   it('the calculator takes the ages after mount, not during render, so server and client markup stay identical', () => {
     const source = readFileSync(path.join(ROOT, 'src/components/features/healthcare/healthcare-bridge-calculator.tsx'), 'utf8');
-    expect(source).toMatch(/useLayoutEffect\(\(\) => \{\s*takeFromAddress\(\);\s*\}, \[\]\)/);
+    expect(source).toMatch(/useLayoutEffect\(\(\) => \{\s*const ages = takeCarriedAges\(\);[\s\S]*?else takeFromAddress\(\);\s*\}, \[\]\)/);
     expect(source).toMatch(/useEffect\(\(\) => \{[\s\S]*?initialFormFromHash\(scenarioInHistory\(\)\)[\s\S]*?\}, \[\]\)/);
     expect(source).toMatch(/useState<FormState>\(DEFAULT_FORM\)/);
   });

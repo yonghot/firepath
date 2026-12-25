@@ -1,33 +1,48 @@
 'use client';
 
 import Link from 'next/link';
-import { Flame, Menu, LogOut, User } from 'lucide-react';
+import { Flame, LogOut, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { ThemeToggle } from './theme-toggle';
 import { useAuth } from '@/hooks/use-auth';
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+import { cn } from '@/lib/utils';
 
-const NAV_ITEMS = [
+interface NavItem {
+  href: string;
+  label: string;
+  /** Pages one level below the item. */
+  covers?: string[];
+}
+
+const NAV_ITEMS: NavItem[] = [
   { href: '/', label: 'Calculator' },
-  { href: '/fire-guide', label: 'FIRE Guide' },
-  { href: '/guide', label: 'Guides' },
+  { href: '/healthcare-bridge', label: 'Health insurance' },
+  { href: '/fire-types', label: 'FIRE types' },
+  { href: '/safe-withdrawal-rate-backtest', label: '4% rule' },
+  { href: '/guide', label: 'Guides', covers: ['/guide/', '/fire-guide', '/fire-statistics'] },
 ];
 
-const PREMIUM_NAV_ITEM = { href: '/premium', label: 'Premium' };
+const PREMIUM_NAV_ITEM: NavItem = { href: '/premium', label: 'Premium' };
 
-export function Header({
-  premiumAvailable = false,
-  authAvailable = false,
-}: {
+function currentMark(item: NavItem, path: string | null): 'page' | 'true' | undefined {
+  if (path === item.href) return 'page';
+  return item.covers?.some((part) => path?.startsWith(part)) ? 'true' : undefined;
+}
+
+interface HeaderProps {
   premiumAvailable?: boolean;
   authAvailable?: boolean;
-}) {
+}
+
+export function Header({ premiumAvailable = false, authAvailable = false }: HeaderProps) {
   const navItems = premiumAvailable ? [...NAV_ITEMS, PREMIUM_NAV_ITEM] : NAV_ITEMS;
   const [open, setOpen] = useState(false);
   const { user, loading, signOut } = useAuth();
   const router = useRouter();
+  const path = usePathname();
 
   const handleSignOut = async () => {
     await signOut();
@@ -35,43 +50,47 @@ export function Header({
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4">
-        <Link href="/" className="flex items-center gap-2 font-bold text-lg">
-          <Flame className="h-6 w-6 text-[var(--fire-coast)]" />
-          <span className="bg-gradient-to-r from-[var(--brand-primary)] to-[var(--brand-light)] bg-clip-text text-transparent">
-            FIREPath
-          </span>
+    <header className="sticky top-0 z-50 w-full border-b bg-background">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
+        <Link href="/" className="flex min-h-11 items-center gap-2 text-lg font-bold">
+          <Flame className="size-6 text-[var(--fire-coast)]" aria-hidden="true" />
+          FIREPath
         </Link>
 
-        {/* Desktop nav */}
-        <nav className="hidden md:flex items-center gap-6">
-          {navItems.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors duration-200"
-            >
-              {item.label}
-            </Link>
-          ))}
+        <nav aria-label="Main" className="hidden h-full items-center gap-6 md:flex">
+          {navItems.map((item) => {
+            const mark = currentMark(item, path);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={mark}
+                className={cn(
+                  'flex h-full items-center border-b-2 pt-0.5 text-sm font-medium',
+                  mark ? 'border-primary' : 'border-transparent text-muted-foreground hover:text-foreground',
+                )}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
           <ThemeToggle />
           {authAvailable && !loading && (
             user ? (
               <div className="flex items-center gap-2">
                 <Link href="/saved">
-                  <Button variant="outline" size="sm">
-                    <User className="h-3.5 w-3.5 mr-1" />
+                  <Button variant="outline" size="sm" className="text-sm">
+                    <User className="mr-1 size-4" aria-hidden="true" />
                     Saved
                   </Button>
                 </Link>
                 <Button variant="ghost" size="sm" onClick={handleSignOut} aria-label="Sign out">
-                  <LogOut className="h-3.5 w-3.5" />
+                  <LogOut className="size-4" aria-hidden="true" />
                 </Button>
               </div>
             ) : (
               <Link href="/login">
-                <Button variant="outline" size="sm">
+                <Button variant="outline" size="sm" className="text-sm">
                   Sign In
                 </Button>
               </Link>
@@ -79,49 +98,56 @@ export function Header({
           )}
         </nav>
 
-        {/* Mobile nav */}
         <Sheet open={open} onOpenChange={setOpen}>
-          <SheetTrigger className="md:hidden inline-flex items-center justify-center rounded-md p-2 hover:bg-accent" aria-label="Open navigation menu">
-            <Menu className="h-5 w-5" />
+          <SheetTrigger className="-mr-3 inline-flex min-h-11 items-center rounded-md px-3 font-medium hover:bg-accent md:hidden">
+            Menu
           </SheetTrigger>
-          <SheetContent side="right" className="w-64">
-            <nav className="flex flex-col gap-4 mt-8">
-              {navItems.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setOpen(false)}
-                  className="text-sm font-medium py-2"
-                >
-                  {item.label}
-                </Link>
-              ))}
-              <div className="flex items-center justify-between">
-                {authAvailable && !loading && (
-                  user ? (
-                    <div className="flex items-center gap-2">
-                      <Link href="/saved" onClick={() => setOpen(false)}>
-                        <Button variant="outline" size="sm">
-                          <User className="h-3.5 w-3.5 mr-1" />
-                          Saved
-                        </Button>
-                      </Link>
-                      <Button variant="ghost" size="sm" onClick={() => { handleSignOut(); setOpen(false); }}>
-                        <LogOut className="h-3.5 w-3.5 mr-1" />
-                        Sign Out
-                      </Button>
-                    </div>
-                  ) : (
-                    <Link href="/login" onClick={() => setOpen(false)}>
-                      <Button variant="outline">
-                        Sign In
+          <SheetContent side="right" className="w-72 gap-0 p-4">
+            <SheetTitle className="flex h-10 items-center text-sm font-normal text-muted-foreground">Menu</SheetTitle>
+            <nav aria-label="Main" className="flex flex-col">
+              {navItems.map((item) => {
+                const mark = currentMark(item, path);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={mark}
+                    onClick={() => setOpen(false)}
+                    className={cn(
+                      'flex min-h-12 items-center border-l-2 pl-3 text-base font-medium',
+                      mark ? 'border-primary' : 'border-transparent',
+                    )}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </nav>
+            <div className="mt-4 flex items-center justify-between">
+              {authAvailable && !loading && (
+                user ? (
+                  <div className="flex items-center gap-2">
+                    <Link href="/saved" onClick={() => setOpen(false)}>
+                      <Button variant="outline" size="sm" className="text-sm">
+                        <User className="mr-1 size-4" aria-hidden="true" />
+                        Saved
                       </Button>
                     </Link>
-                  )
-                )}
-                <ThemeToggle />
-              </div>
-            </nav>
+                    <Button variant="ghost" size="sm" className="text-sm" onClick={() => { handleSignOut(); setOpen(false); }}>
+                      <LogOut className="mr-1 size-4" aria-hidden="true" />
+                      Sign Out
+                    </Button>
+                  </div>
+                ) : (
+                  <Link href="/login" onClick={() => setOpen(false)}>
+                    <Button variant="outline">
+                      Sign In
+                    </Button>
+                  </Link>
+                )
+              )}
+              <ThemeToggle />
+            </div>
           </SheetContent>
         </Sheet>
       </div>

@@ -1,10 +1,16 @@
 import type { ReactNode } from 'react';
 import { ledgerRead } from '@/lib/data/source-ledger';
 
-export function ArticleSection({ id, heading, children }: { id: string; heading: string; children: ReactNode }) {
+interface ArticleSectionProps {
+  id: string;
+  heading: string;
+  children: ReactNode;
+}
+
+export function ArticleSection({ id, heading, children }: ArticleSectionProps) {
   return (
-    <section aria-labelledby={id} className="space-y-3 text-base leading-relaxed">
-      <h2 id={id} className="scroll-mt-20 text-2xl font-bold leading-tight tracking-tight">
+    <section aria-labelledby={id} className="space-y-4 [&>ol]:max-w-read [&>p]:max-w-read [&>ul]:max-w-read">
+      <h2 id={id} className="max-w-read scroll-mt-20 text-2xl font-semibold text-balance">
         {heading}
       </h2>
       {children}

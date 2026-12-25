@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/server';
 import { SavedCalculationsList } from '@/components/features/saved/saved-list';
-import { Breadcrumbs } from '@/components/common/breadcrumbs';
+import { PageHeader } from '@/components/common/page-header';
 
 export const metadata: Metadata = {
   title: 'Saved Calculations',
@@ -24,10 +24,11 @@ export default async function SavedPage() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8">
-      <Breadcrumbs items={[{ name: 'Saved Calculations', path: '/saved' }]} />
-      <h1 className="text-4xl font-bold mb-6">Saved Calculations</h1>
-      <SavedCalculationsList />
+    <div className="mx-auto max-w-6xl px-4 pt-5 sm:pt-10">
+      <PageHeader title="Saved Calculations" crumbs={[{ name: 'Saved Calculations', path: '/saved' }]} />
+      <div className="mt-10 max-w-read">
+        <SavedCalculationsList />
+      </div>
     </div>
   );
 }

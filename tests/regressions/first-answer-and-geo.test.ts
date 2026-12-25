@@ -10,6 +10,7 @@ import { GET as getLlms } from '@/app/llms.txt/route';
 import sitemap from '@/app/sitemap';
 import noindexed from '@/data/noindex-paths.json';
 import { SITE_URL } from '@/lib/site';
+import { formatCurrencyFull } from '@/lib/utils/format';
 import { PAGE_LOADERS, preloadPages, renderPage, renderWithProviders } from './helpers/render-pages';
 
 vi.mock('next/navigation', () => ({
@@ -56,8 +57,6 @@ function titleOf(metadata: { title?: unknown }): string {
   return typeof title === 'string' ? title : (title?.absolute ?? '');
 }
 
-const fmtShort = (n: number) => (n >= 1_000_000 ? `$${(n / 1_000_000).toFixed(2)}M` : `$${Math.round(n / 1000)}K`);
-
 describe('K23/K26-1: the home page answers the query before the calculator', () => {
   const home = rendered['/'];
 
@@ -69,39 +68,27 @@ describe('K23/K26-1: the home page answers the query before the calculator', () 
     expect(String(homeMetadata.description)).toMatch(/FIRE calculator/i);
   });
 
-  it('the first 100 words carry a dollar figure, its condition and a stated basis', () => {
-    const lead = firstWords(home, 100);
-    expect(lead).toMatch(/\$\d[\d,.]*[KM]?/);
-    expect(lead).toMatch(/default inputs/i);
-    expect(lead).toMatch(/\bage \d+/i);
-    expect(lead).toMatch(/safe withdrawal rate/i);
-    expect(lead).toMatch(/FIREPath assumption/);
-    expect(lead).not.toMatch(/Trinity/);
-  });
+  const lead = visibleText(home.match(/<p data-answer-lead="true"[^>]*>([\s\S]*?)<\/p>/)![1]);
 
-  it('the figures in that lead are the engine outputs at the default inputs', () => {
+  it('one line under the H1 gives the engine output at the default inputs, with its two conditions (K60)', () => {
     const { results } = calculateFIRE(DEFAULT_INPUT);
-    const lead = firstWords(home, 100);
-    for (const type of ['regular', 'lean', 'fat'] as const) {
-      expect(lead, type).toContain(fmtShort(results[type].targetAmount));
-    }
+    expect(firstWords(home, 60)).toContain(lead);
+    expect(lead).toContain(formatCurrencyFull(results.regular.targetAmount));
+    expect(lead).toContain(`Spending ${formatCurrencyFull(DEFAULT_INPUT.annualExpenses)} a year`);
+    expect(lead).toContain(`${DEFAULT_INPUT.safeWithdrawalRate * 100}% withdrawal rate`);
+    expect(lead.split(' ').length).toBeLessThanOrEqual(25);
   });
 
-  it('the lead comes before the calculator controls', () => {
-    const text = visibleText(home);
-    expect(text.indexOf('FIREPath assumption')).toBeGreaterThan(-1);
-    expect(text.indexOf('FIREPath assumption')).toBeLessThan(text.indexOf('Frequently Asked Questions'));
-    const answerAt = home.indexOf('FIREPath assumption');
+  it('that line comes before the calculator controls, and the basis of the rate stands on the page', () => {
     const firstControl = home.search(/<(input|button|select)\b/);
     expect(firstControl).toBeGreaterThan(-1);
-    expect(answerAt).toBeLessThan(firstControl);
+    expect(home.indexOf('data-answer-lead')).toBeLessThan(firstControl);
+    expect(visibleText(home)).toMatch(/FIREPath assumption/);
   });
 
-  it('the home first paragraph links to the guide and the FIRE types page', () => {
-    const beforeCalculator = home.slice(0, home.search(/<(input|button|select)\b/));
-    const hrefs = hrefsIn(beforeCalculator);
-    expect(hrefs).toContain('/fire-guide');
-    expect(hrefs).toContain('/fire-types');
+  it('the home page links to the guide and the FIRE types page', () => {
+    const pages = hrefsIn(home).map((href) => href.split('#')[0]);
+    expect(pages).toEqual(expect.arrayContaining(['/fire-guide', '/fire-types']));
   });
 });
 

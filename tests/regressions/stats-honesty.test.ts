@@ -5,12 +5,12 @@ import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { calculateFIRE } from '@/lib/engine/fire-calculator';
 import { DEFAULT_INPUT } from '@/constants/fire-defaults';
-import { FIRE_COLORS } from '@/constants/fire-colors';
-import { FIREResultCard } from '@/components/features/calculator/fire-result-card';
+import { FIREResultRows } from '@/components/features/calculator/fire-result-rows';
+import { resultRows } from '@/lib/engine/result-view';
 import { metadata as statsMetadata } from '@/app/(main)/fire-statistics/page';
 import { GET as getDataJson } from '@/app/data.json/route';
 import { ALL_CONTENT_PAGES } from '@/lib/content-pages';
-import { formatCurrency } from '@/lib/utils/format';
+import { formatCurrencyFull } from '@/lib/utils/format';
 import { PAGE_LOADERS, preloadPages, renderPage } from './helpers/render-pages';
 
 vi.mock('next/navigation', () => ({
@@ -58,9 +58,9 @@ describe('FIRE-37 (K4/K5): the scenario page says what it is', () => {
 
   it('H1 and title describe calculated scenarios, not statistics', () => {
     const h1 = visibleText(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)![1]);
-    expect(h1).toBe('FIRE Target Scenarios');
+    expect(h1).toBe('How much do you need at each withdrawal rate, and for Coast FIRE over time?');
     const title = String(statsMetadata.title);
-    expect(title.startsWith(`${h1}: `)).toBe(true);
+    expect(title.startsWith('FIRE Target Scenarios: ')).toBe(true);
     expect(title.length).toBeGreaterThanOrEqual(50);
     expect(title.length).toBeLessThanOrEqual(60);
     expect(String(statsMetadata.description)).toMatch(/not survey data/i);
@@ -118,30 +118,29 @@ describe('FIRE-37: the /guide hub answers in sentences and repeats no table', ()
   });
 });
 
-describe('FIRE-35 (K4/K26): the Coast card pairs the right number with the right label', () => {
-  const { results } = calculateFIRE(DEFAULT_INPUT);
-  const render = (type: 'coast' | 'lean', result = results[type]) =>
-    renderToStaticMarkup(
-      createElement(FIREResultCard, { type, result, color: FIRE_COLORS[type], isHighlighted: false, onHover: () => {} }),
-    );
+describe('FIRE-35 (K4/K26): the Coast row pairs the right number with the right words', () => {
+  const rowText = (type: 'coast' | 'lean', input = DEFAULT_INPUT) => {
+    const rows = resultRows(input, calculateFIRE(input)).filter((row) => row.type === type);
+    return visibleText(renderToStaticMarkup(createElement(FIREResultRows, { rows })));
+  };
 
-  it('names the target as the seed needed today and the age as when you become coast-ready', () => {
-    const coast = results.coast;
+  it('says saving can stop at the age shown, and never presents the Coast amount as a monthly payment or a target', () => {
+    const coast = calculateFIRE(DEFAULT_INPUT).results.coast;
     expect(coast.reachAge).not.toBeNull();
-    const text = visibleText(render('coast'));
-    expect(text).toContain('Seed needed today');
-    expect(text).toContain(formatCurrency(coast.targetAmount));
-    expect(text).toMatch(new RegExp(String.raw`Coast-ready at age\s+${coast.reachAge}\b`));
-    expect(text).toContain('Monthly at retirement');
-    expect(text).not.toMatch(/\bTarget\b/);
-    expect(render('coast')).toMatch(/aria-label="Coast FIRE — coast-ready at age \d+, seed needed today \$/);
+    const text = rowText('coast');
+    expect(text).toContain(`saving can stop, growth does the rest ${coast.reachAge}`);
+    expect(text).not.toMatch(/pays \$|a month|\bTarget\b/);
   });
 
-  it('leaves the other cards unchanged', () => {
-    const lean = render('lean');
-    const text = visibleText(lean);
-    expect(text).toContain('Target');
-    expect(text).not.toMatch(/Seed needed today|Coast-ready|Monthly at retirement/);
-    expect(lean).toMatch(/aria-label="Lean FIRE — reach age \d+, target \$/);
+  it('when no age is reached it says the amount is what is needed today', () => {
+    const none = { ...DEFAULT_INPUT, currentNetWorth: 0, savingsRate: 0 };
+    expect(rowText('coast', none)).toContain('amount needed today to stop saving Not before 65');
+  });
+
+  it('leaves the other rows saying what the amount pays', () => {
+    const lean = calculateFIRE(DEFAULT_INPUT).results.lean;
+    const text = rowText('lean');
+    expect(text).toContain(`pays ${formatCurrencyFull(lean.monthlyPassiveIncome)} a month`);
+    expect(text).not.toMatch(/stop saving|saving can stop/);
   });
 });

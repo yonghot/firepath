@@ -5,7 +5,7 @@ import { parseFeaturedPartners } from '@/lib/monetization';
 import { EmailMyResultsGate } from '@/components/features/calculator/email-my-results-gate';
 import { getPremiumStatus } from '@/lib/subscription/premium';
 import { buildMeta } from '@/lib/seo';
-import { Breadcrumbs } from '@/components/common/breadcrumbs';
+import { PageHeader } from '@/components/common/page-header';
 
 // Shared results pages are personalized via URL hash and have no unique
 // canonical value to search engines — exclude from indexing to avoid
@@ -25,8 +25,8 @@ export default async function ResultPage() {
   const { isPremium } = await getPremiumStatus();
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 space-y-6">
-      <Breadcrumbs items={[{ name: 'Your Results', path: '/result' }]} />
+    <div className="mx-auto max-w-3xl px-4 pt-5 sm:pt-10">
+      <PageHeader title={<>This Scenario&apos;s FIRE Results</>} crumbs={[{ name: 'Your Results', path: '/result' }]} className="mb-6" />
       <ResultClient />
       {/* Unified monetization stack — below result output, env-gated.
           Includes CTA, programmatic ad, featured partners, sponsor, email capture.

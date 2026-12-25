@@ -13,7 +13,7 @@
 
 import { calculateFIRE } from '@/lib/engine/fire-calculator';
 import { DEFAULT_INPUT } from '@/constants/fire-defaults';
-import { formatCurrencyFull, formatPercent } from '@/lib/utils/format';
+import { formatCurrencyFull, formatPercent, pointsText } from '@/lib/utils/format';
 import { EXPECTED_RETURN_STAT, SWR_STAT } from '@/lib/figures';
 import { getPageLastModified } from '@/lib/content-pages';
 import { buildAnswerBlock, type GeoAnswerEntity } from './geo';
@@ -27,10 +27,9 @@ function fmtShort(n: number): string {
 
 /** One-line answer shown above the calculator on the home page (same engine output and default inputs as the answer block below). */
 export const HOME_ANSWER_LEAD = {
-  conditions: `age ${currentAge}, $${annualExpenses.toLocaleString('en-US')} a year in expenses, ${Number((safeWithdrawalRate * 100).toFixed(2))}% safe withdrawal rate`,
-  regular: fmtShort(results.regular.targetAmount),
-  lean: fmtShort(results.lean.targetAmount),
-  fat: fmtShort(results.fat.targetAmount),
+  spending: formatCurrencyFull(annualExpenses),
+  target: formatCurrencyFull(results.regular.targetAmount),
+  rate: `${pointsText(safeWithdrawalRate)}%`,
 };
 
 /** Shared answer block for the main FIRE calculator (home page + embed). */
@@ -42,13 +41,15 @@ export const MAIN_CALCULATOR_ANSWER: GeoAnswerEntity = buildAnswerBlock({
     `Lean FIRE lowers that to ${fmtShort(results.lean.targetAmount)}; Fat FIRE raises it to ${fmtShort(results.fat.targetAmount)}. ` +
     `As of ${getPageLastModified('/')}, Lean, Regular, Fat and Barista targets equal expenses times the type's multiplier divided by the SWR; Coast is the Regular target discounted to today.`,
   lastUpdated: getPageLastModified('/'),
-  tableHeaders: ['FIRE Type', 'Multiplier', 'Target Amount', 'Monthly Income'],
+  tableHeaders: ['Type (share of spending)', 'Target', 'A month'],
   tableRows: (['lean', 'regular', 'fat', 'coast', 'barista'] as const).map((type) => ({
-    label: type === 'coast' ? 'Coast (seed needed today)' : type[0].toUpperCase() + type.slice(1),
+    label:
+      type === 'coast'
+        ? 'Coast (seed needed today)'
+        : `${type[0].toUpperCase() + type.slice(1)} (${{ lean: 60, regular: 100, fat: 150, barista: 50 }[type]}%)`,
     values: [
-      type === 'coast' ? 'discounted seed' : `${{ lean: 60, regular: 100, fat: 150, barista: 50 }[type]}%`,
       formatCurrencyFull(results[type].targetAmount),
-      `${formatCurrencyFull(results[type].monthlyPassiveIncome)}/mo${type === 'coast' ? ' at retirement' : ''}`,
+      `${formatCurrencyFull(results[type].monthlyPassiveIncome)}${type === 'coast' ? ' at retirement' : ''}`,
     ],
   })),
   factors: [

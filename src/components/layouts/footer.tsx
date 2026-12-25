@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { Flame } from 'lucide-react';
-import { Separator } from '@/components/ui/separator';
 import { ManageConsentLink } from '@/components/common/manage-consent-link';
 import { ClearMyDataLink } from '@/components/common/clear-my-data-link';
 import { FeedbackWidget } from '@/components/common/feedback-widget';
@@ -11,12 +10,12 @@ const LINK = 'flex min-h-11 items-center text-sm text-muted-foreground hover:tex
 
 export function Footer({ premiumAvailable = false, cmpAvailable = false }: { premiumAvailable?: boolean; cmpAvailable?: boolean }) {
   return (
-    <footer className="border-t bg-muted/30">
-      <div className="mx-auto max-w-7xl px-4 py-8">
+    <footer className="mt-20 border-t">
+      <div className="mx-auto max-w-6xl px-4 py-10">
         <div className="flex flex-col lg:flex-row justify-between gap-8">
           <div className="space-y-2">
             <div className="flex items-center gap-2 font-bold">
-              <Flame className="h-5 w-5 text-[var(--fire-coast)]" />
+              <Flame className="size-5 text-[var(--fire-coast)]" aria-hidden="true" />
               <span>FIREPath</span>
             </div>
             <p className="text-sm text-muted-foreground max-w-xs">
@@ -67,9 +66,7 @@ export function Footer({ premiumAvailable = false, cmpAvailable = false }: { pre
           </div>
         </div>
 
-        <Separator className="my-6" />
-
-        <div className="flex flex-col md:flex-row justify-between items-center gap-2 text-xs text-muted-foreground">
+        <div className="mt-8 max-w-read space-y-2 text-sm text-muted-foreground">
           <p>
             &copy; FIREPath. Published by{' '}
             <a href={PUBLISHER.url} rel="noopener" className="underline underline-offset-4 hover:text-foreground transition-colors duration-200">

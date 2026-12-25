@@ -64,7 +64,8 @@ async function open(page: () => Promise<ReactElement>, early?: () => void): Prom
 }
 
 const field = (selector: string) => host.querySelector<HTMLInputElement>(selector)!;
-const labelled = (label: string) => field(`input[aria-label="${label} value"]`);
+/** The box that the visible label names. */
+const labelled = (label: string) => field(`input[id="${[...host.querySelectorAll('label')].find((l) => l.textContent === label)!.htmlFor}"]`);
 const text = () => host.textContent!.replace(/\s+/g, ' ');
 const press = (label: string) => act(async () => [...host.querySelectorAll('button')].find((b) => b.textContent!.trim() === label)!.click());
 const tick = (el: HTMLInputElement) => void (el.checked = !el.checked);
@@ -85,29 +86,29 @@ describe('what a visitor enters before the script has loaded', { timeout: 60_000
 
   it('reaches the calculator, with fields in dollars, percent and years', async () => {
     await open(calculator, () => {
-      labelled('Current Age').value = '44';
-      labelled('Annual Expenses').value = '$52,000';
-      labelled('Savings Rate').value = '35';
+      labelled('Age now').value = '44';
+      labelled('Spending').value = '$52,000';
+      labelled('You save').value = '35';
     });
     expect(await input()).toMatchObject({ currentAge: 44, annualExpenses: 52_000, savingsRate: 0.35, annualIncome: DEFAULT_INPUT.annualIncome });
-    expect(labelled('Current Age').value).toBe('44');
+    expect(labelled('Age now').value).toBe('44');
     expect(events).toContain('calc_input_start');
   });
 
   it('counts for a field the visitor is still in, at the moment the visitor leaves it', async () => {
     await open(calculator, () => {
-      labelled('Current Age').focus();
-      labelled('Current Age').value = '44';
+      labelled('Age now').focus();
+      labelled('Age now').value = '44';
     });
-    expect(labelled('Current Age').value).toBe('44');
+    expect(labelled('Age now').value).toBe('44');
     expect((await input()).currentAge).toBe(DEFAULT_INPUT.currentAge);
-    await act(async () => labelled('Current Age').blur());
+    await act(async () => labelled('Age now').blur());
     expect((await input()).currentAge).toBe(44);
   });
 
   it('wins over the numbers in a shared address, which fill the other fields', async () => {
     window.history.replaceState(null, '', `/#${encodeState({ ...DEFAULT_INPUT, currentAge: 51, annualIncome: 95_000 })}`);
-    await open(calculator, () => void (labelled('Current Age').value = '44'));
+    await open(calculator, () => void (labelled('Age now').value = '44'));
     expect(await input()).toMatchObject({ currentAge: 44, annualIncome: 95_000 });
   });
 
@@ -115,6 +116,7 @@ describe('what a visitor enters before the script has loaded', { timeout: 60_000
     await open(calculator);
     await press('Agree and view results');
     expect(host.querySelector('#terms-consent-alert')!.textContent).not.toBe('');
+    expect(document.activeElement).toBe(field('#terms-gate-checkbox'));
   });
 
   it('a tick on the terms counts at the first press', async () => {
@@ -122,6 +124,7 @@ describe('what a visitor enters before the script has loaded', { timeout: 60_000
     expect(field('#terms-gate-checkbox').checked).toBe(true);
     await press('Agree and view results');
     expect(host.querySelector('#terms-consent')).toBeNull();
+    expect([...host.querySelectorAll('button')].map((b) => b.textContent)).toContain('View results');
   });
 
   it('gives the health insurance estimate for the numbers typed, the age box cleared and the terms ticked', async () => {
@@ -192,14 +195,14 @@ describe('what a visitor enters before the script has loaded', { timeout: 60_000
       'src/components/common/feedback-widget.tsx': 'opens on a press',
       'src/components/features/calculator/email-my-results-form.tsx': 'switched off',
       'src/components/features/calculator/save-calculation-button.tsx': 'needs an account',
-      'src/components/features/calculator/slider-input.tsx': 'covered by calculator-panel',
+      'src/components/features/calculator/number-field.tsx': 'covered by calculator-panel',
       'src/components/features/scenario/scenario-manager.tsx': 'opens on a press',
     };
     const walk = (dir: string): string[] =>
       readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name).replace(/\\/g, '/')]));
     const withFields = ['src/app', 'src/components']
       .flatMap(walk)
-      .filter((f) => f.endsWith('.tsx') && !f.startsWith('src/components/ui/') && /^\s*<(input|select|textarea|Input|SliderInput)\b/m.test(readFileSync(f, 'utf8')));
+      .filter((f) => f.endsWith('.tsx') && !f.startsWith('src/components/ui/') && /^\s*<(input|select|textarea|Input|NumberField)\b/m.test(readFileSync(f, 'utf8')));
     expect(withFields.length).toBeGreaterThanOrEqual(11);
     expect(withFields.filter((f) => !readFileSync(f, 'utf8').includes('useEarlyInput(')).sort()).toEqual(Object.keys(WITHOUT_IT).sort());
   });

@@ -16,9 +16,9 @@ import {
   resultNextSteps,
 } from '@/lib/next-steps';
 import { ResultRelated } from '@/components/features/calculator/result-related';
-import { FIREResultCards } from '@/components/features/calculator/fire-result-cards';
-import { FIREResultCard } from '@/components/features/calculator/fire-result-card';
-import { FIRE_COLORS, FIRE_LABELS, FIRE_TYPES } from '@/constants/fire-colors';
+import { FIREResultRows } from '@/components/features/calculator/fire-result-rows';
+import { resultRows } from '@/lib/engine/result-view';
+import { FIRE_LABELS } from '@/constants/fire-colors';
 import type { FIREInput } from '@/types/fire.types';
 import { hasStaticRoute } from './helpers/app-routes';
 import { preloadPages, renderPage, renderWithProviders } from './helpers/render-pages';
@@ -71,27 +71,23 @@ describe('UX P0-4 / K26-2: a server-rendered next-step block follows the home re
     expect(home).not.toContain('More calculators');
   });
 
-  it('sits below the result and its disclaimer and above the long answer, FAQ and embed code', () => {
+  it('sits below the result and above the long answer, FAQ and embed code', () => {
     const at = home.indexOf('data-next-step');
-    expect(at).toBeGreaterThan(home.indexOf('id="results-disclaimer"'));
+    expect(at).toBeGreaterThan(home.indexOf('id="fire-results"'));
     expect(at).toBeLessThan(home.indexOf('home-geo'));
     expect(at).toBeLessThan(home.indexOf('Frequently'));
   });
 
   it('offers the healthcare bridge, the formula page and the guide, in that order, all on this site', () => {
     const links = anchors(blocks(home)[0]);
-    const expectedBridge =
-      defaultReach !== null && defaultReach < 65
-        ? `/healthcare-bridge#a=${DEFAULT_INPUT.currentAge}&ra=${defaultReach}`
-        : '/healthcare-bridge';
-    expect(links.map((l) => l.href)).toEqual([expectedBridge, '/fire-types#regular', '/fire-guide']);
+    expect(links.map((l) => l.href)).toEqual(['/healthcare-bridge', '/fire-types#regular', '/fire-guide']);
     for (const link of links) {
       expect(link.tag).not.toMatch(/target=/);
       expect(link.href.startsWith('/')).toBe(true);
     }
   });
 
-  it('each card quotes a number from the result that is on screen', () => {
+  it('each link comes with a number from the result that is on screen', () => {
     const text = textOf(blocks(home)[0]);
     expect(defaultReach).not.toBeNull();
     expect(text).toContain(`${65 - (defaultReach as number)} years before Medicare`);
@@ -100,29 +96,20 @@ describe('UX P0-4 / K26-2: a server-rendered next-step block follows the home re
     expect(text).toContain('$1.0M');
   });
 
-  it('every link is a 44px-tall tap target', () => {
-    for (const link of anchors(blocks(home)[0])) expect(link.tag).toMatch(/\bmin-h-11\b/);
+  it('the button is at least 44px tall and the text links stand apart, one to a list item with its reason under it', () => {
+    const block = blocks(home)[0];
+    expect(anchors(block)[0].tag).toMatch(/\bmin-h-1[12]\b/);
+    expect(block).toMatch(/<ul class="[^"]*\bspace-y-3\b/);
+    expect([...block.matchAll(/<li[^>]*><a\b[\s\S]*?<\/a> <span class="block /g)]).toHaveLength(2);
   });
 
-  it('keeps at least 150px between the links and the ad area that follows (K26-7)', () => {
-    const cls = /<section\b[^>]*class="([^"]*)"[^>]*\bdata-next-step|<section\b[^>]*\bdata-next-step[^>]*class="([^"]*)"/.exec(
-      blocks(home)[0],
-    );
-    const classes = (cls?.[1] ?? cls?.[2] ?? '').split(/\s+/);
-    const marginBottom = classes.find((c) => /^mb-\d+$/.test(c));
-    expect(marginBottom, 'next-step block has a bottom margin').toBeDefined();
-    const monetization = readFileSync(path.join(ROOT, 'src/components/monetization/ResultMonetization.tsx'), 'utf8');
-    const slotTop = /aria-label="Related offers and resources"[\s\S]{0,40}className="(?:[^"]*\s)?mt-(\d+)(?:\s|")/.exec(
-      monetization,
-    );
-    expect(slotTop).not.toBeNull();
-    expect(Number(marginBottom!.slice(3)) * 4 + Number(slotTop![1]) * 4).toBeGreaterThanOrEqual(150);
-  });
-
-  it('the embed, which never carries an ad, does not reserve the ad gap', () => {
-    const embedded = resultBlockFor(DEFAULT_INPUT, null, true);
-    expect(embedded).not.toMatch(/class="[^"]*\bmb-32\b/);
-    expect(resultBlockFor(DEFAULT_INPUT, null, false)).toMatch(/class="[^"]*\bmb-32\b/);
+  it('keeps the growth chart and the full disclaimer between its links and the ad area that follows the calculator (K26-7)', () => {
+    const order = ['data-next-step', 'id="growth-chart-heading"', 'id="results-disclaimer"'].map((mark) => home.indexOf(mark));
+    expect(order).not.toContain(-1);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    const page = readFileSync(path.join(ROOT, 'src/app/(main)/page.tsx'), 'utf8');
+    expect(page.indexOf('<CalculatorClient')).toBeGreaterThan(-1);
+    expect(page.indexOf('<ResultMonetization')).toBeGreaterThan(page.indexOf('<CalculatorClient'));
   });
 
   it('draws no ad-style chrome: no dashed border, no Advertisement or Sponsored label, no arrow glyphs', () => {
@@ -150,14 +137,14 @@ describe('UX P0-4 / D1: the block never carries the visitor\'s own numbers befor
 
   it('the plain path reported to analytics never includes the carried ages', () => {
     const items = resultNextSteps(custom, calculateFIRE(custom));
-    for (const item of items) expect(item.path).not.toContain('#a=');
+    for (const item of items) expect(item.path + item.href).not.toContain('=');
   });
 });
 
 describe('UX P0-4: where the healthcare link points depends on what the scenario supports', () => {
   it('carries the age Regular FIRE is reached when that leaves a bridge before Medicare', () => {
     const items = resultNextSteps(DEFAULT_INPUT, defaultOutput);
-    expect(items[0].href).toBe(`/healthcare-bridge#a=${DEFAULT_INPUT.currentAge}&ra=${defaultReach}`);
+    expect(items[0].ages).toEqual({ currentAge: DEFAULT_INPUT.currentAge, retirementAge: defaultReach });
     expect(items[0].reason).toContain(`${65 - (defaultReach as number)} years before Medicare`);
   });
 
@@ -166,7 +153,7 @@ describe('UX P0-4: where the healthcare link points depends on what the scenario
     const output = calculateFIRE(late);
     expect(output.results.regular.reachAge).toBeNull();
     const [bridge] = resultNextSteps(late, output);
-    expect(bridge.href).toBe('/healthcare-bridge');
+    expect(bridge.ages).toBeUndefined();
     expect(bridge.reason).toMatch(/Medicare starts at 65/);
   });
 
@@ -175,19 +162,20 @@ describe('UX P0-4: where the healthcare link points depends on what the scenario
     const output = calculateFIRE(planned);
     expect(output.results.regular.reachAge).toBeNull();
     const [bridge] = resultNextSteps(planned, output);
-    expect(bridge.href).toBe('/healthcare-bridge#a=40&ra=55');
+    expect(bridge.ages).toEqual({ currentAge: 40, retirementAge: 55 });
     expect(bridge.reason).toContain('Retiring at 55 leaves 10 years before Medicare');
   });
 
-  it('only the healthcare link carries a hash it can read; the others keep their exact path', () => {
+  it('the links are plain paths, the healthcare tool first', () => {
     const items = resultNextSteps(DEFAULT_INPUT, defaultOutput);
+    expect(items[0].href).toBe('/healthcare-bridge');
     expect(items.map((i) => i.slot)).toEqual(['healthcare', 'formula', 'guide']);
     expect(items[1].href).toBe('/fire-types#regular');
     expect(items[2].href).toBe('/fire-guide');
   });
 });
 
-describe('UX P0-4 / K24: the other content pages end with the same block, pointing only at indexable pages', () => {
+describe('UX P0-4 / K24: the other content pages carry the same block, pointing only at indexable pages', () => {
   const indexable = new Set(getIndexablePages().map((p) => p.canonicalPath));
 
   const cases: [string, ReturnType<typeof healthcareNextSteps>][] = [
@@ -205,13 +193,13 @@ describe('UX P0-4 / K24: the other content pages end with the same block, pointi
       const links = anchors(blocks(html)[0]);
       expect(links.map((l) => l.href)).toEqual(items.map((i) => i.href));
       expect(links).toHaveLength(3);
-      for (const { href, tag } of links) {
+      for (const { href } of links) {
         expect(href.startsWith('/'), href).toBe(true);
         expect(hasStaticRoute(href), href).toBe(true);
         expect(indexable.has(href.split('#')[0]), href).toBe(true);
         expect(href.split('#')[0], 'a page does not link to itself').not.toBe(page);
-        expect(tag).toMatch(/\bmin-h-11\b/);
       }
+      expect(links[0].tag).toMatch(/\bmin-h-1[12]\b/);
     });
   }
 
@@ -274,60 +262,48 @@ describe('UX P0-4: clicks reuse related_click with the portfolio-wide module nam
   });
 });
 
-describe('UX P0-4 / K26-2: each result card leads to its formula', () => {
-  const cardsHtml = (embedded?: boolean) =>
-    renderWithProviders(createElement(FIREResultCards, { results: defaultOutput.results, embedded }));
+describe('UX P0-4 / K26-2: each result row leads to its formula', () => {
+  const rows = resultRows(DEFAULT_INPUT, defaultOutput);
+  const rowsHtml = (embedded?: boolean) => renderWithProviders(createElement(FIREResultRows, { rows, embedded }));
 
-  it('puts one "How <type> is calculated" link under each of the five cards, in card order', () => {
-    const links = anchors(cardsHtml());
-    expect(links.map((l) => l.href)).toEqual(FIRE_TYPES.map((type) => `/fire-types#${type}`));
-    const labels = [...cardsHtml().matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/g)].map((m) => textOf(m[1]));
-    expect(labels).toEqual(FIRE_TYPES.map((type) => `How ${FIRE_LABELS[type]} is calculated`));
+  it('puts one link with the type name in each of the five rows, in row order', () => {
+    const links = anchors(rowsHtml());
+    expect(links.map((l) => l.href)).toEqual(rows.map((row) => `/fire-types#${row.type}`));
+    const labels = [...rowsHtml().matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/g)].map((m) => textOf(m[1]));
+    expect(labels).toEqual(rows.map((row) => FIRE_LABELS[row.type].replace(' FIRE', '')));
   });
 
-  it('every link is a 44px target on this site and every fragment is a section of /fire-types', () => {
-    expect(anchors(cardsHtml())).toHaveLength(5);
-    for (const { href, tag } of anchors(cardsHtml())) {
-      expect(tag).toMatch(/\bmin-h-11\b/);
+  it('every link stays on this site and every fragment is a section of /fire-types', () => {
+    expect(anchors(rowsHtml())).toHaveLength(5);
+    for (const { href, tag } of anchors(rowsHtml())) {
       expect(tag).not.toMatch(/target=/);
       expect(rendered['/fire-types']).toContain(`id="${href.split('#')[1]}"`);
     }
   });
 
-  it('the link sits next to the card, never inside the role="button" card', () => {
-    const type = FIRE_TYPES[0];
-    const single = renderWithProviders(
-      createElement(FIREResultCard, {
-        type,
-        result: defaultOutput.results[type],
-        color: FIRE_COLORS[type],
-        isHighlighted: false,
-        onHover: () => undefined,
-      }),
-    );
-    expect(single).toContain('role="button"');
-    expect(single).not.toContain('<a ');
+  it('a row is a table row, never a button around the link', () => {
+    expect(rowsHtml()).not.toMatch(/role="button"|<button\b/);
   });
 
-  it('is in the home HTML a crawler gets, inside the results section above the disclaimer', () => {
+  it('is in the home HTML a crawler gets, inside the answer panel above the disclaimer', () => {
     const home = rendered['/'];
-    const section = home.slice(home.indexOf('FIRE Numbers'), home.indexOf('id="results-disclaimer"'));
-    expect(section.length).toBeGreaterThan(0);
-    expect(anchors(section).map((l) => l.href)).toEqual(FIRE_TYPES.map((type) => `/fire-types#${type}`));
+    const section = home.slice(home.indexOf('id="fire-results"'), home.indexOf('data-next-step'));
+    expect(anchors(section).map((l) => l.href).filter((href) => href.startsWith('/'))).toEqual(rows.map((row) => `/fire-types#${row.type}`));
+    expect(home.indexOf('data-result-rows')).toBeLessThan(home.indexOf('id="results-disclaimer"'));
   });
 
   it('opens in a new tab inside the embed', () => {
-    expect(anchors(cardsHtml(true))).toHaveLength(5);
-    for (const { tag } of anchors(cardsHtml(true))) {
+    expect(anchors(rowsHtml(true))).toHaveLength(5);
+    for (const { tag } of anchors(rowsHtml(true))) {
       expect(tag).toMatch(/\starget="_blank"/);
       expect(tag).toMatch(/\srel="[^"]*noopener/);
     }
   });
 
   it('reports related_click with module compare_chain, the type as context and the plain path', () => {
-    const source = readFileSync(path.join(ROOT, 'src/components/features/calculator/fire-result-cards.tsx'), 'utf8');
+    const source = readFileSync(path.join(ROOT, 'src/components/features/calculator/fire-result-rows.tsx'), 'utf8');
     expect(source).toMatch(
-      /trackEvent\('related_click',\s*\{\s*link_module:\s*'compare_chain',\s*link_context:\s*type,\s*link_url:\s*`\/fire-types#\$\{type\}`\s*\}\)/,
+      /trackEvent\('related_click',\s*\{\s*link_module:\s*'compare_chain',\s*link_context:\s*row\.type,\s*link_url:\s*`\/fire-types#\$\{row\.type\}`,?\s*\}\)/,
     );
   });
 });

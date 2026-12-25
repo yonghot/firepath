@@ -1,17 +1,7 @@
 'use client';
 
-/**
- * RecentCalculations — homepage "Recent calculations" list (부속I T16).
- *
- * Reads the cc_recent localStorage index written by useCalculatorPersistence()
- * (max 5 entries, calc_type + date + link only — NEVER a result value, on
- * this or any site per spec). Renders nothing when the index is empty or on
- * the server (no hydration mismatch: starts empty, fills in after mount).
- */
-
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { History } from 'lucide-react';
 import { getRecentCalculations, type RecentEntry } from '@/hooks/use-calculator-persistence';
 
 const CALC_TYPE_LABELS: Record<string, string> = {
@@ -20,11 +10,14 @@ const CALC_TYPE_LABELS: Record<string, string> = {
 };
 
 function formatRelativeDate(iso: string): string {
-  const date = new Date(iso);
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
-export function RecentCalculations({ className }: { className?: string }) {
+interface RecentCalculationsProps {
+  className?: string;
+}
+
+export function RecentCalculations({ className }: RecentCalculationsProps) {
   const [entries, setEntries] = useState<RecentEntry[]>([]);
 
   useEffect(() => {
@@ -42,28 +35,20 @@ export function RecentCalculations({ className }: { className?: string }) {
   if (entries.length === 0) return null;
 
   return (
-    <section
-      aria-label="Recent calculations"
-      className={`rounded-xl border bg-card p-4 md:p-6 ${className ?? ''}`}
-    >
-      <h2 className="text-lg font-semibold mb-3 flex items-center gap-2">
-        <History className="h-5 w-5 text-[var(--brand-primary)]" aria-hidden="true" />
+    <section aria-labelledby="recent-calculations-heading" className={className}>
+      <h2 id="recent-calculations-heading" className="text-2xl font-semibold">
         Recent calculations
       </h2>
-      <ul className="space-y-2">
+      <ul className="mt-2 max-w-read">
         {entries.map((entry) => (
-          <li key={`${entry.calcType}-${entry.savedAt}`}>
+          <li key={`${entry.calcType}-${entry.savedAt}`} className="flex items-center justify-between gap-4 border-t last:border-b">
             <Link
               href={entry.path}
-              className="flex items-center justify-between rounded-lg border bg-background px-3 py-2 text-sm hover:shadow-sm transition-shadow duration-200"
+              className="inline-flex min-h-11 items-center rounded-sm underline underline-offset-4 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
-              <span className="font-medium">
-                {CALC_TYPE_LABELS[entry.calcType] ?? entry.calcType}
-              </span>
-              <span className="text-xs text-muted-foreground tabular-nums">
-                {formatRelativeDate(entry.savedAt)}
-              </span>
+              {CALC_TYPE_LABELS[entry.calcType] ?? entry.calcType}
             </Link>
+            <span className="text-sm text-muted-foreground tabular-nums">{formatRelativeDate(entry.savedAt)}</span>
           </li>
         ))}
       </ul>

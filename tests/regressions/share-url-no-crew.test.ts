@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { DEFAULT_INPUT } from '@/constants/fire-defaults';
 import { shareUrl } from '@/lib/engine/url-state';
@@ -21,10 +21,11 @@ describe('S3 (K20): shared result links carry the scenario and none of the share
   });
 
   it('every way to share builds the link from the inputs, never from the address bar', () => {
-    for (const file of ['share-result-buttons.tsx', 'email-my-results-form.tsx', 'calculator-panel.tsx']) {
-      const source = readFileSync(join(CALCULATOR, file), 'utf8');
-      expect(source, file).toMatch(/shareUrl\(/);
-      expect(source, file).not.toMatch(/location\.(href|hash)/);
+    for (const file of ['share-result-buttons.tsx', 'email-my-results-form.tsx']) {
+      expect(readFileSync(join(CALCULATOR, file), 'utf8'), file).toMatch(/shareUrl\(/);
     }
+    const files = readdirSync(CALCULATOR).filter((name) => name.endsWith('.tsx'));
+    expect(files.length).toBeGreaterThan(8);
+    for (const file of files) expect(readFileSync(join(CALCULATOR, file), 'utf8'), file).not.toMatch(/location\.(href|hash)/);
   });
 });

@@ -1,10 +1,7 @@
 import { notFound } from 'next/navigation';
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/server';
 import { createGuideService, GuideService } from '@/lib/services/guide.service';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Calculator } from 'lucide-react';
-import Link from 'next/link';
+import { ButtonLink } from '@/components/common/button-link';
 import type { Metadata } from 'next';
 import { resolveAdSlot } from '@/lib/ad-slots';
 import { AdSlot } from '@/components/common/ad-slot';
@@ -13,7 +10,7 @@ import { safeJsonLd } from '@/lib/utils/json-ld';
 import { publisherJsonLd } from '@/components/common/json-ld';
 import { buildMeta } from '@/lib/seo';
 import { GUIDE_PAGES } from '@/lib/content-pages';
-import { Breadcrumbs } from '@/components/common/breadcrumbs';
+import { PageHeader } from '@/components/common/page-header';
 import { RelatedGuides } from './related-guides';
 
 interface GuidePageProps {
@@ -85,8 +82,11 @@ function renderInline(text: string): string {
   return s;
 }
 
-function renderGuideContent(content: string): string {
+function renderGuideContent(content: string, title: string): string {
   const lines = content.split('\n');
+  const first = lines.findIndex((line) => line.trim() !== '');
+  // The page header prints the title, so a leading "# title" line would show it twice.
+  if (lines[first]?.startsWith('# ') && lines[first].slice(2).trim() === title.trim()) lines.splice(first, 1);
   const result: string[] = [];
   let inList = false;
 
@@ -104,7 +104,7 @@ function renderGuideContent(content: string): string {
     } else if (line.startsWith('## ')) {
       result.push(`<h2>${renderInline(line.slice(3))}</h2>`);
     } else if (line.startsWith('# ')) {
-      result.push(`<h1>${renderInline(line.slice(2))}</h1>`);
+      result.push(`<h2>${renderInline(line.slice(2))}</h2>`);
     } else if (isList) {
       if (!inList) {
         result.push('<ul>');
@@ -112,7 +112,7 @@ function renderGuideContent(content: string): string {
       }
       result.push(`<li>${renderInline(line.slice(2))}</li>`);
     } else if (line.startsWith('| ')) {
-      result.push(`<div class="font-mono text-sm">${esc(line)}</div>`);
+      result.push(`<div class="text-sm">${esc(line)}</div>`);
     } else if (line.trim() === '') {
       // Empty line — prose handles spacing via margins
     } else {
@@ -148,7 +148,7 @@ export default async function GuidePage({ params }: GuidePageProps) {
   // Free tier sees ads on guide pages; premium subscribers see nothing.
   const { isPremium } = await getPremiumStatus();
 
-  const htmlContent = renderGuideContent(guide.content);
+  const htmlContent = renderGuideContent(guide.content, guide.title);
 
   const articleJsonLd = {
     '@context': 'https://schema.org',
@@ -162,49 +162,43 @@ export default async function GuidePage({ params }: GuidePageProps) {
   };
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8">
+    <div className="mx-auto max-w-6xl px-4 pt-5 sm:pt-10">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(articleJsonLd) }}
       />
-      <Breadcrumbs
-        items={[
+      <PageHeader
+        title={guide.title}
+        crumbs={[
           { name: 'FIRE Guides', path: '/guide' },
           { name: guide.title, path: `/guide/${slug}` },
         ]}
-      />
-      <div className="flex flex-col lg:flex-row gap-8">
-        <article className="flex-1 min-w-0">
-          <Badge variant="secondary" className="mb-4 capitalize">
-            {guide.fire_type}
-          </Badge>
+        updated={guide.updated_at?.slice(0, 10)}
+      >
+        {guide.description && <p>{guide.description}</p>}
+      </PageHeader>
 
-          <div
-            className="prose prose-neutral dark:prose-invert max-w-none"
-            dangerouslySetInnerHTML={{ __html: htmlContent }}
-          />
+      <article className="mt-10">
+        <div
+          className="prose prose-neutral dark:prose-invert [&>:first-child]:mt-0"
+          dangerouslySetInnerHTML={{ __html: htmlContent }}
+        />
 
-          {/* CTA */}
-          <div className="mt-8 p-6 rounded-xl bg-primary/5 border border-primary/20 text-center">
-            <h3 className="text-2xl font-semibold mb-2">Try the FIRE Calculator</h3>
-            <p className="text-sm text-muted-foreground mb-4">
-              See your personalized {guide.fire_type} FIRE number instantly.
-            </p>
-            <Link href="/">
-              <Button>
-                <Calculator className="h-4 w-4 mr-2" />
-                Open Calculator
-              </Button>
-            </Link>
-          </div>
+        <section aria-labelledby="guide-calculator-heading" className="mt-16 mb-24">
+          <h2 id="guide-calculator-heading" className="text-2xl font-semibold">
+            Try the FIRE Calculator
+          </h2>
+          <p className="mt-3 max-w-read">See your personalized {guide.fire_type} FIRE number instantly.</p>
+          <ButtonLink href="/" className="mt-4">
+            Open Calculator
+          </ButtonLink>
+        </section>
 
-          {/* Ad (free tier only) — below the article content, never inline. */}
-          {!isPremium && <AdSlot slot={resolveAdSlot('guide')} />}
-        </article>
+        {/* Ad (free tier only) — below the article content, never inline. */}
+        {!isPremium && <AdSlot slot={resolveAdSlot('guide')} />}
+      </article>
 
-        {/* Sidebar — sibling cross-links (3rd of the 3 automated link types: breadcrumb parent, hub link, siblings). */}
-        <RelatedGuides guides={related} />
-      </div>
+      <RelatedGuides guides={related} />
     </div>
   );
 }

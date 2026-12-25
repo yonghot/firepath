@@ -1,223 +1,162 @@
 'use client';
 
-import {
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  Legend,
-} from 'recharts';
-import { Card, CardContent } from '@/components/ui/card';
+import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft } from 'lucide-react';
 import type { Scenario } from '@/types/fire.types';
 import { FIRE_COLORS, FIRE_LABELS, FIRE_TYPES } from '@/constants/fire-colors';
-import { formatCurrency } from '@/lib/utils/format';
+import { ageDifference, compareSentence, mergeTimelines } from '@/lib/engine/scenario-compare';
+import { formatCurrency, formatCurrencyFull } from '@/lib/utils/format';
 
-const SCENARIO_COLORS = ['var(--brand-primary)', '#8B5CF6'] as const;
+const SCENARIO_COLORS = ['var(--primary)', 'var(--foreground)'] as const;
 
 interface ScenarioComparisonProps {
   scenarios: [Scenario, Scenario];
   onBack: () => void;
 }
 
-interface MergedDataPoint {
-  age: number;
-  netWorth_a: number;
-  netWorth_b: number;
+interface ComparisonPartProps {
+  scenarios: [Scenario, Scenario];
 }
 
-function mergeTimelines(a: Scenario, b: Scenario): MergedDataPoint[] {
-  const map = new Map<number, MergedDataPoint>();
-
-  for (const entry of a.output.timeline) {
-    map.set(entry.age, { age: entry.age, netWorth_a: entry.netWorth, netWorth_b: 0 });
-  }
-  for (const entry of b.output.timeline) {
-    const existing = map.get(entry.age);
-    if (existing) {
-      existing.netWorth_b = entry.netWorth;
-    } else {
-      map.set(entry.age, { age: entry.age, netWorth_a: 0, netWorth_b: entry.netWorth });
-    }
-  }
-
-  return Array.from(map.values()).sort((x, y) => x.age - y.age);
+interface ComparisonTooltipProps {
+  active?: boolean;
+  payload?: Array<{ value: number; name: string }>;
+  label?: number;
 }
 
-function ComparisonTooltip({ active, payload, label }: { active?: boolean; payload?: Array<{ value: number; name: string; color: string }>; label?: number }) {
+function ComparisonTooltip({ active, payload, label }: ComparisonTooltipProps) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-md bg-neutral-900 p-3 shadow-lg ring-1 ring-neutral-700">
-      <p className="text-sm font-semibold text-white mb-1">Age {label}</p>
+    <div className="rounded-md border bg-popover px-3 py-2 text-sm text-popover-foreground tabular-nums">
+      <p className="text-muted-foreground">Age {label}</p>
       {payload.map((entry) => (
-        <p key={entry.name} className="text-sm" style={{ color: entry.color }}>
-          {entry.name}: <span className="font-mono font-medium">{formatCurrency(entry.value)}</span>
+        <p key={entry.name}>
+          {entry.name}: <span className="font-medium">{formatCurrencyFull(entry.value)}</span>
         </p>
       ))}
-      {payload.length === 2 && (
-        <p className="text-xs text-neutral-400 mt-1 pt-1 border-t border-neutral-700">
-          Diff: <span className="font-mono text-white">{formatCurrency(Math.abs(payload[0].value - payload[1].value))}</span>
-        </p>
-      )}
+      {payload.length === 2 && <p>Difference: {formatCurrencyFull(Math.abs(payload[0].value - payload[1].value))}</p>}
     </div>
   );
 }
 
-function ComparisonChart({ scenarios }: { scenarios: [Scenario, Scenario] }) {
-  const merged = mergeTimelines(scenarios[0], scenarios[1]);
-  const maxVal = Math.max(
-    ...merged.map((d) => Math.max(d.netWorth_a, d.netWorth_b))
-  );
-  const yMax = Math.ceil(maxVal / 100000) * 100000;
-
+function ComparisonChart({ scenarios }: ComparisonPartProps) {
   return (
-    <div className="w-full h-[300px] md:h-[400px]">
-      <ResponsiveContainer
-        width="100%"
-        height="100%"
-        initialDimension={{ width: 1, height: 1 }}
-      >
-        <AreaChart data={merged} margin={{ top: 10, right: 20, left: 0, bottom: 0 }}>
-          <defs>
-            <linearGradient id="gradA" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor={SCENARIO_COLORS[0]} stopOpacity={0.15} />
-              <stop offset="95%" stopColor={SCENARIO_COLORS[0]} stopOpacity={0} />
-            </linearGradient>
-            <linearGradient id="gradB" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor={SCENARIO_COLORS[1]} stopOpacity={0.15} />
-              <stop offset="95%" stopColor={SCENARIO_COLORS[1]} stopOpacity={0} />
-            </linearGradient>
-          </defs>
-          <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-          <XAxis
-            dataKey="age"
-            tick={{ fontSize: 12 }}
-            className="text-muted-foreground"
-            label={{ value: 'Age', position: 'insideBottom', offset: -5, fontSize: 12 }}
-          />
-          <YAxis
-            domain={[0, yMax]}
-            tickFormatter={(v: number) => formatCurrency(v)}
-            tick={{ fontSize: 11 }}
-            className="text-muted-foreground"
-            width={65}
-          />
-          <Tooltip content={<ComparisonTooltip />} />
-          <Legend />
-
-          <Area
-            type="monotone"
-            dataKey="netWorth_a"
-            name={scenarios[0].name}
-            stroke={SCENARIO_COLORS[0]}
-            strokeWidth={2}
-            fill="url(#gradA)"
-            animationDuration={300}
-          />
-          <Area
-            type="monotone"
-            dataKey="netWorth_b"
-            name={scenarios[1].name}
-            stroke={SCENARIO_COLORS[1]}
-            strokeWidth={2}
-            fill="url(#gradB)"
-            animationDuration={300}
-          />
-        </AreaChart>
-      </ResponsiveContainer>
-    </div>
+    <figure>
+      <figcaption className="mb-2 flex flex-wrap gap-x-6 text-sm">
+        {scenarios.map((scenario, i) => (
+          <span key={scenario.id} className="flex items-center gap-2">
+            <svg width="24" height="4" aria-hidden="true">
+              <line x1="0" y1="2" x2="24" y2="2" stroke={SCENARIO_COLORS[i]} strokeWidth="3" strokeDasharray={i ? '6 4' : undefined} />
+            </svg>
+            {scenario.name}
+          </span>
+        ))}
+      </figcaption>
+      <div className="h-64 w-full tabular-nums sm:h-80">
+        <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 1, height: 1 }}>
+          <AreaChart data={mergeTimelines(scenarios[0], scenarios[1])} margin={{ top: 12, right: 12, left: 0, bottom: 0 }}>
+            <CartesianGrid vertical={false} className="stroke-border" />
+            <XAxis
+              dataKey="age"
+              type="number"
+              domain={['dataMin', 'dataMax']}
+              tick={{ fontSize: 14, fill: 'var(--muted-foreground)' }}
+              tickLine={false}
+              axisLine={false}
+              height={28}
+            />
+            <YAxis
+              tickFormatter={(v: number) => formatCurrency(v)}
+              tick={{ fontSize: 14, fill: 'var(--muted-foreground)' }}
+              tickLine={false}
+              axisLine={false}
+              width={62}
+            />
+            <Tooltip content={<ComparisonTooltip />} />
+            {(['netWorthA', 'netWorthB'] as const).map((key, i) => (
+              <Area
+                key={key}
+                type="monotone"
+                dataKey={key}
+                name={scenarios[i].name}
+                stroke={SCENARIO_COLORS[i]}
+                strokeWidth={2.5}
+                strokeDasharray={i ? '6 4' : undefined}
+                fill={SCENARIO_COLORS[i]}
+                fillOpacity={0.06}
+                isAnimationActive={false}
+              />
+            ))}
+          </AreaChart>
+        </ResponsiveContainer>
+      </div>
+    </figure>
   );
 }
 
-function ResultDiffRow({
-  label,
-  valueA,
-  valueB,
-  format,
-}: {
-  label: string;
-  valueA: number | null;
-  valueB: number | null;
-  format: 'currency' | 'age';
-}) {
-  const fmt = (v: number | null) => {
-    if (v === null) return '—';
-    return format === 'currency' ? formatCurrency(v) : `${v} yrs`;
-  };
-
-  const diff = valueA !== null && valueB !== null ? valueA - valueB : null;
-  const diffColor =
-    diff === null ? '' : diff < 0 ? 'text-emerald-600' : diff > 0 ? 'text-red-500' : 'text-muted-foreground';
-
+function ComparisonTable({ scenarios }: ComparisonPartProps) {
   return (
-    <div className="grid grid-cols-4 gap-2 text-sm py-1.5 border-b last:border-0">
-      <span className="text-muted-foreground">{label}</span>
-      <span className="font-mono tabular-nums text-right">{fmt(valueA)}</span>
-      <span className="font-mono tabular-nums text-right">{fmt(valueB)}</span>
-      <span className={`font-mono tabular-nums text-right ${diffColor}`}>
-        {diff !== null ? (format === 'age' ? `${diff > 0 ? '+' : ''}${diff}` : formatCurrency(Math.abs(diff))) : '—'}
-      </span>
-    </div>
-  );
-}
-
-function ComparisonTable({ scenarios }: { scenarios: [Scenario, Scenario] }) {
-  const [a, b] = scenarios;
-
-  return (
-    <div className="space-y-4">
-      {FIRE_TYPES.map((type) => {
-        const rA = a.output.results[type];
-        const rB = b.output.results[type];
-        return (
-          <Card key={type} className="shadow-sm" style={{ borderLeftWidth: '4px', borderLeftColor: FIRE_COLORS[type] }}>
-            <CardContent className="p-4">
-              <h4 className="text-sm font-bold mb-2" style={{ color: FIRE_COLORS[type] }}>
-                {FIRE_LABELS[type]}
-              </h4>
-              <div className="grid grid-cols-4 gap-2 text-xs font-medium text-muted-foreground pb-1 border-b mb-1">
-                <span></span>
-                <span className="text-right truncate">{a.name}</span>
-                <span className="text-right truncate">{b.name}</span>
-                <span className="text-right">Diff</span>
-              </div>
-              <ResultDiffRow label="Target" valueA={rA.targetAmount} valueB={rB.targetAmount} format="currency" />
-              <ResultDiffRow label="Reach" valueA={rA.reachAge} valueB={rB.reachAge} format="age" />
-              <ResultDiffRow label="Monthly" valueA={rA.monthlyPassiveIncome} valueB={rB.monthlyPassiveIncome} format="currency" />
-            </CardContent>
-          </Card>
-        );
-      })}
-    </div>
+    <table className="w-full table-fixed border-collapse tabular-nums">
+      <caption className="sr-only">Age reached, amount needed and monthly income of each FIRE type in both scenarios</caption>
+      <thead>
+        <tr className="align-bottom text-sm text-muted-foreground">
+          <th scope="col" className="w-[34%] pb-2 text-left font-normal">
+            FIRE type
+          </th>
+          {scenarios.map((scenario) => (
+            <th key={scenario.id} scope="col" className="pb-2 pl-3 text-right font-normal [overflow-wrap:anywhere]">
+              {scenario.name}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {FIRE_TYPES.map((type) => (
+          <tr key={type} className="border-t align-baseline">
+            <th scope="row" className="py-2.5 text-left font-medium">
+              <span className="flex items-baseline gap-2">
+                <span aria-hidden="true" className="size-3 shrink-0 rounded-full" style={{ backgroundColor: FIRE_COLORS[type] }} />
+                <span className="min-w-0">
+                  {FIRE_LABELS[type].replace(' FIRE', '')}
+                </span>
+              </span>
+            </th>
+            {scenarios.map((scenario, i) => {
+              const result = scenario.output.results[type];
+              return (
+                <td key={scenario.id} className="py-2.5 pl-3 text-right">
+                  {result.reachAge === null ? 'Not reached' : `Age ${result.reachAge}`}{' '}
+                  {i === 1 && <span className="block text-sm">{ageDifference(scenarios, type)}</span>}{' '}
+                  <span className="block text-sm text-muted-foreground">{formatCurrencyFull(result.targetAmount)}</span>{' '}
+                  <span className="block text-sm text-muted-foreground">{formatCurrencyFull(result.monthlyPassiveIncome)} a month</span>
+                </td>
+              );
+            })}
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }
 
 export function ScenarioComparison({ scenarios, onBack }: ScenarioComparisonProps) {
   return (
-    <div className="space-y-6">
-      <div className="flex items-center gap-3">
-        <Button variant="ghost" size="sm" onClick={onBack}>
-          <ArrowLeft className="h-4 w-4 mr-1" />
-          Back
-        </Button>
-        <h2 className="text-3xl font-bold">
-          {scenarios[0].name} vs {scenarios[1].name}
-        </h2>
-      </div>
-
-      <div className="rounded-xl border bg-card p-4 md:p-6">
-        <h3 className="text-2xl font-semibold mb-3">Net Worth Timeline</h3>
-        <ComparisonChart scenarios={scenarios} />
-      </div>
-
-      <div>
-        <h3 className="text-2xl font-semibold mb-3">FIRE Numbers Comparison</h3>
-        <ComparisonTable scenarios={scenarios} />
-      </div>
-    </div>
+    <section
+      id="fire-results"
+      tabIndex={-1}
+      aria-labelledby="comparison-heading"
+      className="scroll-mt-20 rounded-xl border bg-card p-4 outline-none sm:p-8"
+    >
+      <Button variant="ghost" className="-ml-2.5" onClick={onBack}>
+        Back to one scenario
+      </Button>
+      <h2 id="comparison-heading" className="mt-2 text-2xl font-semibold [overflow-wrap:anywhere]">
+        {scenarios[0].name} vs {scenarios[1].name}
+      </h2>
+      <p className="mt-3 mb-6 max-w-read text-lg">{compareSentence(scenarios)}</p>
+      <ComparisonTable scenarios={scenarios} />
+      <h3 className="mt-10 mb-3 text-lg font-semibold">Savings by age, in today&apos;s dollars</h3>
+      <ComparisonChart scenarios={scenarios} />
+    </section>
   );
 }

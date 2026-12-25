@@ -2,11 +2,11 @@
 
 import { useRef, useState } from 'react';
 import Link from 'next/link';
-import { ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useEarlyInput } from '@/hooks/use-early-input';
-import { useTermsConsent } from '@/hooks/use-terms-consent';
 import { acceptTerms, evaluateAgreeAttempt } from '@/lib/terms-consent';
+import { revealResult } from '@/lib/utils/reveal-result';
+import { cn } from '@/lib/utils';
 
 const CHECKBOX_ID = 'terms-gate-checkbox';
 const ALERT_ID = 'terms-consent-alert';
@@ -15,7 +15,17 @@ export function focusTermsConsent(): void {
   document.getElementById(CHECKBOX_ID)?.focus();
 }
 
-function TermsConsentRow() {
+export function showResults(): void {
+  const results = document.getElementById('fire-results');
+  results?.focus({ preventScroll: true });
+  revealResult(results);
+}
+
+interface TermsConsentRowProps {
+  className?: string;
+}
+
+export function TermsConsentRow({ className }: TermsConsentRowProps) {
   const [checked, setChecked] = useState(false);
   const [alert, setAlert] = useState<string | null>(null);
   const checkboxRef = useRef<HTMLInputElement>(null);
@@ -28,28 +38,15 @@ function TermsConsentRow() {
     if (attempt.focusCheckbox) checkboxRef.current?.focus();
     if (attempt.accepted) {
       acceptTerms();
-      requestAnimationFrame(() => document.getElementById('fire-results')?.focus());
+      requestAnimationFrame(showResults);
     }
   };
 
   return (
-    <section
-      ref={rowRef}
-      id="terms-consent"
-      aria-labelledby="terms-consent-heading"
-      className="scroll-mt-20 mb-28 min-h-[18rem] rounded-xl border border-border bg-card p-4 md:min-h-[16rem] md:p-6"
-    >
-      <div className="mb-2 flex items-center gap-2">
-        <ShieldCheck className="h-5 w-5 text-[var(--brand-primary)]" aria-hidden="true" />
-        <h2 id="terms-consent-heading" className="text-lg font-semibold">
-          See numbers for your own inputs
-        </h2>
-      </div>
-      <p className="mb-4 max-w-2xl text-sm text-muted-foreground">
-        The numbers above are an example. Agree to the terms to see results for your own inputs. You can keep adjusting
-        the inputs either way.
-      </p>
-
+    <section ref={rowRef} id="terms-consent" aria-labelledby="terms-consent-heading" className={cn('scroll-mt-20', className)}>
+      <h2 id="terms-consent-heading" className="font-semibold">
+        See numbers for your own inputs
+      </h2>
       <div className="flex items-start gap-3">
         <input
           ref={checkboxRef}
@@ -62,9 +59,9 @@ function TermsConsentRow() {
           }}
           aria-invalid={alert !== null}
           aria-describedby={ALERT_ID}
-          className="mt-2 h-5 w-5 shrink-0 rounded border-input accent-[var(--brand-primary)] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          className="mt-2.5 size-5 shrink-0 rounded border-field accent-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         />
-        <label htmlFor={CHECKBOX_ID} className="py-2 text-sm leading-snug">
+        <label htmlFor={CHECKBOX_ID} className="py-2 text-sm">
           I agree to the{' '}
           <Link
             href="/terms"
@@ -78,23 +75,17 @@ function TermsConsentRow() {
         </label>
       </div>
 
-      <p id={ALERT_ID} role="alert" className="mb-2 min-h-5 text-sm text-destructive">
+      <p id={ALERT_ID} role="alert" className="pb-2 text-sm text-destructive">
         {alert}
       </p>
 
-      <Button type="button" onClick={handleAgree} className="h-11 w-full px-6 sm:w-auto sm:min-w-64">
+      <Button type="button" onClick={handleAgree} className="h-12 w-full px-6 text-base sm:max-lg:w-auto sm:max-lg:min-w-64">
         Agree and view results
       </Button>
+      <p className="mt-2 max-w-note text-sm text-muted-foreground">
+        The numbers shown are an example. Agree to the terms to see results for your own inputs. You can keep adjusting
+        the inputs either way.
+      </p>
     </section>
-  );
-}
-
-export function TermsGate({ children, className }: { children: React.ReactNode; className?: string }) {
-  const accepted = useTermsConsent();
-  return (
-    <div className={className}>
-      {children}
-      {accepted !== true && <TermsConsentRow />}
-    </div>
   );
 }
