@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useScenarioStore } from '@/stores/scenario.store';
 import { useCalculatorStore } from '@/stores/calculator.store';
-import { formatCurrencyFull, pointsText } from '@/lib/utils/format';
+import { scenarioSummary } from '@/lib/engine/scenario-compare';
 import { toast } from 'sonner';
 
 interface ScenarioManagerProps {
@@ -57,7 +57,7 @@ export function ScenarioManager({ onCompare, agreed }: ScenarioManagerProps) {
               <span className="min-w-0">
                 <span className="block truncate font-medium">{scenario.name}</span>
                 <span className="block text-sm text-muted-foreground tabular-nums">
-                  {`Age ${scenario.input.currentAge}, spends ${formatCurrencyFull(scenario.input.annualExpenses)}, saves ${pointsText(scenario.input.savingsRate)}% of ${formatCurrencyFull(scenario.input.annualIncome)}, ${pointsText(scenario.input.expectedReturn)}% return`}
+                  {scenarioSummary(scenario, scenarios, agreed)}
                 </span>
               </span>
               <Button variant="ghost" onClick={() => removeScenario(scenario.id)} aria-label={`Remove ${scenario.name}`}>

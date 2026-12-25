@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment, useId, useRef } from 'react';
+import { useRef } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { NumberField } from '@/components/features/calculator/number-field';
 import { Button } from '@/components/ui/button';
@@ -16,11 +16,9 @@ const PRIMARY_CONFIGS = SLIDER_CONFIGS.filter((config) => !config.advanced);
 const ADVANCED_CONFIGS = SLIDER_CONFIGS.filter((config) => config.advanced);
 
 export function CalculatorPanel() {
-  const { input, updateInput, resetToDefaults, advancedOpen, setAdvancedOpen } = useCalculatorStore();
+  const { input, updateInput, resetToDefaults, advancedOpen, setAdvancedOpen, setEditing } = useCalculatorStore();
   const rootRef = useRef<HTMLDivElement>(null);
   useEarlyInput(rootRef);
-  const savesId = useId();
-  const yearly = yearlySavings(input);
 
   const field = (config: SliderConfig) => (
     <NumberField
@@ -33,27 +31,16 @@ export function CalculatorPanel() {
       unit={config.unit}
       per={config.per}
       className={config.wide ? 'min-[22.5rem]:col-span-2' : undefined}
-      hintId={config.key === 'savingsRate' ? savesId : undefined}
+      hint={config.key === 'savingsRate' ? `= ${formatCurrencyFull(yearlySavings(input))} a year` : undefined}
       onChange={(value) => updateInput(config.key, value)}
+      onEditing={setEditing}
     />
   );
 
   return (
     <div ref={rootRef} data-calculator-inputs="true">
       <div className="grid gap-x-3 gap-y-4 min-[22.5rem]:grid-cols-2 sm:max-lg:grid-cols-3">
-        {PRIMARY_CONFIGS.map((config) => (
-          <Fragment key={config.key}>
-            {field(config)}
-            {config.key === 'savingsRate' && (
-              <p
-                id={savesId}
-                className="-mt-2 text-sm text-muted-foreground tabular-nums min-[22.5rem]:col-span-2 sm:max-lg:order-last sm:max-lg:col-span-3"
-              >
-                {`You save ${yearly > 0 ? `${formatCurrencyFull(yearly)} a year` : 'nothing'}. If you spend less and save the difference, raise the percentage too.`}
-              </p>
-            )}
-          </Fragment>
-        ))}
+        {PRIMARY_CONFIGS.map(field)}
       </div>
 
       <details

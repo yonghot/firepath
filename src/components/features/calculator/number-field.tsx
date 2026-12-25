@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { Slider } from '@/components/ui/slider';
 import { commitDraft, fieldText, rangeNote, startDraft, type FieldDraft, type FieldUnit } from '@/lib/utils/number-field';
 import { selectOnFocus } from '@/lib/utils/select-on-focus';
@@ -16,8 +16,10 @@ interface NumberFieldProps {
   /** What the number is counted in or by, shown after it inside the field. */
   per?: string;
   onChange: (value: number) => void;
-  /** Id of a note about this field that stands elsewhere in the form. */
-  hintId?: string;
+  /** Told when typed text starts and stops waiting to be reported. */
+  onEditing?: (editing: boolean) => void;
+  /** Stands under the field: what the number comes to. */
+  hint?: string;
   className?: string;
 }
 
@@ -30,17 +32,25 @@ export function NumberField({
   unit,
   per,
   onChange,
-  hintId,
+  onEditing,
+  hint,
   className,
 }: NumberFieldProps) {
   const inputId = useId();
   const [draft, setDraft] = useState<FieldDraft | null>(null);
   const [note, setNote] = useState<string | null>(null);
 
+  // A field that leaves the page while it is being typed in never blurs.
+  useEffect(() => () => onEditing?.(false), [onEditing]);
+
+  const hold = (typed: FieldDraft | null) => {
+    setDraft(typed);
+    onEditing?.(typed !== null);
+  };
   const report = (typed: FieldDraft | null) => {
     const next = commitDraft(typed, value, unit, min, max);
     if (typed !== null) setNote(rangeNote(typed.text, unit, min, max));
-    setDraft(null);
+    hold(null);
     if (next !== null) onChange(next);
   };
   const after = [unit === 'percent' ? '%' : null, per].filter(Boolean).join(' ');
@@ -62,12 +72,12 @@ export function NumberField({
           inputMode={unit === 'year' ? 'numeric' : 'decimal'}
           autoComplete="off"
           value={fieldText(draft, value, unit)}
-          aria-describedby={`${inputId}-unit ${inputId}-note${hintId ? ` ${hintId}` : ''}`}
+          aria-describedby={`${inputId}-unit ${inputId}-note${hint ? ` ${inputId}-hint` : ''}`}
           onFocus={selectOnFocus}
           onChange={(e) => {
             const typed = startDraft(e.target.value, value);
             // Without focus this is useEarlyInput replaying text the visitor has already left, so no blur will follow.
-            if (document.activeElement === e.target) setDraft(typed);
+            if (document.activeElement === e.target) hold(typed);
             else report(typed);
           }}
           onBlur={() => report(draft)}
@@ -76,7 +86,7 @@ export function NumberField({
               e.preventDefault();
               report(draft);
             } else if (e.key === 'Escape') {
-              setDraft(null);
+              hold(null);
             }
           }}
           className="h-full w-full min-w-0 bg-transparent text-base tabular-nums outline-none"
@@ -102,6 +112,11 @@ export function NumberField({
         className="hidden cursor-pointer pt-3 lg:block"
         aria-labelledby={`${inputId}-label`}
       />
+      {hint && (
+        <p id={`${inputId}-hint`} className="mt-1 text-sm text-muted-foreground tabular-nums">
+          {hint}
+        </p>
+      )}
     </div>
   );
 }

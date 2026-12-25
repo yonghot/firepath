@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import type { GatedResult } from '@/lib/engine/example-scenarios';
 import { answerSentence, resultRows } from '@/lib/engine/result-view';
 import { AgeLine } from '@/components/common/age-line';
@@ -11,6 +12,7 @@ import { FIRE_COLORS } from '@/constants/fire-colors';
 import { MAX_SIMULATION_AGE } from '@/constants/fire-defaults';
 import { cn } from '@/lib/utils';
 import { formatCurrencyFull } from '@/lib/utils/format';
+import { useCalculatorStore } from '@/stores/calculator.store';
 
 interface ResultsPanelProps {
   gated: GatedResult;
@@ -18,9 +20,13 @@ interface ResultsPanelProps {
   embedded?: boolean;
   /** Where the inputs are on the page and may be out of sight. */
   onChangeInputs?: () => void;
+  /** Stands right under the age sentence. */
+  note?: ReactNode;
 }
 
-export function ResultsPanel({ gated, accepted, embedded, onChangeInputs }: ResultsPanelProps) {
+export function ResultsPanel({ gated, accepted, embedded, onChangeInputs, note }: ResultsPanelProps) {
+  const editing = useCalculatorStore((s) => s.editing);
+  const earlier = editing && !gated.isExample;
   const { input, output } = gated;
   const rows = resultRows(input, output);
   const reached = rows.filter((row) => row.age !== null);
@@ -32,10 +38,10 @@ export function ResultsPanel({ gated, accepted, embedded, onChangeInputs }: Resu
       aria-label="Result"
       className="scroll-mt-20 rounded-xl border bg-card p-4 outline-none sm:p-8"
     >
-      <ResultCaption gated={gated} />
+      <ResultCaption gated={gated} earlier={earlier} />
       <p
         data-answer-number="true"
-        className={cn('mt-3 text-5xl font-bold tracking-tight tabular-nums lg:text-6xl', gated.withheld ? 'text-muted-foreground' : 'text-primary')}
+        className={cn('mt-3 text-5xl font-bold tracking-tight tabular-nums lg:text-6xl', gated.withheld || earlier ? 'text-muted-foreground' : 'text-primary')}
       >
         {formatCurrencyFull(output.results.regular.targetAmount)}
       </p>
@@ -43,6 +49,7 @@ export function ResultsPanel({ gated, accepted, embedded, onChangeInputs }: Resu
         {`Amount needed to retire on ${formatCurrencyFull(input.annualExpenses)} a year, in today's dollars`}
       </p>
       <p className="mt-4 max-w-read text-lg text-balance">{answerSentence(input, output)}</p>
+      {note}
       {accepted === true && onChangeInputs && (
         <button
           type="button"

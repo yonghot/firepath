@@ -1,7 +1,8 @@
 import type { FIREInput, FIREOutput, FIREType } from '@/types/fire.types';
 import { FIRE_LABELS, FIRE_TYPES } from '@/constants/fire-colors';
-import { MAX_SIMULATION_AGE } from '@/constants/fire-defaults';
+import { MAX_SIMULATION_AGE, SLIDER_CONFIGS } from '@/constants/fire-defaults';
 import { coastNotReached, coastThresholdAtAge } from '@/lib/engine/coast-threshold';
+import { calculateFIRE } from '@/lib/engine/fire-calculator';
 import { formatCurrencyFull } from '@/lib/utils/format';
 
 export interface ResultRow {
@@ -55,6 +56,28 @@ export function answerSentence(input: FIREInput, output: FIREOutput): string {
       : `${how} could reach it at age ${reachAge}, ${inYears(yearsToReach)}.`;
   }
   return 'The amount saved so far already covers it.';
+}
+
+const HIGHEST_RATE = SLIDER_CONFIGS.find((c) => c.key === 'savingsRate')!.max;
+
+/** Spending less does not raise the savings by itself. What it would change to save the difference; null when that brings no earlier age. */
+export function savingTheDifference(
+  input: FIREInput,
+  output: FIREOutput,
+  spentBefore: number,
+): { freed: string; savingsRate: number; text: string } | null {
+  const less = spentBefore - input.annualExpenses;
+  const savingsRate = Number((input.savingsRate + less / input.annualIncome).toFixed(8));
+  if (less <= 0 || savingsRate > HIGHEST_RATE) return null;
+  const now = output.results.regular.reachAge;
+  const { reachAge, yearsToReach } = calculateFIRE({ ...input, savingsRate }).results.regular;
+  if (reachAge === null || yearsToReach === null || (now !== null && reachAge >= now)) return null;
+  const freed = formatCurrencyFull(less);
+  return {
+    freed,
+    savingsRate,
+    text: `This still saves ${formatCurrencyFull(yearlySavings(input))} a year. If you also save the ${freed} you no longer spend: age ${reachAge}, ${inYears(yearsToReach)}.`,
+  };
 }
 
 export function growthFinding(input: FIREInput, output: FIREOutput): string {

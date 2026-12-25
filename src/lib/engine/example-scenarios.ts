@@ -16,6 +16,7 @@ export interface GatedResult {
 const EXAMPLE_OUTPUT = calculateFIRE(DEFAULT_INPUT);
 const INPUT_KEYS = Object.keys(DEFAULT_INPUT) as Array<keyof FIREInput>;
 const EXAMPLE_PREFIX = 'Example: ';
+export const EARLIER_INPUTS = 'Your earlier inputs';
 export const NOT_YOUR_NUMBERS = 'Example, not your numbers';
 const DEFAULT_EXAMPLE = `${EXAMPLE_PREFIX}a ${DEFAULT_INPUT.currentAge}-year-old`;
 

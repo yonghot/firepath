@@ -1,7 +1,7 @@
-import type { FIREType, Scenario } from '@/types/fire.types';
+import type { FIREInput, FIREType, Scenario } from '@/types/fire.types';
 import { MAX_SIMULATION_AGE } from '@/constants/fire-defaults';
-import { roundThousand } from '@/lib/engine/result-view';
-import { formatCurrencyFull } from '@/lib/utils/format';
+import { roundThousand, yearlySavings } from '@/lib/engine/result-view';
+import { formatCurrencyFull, pointsText } from '@/lib/utils/format';
 
 export interface MergedDataPoint {
   age: number;
@@ -35,6 +35,24 @@ export function savingsFinding([a, b]: [Scenario, Scenario]): string {
   if (gap === 0) return `Both could have the same savings at ${point.age}`;
   const [more, less] = point.netWorthB! > point.netWorthA! ? [b, a] : [a, b];
   return `At ${point.age}, ${more.name} could have ${formatCurrencyFull(gap)} more than ${less.name}`;
+}
+
+const ALSO: [keyof FIREInput, (input: FIREInput) => string][] = [
+  ['currentAge', (i) => `age ${i.currentAge} now`],
+  ['currentNetWorth', (i) => `${formatCurrencyFull(i.currentNetWorth)} saved so far`],
+  ['retirementAge', (i) => `retires by ${i.retirementAge}`],
+  ['expectedReturn', (i) => `${pointsText(i.expectedReturn)}% return`],
+  ['inflation', (i) => `${pointsText(i.inflation)}% inflation`],
+  ['safeWithdrawalRate', (i) => `${pointsText(i.safeWithdrawalRate)}% withdrawal rate`],
+];
+
+/** One saved line: spending, savings, whatever else sets it apart from the others, and its answer once the terms are agreed. */
+export function scenarioSummary({ input, output }: Scenario, others: readonly Scenario[], agreed: boolean): string {
+  const apart = ALSO.filter(([key]) => others.some((s) => s.input[key] !== input[key])).map(([, say]) => say(input));
+  const line = [`Spends ${formatCurrencyFull(input.annualExpenses)}`, `saves ${formatCurrencyFull(yearlySavings(input))} a year`, ...apart].join(', ');
+  if (!agreed) return line;
+  const age = output.results.regular.reachAge;
+  return `${line}: ${age === null ? `not reached by age ${MAX_SIMULATION_AGE}` : `age ${age}`}`;
 }
 
 export function compareSentence([a, b]: [Scenario, Scenario]): string {

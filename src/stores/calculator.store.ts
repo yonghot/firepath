@@ -18,6 +18,9 @@ interface CalculatorState {
    */
   interactionCount: number;
   advancedOpen: boolean;
+  /** A field holds typed text that is not in `input` yet. */
+  editing: boolean;
+  setEditing: (editing: boolean) => void;
   setAdvancedOpen: (open: boolean) => void;
   updateInput: <K extends keyof FIREInput>(key: K, value: FIREInput[K]) => void;
   setInput: (input: FIREInput) => void;
@@ -31,7 +34,9 @@ export const useCalculatorStore = create<CalculatorState>((set) => ({
   output: initialOutput,
   interactionCount: 0,
   advancedOpen: false,
+  editing: false,
 
+  setEditing: (editing) => set({ editing }),
   setAdvancedOpen: (open) => set({ advancedOpen: open }),
 
   updateInput: (key, value) =>

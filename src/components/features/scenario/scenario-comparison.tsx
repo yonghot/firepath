@@ -4,6 +4,7 @@ import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YA
 import { Button } from '@/components/ui/button';
 import type { Scenario } from '@/types/fire.types';
 import { FIRE_COLORS, FIRE_LABELS, FIRE_TYPES } from '@/constants/fire-colors';
+import { resultRows } from '@/lib/engine/result-view';
 import { ageDifference, compareSentence, mergeTimelines, savingsFinding } from '@/lib/engine/scenario-compare';
 import { formatCurrency, formatCurrencyFull } from '@/lib/utils/format';
 
@@ -95,9 +96,10 @@ function ComparisonChart({ scenarios }: ComparisonPartProps) {
 }
 
 function ComparisonTable({ scenarios }: ComparisonPartProps) {
+  const rows = scenarios.map(({ input, output }) => resultRows(input, output));
   return (
     <table className="w-full table-fixed border-collapse tabular-nums">
-      <caption className="sr-only">Age reached, amount needed and monthly income of each FIRE type in both scenarios</caption>
+      <caption className="sr-only">Age reached, amount needed by then and monthly income of each FIRE type in both scenarios</caption>
       <thead>
         <tr className="align-bottom text-sm text-muted-foreground">
           <th scope="col" className="w-[34%] pb-2 text-left font-normal">
@@ -122,13 +124,17 @@ function ComparisonTable({ scenarios }: ComparisonPartProps) {
               </span>
             </th>
             {scenarios.map((scenario, i) => {
-              const result = scenario.output.results[type];
+              const row = rows[i].find((r) => r.type === type)!;
               return (
                 <td key={scenario.id} className="py-2.5 pl-3 text-right">
-                  {result.reachAge === null ? 'Not reached' : `Age ${result.reachAge}`}{' '}
+                  {row.age === null ? row.ageText : `Age ${row.age}`}{' '}
                   {i === 1 && <span className="block text-sm">{ageDifference(scenarios, type)}</span>}{' '}
-                  <span className="block text-sm text-muted-foreground">{formatCurrencyFull(result.targetAmount)}</span>{' '}
-                  <span className="block text-sm text-muted-foreground">{formatCurrencyFull(result.monthlyPassiveIncome)}/mo</span>
+                  <span className="block text-sm text-muted-foreground">{row.amountText}</span>{' '}
+                  {type !== 'coast' && (
+                    <span className="block text-sm text-muted-foreground">
+                      {formatCurrencyFull(scenario.output.results[type].monthlyPassiveIncome)}/mo
+                    </span>
+                  )}
                 </td>
               );
             })}

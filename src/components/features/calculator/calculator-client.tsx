@@ -13,6 +13,7 @@ import { ScenarioComparison } from '@/components/features/scenario/scenario-comp
 import { MonteCarloPanel } from '@/components/features/monte-carlo/monte-carlo-panel';
 import { PortfolioPanel } from '@/components/features/portfolio/portfolio-panel';
 import { ResultRelated } from '@/components/features/calculator/result-related';
+import { SpendingDrop } from '@/components/features/calculator/spending-drop';
 import { TermsConsentRow, focusTermsConsent, showInputs, showResults } from '@/components/compliance/TermsGate';
 import { ResultDisclaimer } from '@/components/compliance/ResultDisclaimer';
 import { ContinueBanner } from '@/components/common/continue-banner';
@@ -165,7 +166,7 @@ export function CalculatorClient({ premiumAvailable = false, embedded = false, l
         {comparing ? (
           <ScenarioComparison scenarios={compareScenarios} onBack={handleBack} />
         ) : (
-          <ResultsPanel gated={gated} accepted={accepted} embedded={embedded} onChangeInputs={showInputs} />
+          <ResultsPanel gated={gated} accepted={accepted} embedded={embedded} onChangeInputs={showInputs} note={<SpendingDrop gated={gated} />} />
         )}
 
         <ResultRelated output={gated.output} input={gated.input} example={gated.isExample} embedded={embedded} />
