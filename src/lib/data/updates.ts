@@ -33,7 +33,7 @@ export const UPDATES: readonly UpdateEvent[] = [
     date: DEPLOY_DAY,
     title: 'Health insurance page rebuilt with 2027 rules',
     summary:
-      'The estimate can raise the premium with age, and its example starts from the 2027 average in the states that use HealthCare.gov instead of a round figure. The page adds average prices by age and by state, 2027 income lines, the Medicaid work requirement, sign-up dates and the COBRA and HSA rules.',
+      'The estimate can raise the premium with age, and its example starts from the 2027 average in the states that use HealthCare.gov and follows the retirement age you enter, instead of a round figure. The page adds average prices by age and by state, 2027 income lines, the Medicaid work requirement, sign-up dates and the COBRA and HSA rules.',
     pages: [{ path: '/healthcare-bridge', label: 'Healthcare Bridge Estimator' }],
   },
   {
@@ -76,11 +76,22 @@ export const UPDATES: readonly UpdateEvent[] = [
     ],
   },
   {
+    id: 'coast-at-the-target-age',
+    date: DEPLOY_DAY,
+    title: 'Coast FIRE corrected at and past the target retirement age',
+    summary:
+      'If your age is at or past the target retirement age, Coast FIRE now shows the whole Regular FIRE amount, because no years are left for growth. Past that age the amount shown was too high, and the age read 80+ even when the money was already enough. Before that age, an amount you do not reach now reads "Not before" your target age instead of 80+.',
+    pages: [
+      { path: '/', label: 'FIRE Calculator' },
+      { path: '/methodology', label: 'How We Calculate' },
+    ],
+  },
+  {
     id: 'inputs-out-of-the-address',
     date: DEPLOY_DAY,
     title: 'Your inputs no longer appear in the page address',
     summary:
-      "The calculator used to keep your inputs in the page address after a # sign, and Google's ad code reads the page address. The inputs now stay in your browser, and a shared link gives them to the calculator and takes them out of the address first. The Privacy Policy describes this, and says that Google Analytics still receives measurements without cookies after you decline.",
+      "The calculator used to keep your inputs in the page address after a # sign, and Google's ad code reads the page address. The inputs now stay in your browser, and a shared link gives them to the calculator and takes them out of the address first. The Privacy Policy describes this, and says that Google Analytics still receives measurements without cookies after you decline. The cookie notice now says that analytics and advertising cookies are on unless you choose Decline.",
     pages: [
       { path: '/', label: 'FIRE Calculator' },
       { path: '/privacy', label: 'Privacy Policy' },

@@ -8,9 +8,10 @@
   - 뒤로 가기가 두 가지로 고장 나 있었다. Next는 `history.state`가 빈 기록으로 돌아오면 주소만 바꾸고 화면은 그대로 둔다. ① 홈이 첫 화면에서 `replaceState(null)`로 기록을 비웠다. ② 쪽 안의 `#` 링크는 브라우저가 빈 기록을 만든다(K59).
 - **조치**:
   - `/healthcare-bridge`, `/fire-guide`, `/fire-types`, `/fire-statistics`, `/guide`, `/methodology`를 다시 썼다. 백테스트를 40·50·60년과 Coast 역사로 넓혔다. 차트 5장(휴대폰용 따로), 넓은 표는 휴대폰에서 쌓는다.
-  - 보험료는 CMS 2027 요금 파일(HealthCare.gov를 쓰는 29개 주, 2,019개 군)을 2026년 가입자 수로 가중해 `scripts/marketplace-premiums-build.mjs`가 계산한다. 자체 거래소 주는 들어 있지 않다고 화면에 적었다. 직장보험은 AHRQ MEPS-IC 2025년 총보험료. 금리 대조는 연준 H.15, 물가 대조는 BLS CUUR0000SA0.
+  - 보험료는 CMS 2027 요금 파일(HealthCare.gov를 쓰는 29개 주, 2,019개 군)을 2026년 가입자 수로 가중해 `scripts/marketplace-premiums-build.mjs`가 계산한다. 자체 거래소 주는 들어 있지 않다고 화면에 적었다. 직장보험은 AHRQ MEPS-IC 2025년 총보험료. 금리 대조는 연준 H.15. 물가 대조는 뺐다: BLS 하루 한도 때문에 1943년 뒤 자료를 받지 못했다.
   - 입력값은 head의 스크립트가 광고 로더보다 먼저 `history.state`로 옮긴다. 링크 복사는 주소창에 값을 쓰지 않는다. `src/components/providers.tsx`가 `hashchange` 때 빈 기록을 Next 값으로 채운다.
   - 개인정보 쪽: 거부한 뒤에도 쿠키 없는 측정과 IP가 간다고 적었다(K57). `/about`의 회사 문장(62509c8)은 따로 되돌릴 수 있다.
+  - 배포 전 검토(12/25, 지적 34건 모두 반영, b17d8b2): 계산기 예시 보험료가 은퇴 나이를 따라간다(60세 = 표의 $77,432). 오늘 값으로 적은 보험료가 은퇴 전에도 오르는 것을 결과에 한 줄로 적는다. 목표 은퇴 나이에 이르렀거나 지난 사람의 Coast 금액은 Regular 목표 전체다(전에는 지수가 음수가 되어 더 크게 나왔고, 돈이 충분해도 80+). 쿠키 알림은 "거절하지 않으면 켜져 있다"고 적는다.
 - **회귀 테스트**: scenario-not-in-address, back-after-anchor, government-figures, healthcare-form, early-input, early-input-hook, tables-fit-a-phone, chart-images, type-and-scenario-pages, client-bundle-boundary, age-rating.
 - **지운 시험**: `k01-content-depth`(낱말 수를 강제), `k4a-ranking-claims`·`k4a-statistics-sentences`(없앤 문장 생성기를 강제), `ux-anchor-keeps-state`·`url-state-keeps-query`(주소에 값을 쓰던 옛 방식). 남은 뜻은 scenario-not-in-address와 share-url-no-crew가 지킨다.
 - **함정**: BLS API는 POST라야 연도 범위를 지키고 하루 25번까지다(미국 동부 자정에 풀림). `www.bls.gov`와 `download.bls.gov`는 403이라 쓰지 않는다. 받은 자료와 계산 스크립트는 `.claude/work/AppFarm3/fire/gov1225/`.

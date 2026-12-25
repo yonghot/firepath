@@ -169,7 +169,8 @@ export default function FireTypesPage() {
         <p>
           A small budget also changes your health insurance. For one person in the 48 states and D.C., an income of{" "}
           {usd(annualExpenses * FIRE_MULTIPLIERS.lean)} is above {usd(single.medicaidLine)}, the Medicaid line on the 2026 poverty figures where
-          the state expanded it, and in most states inside the range for Marketplace savings.{" "}
+          the state expanded it. It is inside the range for Marketplace savings, unless your state covers that income with a program of its
+          own.{" "}
           <Link href="/healthcare-bridge#income-heading" className={LINK}>See the 2027 income lines</Link>.
         </p>
       </TypeCard>
@@ -188,7 +189,7 @@ export default function FireTypesPage() {
           Watch the point where Marketplace savings stop. For 2027 that is {usd(single.creditLimit)} of yearly income for one person in the 48
           states and D.C.{" "}
           {fatBudget < single.creditLimit
-            ? `A Fat FIRE budget of ${usd(fatBudget)} is only ${usd(single.creditLimit - fatBudget)} under it. Tax on withdrawals from a traditional IRA or 401(k) comes on top of your spending, so the income you need can pass the line, and then there are no savings.`
+            ? `A Fat FIRE budget of ${usd(fatBudget)} is ${usd(single.creditLimit - fatBudget)} under it. Tax on withdrawals from a traditional IRA or 401(k) comes on top of your spending, so the income you need can pass the line, and then there are no savings.`
             : `An income that covers a Fat FIRE budget of ${usd(fatBudget)} is past it.`}{" "}
           Qualified Roth withdrawals do not count as income.
         </p>

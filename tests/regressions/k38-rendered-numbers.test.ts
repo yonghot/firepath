@@ -80,6 +80,7 @@ function pooled(): Set<number> {
   for (let age = 20; age <= 80; age++) addAll(pool, [coastThresholdAtAge(DEFAULT_INPUT, age)]);
   addAll(pool, [coastThresholdAtAge({ ...DEFAULT_INPUT, annualExpenses: 1000 }, DEFAULT_INPUT.currentAge)]);
   for (let i = 1; i <= 9; i++) addAll(pool, [DEFAULT_INPUT.annualIncome * (i / 10), DEFAULT_INPUT.annualExpenses * (i / 10)]);
+  addAll(pool, [incomeRows()[0].creditLimit - DEFAULT_INPUT.annualExpenses * FIRE_MULTIPLIERS.fat]);
   const rates = ratesOf();
   for (let i = 1; i < rates.length; i++) addAll(pool, [rates[i] - rates[i - 1]]);
   return pool;

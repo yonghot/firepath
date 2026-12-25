@@ -1,12 +1,13 @@
 export { DEPLOY_DAY } from '@/lib/data/deploy-day';
 
 export const UPDATE_EVIDENCE: Record<string, string[]> = {
-  'health-insurance-page-rebuilt': ['05a71d9', 'de4fcda'],
+  'health-insurance-page-rebuilt': ['05a71d9', 'de4fcda', 'b17d8b2'],
   'backtest-covers-longer-retirements': ['05a71d9'],
   'backtest-descriptions-corrected': ['05a71d9'],
   'guide-covers-early-access-and-2027-limits': ['05a71d9'],
-  'job-coverage-and-backtest-sources': ['081b8ba'],
-  'inputs-out-of-the-address': ['d8e878d'],
+  'job-coverage-and-backtest-sources': ['081b8ba', 'b17d8b2'],
+  'coast-at-the-target-age': ['b17d8b2'],
+  'inputs-out-of-the-address': ['d8e878d', 'b17d8b2'],
   'type-scenario-and-hub-pages-shortened': ['05a71d9'],
   'withdrawal-rate-and-hsa-facts': ['8b22c10'],
   'swr-backtest-published': ['e028c7c'],

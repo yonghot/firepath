@@ -72,7 +72,7 @@ describe('/fire-types says what the formulas give', () => {
     expect(card(html, 'lean')).toContain(`an income of ${usd(TARGET.lean * RATE)} is above ${usd(medicaid)}`);
     expect(TARGET.fat * RATE).toBeLessThan(limit);
     expect(card(html, 'fat')).toContain(`For 2027 that is ${usd(limit)}`);
-    expect(card(html, 'fat')).toContain(`A Fat FIRE budget of ${usd(TARGET.fat * RATE)} is only ${usd(limit - TARGET.fat * RATE)} under it. Tax on withdrawals`);
+    expect(card(html, 'fat')).toContain(`A Fat FIRE budget of ${usd(TARGET.fat * RATE)} is ${usd(limit - TARGET.fat * RATE)} under it. Tax on withdrawals`);
   });
 
   it('the Coast card quotes the backtest for 35 years at the default return', async () => {

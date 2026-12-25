@@ -885,7 +885,7 @@ export const SOURCE_LEDGER: readonly LedgerRow[] = [
       'https://www.financialplanningassociation.org/sites/default/files/2021-04/MAR04%20Determining%20Withdrawal%20Rates%20Using%20Historical%20Data.pdf',
     retrievedOn: D_GOVERNMENT_FILES,
     method: 'read-pdf',
-    valueRead: 'FPA Journal reprint; editor note: research "published in the October 1994 issue of the Journal". The article uses the Ibbotson 1992 yearbook, starts retirements from January 1, 1926, and first shows portfolios of half intermediate-term Treasury notes and half common stocks. Its results are not reprinted on this site.',
+    valueRead: 'FPA Journal reprint; editor note: research "published in the October 1994 issue of the Journal". The article uses the Ibbotson 1992 yearbook, starts retirements from January 1, 1926, and first shows portfolios of half intermediate-term Treasury notes and half stocks. Its results are not reprinted on this site.',
   },
   {
     id: 'aaii-1998-payout-study-design',

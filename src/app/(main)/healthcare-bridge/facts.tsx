@@ -51,8 +51,9 @@ export function InsuranceFacts() {
           <Cite id="cms-age-curve-states">use their own curves</Cite>.
         </p>
         <p>
-          All prices here are for one person. A couple or family pays more: in most states each member is priced and{' '}
-          <Cite id="ecfr-family-premium">the prices are added</Cite>, counting no more than the three oldest children under 21.
+          All prices here are for one person. A couple or family pays more: each member is priced and{' '}
+          <Cite id="ecfr-family-premium">the prices are added</Cite>, counting up to three children under 21, starting with the oldest. States
+          without age pricing can set family prices another way.
         </p>
       </ArticleSection>
 
