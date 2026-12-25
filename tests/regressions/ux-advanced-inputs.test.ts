@@ -135,11 +135,12 @@ describe('UX D3: five inputs are visible, the other four sit under More options'
     expect(sliders(html)).toHaveLength(9);
   });
 
-  it('advanced thumbs are placed from the value, because a closed disclosure has no layout to measure; the visible ones keep edge alignment', () => {
+  it('every thumb is placed from the value, because sliders hidden on phones or in a closed disclosure have no layout to measure', () => {
     const { inside, outside } = split(panelHtml());
-    expect(inside).not.toMatch(/--position:/);
-    expect(inside.match(/inset-inline-start:[\d.]+%/g)).toHaveLength(ADVANCED.length);
-    expect(outside).toMatch(/--position:/);
+    for (const [part, count] of [[inside, ADVANCED.length], [outside, VISIBLE.length]] as const) {
+      expect(part).not.toMatch(/--position:/);
+      expect(part.match(/inset-inline-start:[\d.]+%/g)).toHaveLength(count);
+    }
   });
 
   it('the summary follows the advanced values and nothing else', () => {

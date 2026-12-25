@@ -16,7 +16,6 @@ interface NumberFieldProps {
   /** What the number is counted in or by, shown after it inside the field. */
   per?: string;
   onChange: (value: number) => void;
-  thumbAlignment?: 'center' | 'edge';
   className?: string;
 }
 
@@ -29,7 +28,6 @@ export function NumberField({
   unit,
   per,
   onChange,
-  thumbAlignment = 'edge',
   className,
 }: NumberFieldProps) {
   const inputId = useId();
@@ -92,7 +90,8 @@ export function NumberField({
         min={min}
         max={max}
         step={step}
-        thumbAlignment={thumbAlignment}
+        // "edge" measures the thumb, and a slider that starts hidden (below lg, closed <details>) has no layout to measure.
+        thumbAlignment="center"
         onValueChange={(val) => {
           setNote(null);
           onChange(Array.isArray(val) ? val[0] : val);
