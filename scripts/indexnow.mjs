@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 // K19-D changed-URL IndexNow postbuild (contracts.md K19/K19-D/K22). Template from D:\ClaudeCode\AppFarm\scripts\templates.
 // Copy unchanged to scripts/indexnow.mjs; package.json "postbuild": "node scripts/indexnow.mjs". Google does not consume IndexNow.
 // Runs before promotion: a crawl in the seconds until the new deployment is live still sees the old one.
