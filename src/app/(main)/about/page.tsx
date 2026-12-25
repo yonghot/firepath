@@ -70,7 +70,9 @@ export default function AboutPage() {
           <a href={PUBLISHER.url} rel="noopener noreferrer" className="underline underline-offset-4 hover:text-foreground transition-colors duration-200">
             {new URL(PUBLISHER.url).hostname}
           </a>
-          ). {PUBLISHER.correctionRequest} Dated changes to pages and data are listed on{' '}
+          ), an AI training and consulting company in Seoul, South Korea, opened in May 2022. The
+          publisher is not a financial adviser, broker, insurer or bank. {PUBLISHER.correctionRequest}{' '}
+          Dated changes to pages and data are listed on{' '}
           <Link href="/updates" className="underline underline-offset-4 hover:text-foreground transition-colors duration-200">
             Updates
           </Link>
