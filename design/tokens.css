@@ -80,8 +80,7 @@
 /* --- Typography (reference) ---
  * --font-sans:    Inter (next/font/google) — deliberate, for tabular-nums alignment
  * --font-heading: aliases --font-sans (no second display face)
- * --font-mono:    --font-geist-mono → currently falls back to system mono
- *                 (Geist Mono referenced but not yet loaded in layout.tsx)
+ * --font-mono:    system monospace stack, no web font (contract K49)
  *
  * Scale: h1 2.25rem/700 · h2 1.875rem/700 · h3 1.5rem/600 ·
  *        body 1rem/400 · small 0.875rem/400 · caption 0.75rem/400

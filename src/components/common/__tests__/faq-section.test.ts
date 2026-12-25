@@ -2,9 +2,7 @@
  * faq-section.test.ts — 부속P CODE-02 regression guard.
  *
  * "STOP emitting FAQPage ... JSON-LD for SERP (deprecated 2026); keep the
- * Q&A as on-page H2/H3 text." This test asserts at the SOURCE level (same
- * technique as k01-content-depth.test.ts — no jsdom in this repo's vitest
- * environment) that no module in src/ builds or references a FAQPage (or
+ * Q&A as on-page H2/H3 text." This test asserts at the SOURCE level that no module in src/ builds or references a FAQPage (or
  * HowTo) JSON-LD object, while FAQSection itself still exists and renders
  * the on-page accordion text.
  */

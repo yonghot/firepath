@@ -52,7 +52,7 @@
 1. **[높음] Anti-Slop 훅의 `Inter` 제외 결정** (오너): 표준 anti-slop 패턴은 `\bInter\b`를 슬롭 시그널로 차단하나, FIREPath는 **DESIGN.md에 명시된 의도적 선택**(tabular-nums 금융 정렬)으로 Inter를 사용(`layout.tsx`, `og/route.tsx` 3곳). PostToolUse 훅에서 `\bInter\b`를 **의도적으로 제외**함(그렇지 않으면 매 편집마다 차단되어 작업 불가). 폰트 교체 시 재추가 필요. → `design/forbidden.md`에 EXEMPT 명시.
 2. **[중] Impeccable `--fast`/`--baseline` 미지원** (참고): v2.3.2 한계로 pre-commit/CI가 baseline 자동 비교 불가 → 비차단 운용. 차단 게이트화하려면 findings 0 선결 또는 외부 diff 스크립트 필요.
 3. **[중] `.impeccable.md` / `design/tone.md` [TODO] 확정** (오너): `/impeccable teach`로 페르소나 우선순위·브랜드 보이스(instrument vs coach)·person/formality·로컬라이제이션 범위 확정.
-4. **[낮음] Geist Mono 미로드** (오너/개발): `globals.css`가 `--font-mono`→`--font-geist-mono` 매핑하나 `layout.tsx`는 Inter만 로드 → 현재 시스템 mono 폴백. 의도 확인 필요.
+4. ~~[낮음] Geist Mono 미로드~~ → 2026-12-25 확정: 고정폭 글꼴은 시스템 스택만 쓴다(계약 K49, 웹 글꼴을 하나 더 불러오지 않음).
 
 ### 다음 작업 권장
 1. `/impeccable teach` (오너 직접) — `.impeccable.md`/tone.md [TODO] 확정.

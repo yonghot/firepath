@@ -27,7 +27,7 @@ Concrete, enforceable design principles derived from `DESIGN.md`, `globals.css`,
 
 ## 5. Single typeface, weight-driven hierarchy
 - **Inter** for everything sans (`--font-sans`, also aliased to `--font-heading`). This is deliberate for `tabular-nums` financial alignment — do not swap it for a "display" face.
-- **Monospace** (`font-mono`) is reserved for raw, user-editable or precise values: slider number inputs and chart tooltip values. (Note: `--font-mono` currently falls back to system mono because Geist Mono isn't loaded — keep `font-mono` semantics regardless of which physical font backs it.)
+- **Monospace** (`font-mono`) is reserved for raw, user-editable or precise values: slider number inputs and chart tooltip values. It is the system monospace stack; do not load a second web font for it.
 - Hierarchy comes from the size/weight scale (h1 36/700 … caption 12/400), not from mixing typefaces.
 
 ## 6. Motion is functional feedback
