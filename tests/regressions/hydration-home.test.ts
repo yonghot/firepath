@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { DEFAULT_INPUT } from '@/constants/fire-defaults';
+import { calculateFIRE } from '@/lib/engine/fire-calculator';
 import { renderThenHydrate, type BrowserState } from './helpers/hydrate';
 import { home } from './helpers/home-page';
 
@@ -50,6 +51,14 @@ describe('hydration of the home page: the first client render equals the server 
 
   it('returning visitor with consent, a saved scenario, a recent-calculations entry and a stored cookie choice', async () => {
     expect((await firstRender({ storage: RETURNING_VISITOR, locale: 'de-DE' })).problems).toEqual([]);
+  }, 120_000);
+
+  it('returning visitor who has saved both scenarios', async () => {
+    const saved = ['One', 'Two'].map((name) => ({ id: name, name, input: DEFAULT_INPUT, output: calculateFIRE(DEFAULT_INPUT), createdAt: 0 }));
+    const storage = { ...RETURNING_VISITOR, 'firepath-scenarios': JSON.stringify({ state: { scenarios: saved }, version: 0 }) };
+    const report = await firstRender({ storage });
+    expect(report.problems).toEqual([]);
+    expect(report.hydratedHtml).toContain('Compare the two scenarios');
   }, 120_000);
 
   it('share-link visitor whose address bar carries a scenario hash', async () => {

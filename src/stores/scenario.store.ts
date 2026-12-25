@@ -5,7 +5,7 @@ import { persist } from 'zustand/middleware';
 import type { FIREInput, Scenario } from '@/types/fire.types';
 import { calculateFIRE } from '@/lib/engine/fire-calculator';
 
-const MAX_FREE_SCENARIOS = 2;
+export const MAX_FREE_SCENARIOS = 2;
 
 interface ScenarioState {
   scenarios: Scenario[];

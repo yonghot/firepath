@@ -3,7 +3,7 @@
 import { useId, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { useScenarioStore } from '@/stores/scenario.store';
+import { MAX_FREE_SCENARIOS, useScenarioStore } from '@/stores/scenario.store';
 import { useCalculatorStore } from '@/stores/calculator.store';
 import { scenarioSummary } from '@/lib/engine/scenario-compare';
 import { toast } from 'sonner';
@@ -15,7 +15,9 @@ interface ScenarioManagerProps {
 
 export function ScenarioManager({ onCompare, agreed }: ScenarioManagerProps) {
   const { input } = useCalculatorStore();
-  const { scenarios, addScenario, removeScenario, setCompare, canAddScenario } = useScenarioStore();
+  const { scenarios, addScenario, removeScenario, setCompare } = useScenarioStore();
+  // From the hook, not canAddScenario(): that one already sees the saved scenarios while the server's HTML is being hydrated.
+  const canAdd = scenarios.length < MAX_FREE_SCENARIOS;
   const [newName, setNewName] = useState('');
   const [isAdding, setIsAdding] = useState(false);
   const nameId = useId();
@@ -92,9 +94,9 @@ export function ScenarioManager({ onCompare, agreed }: ScenarioManagerProps) {
         <Button
           variant="outline"
           className="mt-4 h-12 border-field px-5 text-base"
-          onClick={canAddScenario() ? () => setIsAdding(true) : handleCompare}
+          onClick={canAdd ? () => setIsAdding(true) : handleCompare}
         >
-          {canAddScenario() ? 'Save this scenario' : 'Compare the two scenarios'}
+          {canAdd ? 'Save this scenario' : 'Compare the two scenarios'}
         </Button>
       )}
     </section>
