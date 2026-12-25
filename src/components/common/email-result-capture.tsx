@@ -71,7 +71,7 @@ export function EmailResultCapture({ postalAddress }: EmailResultCaptureProps) {
           Thanks! We&apos;ll send your FIRE result and the 2026 cost report to{' '}
           <strong className="text-foreground">{email}</strong>.
         </p>
-        <p className="text-xs text-muted-foreground border-t border-border pt-2">
+        <p className="text-sm text-muted-foreground border-t border-border pt-2">
           {postalAddress} · You can unsubscribe at any time with one click.
         </p>
       </div>
@@ -89,7 +89,7 @@ export function EmailResultCapture({ postalAddress }: EmailResultCaptureProps) {
         <Mail className="h-4 w-4 text-[var(--brand-primary)]" aria-hidden="true" />
         <h3 className="text-sm font-semibold">Email my result</h3>
       </div>
-      <p className="text-xs text-muted-foreground mb-3">
+      <p className="text-sm text-muted-foreground mb-3">
         Get your FIRE numbers and the free 2026 cost report in your inbox.
       </p>
       <div className="flex flex-col sm:flex-row gap-2">
@@ -107,11 +107,11 @@ export function EmailResultCapture({ postalAddress }: EmailResultCaptureProps) {
         </Button>
       </div>
       {status === 'error' && (
-        <p className="mt-2 text-xs text-destructive">
+        <p className="mt-2 text-sm text-destructive">
           Something went wrong. Please try again.
         </p>
       )}
-      <p className="mt-3 text-xs text-muted-foreground">
+      <p className="mt-3 text-sm text-muted-foreground">
         {postalAddress} · You can unsubscribe at any time with one click.
       </p>
     </form>

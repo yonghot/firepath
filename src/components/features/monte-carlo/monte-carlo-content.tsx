@@ -63,7 +63,7 @@ export function MonteCarloContent({ input, results }: MonteCarloContentProps) {
         <>
           <div className="rounded-xl border bg-card p-4 md:p-6">
             <h3 className="text-2xl font-semibold mb-3">Wealth Projection (1,000 simulations)</h3>
-            <p className="text-xs text-muted-foreground mb-4">
+            <p className="text-sm text-muted-foreground mb-4">
               Shaded areas show 10th–90th percentile range. Dashed lines are FIRE targets.
             </p>
             <MonteCarloChart percentiles={mcResult.percentiles} results={results} />

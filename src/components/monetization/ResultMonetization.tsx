@@ -51,7 +51,7 @@ function PrimaryIntentCTA({ partners }: { partners: FeaturedPartner[] }) {
         aria-label="Financial advisor phone contact"
         className="rounded-xl border border-border bg-card p-6"
       >
-        <p className="text-xs text-muted-foreground uppercase tracking-wide mb-2">
+        <p className="text-sm text-muted-foreground mb-2">
           Ready to take the next step?
         </p>
         <p className="text-sm text-muted-foreground mb-4 max-w-prose">
@@ -69,7 +69,7 @@ function PrimaryIntentCTA({ partners }: { partners: FeaturedPartner[] }) {
             {label}
           </Button>
         </a>
-        <p className="mt-3 text-xs text-muted-foreground uppercase tracking-wide">
+        <p className="mt-3 text-sm text-muted-foreground">
           Not financial advice — for informational purposes only
         </p>
       </aside>
@@ -85,7 +85,7 @@ function PrimaryIntentCTA({ partners }: { partners: FeaturedPartner[] }) {
         aria-label="Financial advisor referral"
         className="rounded-xl border border-border bg-card p-6"
       >
-        <p className="text-xs text-muted-foreground uppercase tracking-wide mb-2">
+        <p className="text-sm text-muted-foreground mb-2">
           Ready to take the next step?
         </p>
         <p className="text-sm text-muted-foreground mb-4 max-w-prose">
@@ -105,7 +105,7 @@ function PrimaryIntentCTA({ partners }: { partners: FeaturedPartner[] }) {
             {label}
           </Button>
         </a>
-        <p className="mt-3 text-xs text-muted-foreground uppercase tracking-wide">
+        <p className="mt-3 text-sm text-muted-foreground">
           Advertisement — not financial advice
         </p>
       </aside>
@@ -121,7 +121,7 @@ function PrimaryIntentCTA({ partners }: { partners: FeaturedPartner[] }) {
         aria-label="Featured robo-advisor"
         className="rounded-xl border border-border bg-card p-6"
       >
-        <p className="text-xs text-muted-foreground uppercase tracking-wide mb-2">
+        <p className="text-sm text-muted-foreground mb-2">
           Featured option
         </p>
         <p className="text-sm text-muted-foreground mb-4 max-w-prose">
@@ -140,7 +140,7 @@ function PrimaryIntentCTA({ partners }: { partners: FeaturedPartner[] }) {
             {first.label}
           </Button>
         </a>
-        <p className="mt-3 text-xs text-muted-foreground uppercase tracking-wide">
+        <p className="mt-3 text-sm text-muted-foreground">
           Advertisement — we may earn a commission
         </p>
       </aside>
@@ -186,13 +186,13 @@ function FeaturedPartnerTable({ partners }: { partners: FeaturedPartner[] }) {
             <tr className="border-b border-border bg-muted/40">
               <th
                 scope="col"
-                className="px-2 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider sm:px-4"
+                className="px-2 py-3 text-left text-sm font-semibold text-muted-foreground sm:px-4"
               >
                 Service
               </th>
               <th
                 scope="col"
-                className="px-2 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider sm:px-4"
+                className="px-2 py-3 text-left text-sm font-semibold text-muted-foreground sm:px-4"
               >
                 Key figure
               </th>
@@ -214,7 +214,7 @@ function FeaturedPartnerTable({ partners }: { partners: FeaturedPartner[] }) {
                     target="_blank"
                     rel="noopener noreferrer sponsored"
                     aria-label={`Visit ${p.label} (opens in new tab)`}
-                    className="inline-flex items-center gap-1 text-xs text-[var(--brand-primary)] hover:underline focus-visible:underline focus-visible:outline-none"
+                    className="inline-flex items-center gap-1 text-sm text-[var(--brand-primary)] hover:underline focus-visible:underline focus-visible:outline-none"
                   >
                     View
                     <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -245,7 +245,7 @@ function SponsorSlot() {
         aria-label="Sponsored content"
         className="rounded-xl border border-border bg-card p-4 min-h-[60px]"
       >
-        <p className="text-xs text-muted-foreground uppercase tracking-wide mb-2">
+        <p className="text-sm text-muted-foreground mb-2">
           Sponsored
         </p>
         {/* Owner-controlled build-time env var — identical trust level to the
@@ -261,7 +261,7 @@ function SponsorSlot() {
         aria-label="Sponsored link"
         className="rounded-xl border border-border bg-card p-4 min-h-[60px] flex items-center gap-4"
       >
-        <p className="text-xs text-muted-foreground uppercase tracking-wide shrink-0">
+        <p className="text-sm text-muted-foreground shrink-0">
           Sponsored
         </p>
         <a

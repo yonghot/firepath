@@ -112,8 +112,8 @@ export function insuranceChart(): Chart {
     title: `Retiring at ${example.retirementAge} costs ${formatCurrencyFull(example.total)} in premiums before Medicare`,
     subtitle: `Total from retirement to 65, for ${plan}`,
     alt: `Bar chart of total health insurance premiums from retirement to age 65 for ${plan}: ${listed(rows.map((r) => `${formatCurrencyFull(r.total)} when retiring at ${r.retirementAge}`))}.`,
-    caption: `Total premiums from retirement to 65 for ${plan}, before any Marketplace savings. Prices rise with age on the federal age curve and by an assumed ${growth} a year.`,
-    source: 'FIREPath estimate, federal age curve (CMS)',
+    caption: `Total premiums from retirement to 65 for ${plan}, before any Marketplace savings. Prices rise with age, as in the federal price-by-age table, and by an assumed ${growth} a year.`,
+    source: 'FIREPath estimate, federal price-by-age table (CMS)',
     unit: 'usd',
     body: {
       kind: 'bars',

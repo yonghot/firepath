@@ -180,7 +180,7 @@ export function AdSlot({
       aria-label="Advertisement"
       className={`my-6 ${RESERVE} overflow-hidden text-center ${className ?? ''}`}
     >
-      <span className="mb-1 block text-xs uppercase tracking-wide text-muted-foreground">
+      <span className="mb-1 block text-sm text-muted-foreground">
         Advertisement
       </span>
       <ins

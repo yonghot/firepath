@@ -94,7 +94,7 @@ export function PortfolioContent({ input, results }: PortfolioContentProps) {
           <div className="grid md:grid-cols-2 gap-4">
             <div className="rounded-xl border bg-card p-4">
               <h3 className="text-2xl font-semibold mb-1">{activePortfolio.label} Allocation</h3>
-              <p className="text-xs text-muted-foreground mb-3">
+              <p className="text-sm text-muted-foreground mb-3">
                 {RISK_PROFILE_DESCRIPTIONS[activeProfile]}
               </p>
               <PortfolioChart portfolio={activePortfolio} />
@@ -106,7 +106,7 @@ export function PortfolioContent({ input, results }: PortfolioContentProps) {
 
           <div className="rounded-xl border bg-card p-4 md:p-6">
             <h3 className="text-2xl font-semibold mb-1">Projected Growth by Strategy</h3>
-            <p className="text-xs text-muted-foreground mb-4">
+            <p className="text-sm text-muted-foreground mb-4">
               Comparison of portfolio strategies over time. Recommended strategy shown with solid line.
             </p>
             <PortfolioGrowthChart

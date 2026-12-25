@@ -37,7 +37,7 @@ function MCTooltip({
   return (
     <div className="rounded-md bg-neutral-900 p-3 shadow-lg ring-1 ring-neutral-700">
       <p className="text-sm font-semibold text-white mb-1">Age {label}</p>
-      <div className="space-y-0.5 text-xs">
+      <div className="space-y-0.5 text-sm">
         <p className="text-neutral-300">
           90th: <span className="font-mono font-medium text-white">{formatCurrency(data.p90)}</span>
         </p>

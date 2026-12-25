@@ -74,7 +74,7 @@ export function EmailMyResultsForm({ postalAddress }: EmailMyResultsFormProps) {
           Thanks! We&apos;ll send a link to this result to{' '}
           <strong className="text-foreground">{email}</strong>.
         </p>
-        <p className="text-xs text-muted-foreground border-t border-border pt-2">
+        <p className="text-sm text-muted-foreground border-t border-border pt-2">
           {postalAddress} · You can unsubscribe at any time with one click.
         </p>
       </div>
@@ -92,7 +92,7 @@ export function EmailMyResultsForm({ postalAddress }: EmailMyResultsFormProps) {
         <Mail className="h-4 w-4 text-[var(--brand-primary)]" aria-hidden="true" />
         <h3 className="text-sm font-semibold">Email my results</h3>
       </div>
-      <p className="text-xs text-muted-foreground mb-3">
+      <p className="text-sm text-muted-foreground mb-3">
         We&apos;ll send a link to this exact scenario — no spam, just the permalink.
       </p>
       <div className="flex flex-col sm:flex-row gap-2 mb-3">
@@ -118,17 +118,17 @@ export function EmailMyResultsForm({ postalAddress }: EmailMyResultsFormProps) {
           onChange={(e) => setMarketingOptIn(e.target.checked)}
           className="mt-0.5 h-4 w-4 shrink-0 rounded border-input accent-[var(--brand-primary)] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         />
-        <label htmlFor="email-results-marketing-optin" className="text-xs text-muted-foreground leading-snug">
+        <label htmlFor="email-results-marketing-optin" className="text-sm text-muted-foreground leading-snug">
           Email me when 2026 rates/limits change (separate from the result link above — unchecked by default)
         </label>
       </div>
 
       {status === 'error' && (
-        <p className="mt-2 text-xs text-destructive">
+        <p className="mt-2 text-sm text-destructive">
           Something went wrong. Please try again.
         </p>
       )}
-      <p className="mt-3 text-xs text-muted-foreground">
+      <p className="mt-3 text-sm text-muted-foreground">
         {postalAddress} · You can unsubscribe at any time with one click.
       </p>
     </form>

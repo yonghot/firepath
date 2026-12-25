@@ -88,7 +88,7 @@ export function healthcareNextSteps(): NextStepItem[] {
   return [
     calcItem(
       'See when each FIRE type is reachable',
-      'Your retirement age sets the bridge years. The calculator shows the age each of the five FIRE types reaches its target.',
+      'Your retirement age sets how many years of premiums you pay. The calculator shows the age each of the five FIRE types reaches its target.',
     ),
     TYPES_ITEM,
     GUIDE_ITEM,

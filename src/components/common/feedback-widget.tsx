@@ -255,7 +255,7 @@ export function FeedbackWidget() {
               <p className="text-sm font-medium text-[var(--foreground)]">
                 Thanks — we got your feedback!
               </p>
-              <p className="mt-1 text-xs text-[var(--muted-foreground)]">
+              <p className="mt-1 text-sm text-[var(--muted-foreground)]">
                 This panel will close shortly.
               </p>
             </div>
@@ -271,7 +271,7 @@ export function FeedbackWidget() {
               <div className="flex flex-col gap-1">
                 <label
                   htmlFor="feedback-type"
-                  className="text-xs font-medium text-[var(--foreground)]"
+                  className="text-sm font-medium text-[var(--foreground)]"
                 >
                   Type
                 </label>
@@ -308,7 +308,7 @@ export function FeedbackWidget() {
               <div className="flex flex-col gap-1">
                 <label
                   htmlFor="feedback-message"
-                  className="text-xs font-medium text-[var(--foreground)]"
+                  className="text-sm font-medium text-[var(--foreground)]"
                 >
                   Message <span aria-hidden="true">*</span>
                 </label>
@@ -344,7 +344,7 @@ export function FeedbackWidget() {
                 />
                 <div
                   id="feedback-msg-counter"
-                  className="text-right text-xs tabular-nums text-[var(--muted-foreground)]"
+                  className="text-right text-sm tabular-nums text-[var(--muted-foreground)]"
                   aria-label={`${msgRemaining} characters remaining`}
                 >
                   {msgRemaining.toLocaleString('en-US')} remaining
@@ -355,7 +355,7 @@ export function FeedbackWidget() {
               <div className="flex flex-col gap-1">
                 <label
                   htmlFor="feedback-email"
-                  className="text-xs font-medium text-[var(--foreground)]"
+                  className="text-sm font-medium text-[var(--foreground)]"
                 >
                   Email{' '}
                   <span className="font-normal text-[var(--muted-foreground)]">
@@ -389,7 +389,7 @@ export function FeedbackWidget() {
                 <p
                   id="feedback-error"
                   role="alert"
-                  className="text-xs text-[var(--destructive)]"
+                  className="text-sm text-[var(--destructive)]"
                 >
                   {errorMsg}
                 </p>

@@ -42,7 +42,7 @@ export function EmbedAttribution() {
   const href = `${SITE_URL}/?utm_source=embed&utm_medium=widget&utm_campaign=${encodeURIComponent(host)}`;
 
   return (
-    <div className="mt-4 text-center text-xs text-muted-foreground">
+    <div className="mt-4 text-center text-sm text-muted-foreground">
       <a
         href={href}
         target="_blank"

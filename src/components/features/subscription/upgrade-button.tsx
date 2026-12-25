@@ -84,7 +84,7 @@ export function UpgradeButton({
           )}
           Manage Subscription
         </Button>
-        <p className="text-xs text-muted-foreground text-center mt-2">
+        <p className="text-sm text-muted-foreground text-center mt-2">
           You&apos;re on Premium. Thank you for supporting FIREPath.
         </p>
       </>
@@ -101,7 +101,7 @@ export function UpgradeButton({
         )}
         Upgrade to Premium
       </Button>
-      <p className="text-xs text-muted-foreground text-center mt-2">
+      <p className="text-sm text-muted-foreground text-center mt-2">
         $4.99/month · Cancel anytime.
       </p>
     </>

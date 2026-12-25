@@ -32,19 +32,19 @@ export function PortfolioProfileSelector({
             }`}
           >
             {isRecommended && (
-              <span className="absolute -top-2 right-2 inline-flex items-center gap-0.5 rounded-full bg-primary px-2 py-0.5 text-xs font-medium text-primary-foreground">
+              <span className="absolute -top-2 right-2 inline-flex items-center gap-0.5 rounded-full bg-primary px-2 py-0.5 text-sm font-medium text-primary-foreground">
                 <CheckCircle className="h-2.5 w-2.5" />
                 Rec.
               </span>
             )}
             <p className="text-sm font-semibold">{p.label}</p>
-            <p className="text-xs text-muted-foreground mt-0.5">
+            <p className="text-sm text-muted-foreground mt-0.5">
               Return: <span className="font-mono">{(p.expectedReturn * 100).toFixed(1)}%</span>
             </p>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               Risk: <span className="font-mono">{(p.volatility * 100).toFixed(1)}%</span>
             </p>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               Sharpe: <span className="font-mono">{p.sharpeRatio.toFixed(2)}</span>
             </p>
           </button>

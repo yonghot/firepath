@@ -42,7 +42,7 @@ const chart = insuranceChart();
 const SOURCES = sourceList([
   ["cms-2027-bronze-premium", "CMS: QHP Landscape, plan year 2027", "Plan prices by county in the states that use HealthCare.gov. FIREPath worked out the averages."],
   ["cms-2026-county-sign-ups", "CMS: 2026 open enrollment public use files", "Sign-ups by county, used as weights."],
-  ["cms-age-curve", "CMS: State Specific Age Curve Variations", "The federal price-by-age curve and the places with their own."],
+  ["cms-age-curve", "CMS: State Specific Age Curve Variations", "The federal price-by-age table and the places with their own."],
   ["ecfr-age-rating-limit", "45 CFR 147.102", "Limits the price difference between adults of different ages to 3 to 1, and sets how a family is priced."],
   ["hhs-2026-poverty-line-1", "HealthCare.gov: Federal poverty level", "2026 poverty line used for 2027 plans, and the 138% Medicaid line."],
   ["irs-ptc-income-range", "IRS: Eligibility for the premium tax credit", "Income range and repayment of excess credit."],
@@ -164,8 +164,8 @@ export default function HealthcareBridgePage() {
 
         <ArticleSection id="retirement-age-heading" heading="Each earlier year of retirement adds a year of premiums">
           <p>
-            Each row is for someone who is that age and retires now. It starts from the price of the example plan at that age on the
-            federal age curve, and prices then rise by {annualGrowthRate * 100}% a year.
+            Each row is for someone who is that age and retires now. It starts from the price of the example plan at that age in the
+            federal price-by-age table, and prices then rise by {annualGrowthRate * 100}% a year.
           </p>
           <DataTable
             caption="Example premiums from retirement to Medicare at 65, by the age you retire"

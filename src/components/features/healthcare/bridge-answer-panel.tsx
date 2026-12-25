@@ -28,15 +28,6 @@ export function BridgeAnswerPanel({ caption, estimate, onChangeInputs }: BridgeA
   return (
     <div className="rounded-xl border bg-card p-4 sm:p-8">
       <p className="text-lg font-semibold">{caption}</p>
-      {onChangeInputs && (
-        <button
-          type="button"
-          onClick={onChangeInputs}
-          className="min-h-11 rounded-sm text-sm underline underline-offset-2 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none lg:hidden"
-        >
-          Change my numbers
-        </button>
-      )}
 
       {estimate === null && <p className="mt-3">Press Estimate my insurance cost for the new total.</p>}
 
@@ -77,6 +68,16 @@ export function BridgeAnswerPanel({ caption, estimate, onChangeInputs }: BridgeA
             />
           )}
         </>
+      )}
+
+      {onChangeInputs && (
+        <button
+          type="button"
+          onClick={onChangeInputs}
+          className="min-h-11 rounded-sm text-sm underline underline-offset-2 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none lg:hidden"
+        >
+          Change my numbers
+        </button>
       )}
 
       <div className="mt-6 max-w-note space-y-2 text-sm text-muted-foreground">

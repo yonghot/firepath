@@ -24,7 +24,7 @@ function ChartTooltip({
   if (!active || !payload?.length) return null;
   const d = payload[0];
   return (
-    <div className="rounded-md bg-neutral-900 p-2 shadow-lg ring-1 ring-neutral-700 text-xs">
+    <div className="rounded-md bg-neutral-900 p-2 shadow-lg ring-1 ring-neutral-700 text-sm">
       <span className="text-white font-medium">{d.name}: </span>
       <span className="font-mono text-white">{(d.value * 100).toFixed(0)}%</span>
     </div>
@@ -81,8 +81,8 @@ export function PortfolioLegend({ portfolio }: PortfolioChartProps) {
                 className="w-3 h-3 rounded-sm shrink-0"
                 style={{ backgroundColor: ac.color }}
               />
-              <span className="text-xs text-muted-foreground">{ac.label}</span>
-              <span className="text-xs font-mono font-medium ml-auto">
+              <span className="text-sm text-muted-foreground">{ac.label}</span>
+              <span className="text-sm font-mono font-medium ml-auto">
                 {(a.weight * 100).toFixed(0)}%
               </span>
             </div>

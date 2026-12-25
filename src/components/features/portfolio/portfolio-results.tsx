@@ -33,7 +33,7 @@ function GrowthTooltip({
   return (
     <div className="rounded-md bg-neutral-900 p-3 shadow-lg ring-1 ring-neutral-700">
       <p className="text-sm font-semibold text-white mb-1">Age {label}</p>
-      <div className="space-y-0.5 text-xs">
+      <div className="space-y-0.5 text-sm">
         {payload.map((p) => (
           <p key={p.dataKey} style={{ color: p.color }}>
             {RISK_PROFILE_LABELS[p.dataKey]}:{' '}
@@ -89,7 +89,7 @@ export function PortfolioGrowthChart({
           <Tooltip content={<GrowthTooltip />} />
           <Legend
             formatter={(value: string) => (
-              <span className="text-xs">
+              <span className="text-sm">
                 {RISK_PROFILE_LABELS[value as RiskProfile] || value}
                 {value === recommended ? ' (rec.)' : ''}
               </span>

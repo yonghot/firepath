@@ -30,17 +30,17 @@ export function MonteCarloResults({ result }: MonteCarloResultsProps) {
         <Card key={type} className="shadow-sm" style={{ borderLeftWidth: '4px', borderLeftColor: FIRE_COLORS[type] }}>
           <CardContent className="p-4 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: FIRE_COLORS[type] }}>
+              <span className="text-sm font-semibold" style={{ color: FIRE_COLORS[type] }}>
                 {FIRE_LABELS[type]}
               </span>
               {result.medianReachAge[type] !== null && (
-                <span className="text-xs text-muted-foreground">
+                <span className="text-sm text-muted-foreground">
                   Median age: <span className="font-mono font-medium">{result.medianReachAge[type]}</span>
                 </span>
               )}
             </div>
             <SuccessBar rate={result.successRates[type]} color={FIRE_COLORS[type]} />
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               {Math.round(result.successRates[type] * 100)}% chance of reaching {FIRE_LABELS[type]} by age 80
             </p>
           </CardContent>

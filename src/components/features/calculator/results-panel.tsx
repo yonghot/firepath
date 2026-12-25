@@ -32,6 +32,13 @@ export function ResultsPanel({ gated, accepted, embedded, onChangeInputs }: Resu
       className="scroll-mt-20 rounded-xl border bg-card p-4 outline-none sm:p-8"
     >
       <ResultCaption gated={gated} />
+      <p data-answer-number="true" className="mt-3 text-5xl font-bold tracking-tight text-primary tabular-nums lg:text-6xl">
+        {formatCurrencyFull(output.results.regular.targetAmount)}
+      </p>
+      <p className="mt-2 text-sm text-muted-foreground">
+        {`Amount needed to retire on ${formatCurrencyFull(input.annualExpenses)} a year, in today's dollars`}
+      </p>
+      <p className="mt-4 max-w-read text-lg text-balance">{answerSentence(input, output)}</p>
       {accepted === true && onChangeInputs && (
         <button
           type="button"
@@ -41,13 +48,6 @@ export function ResultsPanel({ gated, accepted, embedded, onChangeInputs }: Resu
           Change my numbers
         </button>
       )}
-      <p data-answer-number="true" className="mt-3 text-5xl font-bold tracking-tight text-primary tabular-nums lg:text-6xl">
-        {formatCurrencyFull(output.results.regular.targetAmount)}
-      </p>
-      <p className="mt-2 text-sm text-muted-foreground">
-        {`Amount needed to retire on ${formatCurrencyFull(input.annualExpenses)} a year, in today's dollars`}
-      </p>
-      <p className="mt-4 max-w-read text-lg text-balance">{answerSentence(input, output)}</p>
       <p data-disclaimer-summary="true" className="mt-3 text-sm text-muted-foreground">
         Estimates for general information only, not financial advice.{' '}
         <a href="#results-disclaimer" className="underline underline-offset-2 hover:text-foreground">

@@ -70,7 +70,7 @@ export function AdvisorCta({ className }: { className?: string }) {
           {CTA_LABEL}
         </Button>
       </a>
-      <p className="mt-3 text-xs text-muted-foreground uppercase tracking-wide">
+      <p className="mt-3 text-sm text-muted-foreground">
         Advertisement — not financial advice
       </p>
     </aside>
