@@ -109,6 +109,9 @@ function estimate(input: HealthcareBridgeInput & { annualGrowthRate: number }): 
 
 const EXAMPLE = estimate({ ...HEALTHCARE_EXAMPLE, priceByAge: true })!;
 
+/** The last estimate of this visit, in memory only: a visitor who comes back finds it instead of the example. */
+export const lastEstimate: { kept: { form: FormState; premiumTyped: boolean; result: BridgeEstimate } | null } = { kept: null };
+
 const FIELD_IDS: Record<FieldName, string> = {
   currentAge: 'hb-current-age',
   retirementAge: 'hb-retirement-age',
@@ -177,10 +180,11 @@ function Entry({ id, label, value, onChange, inputMode = 'numeric', before, afte
 }
 
 export function HealthcareBridgeCalculator() {
-  const [form, setForm] = useState<FormState>(DEFAULT_FORM);
-  const [premiumTyped, setPremiumTyped] = useState(false);
+  const [form, setForm] = useState<FormState>(() => lastEstimate.kept?.form ?? DEFAULT_FORM);
+  const [premiumTyped, setPremiumTyped] = useState(() => lastEstimate.kept?.premiumTyped ?? false);
   // undefined: nothing estimated yet, the panel shows the example. null: a field changed since the estimate.
-  const [result, setResult] = useState<BridgeEstimate | null | undefined>(undefined);
+  const [result, setResult] = useState<BridgeEstimate | null | undefined>(() => lastEstimate.kept?.result);
+  const revealedRef = useRef(result);
   const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({});
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [agreeAlert, setAgreeAlert] = useState<string | null>(null);
@@ -198,7 +202,7 @@ export function HealthcareBridgeCalculator() {
   useLayoutEffect(() => {
     const ages = takeCarriedAges();
     if (ages) window.history.replaceState({ ...window.history.state, scenario: encodeAges(ages) }, '', window.location.href);
-    else takeFromAddress();
+    if (ages || takeFromAddress()) lastEstimate.kept = null;
   }, []);
   useEffect(() => {
     // Defer the setState call out of the synchronous effect body (avoids
@@ -206,7 +210,10 @@ export function HealthcareBridgeCalculator() {
     queueMicrotask(() => {
       setTermsAccepted(readStoredConsent());
       const carried = initialFormFromHash(scenarioInHistory());
-      if (carried !== DEFAULT_FORM) setForm(carried);
+      if (lastEstimate.kept || carried === DEFAULT_FORM) return;
+      setForm(carried);
+      setPremiumTyped(false);
+      setResult(undefined);
     });
   }, []);
   useEffect(() => {
@@ -222,7 +229,8 @@ export function HealthcareBridgeCalculator() {
   }, []);
   useEarlyInput(formRef);
   useEffect(() => {
-    if (result) revealResult(resultRef.current);
+    if (result && result !== revealedRef.current) revealResult(resultRef.current);
+    revealedRef.current = result;
   }, [result]);
 
   const retireAt = parseFieldText(form.retirementAge, 'dollar');
@@ -262,7 +270,10 @@ export function HealthcareBridgeCalculator() {
     else if (attempt.focusCheckbox) checkboxRef.current?.focus();
     if (!attempt.accepted) return;
     const computed = estimate(parsed);
-    if (computed) setResult(computed);
+    if (computed) {
+      setResult(computed);
+      lastEstimate.kept = { form, premiumTyped, result: computed };
+    }
 
     // Only a successful computation renders an actual RESULT —
     // a validation-error list is not a "result" per T03, so calculator_complete

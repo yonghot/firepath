@@ -93,8 +93,8 @@ export function CalculatorClient({ premiumAvailable = false, embedded = false, l
   // first real change, calculator_complete fires on every change after that
   // (debounced to at most one per 2s) since a result re-renders as a direct
   // consequence of each interaction.
-  const hasStartedRef = useRef(false);
-  const lastInteractionCountRef = useRef(0);
+  const hasStartedRef = useRef(interactionCount > 0);
+  const lastInteractionCountRef = useRef(interactionCount);
   const lastCompleteAtRef = useRef(0);
 
   useEffect(() => {

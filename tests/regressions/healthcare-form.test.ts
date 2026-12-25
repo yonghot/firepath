@@ -2,7 +2,7 @@
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { HealthcareBridgeCalculator } from '@/components/features/healthcare/healthcare-bridge-calculator';
+import { HealthcareBridgeCalculator, lastEstimate } from '@/components/features/healthcare/healthcare-bridge-calculator';
 import { NOT_YOUR_NUMBERS } from '@/lib/engine/example-scenarios';
 import { HEALTHCARE_EXAMPLE, examplePremium } from '@/lib/engine/healthcare-bridge';
 import { carryAges } from '@/lib/carried-ages';
@@ -18,6 +18,7 @@ beforeAll(() => {
 });
 beforeEach(async () => {
   window.localStorage.clear();
+  lastEstimate.kept = null;
   Element.prototype.scrollIntoView = vi.fn();
   host = document.createElement('div');
   document.body.append(host);
@@ -259,6 +260,53 @@ describe('a price from today', () => {
     await press();
     expect(result()).toContain('Your inputs');
     expect(result()).not.toContain('from today');
+  });
+});
+
+describe('K65-13: leaving the page and coming back', () => {
+  const leaveAndReturn = async () => {
+    await act(async () => root.unmount());
+    await act(async () => {
+      root = createRoot(host);
+      root.render(createElement(HealthcareBridgeCalculator));
+    });
+  };
+
+  it('shows the last estimate and the numbers behind it, without moving the page', async () => {
+    await agree();
+    await type('hb-current-age', '50');
+    await type('hb-retirement-age', '60');
+    await type('hb-annual-premium', '12345');
+    await press();
+    const before = [result(), answer()];
+    expect(before[0]).toContain('Your inputs: retire at 60');
+    vi.mocked(Element.prototype.scrollIntoView).mockClear();
+    await leaveAndReturn();
+    expect([result(), answer()]).toEqual(before);
+    expect(['hb-current-age', 'hb-retirement-age', 'hb-annual-premium'].map((id) => field(id).value)).toEqual(['50', '60', '12345']);
+    expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
+    expect(window.location.href + JSON.stringify(window.history.state) + JSON.stringify({ ...window.localStorage })).not.toContain('12345');
+  });
+
+  it('shows the example again when nothing was estimated', async () => {
+    await type('hb-current-age', '50');
+    await leaveAndReturn();
+    expectOnlyTheExample();
+  });
+
+  it('starts anew when the calculator sends other ages', async () => {
+    await agree();
+    await type('hb-retirement-age', '60');
+    await press();
+    await act(async () => root.unmount());
+    carryAges({ currentAge: 44, retirementAge: 57 });
+    await act(async () => {
+      root = createRoot(host);
+      root.render(createElement(HealthcareBridgeCalculator));
+    });
+    expect([field('hb-current-age').value, field('hb-retirement-age').value]).toEqual(['44', '57']);
+    expectOnlyTheExample(NOT_YOUR_NUMBERS);
+    window.history.replaceState(null, '', '/');
   });
 });
 
