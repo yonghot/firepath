@@ -89,7 +89,7 @@ describe('public /guide pages — graceful degradation when Supabase env missing
 
   it('lists published guides without a database instead of advertising unfinished content', async () => {
     const html = renderToStaticMarkup(await GuidesIndexPage());
-    for (const path of ['/fire-guide', '/fire-types', '/healthcare-bridge', '/methodology', '/fire-statistics']) {
+    for (const path of ['/fire-guide', '/fire-types', '/healthcare-bridge', '/poverty-guidelines-2027', '/methodology', '/fire-statistics']) {
       expect(html).toContain(`href="${path}"`);
     }
     expect(html).not.toMatch(/coming soon/i);
@@ -107,7 +107,7 @@ describe('public /guide pages — graceful degradation when Supabase env missing
   it('card links are limited to pages the content registry marks indexable', async () => {
     const html = renderToStaticMarkup(await GuidesIndexPage());
     const hrefs = cardHrefs(html);
-    expect(hrefs).toHaveLength(6);
+    expect(hrefs).toHaveLength(7);
     const indexable = new Set(getIndexablePages().map((p) => p.canonicalPath));
     expect(hrefs.filter((href) => !indexable.has(href))).toEqual([]);
   });
@@ -168,7 +168,7 @@ describe('public /guide pages — graceful degradation when Supabase env missing
       visit((node.props as { children?: unknown }).children);
     };
     visit(await GuidesIndexPage());
-    expect(found).toEqual(['/fire-guide', '/fire-types', '/healthcare-bridge', '/methodology', '/safe-withdrawal-rate-backtest', '/fire-statistics']);
+    expect(found).toEqual(['/fire-guide', '/fire-types', '/healthcare-bridge', '/poverty-guidelines-2027', '/methodology', '/safe-withdrawal-rate-backtest', '/fire-statistics']);
   });
 
   it('hub card click reports related_click with the hub module and the target path', () => {

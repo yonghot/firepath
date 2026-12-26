@@ -1,0 +1,259 @@
+import type { Metadata } from 'next';
+import { ArticleSection, Cite } from '@/components/common/article-section';
+import { DataTable } from '@/components/common/data-table';
+import { DisclaimerBanner } from '@/components/common/disclaimer-banner';
+import { NextStep } from '@/components/common/next-step';
+import { WithContents } from '@/components/common/page-contents';
+import { PageHeader } from '@/components/common/page-header';
+import { SourcesReferences, type SourceItem } from '@/components/common/sources-references';
+import { getPageLastModified } from '@/lib/content-pages';
+import {
+  BACK_TEST,
+  CHECKED_ON,
+  CPI_2026_MONTHS,
+  CREDIT_MULTIPLE,
+  DECEMBER_RANGE,
+  ESTIMATE_2027,
+  ESTIMATE_2027_ALASKA,
+  ESTIMATE_2027_HAWAII,
+  GUIDELINE_NOTICES,
+  HOUSEHOLD_SIZES,
+  NEXT_CPI_DAY,
+  OFFICIAL_2026,
+  OFFICIAL_2026_ALASKA,
+  OFFICIAL_2026_HAWAII,
+  THRESHOLDS_2025,
+  guidelineFor,
+  guidelineFrom,
+  priceFactor2026,
+  type Guideline,
+} from '@/lib/data/poverty-guidelines';
+import { ledgerNumber, ledgerRead } from '@/lib/data/source-ledger';
+import { povertyGuidelineNextSteps } from '@/lib/next-steps';
+import { buildMeta } from '@/lib/seo';
+import { formatCurrencyFull, formatIsoDate } from '@/lib/utils/format';
+
+const PATH = '/poverty-guidelines-2027';
+const usd = formatCurrencyFull;
+const nextReport = formatIsoDate(NEXT_CPI_DAY);
+const medicaidPct = ledgerNumber('healthcare-gov-medicaid-138');
+const creditPct = CREDIT_MULTIPLE * 100;
+const people = (n: number) => (n === 1 ? '1 person' : `${n} people`);
+const credit = (g: Guideline, n: number) => usd(guidelineFor(g, n) * CREDIT_MULTIPLE);
+
+const lags = GUIDELINE_NOTICES.map((n) => (Date.parse(n.printed) - Date.parse(n.appliesFrom)) / 86_400_000);
+const years = GUIDELINE_NOTICES.map((n) => n.year);
+const factor = priceFactor2026();
+const average2025 = ledgerNumber('bls-cpi-u-average-2025');
+const november = CPI_2026_MONTHS[CPI_2026_MONTHS.length - 1];
+const [latest, previous] = BACK_TEST;
+
+export const metadata: Metadata = buildMeta({
+  title: 'When Will the 2027 Federal Poverty Guidelines Come Out?',
+  description: `HHS has not set a day. The last seven sets applied from the December CPI release day, next due ${nextReport}. Our estimate: ${usd(ESTIMATE_2027.one)} for one person.`,
+  path: PATH,
+  ogType: 'article',
+});
+
+const CONTENTS = [
+  { id: 'estimate-heading', label: 'Our 2027 estimate' },
+  { id: 'credit-heading', label: 'The line for 2027 plans' },
+  { id: 'dates-heading', label: 'Past release dates' },
+  { id: 'method-heading', label: 'How we worked it out' },
+  { id: 'alaska-hawaii-heading', label: 'Alaska and Hawaii' },
+  { id: 'plan-heading', label: 'What you can check now' },
+];
+
+const source = (id: number, ledgerId: string, label: string, note: string): SourceItem => ({ id, label, url: ledgerRead(ledgerId).sourceUrl, note });
+
+const SOURCES: SourceItem[] = [
+  source(1, 'hhs-guidelines-every-january', 'HHS (ASPE): questions about the poverty guidelines', 'When they are published and what they are built from.'),
+  source(2, 'bls-cpi-u-average-2025', 'HHS (ASPE): 2026 poverty guidelines computations', 'The steps, and the 2025 price average.'),
+  source(3, 'hhs-2026-poverty-line-step', 'HHS (ASPE): poverty guidelines since 1982', 'The 2026 amounts and the amount for each extra person.'),
+  source(4, 'census-2025-threshold-4', 'Census Bureau: Poverty in the United States, 2025', 'Average poverty thresholds for 2025.'),
+  source(5, 'bls-cpi-december-2026-release', 'Bureau of Labor Statistics: CPI release schedule', 'The day of the December 2026 report.'),
+  source(6, 'bls-cpi-u-2026-11', 'Bureau of Labor Statistics: CPI-U monthly values', 'January to November 2026.'),
+  source(7, 'hhs-2026-poverty-line-1', 'HealthCare.gov: federal poverty level', 'Which year each program uses.'),
+  source(8, 'irs-ptc-newest-guidelines', 'IRS: questions on the premium tax credit', 'Which guidelines a year’s plans use.'),
+];
+
+export default function PovertyGuidelines2027Page() {
+  return (
+    <div className="mx-auto max-w-6xl px-4 pt-5 sm:pt-10">
+      <PageHeader
+        title="When will the 2027 federal poverty guidelines come out?"
+        crumbs={[{ name: '2027 poverty guidelines', path: PATH }]}
+        updated={getPageLastModified(PATH)}
+      >
+        <p>
+          As of {formatIsoDate(CHECKED_ON)}, HHS had not published the 2027 poverty guidelines or named a day. In each of the last{' '}
+          {GUIDELINE_NOTICES.length} years, the new figures applied from the day the December inflation report came out. The next report is
+          due {nextReport}.
+        </p>
+        <p className="mt-2 max-w-note text-sm text-muted-foreground">
+          For a 2027 Marketplace plan you do not need to wait. In the 48 states and D.C., savings end above {credit(OFFICIAL_2026, 1)} of
+          income for one person, and that line is already set. The lines for Alaska and Hawaii are higher.
+        </p>
+      </PageHeader>
+
+      <WithContents items={CONTENTS}>
+        <ArticleSection id="estimate-heading" heading={`We estimate ${usd(ESTIMATE_2027.one)} for one person in 2027`}>
+          <p>
+            The 2027 amounts are FIREPath&apos;s estimate, not official figures. The 2026 amounts are{' '}
+            <Cite id="hhs-2026-poverty-line-step">the official ones</Cite>.
+          </p>
+          <DataTable
+            caption="Yearly poverty guideline by household size, 48 states and D.C."
+            headers={['Household', '2026 (official)', '2027 (our estimate)', `${medicaidPct}% of our 2027 estimate`]}
+            rows={HOUSEHOLD_SIZES.map((n) => [
+              people(n),
+              usd(guidelineFor(OFFICIAL_2026, n)),
+              usd(guidelineFor(ESTIMATE_2027, n)),
+              usd(Math.round((guidelineFor(ESTIMATE_2027, n) * medicaidPct) / 100)),
+            ])}
+          />
+          <p>
+            For each person above eight, add {usd(OFFICIAL_2026.step)} to the 2026 guideline or {usd(ESTIMATE_2027.step)} to our 2027
+            estimate.
+          </p>
+          <p>
+            The {medicaidPct}% column is a Medicaid line in{' '}
+            <Cite id="healthcare-gov-medicaid-138">states that expanded Medicaid</Cite>, not in the others. Medicaid looks at monthly
+            income and <Cite id="healthcare-gov-fpl-years">uses the newest guidelines</Cite>, so its line moves once the 2027 figures are
+            out.
+          </p>
+        </ArticleSection>
+
+        <ArticleSection id="credit-heading" heading="The income line for 2027 Marketplace plans is already set">
+          <p>
+            Household income from 100% to {creditPct}% of the poverty line can qualify for the{' '}
+            <Cite id="irs-ptc-income-range">premium tax credit</Cite>. A year&apos;s plans use{' '}
+            <Cite id="irs-ptc-newest-guidelines">the newest guidelines on the first day of open enrollment</Cite>. For 2027 plans those are
+            the 2026 guidelines, so the 2027 figures will not change your 2027 credit. They should set the lines for 2028 plans, if the law
+            stays the same.
+          </p>
+          <DataTable
+            caption={`Yearly income at ${creditPct}% of the poverty line, 48 states and D.C.`}
+            headers={['Household', '2027 plans (set)', '2028 plans (our estimate)']}
+            rows={HOUSEHOLD_SIZES.map((n) => [people(n), credit(OFFICIAL_2026, n), credit(ESTIMATE_2027, n)])}
+          />
+          <p>
+            Income below 100% can also mean no savings. In a state that does not give adults Medicaid for low income alone, an adult below
+            the line generally gets <Cite id="healthcare-gov-coverage-gap">neither Medicaid on income nor savings</Cite>.
+          </p>
+        </ArticleSection>
+
+        <ArticleSection id="dates-heading" heading="Since 2020 the figures have applied from the day of the December inflation report">
+          <p>
+            HHS says it publishes the guidelines{' '}
+            <Cite id="hhs-guidelines-every-january">in January, after the December Consumer Price Index</Cite> (CPI). The next CPI report is <Cite id="bls-cpi-december-2026-release">due {nextReport}</Cite>.
+          </p>
+          <DataTable
+            caption={`Poverty guideline notices, ${years[years.length - 1]} to ${years[0]}`}
+            headers={['Guidelines for', 'CPI report, and first day the figures apply', 'Printed in the Federal Register']}
+            rows={GUIDELINE_NOTICES.map((n) => [
+              String(n.year),
+              <time key="applies" dateTime={n.appliesFrom}>
+                {formatIsoDate(n.appliesFrom)}
+              </time>,
+              <Cite key="printed" id={n.ledgerId}>{`${formatIsoDate(n.printed)}, ${n.citation}`}</Cite>,
+            ])}
+          />
+          <p>
+            The figures can be posted later than the day they apply from. The printed notice came {Math.min(...lags)} to{' '}
+            {Math.max(...lags)} days later, and HealthCare.gov says new rates are{' '}
+            <Cite id="healthcare-gov-fpl-years">usually available late January to early February</Cite>. A program can also choose to start
+            using them later.
+          </p>
+        </ArticleSection>
+
+        <ArticleSection id="method-heading" heading="How we worked out the estimate">
+          <p>
+            HHS does not start from last year&apos;s guideline. It starts from{' '}
+            <Cite id="hhs-guidelines-every-january">the Census Bureau&apos;s poverty thresholds</Cite> and raises them with prices. We
+            followed the same steps.
+          </p>
+          <ol className="list-decimal space-y-2 pl-5">
+            <li>
+              Prices: the average CPI for 2026 divided by <Cite id="bls-cpi-u-average-2025">the 2025 average that HHS used</Cite>,{' '}
+              {average2025}. The December 2026 index is not out, so we set it equal to November&apos;s,{' '}
+              <Cite id="bls-cpi-u-2026-11">{november.toFixed(3)}</Cite>. The result is {factor.toFixed(5)}. No index was published for
+              October 2025, so the 2025 average covers 11 months.
+            </li>
+            <li>
+              Four people: <Cite id="census-2025-threshold-4">the 2025 threshold</Cite>, {usd(THRESHOLDS_2025.four)}, times that number,
+              rounded up to the next $50. The result is {usd(ESTIMATE_2027.four)}.
+            </li>
+            <li>
+              Each person more or fewer: the 2025 threshold for eight people ({usd(THRESHOLDS_2025.eight)}) less the one for one person (
+              {usd(THRESHOLDS_2025.one)}), times that number, divided by seven and rounded to the nearest $20. The result is{' '}
+              {usd(ESTIMATE_2027.step)}.
+            </li>
+          </ol>
+          <p>The same steps give the published figures for the last three years.</p>
+          <DataTable
+            caption="Our steps against the published guidelines, one person and four people"
+            headers={['Guidelines for', 'Our steps', 'Published']}
+            rows={BACK_TEST.map((row) => {
+              const ours = guidelineFrom(row.thresholds, row.priceFactor);
+              return [String(row.year), `${usd(ours.one)} and ${usd(ours.four)}`, `${usd(row.published.one)} and ${usd(row.published.four)}`];
+            })}
+          />
+          <p>
+            Our 2027 estimate stays the same if the December index is anywhere from {DECEMBER_RANGE.from.toFixed(1)} to{' '}
+            {DECEMBER_RANGE.to.toFixed(1)}. HHS sets the final figures, and its method or data could change.
+          </p>
+          <p>
+            Raising last year&apos;s guideline by inflation gives a different answer. For {latest.year} that gives{' '}
+            {usd(Math.round(previous.published.one * latest.priceFactor))} for one person, and the published figure was{' '}
+            {usd(latest.published.one)}.
+          </p>
+        </ArticleSection>
+
+        <ArticleSection id="alaska-hawaii-heading" heading="Alaska and Hawaii have their own, higher lines">
+          <DataTable
+            caption="Yearly poverty guideline and the 2027 savings line, Alaska and Hawaii"
+            headers={['Household', '2026 (official)', '2027 (our estimate)', `${creditPct}% line, 2027 plans (set)`]}
+            rows={(
+              [
+                ['Alaska', OFFICIAL_2026_ALASKA, ESTIMATE_2027_ALASKA],
+                ['Hawaii', OFFICIAL_2026_HAWAII, ESTIMATE_2027_HAWAII],
+              ] as const
+            ).flatMap(([state, official, estimate]) => [
+              [`${state}, 1 person`, usd(official.one), usd(estimate.one), credit(official, 1)],
+              [`${state}, 4 people`, usd(official.four), usd(estimate.four), credit(official, 4)],
+              [`${state}, each person more`, usd(official.step), usd(estimate.step), usd(official.step * CREDIT_MULTIPLE)],
+            ])}
+          />
+          <p>
+            HHS scales the four-person figure by <Cite id="hhs-alaska-hawaii-scale">1.25 for Alaska and 1.15 for Hawaii</Cite>, and our
+            estimate does the same.
+          </p>
+        </ArticleSection>
+
+        <ArticleSection id="plan-heading" heading="What early retirees can check before the release">
+          <ul className="list-disc space-y-2 pl-5">
+            <li>
+              Compare your 2027 income with the line that is set. In the 48 states and D.C., the range with savings is{' '}
+              {usd(OFFICIAL_2026.one)} to {credit(OFFICIAL_2026, 1)} for one person and {usd(guidelineFor(OFFICIAL_2026, 2))} to{' '}
+              {credit(OFFICIAL_2026, 2)} for two.
+            </li>
+            <li>
+              Count income, not spending. Withdrawals from an IRA or 401(k){' '}
+              <Cite id="healthcare-gov-withdrawals-income">generally count</Cite>. Qualified withdrawals from a Roth account{' '}
+              <Cite id="healthcare-gov-roth-income">do not</Cite>.
+            </li>
+            <li>
+              Leave some room below the line. If you were paid more credit in advance than your tax return allows, you{' '}
+              <Cite id="irs-ptc-repayment">repay all of the difference</Cite>.
+            </li>
+          </ul>
+        </ArticleSection>
+
+        <NextStep items={povertyGuidelineNextSteps()} />
+        <DisclaimerBanner />
+        <SourcesReferences sources={SOURCES} />
+      </WithContents>
+    </div>
+  );
+}

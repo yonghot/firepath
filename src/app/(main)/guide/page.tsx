@@ -48,6 +48,7 @@ const PUBLISHED_GUIDES = [
   { href: '/fire-guide', title: 'The Complete FIRE Guide', description: 'How long 4% has lasted, using a 401(k) before 59½, 2027 contribution limits, health insurance and Social Security.' },
   { href: '/fire-types', title: 'Compare the Five FIRE Types', description: 'The formula for each type, the amount it needs, and what to check on health insurance.' },
   { href: '/healthcare-bridge', title: 'Healthcare Before Medicare', description: 'Add up the premiums from the day you stop work to 65, with the 2027 rules for savings, Medicaid and sign-up.' },
+  { href: '/poverty-guidelines-2027', title: '2027 Federal Poverty Guidelines', description: 'When the 2027 figures are due, our estimate until then, and the income line for 2027 health plans.' },
   { href: '/methodology', title: 'How We Calculate', description: 'The formulas, the default inputs, and the source behind each published figure.' },
   { href: '/safe-withdrawal-rate-backtest', title: 'Safe Withdrawal Rate Backtest', description: backtestCardDescription() },
   { href: '/fire-statistics', title: 'FIRE Target Scenarios', description: 'Targets at nine withdrawal rates, Coast FIRE amounts by years to retirement, and the tables to download.' },

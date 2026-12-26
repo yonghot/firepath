@@ -17,6 +17,7 @@ const CONTENT = [
   ['/guide', 'guide.html'],
   ['/healthcare-bridge', 'healthcare-bridge.html'],
   ['/methodology', 'methodology.html'],
+  ['/poverty-guidelines-2027', 'poverty-guidelines-2027.html'],
   ['/privacy', 'privacy.html'],
   ['/safe-withdrawal-rate-backtest', 'safe-withdrawal-rate-backtest.html'],
   ['/terms', 'terms.html'],

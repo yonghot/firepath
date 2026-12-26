@@ -12,6 +12,7 @@ const INDEXED = [
   '/guide',
   '/healthcare-bridge',
   '/methodology',
+  '/poverty-guidelines-2027',
   '/safe-withdrawal-rate-backtest',
   '/updates',
 ];

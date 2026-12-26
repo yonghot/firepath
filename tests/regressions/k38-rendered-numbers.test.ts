@@ -8,6 +8,7 @@ import { SWR_BACKTEST, ratesOf } from '@/lib/data/swr-backtest';
 import { buildFireStatisticsDataset } from '@/lib/seo/statistics';
 import { regularReachSensitivity } from '@/lib/seo/reach-sensitivity';
 import { CREDIT_LIMIT_PCT, bridgeScenarios, incomeRows, premiumRows, statePremiumRows } from '@/lib/seo/healthcare-facts';
+import * as guidelines from '@/lib/data/poverty-guidelines';
 import { swrTargetTable, coastSeedGrid, regularReachGrid, yearsBySavingsRate } from '@/lib/seo/scenario-tables';
 import { PAGE_LOADERS, preloadPages, renderPage } from './helpers/render-pages';
 import { GET as llms } from '@/app/llms.txt/route';
@@ -53,6 +54,17 @@ function addAll(pool: Set<number>, values: Iterable<number>): void {
   }
 }
 
+function povertyLines(): number[] {
+  const { HOUSEHOLD_SIZES, guidelineFor, BACK_TEST } = guidelines;
+  const sets = [guidelines.OFFICIAL_2026, guidelines.OFFICIAL_2026_ALASKA, guidelines.OFFICIAL_2026_HAWAII];
+  const estimates = [guidelines.ESTIMATE_2027, guidelines.ESTIMATE_2027_ALASKA, guidelines.ESTIMATE_2027_HAWAII];
+  return [...sets, ...estimates].flatMap((g) => [
+    ...HOUSEHOLD_SIZES.flatMap((n) => [1, 1.38, 4].map((times) => guidelineFor(g, n) * times)),
+    g.step,
+    g.step * 4,
+  ]).concat(BACK_TEST[1].published.one * BACK_TEST[0].priceFactor, 20, 50);
+}
+
 function pooled(): Set<number> {
   const pool = new Set<number>();
   const sources: unknown[] = [
@@ -74,6 +86,8 @@ function pooled(): Set<number> {
     incomeRows(),
     premiumRows(),
     statePremiumRows(),
+    guidelines.BACK_TEST,
+    povertyLines(),
   ];
   for (const s of sources) addAll(pool, numbersIn(JSON.stringify(s)));
   for (const m of JSON.stringify(SOURCE_LEDGER).matchAll(/(\d{2})½/g)) addAll(pool, [Number(m[1]) + 0.5]);

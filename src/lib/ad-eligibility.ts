@@ -11,6 +11,7 @@ export const AD_STATIC_PATHS = [
   '/guide',
   '/healthcare-bridge',
   '/methodology',
+  '/poverty-guidelines-2027',
   '/privacy',
   '/safe-withdrawal-rate-backtest',
   '/terms',

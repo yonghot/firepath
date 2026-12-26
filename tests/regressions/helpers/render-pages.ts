@@ -21,6 +21,7 @@ export const PAGE_LOADERS: Record<string, () => Promise<PageModule>> = {
   '/guide': () => import('@/app/(main)/guide/page'),
   '/healthcare-bridge': () => import('@/app/(main)/healthcare-bridge/page'),
   '/methodology': () => import('@/app/(main)/methodology/page'),
+  '/poverty-guidelines-2027': () => import('@/app/(main)/poverty-guidelines-2027/page'),
   '/privacy': () => import('@/app/(main)/privacy/page'),
   '/safe-withdrawal-rate-backtest': () => import('@/app/(main)/safe-withdrawal-rate-backtest/page'),
   '/terms': () => import('@/app/(main)/terms/page'),

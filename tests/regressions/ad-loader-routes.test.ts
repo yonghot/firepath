@@ -21,6 +21,7 @@ const LOADER_ROUTES = [
   '/guide/[slug]',
   '/healthcare-bridge',
   '/methodology',
+  '/poverty-guidelines-2027',
   '/privacy',
   '/safe-withdrawal-rate-backtest',
   '/terms',

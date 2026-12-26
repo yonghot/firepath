@@ -10,7 +10,7 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
-const PAGES = ['/fire-guide', '/healthcare-bridge'];
+const PAGES = ['/fire-guide', '/healthcare-bridge', '/poverty-guidelines-2027'];
 await preloadPages(PAGES);
 
 const readUrls = (rows: readonly LedgerRow[]) => new Set(rows.filter((r) => isReadMethod(r.method)).map((r) => r.sourceUrl));

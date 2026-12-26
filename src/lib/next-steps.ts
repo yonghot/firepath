@@ -96,6 +96,17 @@ export function healthcareNextSteps(): NextStepItem[] {
   ];
 }
 
+export function povertyGuidelineNextSteps(): NextStepItem[] {
+  return [
+    HEALTHCARE_ITEM,
+    calcItem(
+      'Add the premiums to your FIRE plan',
+      'Enter your yearly spending with health insurance in it, and see when each of the five types is reachable.',
+    ),
+    GUIDE_ITEM,
+  ];
+}
+
 export function fireTypesNextSteps(): NextStepItem[] {
   return [
     calcItem(

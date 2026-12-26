@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import Link from 'next/link';
 import { ArticleSection, Cite } from '@/components/common/article-section';
 import { DataTable } from '@/components/common/data-table';
 import { getHsaLimits } from '@/lib/data/retirement-limits';
@@ -116,8 +117,11 @@ export function InsuranceFacts() {
         </p>
         <p>
           The lines are higher in Alaska and Hawaii. Medicaid looks at your monthly income and{' '}
-          <Cite id="healthcare-gov-fpl-years">uses the newest poverty line</Cite>, so its line changes when the 2027 figures arrive early in
-          2027.
+          <Cite id="healthcare-gov-fpl-years">uses the newest poverty line</Cite>, so its line changes when{' '}
+          <Link href="/poverty-guidelines-2027" className="underline underline-offset-4 hover:text-primary">
+            the 2027 figures
+          </Link>{' '}
+          arrive early in 2027.
         </p>
         <p>
           Withdrawals from an IRA or 401(k) <Cite id="healthcare-gov-withdrawals-income">generally count as income</Cite>, so the amount you

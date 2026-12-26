@@ -1,4 +1,4 @@
-import { REDESIGN_RELEASE } from '@/lib/data/deploy-day';
+import { DEPLOY_DAY, REDESIGN_RELEASE } from '@/lib/data/deploy-day';
 import { GUIDE_PAGES } from '@/lib/guide-pages';
 import { backtestDescription } from '@/lib/data/swr-backtest';
 import { newestUpdateDate } from '@/lib/data/updates';
@@ -33,7 +33,7 @@ export const CORE_PAGES: ContentPage[] = [
     'hub',
     'FIRE Guides',
     'Short answers on FIRE types, the 4% rule, early 401(k) access, 2027 limits and health insurance, each with its guide.',
-    REDESIGN_RELEASE,
+    DEPLOY_DAY,
   ),
   page('/fire-types', 'hub', 'FIRE Types Explained', 'Formulas and worked examples for all 5 FIRE types.', REDESIGN_RELEASE),
   page(
@@ -57,13 +57,20 @@ export const CORE_PAGES: ContentPage[] = [
     'How long 4% has lasted, using a 401(k) before 59½, 2027 contribution limits and Social Security, with cited sources.',
     REDESIGN_RELEASE,
   ),
+  page(
+    '/poverty-guidelines-2027',
+    'spoke',
+    '2027 Federal Poverty Guidelines',
+    'When the 2027 figures are due, our estimate until then, and the income lines already set for 2027 health plans.',
+    DEPLOY_DAY,
+  ),
   page('/safe-withdrawal-rate-backtest', 'spoke', 'Safe Withdrawal Rate Backtest', backtestDescription(), REDESIGN_RELEASE),
   page(
     '/methodology',
     'core',
     'How We Calculate',
     'The target, Coast seed, projection and healthcare bridge formulas, with the sources and source checks for the default inputs.',
-    REDESIGN_RELEASE,
+    DEPLOY_DAY,
   ),
   page('/updates', 'hub', 'FIREPath Updates', 'Dated list of changes to FIREPath pages, data and sources, with an Atom feed.', newestUpdateDate()),
   page('/about', 'core', 'About FIREPath', 'Who built FIREPath and where the data comes from.', REDESIGN_RELEASE),

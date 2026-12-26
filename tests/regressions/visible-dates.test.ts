@@ -12,7 +12,7 @@ vi.mock('next/font/google', () => ({ Inter: () => ({ variable: 'font-sans', clas
 const ROOT = join(__dirname, '..', '..');
 const SRC = join(ROOT, 'src');
 const OLD_GLOBAL_DATE = '2026-06-29';
-const DATED_PATHS = ['/', '/guide', '/fire-types', '/healthcare-bridge', '/fire-statistics', '/fire-guide', '/methodology', '/safe-withdrawal-rate-backtest'];
+const DATED_PATHS = ['/', '/guide', '/fire-types', '/healthcare-bridge', '/fire-statistics', '/fire-guide', '/methodology', '/poverty-guidelines-2027', '/safe-withdrawal-rate-backtest'];
 
 const registryDate = (path: string): string | undefined =>
   getIndexablePages().find((page) => page.canonicalPath === path)?.lastModified;

@@ -14,8 +14,18 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
-const ROUTES = ['/', '/fire-types', '/fire-statistics', '/fire-guide', '/healthcare-bridge', '/guide', '/safe-withdrawal-rate-backtest', '/methodology'];
+const ROUTES = ['/', '/fire-types', '/fire-statistics', '/fire-guide', '/healthcare-bridge', '/poverty-guidelines-2027', '/guide', '/safe-withdrawal-rate-backtest', '/methodology'];
 await preloadPages(ROUTES);
+
+// The poverty guideline steps, worked out again from the published index and thresholds.
+const SIZES = [1, 2, 3, 4, 5, 6, 7, 8];
+const household = (n: number) => (n === 1 ? '1 person' : `${n} people`);
+const official = (n: number) => 15_960 + (n - 1) * 5_680;
+const INDEX_2026 = [325.252, 326.785, 330.213, 333.02, 335.123, 333.952, 333.918, 334.98, 336.94, 337.511, 336.04, 336.04];
+const PRICES = INDEX_2026.reduce((a, b) => a + b, 0) / 12 / 321.943;
+const FOUR_2027 = Math.ceil((32_970 * PRICES) / 50) * 50;
+const STEP_2027 = Math.round(((55_850 - 16_330) * PRICES) / 7 / 20) * 20;
+const estimated = (n: number) => FOUR_2027 + (n - 4) * STEP_2027;
 
 type Cell = string | null | ((actual: string) => boolean);
 type Rule = Cell[][];
@@ -217,6 +227,32 @@ const RULES: Record<string, Record<string, Rule>> = {
       const line = ledgerNumber(`hhs-2026-poverty-line-${people}`);
       return [people === 1 ? '1 person' : `${people} people`, money(line), money(line * 1.38), money(line * 4)];
     }),
+  },
+  '/poverty-guidelines-2027': {
+    'Yearly poverty guideline by household size, 48 states and D.C.': SIZES.map((n) => [household(n), money(official(n)), money(estimated(n)), money(estimated(n) * 1.38)]),
+    'Yearly income at 400% of the poverty line, 48 states and D.C.': SIZES.map((n) => [household(n), money(official(n) * 4), money(estimated(n) * 4)]),
+    'Poverty guideline notices, 2020 to 2026': [
+      ['2026', 'January 13, 2026', 'January 15, 2026, 91 FR 1797'],
+      ['2025', 'January 15, 2025', 'January 17, 2025, 90 FR 5917'],
+      ['2024', 'January 11, 2024', 'January 17, 2024, 89 FR 2961'],
+      ['2023', 'January 12, 2023', 'January 19, 2023, 88 FR 3424'],
+      ['2022', 'January 12, 2022', 'January 21, 2022, 87 FR 3315'],
+      ['2021', 'January 13, 2021', 'February 1, 2021, 86 FR 7732'],
+      ['2020', 'January 14, 2020', 'January 17, 2020, 85 FR 3060'],
+    ],
+    'Our steps against the published guidelines, one person and four people': [
+      ['2026', '$15,960 and $33,000', '$15,960 and $33,000'],
+      ['2025', '$15,650 and $32,150', '$15,650 and $32,150'],
+      ['2024', '$15,060 and $31,200', '$15,060 and $31,200'],
+    ],
+    'Yearly poverty guideline and the 2027 savings line, Alaska and Hawaii': [
+      ['Alaska, 1 person', '$19,950', '$20,790', '$79,800'],
+      ['Alaska, 4 people', '$41,250', '$42,690', '$165,000'],
+      ['Alaska, each person more', '$7,100', '$7,300', '$28,400'],
+      ['Hawaii, 1 person', '$18,360', '$19,120', '$73,440'],
+      ['Hawaii, 4 people', '$37,950', '$39,280', '$151,800'],
+      ['Hawaii, each person more', '$6,530', '$6,720', '$26,120'],
+    ],
   },
   '/safe-withdrawal-rate-backtest': {
     ...Object.fromEntries(
