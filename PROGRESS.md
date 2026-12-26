@@ -1,7 +1,7 @@
 # FIREPath — Development Progress Log
 
 ### 지금 상태 (2026-12-26 21:25, AppFarm 3)
-- **라이브**: `56d1e94`, `dpl_8rJMFZuVtcAt3mUd5pMZ6NC7fLcA`(21:21). 되돌릴 번호 `dpl_EokiFNcbWstdRv16LyEYrAMPti6q`(d4bce26). 전체 시험 162파일 통과, 휴대폰 폭·방문 기록 9가지·뒤로 가기·새는 값·누르기 통과.
+- **라이브**: `56d1e94`, `dpl_8rJMFZuVtcAt3mUd5pMZ6NC7fLcA`(21:21). 되돌릴 번호 `dpl_EokiFNcbWstdRv16LyEYrAMPti6q`(d4bce26). 전체 시험 162파일 통과. 빌드·휴대폰 폭·방문 기록 9가지·뒤로 가기·새는 값·누르기는 문장 두 개를 고치기 전 `d8dcc6e`에서 통과.
 - **나간 것**: 방문 기록, 새 쪽 `/poverty-guidelines-2027`(2027년 추정 1인 $16,630, 4인 $34,150), CPI 링크.
 - **남은 것**: Search Console에서 새 쪽 색인 요청(1/5까지 색인돼야 함), 라이브 방문 기록 시험 한 번.
 - **다음 판**: 1/13 공식 발표 때 추정 열을 공식 숫자로(`.claude/work/AppFarm1/JANUARY-2027.md`). 새 일 후보는 coast FIRE 계산기(`.claude/work/AppFarm3/fire/coast/NOTES.md`, 리더가 정함).
