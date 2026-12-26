@@ -175,11 +175,11 @@ export default function PovertyGuidelines2027Page() {
             children, pregnancy and disability have other rules.
           </p>
           <p>
-            Income is not the only test. From 2027, among noncitizens only{' '}
+            Income alone does not decide it. From 2027 a noncitizen has to be{' '}
             <Cite id="cms-noncitizen-credit-2027">
-              green card holders, Cuban and Haitian entrants and people here under a Compact of Free Association
+              a green card holder, a Cuban or Haitian entrant or here under a Compact of Free Association
             </Cite>{' '}
-            can get the credit.
+            to get the credit.
           </p>
         </ArticleSection>
 

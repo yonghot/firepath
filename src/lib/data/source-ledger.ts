@@ -791,7 +791,7 @@ export const SOURCE_LEDGER: readonly LedgerRow[] = [
     sourceUrl: 'https://www.cms.gov/files/document/guidance-noncitizen-eligibility-aptc-csr-plan-year-2027.pdf',
     retrievedOn: D_GUIDELINES,
     method: 'read-text',
-    valueRead: 'CMS guidance: for plan year 2027 onwards the credit in advance is only for noncitizens who "are Lawful Permanent Residents, Cuban/Haitian Entrants, or COFA migrants".',
+    valueRead: 'CMS guidance: for plan year 2027 onwards the credit in advance is limited, among noncitizens, to those who "are Lawful Permanent Residents, Cuban/Haitian Entrants, or COFA migrants".',
   },
   {
     id: 'nj-state-savings-2027',

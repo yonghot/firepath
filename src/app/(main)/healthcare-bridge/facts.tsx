@@ -111,12 +111,12 @@ export function InsuranceFacts() {
         />
         <p>
           This is the federal credit. Some states add help of their own above the line, such as{' '}
-          <Cite id="nj-state-savings-2027">New Jersey, up to {ledgerNumber('nj-state-savings-2027')}%</Cite>. From 2027, among noncitizens
-          only{' '}
+          <Cite id="nj-state-savings-2027">New Jersey, up to {ledgerNumber('nj-state-savings-2027')}%</Cite>. From 2027 a noncitizen has to
+          be{' '}
           <Cite id="cms-noncitizen-credit-2027">
-            green card holders, Cuban and Haitian entrants and people here under a Compact of Free Association
+            a green card holder, a Cuban or Haitian entrant or here under a Compact of Free Association
           </Cite>{' '}
-          can get the credit, whatever their income.
+          to get the credit, whatever the income.
         </p>
         <p>
           In a state that does not give adults Medicaid for low income alone, an adult under {MEDICARE_ELIGIBILITY_AGE} with income below the

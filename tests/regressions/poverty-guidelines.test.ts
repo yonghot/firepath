@@ -98,7 +98,7 @@ describe('/poverty-guidelines-2027', () => {
 
   it('names state help above the line, the rule for noncitizens and the programs with days of their own', async () => {
     expect(await part('credit')).toContain('New Jersey, up to 600%');
-    expect(await part('credit')).toContain('among noncitizens only green card holders, Cuban and Haitian entrants and people here under a Compact of Free Association');
+    expect(await part('credit')).toContain('a noncitizen has to be a green card holder, a Cuban or Haitian entrant or here under a Compact of Free Association');
     expect(await part('dates')).toContain('each October 1');
     expect(await part('dates')).toContain('from March 1, 2026');
   });

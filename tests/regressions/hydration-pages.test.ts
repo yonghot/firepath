@@ -8,6 +8,9 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
+// Its timer outlives the browser that renderThenHydrate takes away again.
+vi.mock('@/lib/visit-events', async (original) => ({ ...(await original<typeof import('@/lib/visit-events')>()), startVisitEvents: vi.fn() }));
+
 type PageFunction = (props: object) => ReactNode | Promise<ReactNode>;
 type Loader = () => Promise<{ default: (props: never) => ReactNode | Promise<ReactNode> }>;
 
