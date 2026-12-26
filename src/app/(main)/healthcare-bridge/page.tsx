@@ -148,7 +148,7 @@ export default function HealthcareBridgePage() {
         {`For someone retiring now at ${retirementAge}, an example bronze plan adds up to ${totalAt(retirementAge)} by ${MEDICARE_ELIGIBILITY_AGE} if prices rise ${annualGrowthRate * 100}% a year, before Marketplace savings.`}
       </PageHeader>
 
-      <section aria-labelledby="calculator-heading" className="mt-5 lg:mt-10">
+      <section aria-labelledby="calculator-heading" data-visit-section="calculator" className="mt-5 lg:mt-10">
         <h2 id="calculator-heading" className="sr-only">
           Estimate your bridge cost
         </h2>

@@ -2,6 +2,7 @@
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ThemeProvider } from 'next-themes';
+import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { Toaster } from '@/components/ui/sonner';
@@ -11,8 +12,10 @@ import {
   initTrafficMarker,
   initReferralClassifier,
   initHumanSessionSignal,
+  trackEvent,
 } from '@/lib/analytics';
 import { toTopOfOpenPage } from '@/lib/utils/to-top-of-open-page';
+import { startVisitEvents, visitPage } from '@/lib/visit-events';
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(
@@ -42,7 +45,11 @@ export function Providers({ children }: { children: React.ReactNode }) {
     // §2 can be separated from real readers in GA4 REPORTING. It never changes
     // what is served to anyone — see the no-cloaking warning in lib/analytics.ts.
     initHumanSessionSignal();
+    startVisitEvents(trackEvent);
   }, []);
+
+  const path = usePathname();
+  useEffect(() => visitPage(path), [path]);
 
   // A plain #link makes a history entry without Next's state, and Back to such an entry changes the address but not the page. replaceState has Next fill it in.
   useEffect(() => {

@@ -59,7 +59,7 @@ export function FAQSection({
   className,
 }: FAQSectionProps = {}) {
   return (
-    <section className={className}>
+    <section data-visit-section="faq" className={className}>
       <h2 className="text-2xl font-semibold">{title}</h2>
       <Accordion keepMounted className="mt-2 max-w-read">
         {items.map((item, i) => (

@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { useEarlyInput } from '@/hooks/use-early-input';
 import { acceptTerms, evaluateAgreeAttempt } from '@/lib/terms-consent';
 import { revealResult } from '@/lib/utils/reveal-result';
+import { calcBlocked } from '@/lib/visit-events';
 import { cn } from '@/lib/utils';
 
 const CHECKBOX_ID = 'terms-gate-checkbox';
@@ -48,15 +49,23 @@ export function TermsConsentRow({ className, reason = null }: TermsConsentRowPro
     if (attempt.accepted) {
       acceptTerms();
       requestAnimationFrame(showResults);
+    } else {
+      calcBlocked('terms', 'terms');
     }
   };
 
   return (
-    <section ref={rowRef} id="terms-consent" aria-labelledby="terms-consent-heading" className={cn('scroll-mt-20', className)}>
+    <section
+      ref={rowRef}
+      id="terms-consent"
+      aria-labelledby="terms-consent-heading"
+      data-visit-calc="fire_timeline"
+      className={cn('scroll-mt-20', className)}
+    >
       <h2 id="terms-consent-heading" className="font-semibold">
         See numbers for your own inputs
       </h2>
-      <div className="flex items-start gap-3">
+      <div data-visit-field="terms" className="flex items-start gap-3">
         <input
           ref={checkboxRef}
           id={CHECKBOX_ID}

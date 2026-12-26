@@ -195,7 +195,10 @@ export default function PrivacyPage() {
             computed entirely in your browser using JavaScript running on your device —
             no network request carries your slider values, and the analytics events we send
             carry at most a coarse size band of the result (for example whether the target
-            amount is under $500,000), never the exact figures you entered.
+            amount is under $500,000), never the exact figures you entered. They also count which
+            parts of a page were on screen, which boxes of a calculator you used and at which one
+            your visit stopped. For that they carry our own names for those parts and boxes, a range
+            of seconds and a number drawn for that one page view, never what you typed.
           </p>
           <p>
             So that you can continue later, your browser keeps your latest inputs in its local

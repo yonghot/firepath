@@ -24,13 +24,13 @@
  * Design: matches the existing "ready to plan" CTA blocks on guide/result pages.
  * No affiliate URL is hardcoded; no payout or fee is mentioned or fabricated.
  *
- * 부속I T04 — click fires outbound_click {link_domain, link_type:'affiliate'}.
+ * 부속I T04 — click fires outbound_click, see lib/partner-click.ts.
  */
 
 import { ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { AffiliateDisclosure } from '@/components/compliance/AffiliateDisclosure';
-import { trackEvent } from '@/lib/analytics';
+import { trackPartnerClick } from '@/lib/partner-click';
 
 const CTA_URL = process.env.NEXT_PUBLIC_ADVISOR_CTA_URL;
 const CTA_LABEL =
@@ -46,6 +46,7 @@ export function AdvisorCta({ className }: { className?: string }) {
   return (
     <aside
       aria-label="Financial advisor referral"
+      data-visit-section="partner"
       className={`rounded-xl border border-border bg-card p-6 text-center ${className ?? ''}`}
     >
       <p className="text-sm text-muted-foreground mb-4 max-w-prose mx-auto">{CTA_CONTEXT}</p>
@@ -55,15 +56,7 @@ export function AdvisorCta({ className }: { className?: string }) {
         target="_blank"
         rel="noopener noreferrer sponsored"
         aria-label={`${CTA_LABEL} (opens in new tab)`}
-        onClick={() => {
-          let link_domain = 'unknown';
-          try {
-            link_domain = new URL(CTA_URL as string).hostname;
-          } catch {
-            // Malformed/relative URL — keep 'unknown' rather than throw.
-          }
-          trackEvent('outbound_click', { link_domain, link_type: 'affiliate' });
-        }}
+        onClick={() => trackPartnerClick(CTA_URL, 'advisor', 'advisor')}
       >
         <Button variant="outline" className="gap-2">
           <ExternalLink className="h-4 w-4" aria-hidden="true" />

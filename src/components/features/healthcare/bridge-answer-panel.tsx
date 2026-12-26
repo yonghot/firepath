@@ -37,7 +37,9 @@ export function BridgeAnswerPanel({ caption, estimate, pending = false, onChange
 
       {estimate?.noGapNeeded && (
         <>
-          <p className="mt-3 text-2xl font-semibold">No bridge to pay for</p>
+          <p data-visit-answer="healthcare_bridge" className="mt-3 text-2xl font-semibold">
+            No bridge to pay for
+          </p>
           <p className="mt-3 max-w-read">
             Medicare can start at {MEDICARE_ELIGIBILITY_AGE}, so there are no years to cover if you retire at {estimate.retirementAge}. A
             spouse or partner under {MEDICARE_ELIGIBILITY_AGE} still needs coverage: run the estimate with their age.
@@ -49,6 +51,7 @@ export function BridgeAnswerPanel({ caption, estimate, pending = false, onChange
         <>
           <p
             data-answer-number="true"
+            data-visit-answer="healthcare_bridge"
             className={cn(
               'mt-3 text-5xl font-bold tracking-tight tabular-nums [overflow-wrap:anywhere] lg:text-6xl',
               pending ? 'text-muted-foreground' : 'text-primary',

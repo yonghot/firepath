@@ -68,7 +68,7 @@ export function EmbedSnippet() {
   };
 
   return (
-    <section aria-labelledby="embed-snippet-heading">
+    <section aria-labelledby="embed-snippet-heading" data-visit-section="embed-snippet">
       <h2 id="embed-snippet-heading" className="text-2xl font-semibold">
         Embed this calculator
       </h2>

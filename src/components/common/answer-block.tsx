@@ -21,7 +21,7 @@ export function AnswerBlock({ entity, idPrefix = 'geo-answer', className, summar
   const { query, answer, lastUpdated, tableHeaders, tableRows, factors, stats } = entity;
 
   return (
-    <section aria-labelledby={`${idPrefix}-heading`} className={className}>
+    <section aria-labelledby={`${idPrefix}-heading`} data-visit-section="short-answer" className={className}>
       <h2 id={`${idPrefix}-heading`} className="max-w-read scroll-mt-20 text-2xl font-semibold text-balance">
         {query}
       </h2>

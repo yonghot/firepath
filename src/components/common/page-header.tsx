@@ -15,7 +15,7 @@ interface PageHeaderProps {
 
 export function PageHeader({ title, crumbs, children, updated, className }: PageHeaderProps) {
   return (
-    <header className={className}>
+    <header data-visit-section="top" className={className}>
       {crumbs && <Breadcrumbs items={crumbs} />}
       <h1 className="max-w-4xl text-3xl font-bold text-balance sm:text-4xl">{title}</h1>
       {children && <div className="mt-3 max-w-2xl text-lg text-pretty">{children}</div>}

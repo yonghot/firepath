@@ -7,6 +7,8 @@ import { selectOnFocus } from '@/lib/utils/select-on-focus';
 import { cn } from '@/lib/utils';
 
 interface NumberFieldProps {
+  /** The box's fixed name in the visit events. */
+  visitName: string;
   label: string;
   value: number;
   min: number;
@@ -24,6 +26,7 @@ interface NumberFieldProps {
 }
 
 export function NumberField({
+  visitName,
   label,
   value,
   min,
@@ -56,7 +59,7 @@ export function NumberField({
   const after = [unit === 'percent' ? '%' : null, per].filter(Boolean).join(' ');
 
   return (
-    <div data-field="true" className={cn('min-w-0', className)}>
+    <div data-field="true" data-visit-field={visitName} className={cn('min-w-0', className)}>
       <label id={`${inputId}-label`} htmlFor={inputId} className="mb-1 block text-sm font-medium">
         {label}
       </label>
@@ -98,20 +101,23 @@ export function NumberField({
       <p id={`${inputId}-note`} role="status" className="text-sm text-muted-foreground empty:hidden">
         {note}
       </p>
-      <Slider
-        value={[value]}
-        min={min}
-        max={max}
-        step={step}
-        // "edge" measures the thumb, and a slider that starts hidden (below lg, closed <details>) has no layout to measure.
-        thumbAlignment="center"
-        onValueChange={(val) => {
-          setNote(null);
-          onChange(Array.isArray(val) ? val[0] : val);
-        }}
-        className="hidden cursor-pointer pt-3 lg:block"
-        aria-labelledby={`${inputId}-label`}
-      />
+      {/* The slider's track is plain divs: the visit events count a press on a label, not on those. */}
+      <label className="hidden lg:block">
+        <Slider
+          value={[value]}
+          min={min}
+          max={max}
+          step={step}
+          // "edge" measures the thumb, and a slider that starts hidden (below lg, closed <details>) has no layout to measure.
+          thumbAlignment="center"
+          onValueChange={(val) => {
+            setNote(null);
+            onChange(Array.isArray(val) ? val[0] : val);
+          }}
+          className="cursor-pointer pt-3"
+          aria-labelledby={`${inputId}-label`}
+        />
+      </label>
       {hint && (
         <p id={`${inputId}-hint`} className="mt-1 text-sm text-muted-foreground tabular-nums">
           {hint}

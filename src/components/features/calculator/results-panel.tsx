@@ -41,6 +41,7 @@ export function ResultsPanel({ gated, accepted, embedded, onChangeInputs, note }
       <ResultCaption gated={gated} earlier={earlier} />
       <p
         data-answer-number="true"
+        data-visit-answer="fire_timeline"
         className={cn('mt-3 text-5xl font-bold tracking-tight tabular-nums lg:text-6xl', gated.withheld || earlier ? 'text-muted-foreground' : 'text-primary')}
       >
         {formatCurrencyFull(output.results.regular.targetAmount)}

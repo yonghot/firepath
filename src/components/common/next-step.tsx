@@ -15,7 +15,7 @@ export function NextStep({ items, embedded, quiet = false, className }: NextStep
   if (items.length === 0) return null;
   const [first, ...others] = items;
   return (
-    <section data-next-step="true" aria-labelledby="next-step-heading" className={className}>
+    <section data-next-step="true" data-visit-section="next-steps" aria-labelledby="next-step-heading" className={className}>
       <h2 id="next-step-heading" className="text-2xl font-semibold">
         {NEXT_STEP_HEADING}
       </h2>

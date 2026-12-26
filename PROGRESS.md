@@ -1,5 +1,16 @@
 # FIREPath — Development Progress Log
 
+### [2026-12-26] 방문 기록: 어느 칸에서 멈췄고 답을 봤는지 (AppFarm 3, 배포 전)
+- **원인**: 개선 순서를 방문 데이터로 정하라는 사용자 지시(계약 K68). 지금까지는 예시 단추를 눌러도 `calc_input_start`와 `calculator_complete`가 나갔고, 약관에 동의하기 전에 칸 하나만 바꿔도 '답'으로 세었으며, 입력한 뒤 동의해서 답이 나온 것은 세지 않았다. gtag 설정의 `page_location`이 처음 들어온 쪽에 묶여 있어 다른 쪽에서 난 이벤트도 첫 쪽 주소로 쌓였다.
+- **조치**:
+  - 공용 모듈 `src/lib/visit-events.ts`와 그 시험은 열 사이트가 같은 파일이다(dental 33c145e). 여기서 고치지 않는다. 잇는 곳은 `src/lib/analytics.ts`(noteEvent, 이벤트마다 그 쪽 주소)와 `src/components/providers.tsx`(startVisitEvents, visitPage).
+  - 저장소에 `entered`(방문자가 직접 넣은 값인지)와 `fillInput`(예시, "Back to my numbers")을 두었다. 답은 `entered`이고 동의했고 예시가 아닐 때만 센다. 동의하는 순간 답이 나오는 것도 센다. 돌아온 쪽에 이미 있던 답은 다시 세지 않는다.
+  - 칸과 구역 이름은 `data-visit-*`, 이름표는 `.claude/work/AppFarm1/tracking/firepath.md`. 막힘은 약관 체크 없음, 동의 전 비교, `/healthcare-bridge`의 빈 칸과 틀린 칸.
+  - 제휴 링크 다섯 자리가 모두 `outbound_click`에 `partner`와 `place`를 싣는다(`src/lib/partner-click.ts`). 지금 켜진 자리는 없다.
+  - `/privacy`에 무엇을 세는지 한 문장.
+- **함정**: 막대(slider)의 줄은 그냥 div라 모듈이 누름으로 세지 않는다. 그래서 `number-field.tsx`에서 `<label>`로 감쌌다. 이 판 앞뒤의 `calc_input_start`와 `calculator_complete`는 그대로 견주지 않는다.
+- **회귀 테스트**: `tests/regressions/visit-marks.test.ts`, `src/lib/__tests__/visit-events.test.ts`, `calculator.store.test.ts`.
+
 ### [2026-12-25] 배포 기록: 212ed2f (AppFarm 3)
 - **라이브**: 212ed2f, dpl_8M7T6dR7zyqtRBn6Su13iB5ADy8J (16:24 KST, git archive 폴더에서 `vercel --prod`). 롤백 dpl_6cygnj6xySJxArQtQttnbsQVTTvv(2a383ae).
 - **확인**: IndexNow 200(바뀐 주소 10개). 라이브 = 빌드와 글 같음, 휴대폰 360·320 밀림 0, 뒤로 가기 정상, 주소에 남는 입력값 0, 단추를 누르면 결과가 화면 안에 보임.

@@ -17,7 +17,7 @@ export function RelatedGuides({ guides }: RelatedGuidesProps) {
   if (guides.length === 0) return null;
 
   return (
-    <aside aria-labelledby="related-guides-heading" className="mt-16 max-w-read">
+    <aside aria-labelledby="related-guides-heading" data-visit-section="related-guides" className="mt-16 max-w-read">
       <h2 id="related-guides-heading" className="text-2xl font-semibold">
         Related Guides
       </h2>

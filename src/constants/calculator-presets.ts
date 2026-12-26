@@ -4,13 +4,9 @@ import { DEFAULT_INPUT } from './fire-defaults';
 /**
  * calculator-presets.ts — one-click "Try:" scenarios (부속U U-01).
  *
- * 481 GA4 page views → only 6 calc_input_start (1.2%): the calculator's
- * first-input friction kills the funnel before it starts. These presets let
- * a visitor inject a full, realistic scenario with a single click, driving
- * `updateInput()` for every field — the SAME code path a manual slider drag
- * takes (see calculator.store.ts `interactionCount`) — so the existing 부속I
- * T03 hasUserInteracted guard fires calc_input_start / calculator_complete
- * exactly as it would for a real edit. No new event, no `preset` param.
+ * A press fills the form through `fillInput()`: it is saved, but it is no
+ * entry of the visitor, so neither calc_input_start nor calculator_complete
+ * goes out for it (R1 of the tracking plan, 2026-12-26).
  *
  * NO FABRICATION (부속U §7 guardrail): every value below is a direct
  * override of age/income/savings-rate (or of age/savings-rate/net worth) spread onto
@@ -31,7 +27,7 @@ export interface CalculatorPreset {
   label: string;
   /** What the link in the form says. */
   short: string;
-  /** Full FIREInput to inject via updateInput() for every key. */
+  /** What the press fills in, every box of the form. */
   input: FIREInput;
 }
 

@@ -29,6 +29,7 @@ import { AdProvider } from '@/components/monetization/AdProvider';
 import { EmailResultCapture } from '@/components/common/email-result-capture';
 import { AffiliateDisclosure } from '@/components/compliance/AffiliateDisclosure';
 import { buildMonetizationConfig, type FeaturedPartner } from '@/lib/monetization';
+import { partnerName, trackPartnerClick } from '@/lib/partner-click';
 
 // ─── Config (resolved at module scope, never per-render) ──────────────────────
 // In a 'use client' component process.env.NEXT_PUBLIC_* vars are inlined by
@@ -49,6 +50,7 @@ function PrimaryIntentCTA({ partners }: { partners: FeaturedPartner[] }) {
     return (
       <aside
         aria-label="Financial advisor phone contact"
+        data-visit-section="partner"
         className="rounded-xl border border-border bg-card p-6"
       >
         <p className="text-sm text-muted-foreground mb-2">
@@ -63,6 +65,7 @@ function PrimaryIntentCTA({ partners }: { partners: FeaturedPartner[] }) {
         <a
           href={`tel:${cfg.ppcNumber}`}
           aria-label={`${label} — ${cfg.ppcNumber}`}
+          onClick={() => trackPartnerClick(`tel:${cfg.ppcNumber}`, 'call', 'button')}
         >
           <Button className="gap-2">
             <Phone className="h-4 w-4" aria-hidden="true" />
@@ -83,6 +86,7 @@ function PrimaryIntentCTA({ partners }: { partners: FeaturedPartner[] }) {
     return (
       <aside
         aria-label="Financial advisor referral"
+        data-visit-section="partner"
         className="rounded-xl border border-border bg-card p-6"
       >
         <p className="text-sm text-muted-foreground mb-2">
@@ -99,6 +103,7 @@ function PrimaryIntentCTA({ partners }: { partners: FeaturedPartner[] }) {
           target="_blank"
           rel="noopener noreferrer sponsored"
           aria-label={`${label} (opens in new tab)`}
+          onClick={() => trackPartnerClick(cfg.cplUrl!, 'cpl', 'button')}
         >
           <Button variant="outline" className="gap-2">
             <ExternalLink className="h-4 w-4" aria-hidden="true" />
@@ -119,6 +124,7 @@ function PrimaryIntentCTA({ partners }: { partners: FeaturedPartner[] }) {
     return (
       <aside
         aria-label="Featured robo-advisor"
+        data-visit-section="partner"
         className="rounded-xl border border-border bg-card p-6"
       >
         <p className="text-sm text-muted-foreground mb-2">
@@ -134,6 +140,7 @@ function PrimaryIntentCTA({ partners }: { partners: FeaturedPartner[] }) {
           target="_blank"
           rel="noopener noreferrer sponsored"
           aria-label={`${first.label} — ${first.figure} (opens in new tab)`}
+          onClick={() => trackPartnerClick(first.href, partnerName(first.label), 'button')}
         >
           <Button variant="outline" className="gap-2">
             <ExternalLink className="h-4 w-4" aria-hidden="true" />
@@ -180,6 +187,7 @@ function FeaturedPartnerTable({ partners }: { partners: FeaturedPartner[] }) {
         className="rounded-xl border border-border bg-card overflow-hidden"
         role="region"
         aria-label="Featured financial services"
+        data-visit-section="partner"
       >
         <table className="w-full text-sm" aria-label="Featured partners">
           <thead>
@@ -214,6 +222,7 @@ function FeaturedPartnerTable({ partners }: { partners: FeaturedPartner[] }) {
                     target="_blank"
                     rel="noopener noreferrer sponsored"
                     aria-label={`Visit ${p.label} (opens in new tab)`}
+                    onClick={() => trackPartnerClick(p.href, partnerName(p.label), 'table')}
                     className="inline-flex items-center gap-1 text-sm text-[var(--brand-primary)] hover:underline focus-visible:underline focus-visible:outline-none"
                   >
                     View
@@ -243,6 +252,7 @@ function SponsorSlot() {
     return (
       <aside
         aria-label="Sponsored content"
+        data-visit-section="partner"
         className="rounded-xl border border-border bg-card p-4 min-h-[60px]"
       >
         <p className="text-sm text-muted-foreground mb-2">
@@ -259,6 +269,7 @@ function SponsorSlot() {
     return (
       <aside
         aria-label="Sponsored link"
+        data-visit-section="partner"
         className="rounded-xl border border-border bg-card p-4 min-h-[60px] flex items-center gap-4"
       >
         <p className="text-sm text-muted-foreground shrink-0">
@@ -269,6 +280,7 @@ function SponsorSlot() {
           target="_blank"
           rel="noopener noreferrer sponsored"
           aria-label="Sponsored link (opens in new tab)"
+          onClick={() => trackPartnerClick(cfg.sponsorBackfillUrl!, 'sponsor', 'sponsor')}
           className="text-sm text-[var(--brand-primary)] hover:underline focus-visible:underline focus-visible:outline-none"
         >
           Learn more

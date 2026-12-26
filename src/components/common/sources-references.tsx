@@ -28,6 +28,7 @@ export function SourcesReferences({ sources, className }: SourcesReferencesProps
   return (
     <section
       aria-label="Sources and references"
+      data-visit-section="sources"
       className={className}
     >
       <h2 className="text-2xl font-semibold">Sources &amp; References</h2>

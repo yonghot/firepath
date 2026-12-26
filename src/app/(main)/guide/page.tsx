@@ -125,7 +125,7 @@ export default async function GuidesIndexPage() {
 
       <AnswerBlock entity={GUIDE_HUB_ANSWER} idPrefix="guide-hub-geo" className="mt-16" summaryOnly />
 
-      <section aria-labelledby="short-answers-heading" className="mt-16">
+      <section aria-labelledby="short-answers-heading" data-visit-section="short-answers" className="mt-16">
         <h2 id="short-answers-heading" className="text-2xl font-semibold">
           Short answers
         </h2>

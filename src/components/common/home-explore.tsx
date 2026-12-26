@@ -7,7 +7,7 @@ interface HomeExploreProps {
 
 export function HomeExplore({ className }: HomeExploreProps) {
   return (
-    <section data-home-explore="true" aria-labelledby="home-explore-heading" className={className}>
+    <section data-home-explore="true" data-visit-section="explore" aria-labelledby="home-explore-heading" className={className}>
       <h2 id="home-explore-heading" className="text-2xl font-semibold">
         {HOME_EXPLORE_HEADING}
       </h2>

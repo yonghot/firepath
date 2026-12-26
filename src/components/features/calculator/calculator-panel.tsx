@@ -12,6 +12,17 @@ import { advancedSummary } from '@/lib/utils/advanced-inputs';
 import { formatCurrencyFull } from '@/lib/utils/format';
 import type { SliderConfig } from '@/types/fire.types';
 
+const VISIT_NAMES: Record<SliderConfig['key'], string> = {
+  currentAge: 'age',
+  annualExpenses: 'spending',
+  annualIncome: 'income',
+  savingsRate: 'savings_rate',
+  currentNetWorth: 'invested',
+  retirementAge: 'retire_age',
+  expectedReturn: 'return_rate',
+  inflation: 'inflation',
+  safeWithdrawalRate: 'withdrawal_rate',
+};
 const PRIMARY_CONFIGS = SLIDER_CONFIGS.filter((config) => !config.advanced);
 const ADVANCED_CONFIGS = SLIDER_CONFIGS.filter((config) => config.advanced);
 
@@ -23,6 +34,7 @@ export function CalculatorPanel() {
   const field = (config: SliderConfig) => (
     <NumberField
       key={config.key}
+      visitName={VISIT_NAMES[config.key]}
       label={config.label}
       value={input[config.key]}
       min={config.min}
@@ -38,7 +50,7 @@ export function CalculatorPanel() {
   );
 
   return (
-    <div ref={rootRef} data-calculator-inputs="true">
+    <div ref={rootRef} data-calculator-inputs="true" data-visit-section="form">
       <div className="grid gap-x-3 gap-y-4 min-[22.5rem]:grid-cols-2 sm:max-lg:grid-cols-3">
         {PRIMARY_CONFIGS.map(field)}
       </div>
@@ -61,7 +73,7 @@ export function CalculatorPanel() {
         <div className="grid gap-x-3 gap-y-4 pt-2 pb-3 min-[22.5rem]:grid-cols-2 sm:max-lg:grid-cols-3">
           {ADVANCED_CONFIGS.map(field)}
         </div>
-        <Button type="button" variant="ghost" className="-ml-2.5" onClick={resetToDefaults}>
+        <Button type="button" variant="ghost" className="-ml-2.5" onClick={resetToDefaults} data-visit-field="reset">
           Reset all to the defaults
         </Button>
       </details>

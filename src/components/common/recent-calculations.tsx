@@ -35,7 +35,7 @@ export function RecentCalculations({ className }: RecentCalculationsProps) {
   if (entries.length === 0) return null;
 
   return (
-    <section aria-labelledby="recent-calculations-heading" className={className}>
+    <section aria-labelledby="recent-calculations-heading" data-visit-section="recent-calculations" className={className}>
       <h2 id="recent-calculations-heading" className="text-2xl font-semibold">
         Recent calculations
       </h2>

@@ -30,7 +30,11 @@ interface SubsectionProps {
 
 function Subsection({ id, heading, children }: SubsectionProps) {
   return (
-    <section aria-labelledby={id} className="space-y-4 pt-4 [&>p]:max-w-read [&>ul]:max-w-read">
+    <section
+      aria-labelledby={id}
+      data-visit-section={id.replace(/-heading$/, '')}
+      className="space-y-4 pt-4 [&>p]:max-w-read [&>ul]:max-w-read"
+    >
       <h3 id={id} className="max-w-read scroll-mt-20 text-lg font-semibold text-balance">
         {heading}
       </h3>

@@ -14,7 +14,7 @@ interface GrowthChartSectionProps {
 export function GrowthChartSection({ input, output, example = false }: GrowthChartSectionProps) {
   const yearly = yearlySavings(input);
   return (
-    <section aria-labelledby="growth-chart-heading">
+    <section aria-labelledby="growth-chart-heading" data-visit-section="growth-chart">
       <h2 id="growth-chart-heading" className="text-2xl font-semibold text-balance">
         {`${example ? 'In this example, ' : ''}${growthFinding(input, output)}`}
       </h2>

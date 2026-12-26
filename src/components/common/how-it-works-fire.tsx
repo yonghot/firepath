@@ -21,7 +21,7 @@ export function HowItWorksFire() {
   const realReturn = (1 + expectedReturn) / (1 + inflation) - 1;
 
   return (
-    <section aria-labelledby="how-it-works-heading" className="max-w-read">
+    <section aria-labelledby="how-it-works-heading" data-visit-section="how-it-works" className="max-w-read">
       <h2 id="how-it-works-heading" className="text-2xl font-semibold">
         How the FIRE Calculator Works
       </h2>

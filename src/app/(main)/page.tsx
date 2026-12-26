@@ -55,7 +55,7 @@ export default async function CalculatorPage() {
       />
       <div className="mx-auto max-w-6xl px-4 pt-5 sm:pt-10">
         <h1 className="max-w-4xl text-3xl font-bold text-balance sm:text-4xl">{HOME_TITLE}</h1>
-        <p data-answer-lead="true" className="mt-2 max-w-2xl text-pretty lg:mt-3 lg:text-lg">
+        <p data-answer-lead="true" data-visit-section="top" className="mt-2 max-w-2xl text-pretty lg:mt-3 lg:text-lg">
           Spending {HOME_ANSWER_LEAD.spending} a year takes {HOME_ANSWER_LEAD.target} at a {HOME_ANSWER_LEAD.rate} withdrawal
           rate. Enter your numbers to see your amount and age.
         </p>

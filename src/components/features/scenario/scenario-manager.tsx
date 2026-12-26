@@ -39,7 +39,7 @@ export function ScenarioManager({ onCompare, agreed }: ScenarioManagerProps) {
   };
 
   return (
-    <section aria-labelledby="scenarios-heading">
+    <section aria-labelledby="scenarios-heading" data-visit-section="scenarios" data-visit-field="compare">
       <h2 id="scenarios-heading" className="text-2xl font-semibold">
         What if you spent $5,000 less?
       </h2>

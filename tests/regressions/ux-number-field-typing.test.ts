@@ -169,7 +169,7 @@ describe('UX P1-1: the component uses the draft model, not the per-keystroke ran
   });
 
   const field = (props: { label: string; value: number; min: number; max: number; step: number; unit: 'dollar' | 'year' }) =>
-    renderWithProviders(createElement(NumberField, { ...props, onChange: () => undefined }));
+    renderWithProviders(createElement(NumberField, { ...props, visitName: 'test', onChange: () => undefined }));
 
   it('renders the formatted value with its unit, a numeric keypad hint, a label for the box and a named slider', () => {
     const html = field({ label: 'Income before tax', value: 80000, min: income.min, max: income.max, step: income.step, unit: 'dollar' });

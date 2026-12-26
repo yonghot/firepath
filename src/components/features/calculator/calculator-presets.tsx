@@ -15,22 +15,17 @@ const TEXT_BUTTON =
 
 export function CalculatorPresets({ onApply }: CalculatorPresetsProps) {
   const current = useCalculatorStore((s) => s.input);
-  const updateInput = useCalculatorStore((s) => s.updateInput);
-
-  // Every field goes through updateInput(), the visitor's own edit path: setInput() would suppress calc_input_start and calculator_complete.
-  const fill = (input: FIREInput) => {
-    (Object.keys(input) as Array<keyof FIREInput>).forEach((key) => updateInput(key, input[key]));
-  };
+  const fillInput = useCalculatorStore((s) => s.fillInput);
   const [mine, setMine] = useState<FIREInput | null>(null);
 
   const applyPreset = (input: FIREInput) => {
     if (resolveScenario(current).kind === 'custom') setMine(current);
-    fill(input);
+    fillInput(input);
     onApply();
   };
 
   return (
-    <div data-testid="calculator-presets" className="text-sm">
+    <div data-testid="calculator-presets" data-visit-field="example" className="text-sm">
       <p className="text-muted-foreground">Or try an example</p>
       <div className="flex flex-wrap gap-x-4">
         {CALCULATOR_PRESETS.map((preset) => (
@@ -49,7 +44,7 @@ export function CalculatorPresets({ onApply }: CalculatorPresetsProps) {
         <button
           type="button"
           onClick={() => {
-            fill(mine);
+            fillInput(mine);
             setMine(null);
           }}
           className={TEXT_BUTTON}

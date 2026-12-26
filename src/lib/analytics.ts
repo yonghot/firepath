@@ -21,6 +21,8 @@
  *     touching code again.
  */
 
+import { noteEvent, type VisitEvent } from '@/lib/visit-events';
+
 /** Per-repo site identifier — used as the `site` param on every event so the
  *  shared GA4 property can be split per-site. Falls back to a literal when
  *  the env var isn't set (e.g. local dev without .env). */
@@ -48,7 +50,8 @@ export type EventName =
   | 'ai_referral'
   | 'embed_referral'
   | 'community_referral'
-  | 'human_session';
+  | 'human_session'
+  | VisitEvent;
 
 type EventParamValue = string | number;
 type EventParams = Record<string, EventParamValue>;
@@ -103,10 +106,13 @@ export function isInternalTraffic(): boolean {
  */
 export function trackEvent(name: EventName, params?: EventParams): void {
   if (typeof window === 'undefined') return;
+  noteEvent(name);
   if (typeof window.gtag !== 'function') return;
 
   const merged: InternalEventParams = {
     site: SITE_ID,
+    // The gtag config fixes page_location at the page the visit began on.
+    page_location: window.location.origin + window.location.pathname,
     ...params,
   };
 

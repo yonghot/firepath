@@ -180,11 +180,12 @@ export default async function GuidePage({ params }: GuidePageProps) {
 
       <article className="mt-10">
         <div
+          data-visit-section="article"
           className="prose prose-neutral dark:prose-invert [&>:first-child]:mt-0"
           dangerouslySetInnerHTML={{ __html: htmlContent }}
         />
 
-        <section aria-labelledby="guide-calculator-heading" className="mt-16 mb-24">
+        <section aria-labelledby="guide-calculator-heading" data-visit-section="open-calculator" className="mt-16 mb-24">
           <h2 id="guide-calculator-heading" className="text-2xl font-semibold">
             Try the FIRE Calculator
           </h2>

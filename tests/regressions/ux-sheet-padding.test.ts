@@ -18,7 +18,7 @@ describe('UX P1-4: the inputs are on the page, with nothing pinned over them', (
   });
 
   it('shows sliders only from 1024px, so a phone scroll cannot drag a value', () => {
-    expect(read('src/components/features/calculator/number-field.tsx')).toMatch(/<Slider[\s\S]*?className="hidden [^"]*\blg:block\b[^"]*"/);
+    expect(read('src/components/features/calculator/number-field.tsx')).toMatch(/<label className="hidden lg:block">\s*<Slider\b/);
   });
 
   it('sticks the input column only from 1024px, in a tall window, with More options closed (W9)', () => {

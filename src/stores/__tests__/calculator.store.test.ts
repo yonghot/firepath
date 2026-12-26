@@ -1,27 +1,49 @@
 /**
- * calculator.store.ts — unit tests (부속I T03 hasUserInteracted guard)
+ * calculator.store.ts — unit tests
  *
- * interactionCount is the single source of truth CalculatorClient uses to
- * decide whether calc_input_start / calculator_complete may fire. It must:
- *   1. start at 0 on the initial (SSR/default) state
- *   2. increment on every real user-driven updateInput() call
- *   3. NEVER increment on setInput() (used to hydrate from a shared URL hash
- *      / #result restore — not a real user interaction)
- *   4. NEVER increment on resetToDefaults()
+ * interactionCount moves with every press that fills the form (CalculatorClient
+ * saves on it), never on setInput() or resetToDefaults(). entered says whether
+ * what stands there is the visitor's own entry: only then may calc_input_start
+ * and calculator_complete go out.
  */
 
 import { describe, it, expect, beforeEach } from 'vitest';
 import { useCalculatorStore } from '@/stores/calculator.store';
 import { DEFAULT_INPUT } from '@/constants/fire-defaults';
+import { calculateFIRE } from '@/lib/engine/fire-calculator';
 
 beforeEach(() => {
   useCalculatorStore.setState({
     input: DEFAULT_INPUT,
     interactionCount: 0,
+    entered: false,
   });
 });
 
-describe('calculator.store interactionCount (hasUserInteracted guard)', () => {
+describe('calculator.store entered (whose numbers stand in the form)', () => {
+  const filled = { ...DEFAULT_INPUT, currentAge: 45 };
+
+  it('is true after an entry, and false again after an example, a restore and a reset', () => {
+    const { updateInput, fillInput, setInput, resetToDefaults } = useCalculatorStore.getState();
+    expect(useCalculatorStore.getState().entered).toBe(false);
+    for (const takeAway of [() => fillInput(filled), () => setInput(filled), resetToDefaults]) {
+      updateInput('currentAge', 40);
+      expect(useCalculatorStore.getState().entered).toBe(true);
+      takeAway();
+      expect(useCalculatorStore.getState().entered).toBe(false);
+    }
+  });
+
+  it('an example fills every box at once, with its answer, and is one press to save', () => {
+    useCalculatorStore.getState().fillInput(filled);
+    const { input, output, interactionCount } = useCalculatorStore.getState();
+    expect(input).toEqual(filled);
+    expect(output).toEqual(calculateFIRE(filled));
+    expect(interactionCount).toBe(1);
+  });
+});
+
+describe('calculator.store interactionCount', () => {
   it('starts at 0 on the default/initial state', () => {
     expect(useCalculatorStore.getState().interactionCount).toBe(0);
   });

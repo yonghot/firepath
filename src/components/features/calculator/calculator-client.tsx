@@ -23,6 +23,7 @@ import { trackEvent, IS_SENSITIVE_SITE } from '@/lib/analytics';
 import { useCalculatorPersistence } from '@/hooks/use-calculator-persistence';
 import { useGatedResult } from '@/hooks/use-gated-result';
 import { sameInput } from '@/lib/engine/example-scenarios';
+import { calcBlocked } from '@/lib/visit-events';
 
 type ViewMode = 'calculator' | 'compare';
 
@@ -54,12 +55,13 @@ interface CalculatorClientProps {
 }
 
 export function CalculatorClient({ premiumAvailable = false, embedded = false, lastUpdated }: CalculatorClientProps) {
-  const { input, output, interactionCount, setInput } = useCalculatorStore();
+  const { input, output, interactionCount, entered, setInput } = useCalculatorStore();
   const { scenarios, compareIds } = useScenarioStore();
   const [viewMode, setViewMode] = useState<ViewMode>('calculator');
 
   useScenarioHistory();
   const { gated, accepted } = useGatedResult();
+  const own = entered && accepted === true && !gated.isExample;
 
   const [consentReason, setConsentReason] = useState<string | null>(null);
   const handleCompare = () => {
@@ -70,6 +72,7 @@ export function CalculatorClient({ premiumAvailable = false, embedded = false, l
     }
     setConsentReason('Agree to the terms to compare scenarios.');
     focusTermsConsent();
+    calcBlocked('terms', 'compare');
   };
 
   const handleBack = () => {
@@ -77,11 +80,6 @@ export function CalculatorClient({ premiumAvailable = false, embedded = false, l
     requestAnimationFrame(showResults);
   };
 
-  // 부속I T16 — localStorage persistence. save() is called from the same
-  // interaction effect below (only on a REAL user-driven change, never on
-  // the default render). applyRestore() hydrates via setInput() — like
-  // hash-restoration (T15), this does NOT bump interactionCount, so
-  // restoring a save never itself fires calculator_complete.
   const { pendingRestore, applyRestore, dismissRestore, save } = useCalculatorPersistence<FIREInput>({
     calcType: CALC_TYPE,
     path: '/',
@@ -89,32 +87,27 @@ export function CalculatorClient({ premiumAvailable = false, embedded = false, l
     isShown,
   });
 
-  // 부속I T03 — calc_input_start / calculator_complete funnel.
-  // interactionCount only increments on a real user-driven slider/field
-  // change (see calculator.store.ts updateInput) — never on the initial
-  // SSR/default render, hash-restored state, or resetToDefaults. This is the
-  // hasUserInteracted guard: calc_input_start fires exactly once on the
-  // first real change, calculator_complete fires on every change after that
-  // (debounced to at most one per 2s) since a result re-renders as a direct
-  // consequence of each interaction.
-  const hasStartedRef = useRef(interactionCount > 0);
-  const lastInteractionCountRef = useRef(interactionCount);
+  const startedRef = useRef(entered);
+  const savedCountRef = useRef(interactionCount);
+  // Back on this page with an answer that was counted before: it is no new one.
+  const answeredCountRef = useRef(own ? interactionCount : -1);
   const lastCompleteAtRef = useRef(0);
 
   useEffect(() => {
-    if (interactionCount === 0) return;
-    if (interactionCount === lastInteractionCountRef.current) return;
-    lastInteractionCountRef.current = interactionCount;
-
-    if (!hasStartedRef.current) {
-      hasStartedRef.current = true;
-      trackEvent('calc_input_start', { calc_type: CALC_TYPE });
-    }
-
-    // 부속I T16 — persist the latest real input state on every actual change
-    // (not gated by the calculator_complete debounce below; auto-save should
-    // reflect the user's current inputs even between debounce windows).
+    if (interactionCount === savedCountRef.current) return;
+    savedCountRef.current = interactionCount;
     save(input);
+    if (!entered || startedRef.current) return;
+    startedRef.current = true;
+    trackEvent('calc_input_start', { calc_type: CALC_TYPE });
+    // Only a new press may save or count; the rest is read as it stands at that press.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [interactionCount]);
+
+  // Agreeing to the terms after typing brings the answer too, with no new press in the form.
+  useEffect(() => {
+    if (!own || interactionCount === answeredCountRef.current) return;
+    answeredCountRef.current = interactionCount;
 
     const now = Date.now();
     if (now - lastCompleteAtRef.current < COMPLETE_DEBOUNCE_MS) return;
@@ -125,13 +118,8 @@ export function CalculatorClient({ premiumAvailable = false, embedded = false, l
         ? { result_bucket: bucketTargetAmount(output.results.regular.targetAmount) }
         : {}),
     });
-    // `output`/`save`/`input` are intentionally excluded from deps: they're
-    // read at event-fire time only (latest value via closure over component
-    // scope on each render), and this effect must key SOLELY on
-    // interactionCount (the hasUserInteracted signal) — reacting to their
-    // changes too would break the debounce-per-interaction contract.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [interactionCount]);
+  }, [own, interactionCount]);
 
   const compareScenarios: [Scenario, Scenario] | null = (() => {
     if (!compareIds) return null;
@@ -146,14 +134,18 @@ export function CalculatorClient({ premiumAvailable = false, embedded = false, l
     <div className="lg:grid lg:grid-cols-[24rem_minmax(0,1fr)] lg:items-start lg:gap-x-12">
       <div
         data-calculator-form="true"
+        data-visit-calc="fire_timeline"
         tabIndex={-1}
         className="scroll-mt-20 outline-none lg:top-20 lg:[@media(min-height:54rem)]:not-has-[details[open]]:sticky"
       >
         <CalculatorPanel />
         {accepted === true ? (
-          <Button type="button" onClick={showResults} className="mt-4 h-12 w-full text-base lg:hidden">
-            View results
-          </Button>
+          <>
+            <Button type="button" onClick={showResults} className="mt-4 h-12 w-full text-base lg:hidden">
+              View results
+            </Button>
+            <div hidden data-visit-field="terms" />
+          </>
         ) : (
           <TermsConsentRow className="mt-2" reason={consentReason} />
         )}
@@ -175,7 +167,9 @@ export function CalculatorClient({ premiumAvailable = false, embedded = false, l
 
         <ResultRelated output={gated.output} input={gated.input} example={gated.isExample} embedded={embedded} />
 
-        <ScenarioManager onCompare={handleCompare} agreed={accepted === true} />
+        <div data-visit-calc="fire_timeline">
+          <ScenarioManager onCompare={handleCompare} agreed={accepted === true} />
+        </div>
 
         {premiumAvailable && !comparing && (
           <>

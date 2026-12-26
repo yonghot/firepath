@@ -9,21 +9,18 @@ import { onDataCleared } from '@/lib/clear-my-data';
 interface CalculatorState {
   input: FIREInput;
   output: FIREOutput;
-  /**
-   * Incremented ONLY by updateInput() — a real, user-driven slider/field
-   * change. Never bumped by setInput() (used to hydrate from a shared URL
-   * hash) or resetToDefaults(). Consumed by CalculatorClient (부속I T03) as
-   * the single source of truth for "did a human actually interact with this
-   * calculator", so calc_input_start / calculator_complete never fire on the
-   * default SSR render or on hash-restored state.
-   */
+  /** Moves with every press that fills the form (updateInput, fillInput), never with setInput or resetToDefaults: CalculatorClient saves on it. */
   interactionCount: number;
+  /** The visitor's own entry stands in the form, not an example, a shared link or a save: only then may calc_input_start and calculator_complete go out. */
+  entered: boolean;
   advancedOpen: boolean;
   /** A field holds typed text that is not in `input` yet. */
   editing: boolean;
   setEditing: (editing: boolean) => void;
   setAdvancedOpen: (open: boolean) => void;
   updateInput: <K extends keyof FIREInput>(key: K, value: FIREInput[K]) => void;
+  /** An example, or the visitor's numbers put back after one. */
+  fillInput: (input: FIREInput) => void;
   setInput: (input: FIREInput) => void;
   resetToDefaults: () => void;
 }
@@ -34,6 +31,7 @@ export const useCalculatorStore = create<CalculatorState>((set) => ({
   input: DEFAULT_INPUT,
   output: initialOutput,
   interactionCount: 0,
+  entered: false,
   advancedOpen: false,
   editing: false,
 
@@ -47,14 +45,18 @@ export const useCalculatorStore = create<CalculatorState>((set) => ({
         input: newInput,
         output: calculateFIRE(newInput),
         interactionCount: state.interactionCount + 1,
+        entered: true,
       };
     }),
 
+  fillInput: (input) =>
+    set((state) => ({ input, output: calculateFIRE(input), interactionCount: state.interactionCount + 1, entered: false })),
+
   setInput: (input) =>
-    set({ input, output: calculateFIRE(input) }),
+    set({ input, output: calculateFIRE(input), entered: false }),
 
   resetToDefaults: () =>
-    set({ input: DEFAULT_INPUT, output: initialOutput }),
+    set({ input: DEFAULT_INPUT, output: initialOutput, entered: false }),
 }));
 
-onDataCleared(() => useCalculatorStore.setState({ input: DEFAULT_INPUT, output: initialOutput, advancedOpen: false, editing: false }));
+onDataCleared(() => useCalculatorStore.setState({ input: DEFAULT_INPUT, output: initialOutput, entered: false, advancedOpen: false, editing: false }));

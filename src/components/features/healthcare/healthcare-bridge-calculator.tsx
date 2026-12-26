@@ -22,6 +22,7 @@ import { onDataCleared } from '@/lib/clear-my-data';
 import { decodeAges, encodeAges } from '@/lib/engine/url-state';
 import { NOT_YOUR_NUMBERS } from '@/lib/engine/example-scenarios';
 import { evaluateAgreeAttempt } from '@/lib/terms-consent';
+import { calcBlocked } from '@/lib/visit-events';
 import { useEarlyInput } from '@/hooks/use-early-input';
 import { scenarioEntry, scenarioInHistory, takeFromAddress } from '@/hooks/use-scenario-history';
 
@@ -132,8 +133,16 @@ const FIELD_IDS: Record<FieldName, string> = {
   annualGrowthRate: 'hb-growth-rate',
 };
 
+const VISIT_NAMES: Record<FieldName, string> = {
+  currentAge: 'age',
+  retirementAge: 'retire_age',
+  annualPremium: 'premium',
+  annualGrowthRate: 'premium_growth',
+};
+
 interface EntryProps {
   id: string;
+  visitName: string;
   label: string;
   value: string;
   onChange: (value: string) => void;
@@ -145,10 +154,10 @@ interface EntryProps {
   hint?: ReactNode;
 }
 
-function Entry({ id, label, value, onChange, inputMode = 'numeric', before, after, error, hint }: EntryProps) {
+function Entry({ id, visitName, label, value, onChange, inputMode = 'numeric', before, after, error, hint }: EntryProps) {
   const notes = [after && `${id}-unit`, error && `${id}-error`, hint && `${id}-hint`].filter(Boolean).join(' ');
   return (
-    <div data-field="true" className="min-w-0">
+    <div data-field="true" data-visit-field={visitName} className="min-w-0">
       <label htmlFor={id} className="mb-1 block text-sm font-medium">
         {label}
       </label>
@@ -279,8 +288,14 @@ export function HealthcareBridgeCalculator() {
     setAgreeAlert(attempt.alert);
     // Opened on the element itself: a field inside a closed <details> cannot take the focus below.
     if (moreRef.current && problems.some(({ field }) => field === 'annualGrowthRate')) moreRef.current.open = true;
-    if (problems.length > 0) document.getElementById(FIELD_IDS[problems[0].field])?.focus();
-    else if (attempt.focusCheckbox) checkboxRef.current?.focus();
+    if (problems.length > 0) {
+      const [{ field }] = problems;
+      document.getElementById(FIELD_IDS[field])?.focus();
+      calcBlocked(form[field].trim() === '' ? 'missing' : 'invalid', VISIT_NAMES[field]);
+    } else if (attempt.focusCheckbox) {
+      checkboxRef.current?.focus();
+      calcBlocked('terms', 'terms');
+    }
     if (!attempt.accepted) return;
     const computed = estimate(parsed);
     if (computed) {
@@ -307,6 +322,7 @@ export function HealthcareBridgeCalculator() {
 
   const entry = (field: FieldName) => ({
     id: FIELD_IDS[field],
+    visitName: VISIT_NAMES[field],
     value: form[field],
     error: errors[field],
     onChange: (value: string) => edit({ [field]: value }),
@@ -331,6 +347,7 @@ export function HealthcareBridgeCalculator() {
         noValidate
         onSubmit={handleSubmit}
         aria-label="Healthcare bridge cost estimator"
+        data-visit-calc="healthcare_bridge"
         tabIndex={-1}
         className="scroll-mt-20 space-y-4 outline-none"
       >
@@ -391,7 +408,7 @@ export function HealthcareBridgeCalculator() {
               after="%"
               hint="On top of your age. 5 is an example, not a published figure. Leave blank for 0%."
             />
-            <div className="flex items-start gap-3">
+            <div data-visit-field="price_by_age" className="flex items-start gap-3">
               <input
                 id="hb-price-by-age"
                 type="checkbox"
@@ -408,7 +425,7 @@ export function HealthcareBridgeCalculator() {
         </details>
 
         <div>
-          <div className="flex items-start gap-3">
+          <div data-visit-field="terms" className="flex items-start gap-3">
             <input
               ref={checkboxRef}
               id="hb-terms-checkbox"
