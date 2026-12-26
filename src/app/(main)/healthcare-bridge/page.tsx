@@ -46,16 +46,24 @@ const SOURCES = sourceList([
   ["ecfr-age-rating-limit", "45 CFR 147.102", "Limits the price difference between adults of different ages to 3 to 1, and sets how a family is priced."],
   ["hhs-2026-poverty-line-1", "HealthCare.gov: Federal poverty level", "2026 poverty line used for 2027 plans, and the 138% Medicaid line."],
   ["irs-ptc-income-range", "IRS: Eligibility for the premium tax credit", "Income range and repayment of excess credit."],
+  ["irs-ptc-other-bars", "IRS: Eligibility requirements for the premium tax credit", "What rules out the credit besides income."],
+  ["irs-p974-post-employment", "IRS Publication 974", "What enrolling in a job, COBRA or retiree plan does to the credit."],
+  ["healthcare-gov-income-kinds", "HealthCare.gov: Income to include", "Gains, dividends, interest and Social Security count."],
+  ["irs-roth-conversion-taxable", "IRS: Questions on IRAs", "The tax on a Roth conversion."],
   ["cms-noncitizen-credit-2027", "CMS: Noncitizens and Marketplace savings from 2027", "Which noncitizens can still get the credit."],
   ["nj-state-savings-2027", "New Jersey Department of Banking and Insurance", "State savings on top of the federal credit for 2027 plans."],
   ["cfr-medicaid-monthly-income", "42 CFR 435.603", "The income Medicaid looks at when you apply."],
   ["cms-medicaid-work-hours", "CMS: Medicaid work requirement fact sheet", "Who has to meet the requirement, what counts and who is exempt."],
   ["fr-medicaid-work-income-kind", "Federal Register: Medicaid community engagement rule, 42 CFR 435.552", "Which income counts toward the monthly amount."],
+  ["cms-medicaid-lookback", "CMS bulletin, December 8, 2025", "The months before applying, and between renewals, that the work requirement looks at."],
+  ["dol-federal-minimum-wage", "U.S. Department of Labor: Minimum wage", "The hourly wage behind the monthly income figure."],
   ["cms-medicaid-hold-harmless", "CMS: Medicaid hold harmless period", "Optional for states, through June 30, 2027."],
   ["healthcare-gov-roth-income", "HealthCare.gov: What to include as income", "Retirement withdrawals that count, and Roth ones that do not."],
   ["cms-open-enrollment-2027", "CMS bulletin, December 15, 2026", "Sign-up dates for 2027 plans on HealthCare.gov."],
   ["healthcare-gov-retirees", "HealthCare.gov: Health coverage for retirees", "Special sign-up window, retiree coverage and withdrawals as income."],
   ["ecfr-sep-coverage-end", "45 CFR 155.420", "The special sign-up window and the day it is counted from."],
+  ["healthcare-gov-sep-required", "HealthCare.gov: Special enrollment period", "Sign-up after open enrollment."],
+  ["healthcare-gov-medicare-savings-end", "HealthCare.gov: Changing from the Marketplace to Medicare", "When Marketplace savings end."],
   ["healthcare-gov-coverage-gap", "HealthCare.gov: Medicaid expansion and you", "Adults who get neither Medicaid nor Marketplace savings."],
   ["healthcare-gov-cobra-switch", "HealthCare.gov: COBRA coverage", "When you can move from COBRA to a Marketplace plan."],
   ["medicare-gov-cobra-at-65", "Medicare.gov: Working past 65", "Signing up at 65 with COBRA or retiree coverage."],
@@ -65,6 +73,7 @@ const SOURCES = sourceList([
   ["medicare-gov-start", "Medicare.gov: When does Medicare coverage start?", "Sign-up around age 65."],
   ["ussc-426-ssa-226", "42 U.S.C. 426", "Medicare hospital insurance from age 65."],
   ["cms-2027-part-b-premium", "CMS: 2027 Medicare Part B premium", "Standard monthly premium."],
+  ["medicare-gov-part-a-premium", "Medicare.gov: Medicare costs", "Who pays a premium for Part A."],
 ]);
 
 const usd = formatCurrencyFull;
@@ -102,7 +111,7 @@ const HEALTHCARE_BRIDGE_FAQ: FaqItem[] = [
   },
   {
     q: "What if I retire at 65 or later?",
-    a: `Medicare can start at ${MEDICARE_ELIGIBILITY_AGE}, so there are no years to cover for you. A spouse or partner under ${MEDICARE_ELIGIBILITY_AGE} still needs coverage: run the estimate with their age. Medicare has its own premium: the standard Part B amount is $${ledgerNumber("cms-2027-part-b-premium").toFixed(2)} a month in 2027.`,
+    a: `Medicare can start at ${MEDICARE_ELIGIBILITY_AGE}, so there are no years to cover for you. A spouse or partner under ${MEDICARE_ELIGIBILITY_AGE} still needs coverage: run the estimate with their age. Medicare has its own premium: the standard Part B amount is $${ledgerNumber("cms-2027-part-b-premium").toFixed(2)} a month in 2027. Part A usually has no premium after about ${ledgerNumber("medicare-gov-part-a-premium")} years of Medicare-taxed work by you or your spouse. Without that, Part A has a monthly premium too.`,
   },
   {
     q: "Does the tool work out my Marketplace savings?",

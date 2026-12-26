@@ -10,7 +10,7 @@ import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { isPremiumPurchasable } from '@/lib/premium-availability';
 import { adsEnabled } from '@/lib/ads-env';
 import { isMessageEndpointConfigured } from '@/lib/feedback-endpoint';
-import { DEPLOY_DAY } from '@/lib/data/deploy-day';
+import { GUIDELINES_RELEASE } from '@/lib/data/deploy-day';
 import { formatIsoDate } from '@/lib/utils/format';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -69,7 +69,7 @@ export default function PrivacyPage() {
     <div className="mx-auto max-w-6xl px-4 pt-5 sm:pt-10">
       <PageHeader title="Privacy Policy" crumbs={[{ name: 'Privacy Policy', path: '/privacy' }]} />
       <p className="mt-2 max-w-note text-sm text-muted-foreground">
-        Effective date: June 28, 2026 &mdash; Last updated: {formatIsoDate(DEPLOY_DAY)}
+        Effective date: June 28, 2026 &mdash; Last updated: {formatIsoDate(GUIDELINES_RELEASE)}
       </p>
 
       <WithContents items={contents}>

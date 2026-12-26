@@ -37,7 +37,7 @@ const lasted = (years: number) => pct2(successCell(SWR_BACKTEST, MAIN_VARIANT, y
 export const metadata: Metadata = buildMeta({
   title: 'How We Calculate: FIRE Formulas and Cited Data Sources',
   description:
-    'How FIREPath computes your FIRE numbers: the 4% rule, inflation-adjusted real returns, year-by-year compounding, and the five FIRE-type multipliers.',
+    'How FIREPath computes your FIRE numbers: the 4% rule, inflation-adjusted real returns, year-by-year compounding, and how the five FIRE types are worked out.',
   path: '/methodology',
   ogType: 'article',
 });
@@ -161,7 +161,10 @@ export default function MethodologyPage() {
         </ArticleSection>
 
         <ArticleSection id="fire-types" heading="Lean, Regular, Fat and Barista each cover a set share of spending">
-          <p>The five FIRE types apply a different multiplier to your current annual expenses before dividing by the SWR:</p>
+          <p>
+            Lean, Regular, Fat and Barista apply a different multiplier to your current annual expenses before dividing by the SWR. Coast
+            starts from the Regular target.
+          </p>
           <ul className="list-disc space-y-2 pl-5">
             <li><span className="font-medium">Lean FIRE</span> — 60% of expenses (minimalist retirement)</li>
             <li><span className="font-medium">Regular FIRE</span> — 100% of expenses (current lifestyle)</li>

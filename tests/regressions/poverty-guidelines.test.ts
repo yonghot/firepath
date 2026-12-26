@@ -86,7 +86,7 @@ describe('/poverty-guidelines-2027', () => {
     const medicaid = await part('medicaid');
     expect(medicaid).toContain('The other states do not use this line');
     expect(medicaid).toContain('1 person$22,025$22,949');
-    expect(medicaid).toContain('2026 line (in use now)');
+    expect(medicaid).toContain('2026 line2027 line (our estimate)');
   });
 
   it('starts the credit at the poverty line only where Medicaid was not expanded', async () => {
@@ -101,6 +101,19 @@ describe('/poverty-guidelines-2027', () => {
     expect(await part('credit')).toContain('a noncitizen has to be a green card holder, a Cuban or Haitian entrant or here under a Compact of Free Association');
     expect(await part('dates')).toContain('each October 1');
     expect(await part('dates')).toContain('from March 1, 2026');
+  });
+
+  it('gives what rules out the credit and what counts as income wherever it gives the income lines', async () => {
+    for (const [path, id] of [[PATH, 'credit'], ['/healthcare-bridge', 'income']]) {
+      const section = text((await doc(path)).querySelector(`#${id}-heading`)!.closest('section')!);
+      expect(section, path).toContain('join one that counts as affordable and covers enough');
+      expect(section, path).toContain('married and file separately');
+      expect(section, path).toContain('claim you as a dependent');
+    }
+    for (const [path, id] of [[PATH, 'plan'], ['/healthcare-bridge', 'income']]) {
+      const section = text((await doc(path)).querySelector(`#${id}-heading`)!.closest('section')!);
+      expect(section, path).toContain('Roth conversions, capital gains, dividends, interest (tax-exempt too) and all Social Security benefits');
+    }
   });
 
   it('is linked from the health insurance page and the guides', async () => {

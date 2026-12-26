@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { DEPLOY_DAY } from '@/lib/data/deploy-day';
+import { GUIDELINES_RELEASE } from '@/lib/data/deploy-day';
 import { formatIsoDate } from '@/lib/utils/format';
 import { preloadPages, renderPage } from './helpers/render-pages';
 
@@ -64,7 +64,7 @@ describe('K5/K16: the privacy page describes the consent, collection and cookie 
   it('the last-updated date is the day the last wording change went live (K14-c)', async () => {
     configure({ ads: true, endpoint: true });
     const privacy = text(await renderPage('/privacy'));
-    expect(privacy).toContain(`Last updated: ${formatIsoDate(DEPLOY_DAY)}`);
+    expect(privacy).toContain(`Last updated: ${formatIsoDate(GUIDELINES_RELEASE)}`);
   });
 
   it('says what Google Analytics still receives after a decline, and where (K57)', async () => {

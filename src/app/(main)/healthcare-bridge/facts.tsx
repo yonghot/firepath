@@ -1,12 +1,14 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { ArticleSection, Cite } from '@/components/common/article-section';
+import { CreditBars } from '@/components/common/credit-bars';
+import { IncomeThatCounts } from '@/components/common/income-that-counts';
 import { DataTable } from '@/components/common/data-table';
 import { getHsaLimits } from '@/lib/data/retirement-limits';
 import { ledgerNumber, ledgerRead } from '@/lib/data/source-ledger';
 import { ageRatio } from '@/lib/engine/age-rating';
 import { HEALTHCARE_EXAMPLE, MEDICARE_ELIGIBILITY_AGE } from '@/lib/engine/healthcare-bridge';
-import { CREDIT_LIMIT_PCT, PRICE_AGE, PRICE_STATES, SCENARIO_AGES, bridgeScenario, incomeRows, premiumRows, statePremiumRows } from '@/lib/seo/healthcare-facts';
+import { CREDIT_LIMIT_PCT, PRICE_AGE, PRICE_STATES, SCENARIO_AGES, bridgeScenario, hsaSpousesSentence, incomeRows, premiumRows, statePremiumRows } from '@/lib/seo/healthcare-facts';
 import { formatCurrencyFull, formatIsoDate } from '@/lib/utils/format';
 
 export const FACT_HEADINGS = {
@@ -111,12 +113,10 @@ export function InsuranceFacts() {
         />
         <p>
           This is the federal credit. Some states add help of their own above the line, such as{' '}
-          <Cite id="nj-state-savings-2027">New Jersey, up to {ledgerNumber('nj-state-savings-2027')}%</Cite>. From 2027 a noncitizen has to
-          be{' '}
-          <Cite id="cms-noncitizen-credit-2027">
-            a green card holder, a Cuban or Haitian entrant or here under a Compact of Free Association
-          </Cite>{' '}
-          to get the credit, whatever the income.
+          <Cite id="nj-state-savings-2027">New Jersey, up to {ledgerNumber('nj-state-savings-2027')}%</Cite>.
+        </p>
+        <p>
+          <CreditBars />
         </p>
         <p>
           In a state that does not give adults Medicaid for low income alone, an adult under {MEDICARE_ELIGIBILITY_AGE} with income below the
@@ -134,28 +134,27 @@ export function InsuranceFacts() {
           arrive early in 2027.
         </p>
         <p>
-          Withdrawals from an IRA or 401(k) <Cite id="healthcare-gov-withdrawals-income">generally count as income</Cite>, so the amount you
-          take out in a year can change what you pay. Qualified withdrawals from a Roth account{' '}
-          <Cite id="healthcare-gov-roth-income">do not count</Cite>. If you were paid more credit in advance than your tax return allows, you{' '}
-          <Cite id="irs-ptc-repayment">repay all of the difference</Cite>.
+          <IncomeThatCounts /> So what you take out or convert in a year can change what you pay. If you were paid more credit in advance
+          than your tax return allows, you <Cite id="irs-ptc-repayment">repay all of the difference</Cite>.
         </p>
 
         <Subsection id="work-rule-heading" heading={FACT_HEADINGS.work}>
           <p>
-            From January 1, 2027, adults aged 19 to 64 who get Medicaid on income alone have to show{' '}
-            <Cite id="cms-medicaid-work-hours">one of these</Cite> when they apply and when their coverage is renewed. Some states started
-            earlier, and a state <Cite id="fr-medicaid-later-start">can be allowed to start later</Cite>.
+            From January 1, 2027, adults aged 19 to 64 who get Medicaid on income alone have to meet{' '}
+            <Cite id="cms-medicaid-work-hours">one of these</Cite> <Cite id="cms-medicaid-lookback">in the month before they apply</Cite> (a
+            state can ask for up to three months in a row), and then in one or more months between renewals. Some states started earlier, and a state <Cite id="fr-medicaid-later-start">can be allowed to start later</Cite>.
           </p>
           <ul className="list-disc pl-5 space-y-1">
             <li>{ledgerNumber('cms-medicaid-work-hours')} hours a month of work, community service or a work program, or a mix of these with study</li>
             <li>enrollment in school at least half-time</li>
             <li>
-              a monthly income of at least {usd(ledgerNumber('cms-medicaid-work-income'))} (2026 figure), which{' '}
+              a monthly income of at least {usd(ledgerNumber('cms-medicaid-work-income'))} ({ledgerNumber('cms-medicaid-work-hours')} times
+              the <Cite id="dol-federal-minimum-wage">${ledgerNumber('dol-federal-minimum-wage')} federal minimum wage</Cite>), which{' '}
               <Cite id="fr-medicaid-work-income-kind">can include unearned household income</Cite> as Medicaid counts it
             </li>
             <li>
-              for seasonal workers, income that averaged at least {usd(ledgerNumber('cms-medicaid-work-income'))} a month (2026 figure) over the
-              past 6 months
+              for seasonal workers, income that averaged at least {usd(ledgerNumber('cms-medicaid-work-income'))} a month over the past 6
+              months
             </li>
           </ul>
           <p>
@@ -170,10 +169,12 @@ export function InsuranceFacts() {
 
       <ArticleSection id="dates-heading" heading={FACT_HEADINGS.dates}>
         <p>
-          For 2027, HealthCare.gov takes sign-ups through{' '}
-          <Cite id="cms-open-enrollment-2027">{formatIsoDate(String(ledgerRead('cms-open-enrollment-2027').value))}</Cite>, and a plan picked by
-          then starts February 1. If your state runs its own marketplace, check the dates there. Losing job coverage{' '}
-          <Cite id="healthcare-gov-sep-window">opens a separate window</Cite>, from {ledgerNumber('healthcare-gov-sep-window')} days before to{' '}
+          HealthCare.gov&apos;s open enrollment for 2027 plans runs through{' '}
+          <Cite id="cms-open-enrollment-2027">{formatIsoDate(String(ledgerRead('cms-open-enrollment-2027').value))}</Cite>. Without a special
+          enrollment period, a plan picked from December 23, 2026 through that day starts February 1. After that day, a 2027 plan needs a{' '}
+          <Cite id="healthcare-gov-sep-required">special enrollment period</Cite>. If your state runs its own marketplace, check the dates
+          there. Losing job coverage{' '}
+          <Cite id="healthcare-gov-sep-window">opens such a period</Cite>, from {ledgerNumber('healthcare-gov-sep-window')} days before to{' '}
           {ledgerNumber('healthcare-gov-sep-window')} days after <Cite id="ecfr-sep-coverage-end">the last day of that coverage</Cite>.
         </p>
 
@@ -187,9 +188,15 @@ export function InsuranceFacts() {
             marriage opens a window. If you are enrolled in retiree coverage from an employer, you{' '}
             <Cite id="healthcare-gov-retirees">cannot get Marketplace savings</Cite>.
           </p>
+          <h3 className="max-w-read pt-4 text-lg font-semibold text-balance">What to do at {MEDICARE_ELIGIBILITY_AGE}</h3>
           <p>
             At {MEDICARE_ELIGIBILITY_AGE}, <Cite id="medicare-gov-cobra-at-65">sign up for Medicare</Cite> even if you have COBRA or retiree
             coverage. COBRA does not extend the time to sign up, and signing up late can add a penalty to your Part B premium.
+          </p>
+          <p>
+            With a Marketplace plan, plan the move too: Marketplace savings{' '}
+            <Cite id="healthcare-gov-medicare-savings-end">end once you can get Part A without a premium</Cite>. If you would have to pay for
+            Part A, you can choose between Medicare and the Marketplace; compare the late-enrollment penalties first.
           </p>
         </Subsection>
       </ArticleSection>
@@ -205,7 +212,8 @@ export function InsuranceFacts() {
           <Cite id="irs-p969-hsa-eligible">not claimed as a dependent</Cite>. Bronze and catastrophic Marketplace plans{' '}
           <Cite id="irs-n-26-05-bronze-hsa">count as HSA plans</Cite>. The{' '}
           <Cite id="irs-2027-hsa-self-only-limit">2027 limit</Cite> is {usd(hsa.selfOnly)} if the plan covers one person or{' '}
-          {usd(hsa.family)} if it covers a family, plus {usd(hsa.catchUp55)} from age 55.
+          {usd(hsa.family)} if it covers a family, plus {usd(hsa.catchUp55)} from age 55.{' '}
+          <Cite id="irs-p969-hsa-spouses">{hsaSpousesSentence(usd(hsa.catchUp55))}</Cite>
         </p>
       </ArticleSection>
 

@@ -101,7 +101,14 @@ export function BridgeAnswerPanel({ caption, estimate, pending = false, onChange
       )}
 
       <div className="mt-6 max-w-note space-y-2 text-sm text-muted-foreground">
-        {bridge && <p>This adds up premiums. Deductibles, copays and Marketplace savings are not included, and prices and rules change.</p>}
+        {bridge && (
+          <p>
+            {bridge.annualGrowthRate === 0 || (bridge.retirementAge <= bridge.currentAge && bridge.bridgeYears <= 1)
+              ? 'This adds up premiums. '
+              : 'This adds up premiums as they would be paid in later years, so it is not in today’s dollars. '}
+            Deductibles, copays and Marketplace savings are not included, and prices and rules change.
+          </p>
+        )}
         {bridge && bridge.retirementAge > bridge.currentAge && bridge.annualGrowthRate !== 0 && (
           <p className="tabular-nums">{fromTodaysPrice(bridge)}</p>
         )}

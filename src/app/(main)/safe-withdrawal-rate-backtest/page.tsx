@@ -14,6 +14,7 @@ import { ledgerRead } from '@/lib/data/source-ledger';
 import {
   MAIN_VARIANT,
   SAME_WINDOW_VARIANTS,
+  pct2,
   SWR_BACKTEST as data,
   backtestDescription,
   backtestAnswer,
@@ -200,7 +201,7 @@ export default function SafeWithdrawalRateBacktestPage() {
             full precision. Against the Federal Reserve&apos;s H.15 release over {int2(data.checks, 'tenYearVsFed', 'months')}{' '}
             overlapping months, the largest difference in the 10-year rate is {fixed(data.checks, 'tenYearVsFed', 'maxAbsDiffPctPoints', 2)}{' '}
             percentage points. Shiller&apos;s own bond column compounds monthly, and the bond monthly factor differs from it by up
-            to {pct1(data.checks, 'bondMonthlyFactorMaxAbsDiffVsShillerColumn')} in a single month.
+            to {pct2(Number(data.checks.bondMonthlyFactorMaxAbsDiffVsShillerColumn) * 100)} in a single month.
           </p>
         </ArticleSection>
 
@@ -271,10 +272,6 @@ export default function SafeWithdrawalRateBacktestPage() {
 
 function fixed(checks: Record<string, unknown>, key: string, field: string, digits: number): string {
   return (checks[key] as Record<string, number>)[field].toFixed(digits);
-}
-
-function pct1(checks: Record<string, unknown>, key: string): string {
-  return `${((checks[key] as number) * 100).toFixed(1)}%`;
 }
 
 function int2(checks: Record<string, unknown>, key: string, field: string): string {

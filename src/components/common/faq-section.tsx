@@ -21,7 +21,7 @@ const FAQ_ITEMS = [
   },
   {
     q: 'How is the FIRE number calculated?',
-    a: 'Your FIRE number is based on a Safe Withdrawal Rate (default 4%). Divide your annual expenses by your SWR to get the portfolio size needed. For example, if you spend $40,000/year with a 4% SWR, you need $1,000,000. Each FIRE type applies a different multiplier to your expenses.',
+    a: 'Your FIRE number is based on a Safe Withdrawal Rate (default 4%). Divide your annual expenses by your SWR to get the portfolio size needed. For example, if you spend $40,000/year with a 4% SWR, you need $1,000,000. Lean, Regular, Fat and Barista FIRE each use a different share of your expenses. Coast FIRE starts from the Regular target.',
   },
   {
     q: 'What is the 4% rule?',

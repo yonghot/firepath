@@ -170,7 +170,7 @@ describe('cross-check sentence prints the dataset differences, not a match claim
     const text = html.replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/\s+/g, ' ');
     const c = SWR_BACKTEST.checks as unknown as { tenYearVsFed: { maxAbsDiffPctPoints: number }; bondMonthlyFactorMaxAbsDiffVsShillerColumn: number };
     expect(text).toContain(`the largest difference in the 10-year rate is ${c.tenYearVsFed.maxAbsDiffPctPoints.toFixed(2)} percentage points`);
-    expect(text).toContain(`by up to ${(c.bondMonthlyFactorMaxAbsDiffVsShillerColumn * 100).toFixed(1)}% in a single month`);
+    expect(text).toContain(`by up to ${(c.bondMonthlyFactorMaxAbsDiffVsShillerColumn * 100).toFixed(2)}% in a single month`);
     expect(text).not.toMatch(/\bmatches (the Fed|BLS|Shiller)/i);
   });
 });

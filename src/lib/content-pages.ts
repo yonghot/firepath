@@ -27,7 +27,7 @@ const page = (path: string, kind: ContentPage['kind'], title: string, descriptio
 });
 
 export const CORE_PAGES: ContentPage[] = [
-  page('/', 'core', 'FIRE Calculator', 'Compare all 5 FIRE types on one interactive timeline.', REDESIGN_RELEASE),
+  page('/', 'core', 'FIRE Calculator', 'Compare all 5 FIRE types on one interactive timeline.', DEPLOY_DAY),
   page(
     '/guide',
     'hub',
@@ -35,7 +35,7 @@ export const CORE_PAGES: ContentPage[] = [
     'Short answers on FIRE types, the 4% rule, early 401(k) access, 2027 limits and health insurance, each with its guide.',
     DEPLOY_DAY,
   ),
-  page('/fire-types', 'hub', 'FIRE Types Explained', 'Formulas and worked examples for all 5 FIRE types.', REDESIGN_RELEASE),
+  page('/fire-types', 'hub', 'FIRE Types Explained', 'Formulas and worked examples for all 5 FIRE types.', DEPLOY_DAY),
   page(
     '/healthcare-bridge',
     'spoke',
@@ -55,7 +55,7 @@ export const CORE_PAGES: ContentPage[] = [
     'spoke',
     'The Complete FIRE Guide',
     'How long 4% has lasted, using a 401(k) before 59½, 2027 contribution limits and Social Security, with cited sources.',
-    REDESIGN_RELEASE,
+    DEPLOY_DAY,
   ),
   page(
     '/poverty-guidelines-2027',
@@ -64,7 +64,7 @@ export const CORE_PAGES: ContentPage[] = [
     'When the 2027 figures are due, our estimate until then, and the income lines already set for 2027 health plans.',
     DEPLOY_DAY,
   ),
-  page('/safe-withdrawal-rate-backtest', 'spoke', 'Safe Withdrawal Rate Backtest', backtestDescription(), REDESIGN_RELEASE),
+  page('/safe-withdrawal-rate-backtest', 'spoke', 'Safe Withdrawal Rate Backtest', backtestDescription(), DEPLOY_DAY),
   page(
     '/methodology',
     'core',

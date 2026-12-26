@@ -20,6 +20,7 @@ import {
 import { realReturnOf } from '@/lib/engine/coast-threshold';
 import { MEDICARE_ELIGIBILITY_AGE } from '@/lib/engine/healthcare-bridge';
 import { savingsRateChart } from '@/lib/seo/charts';
+import { hsaSpousesSentence } from '@/lib/seo/healthcare-facts';
 import { regularReachSensitivity } from '@/lib/seo/reach-sensitivity';
 import { yearsBySavingsRate } from '@/lib/seo/scenario-tables';
 import { formatPercent } from '@/lib/utils/format';
@@ -224,6 +225,9 @@ function LimitsSection() {
         ]}
       />
       <p>
+        <Cite id="irs-p969-hsa-spouses">{hsaSpousesSentence(usd(hsa.catchUp55))}</Cite>
+      </p>
+      <p>
         An IRA contribution needs <Cite id="irs-p590a-compensation">earnings from work</Cite>, yours or your spouse&apos;s if you file jointly, so
         plan for that if you stop work. A 457(b) <Cite id="irs-457b-separate-limit">has its own limit</Cite>, so someone with both a 403(b) and a
         457(b) can use the workplace limit twice.
@@ -231,7 +235,9 @@ function LimitsSection() {
       <p>
         The Roth IRA limit shrinks to zero between {income('irs-2027-roth-ira-single-start')} and {income('irs-2027-roth-ira-single-end')} of
         income for a single filer, and between {income('irs-2027-roth-ira-joint-start')} and {income('irs-2027-roth-ira-joint-end')} for a
-        married couple filing jointly. If your {irs.current.year - 1} wages from the employer were above{' '}
+        married couple filing jointly. If you are married, file separately and lived with your spouse during the year, it shrinks from the
+        first dollar and is gone at <Cite id="irs-2027-roth-ira-separate-end">{income('irs-2027-roth-ira-separate-end')}</Cite>. If your{' '}
+        {irs.current.year - 1} wages from the employer were above{' '}
         <Cite id="irs-2027-roth-catch-up-wages">{income('irs-2027-roth-catch-up-wages')}</Cite>, the extra workplace amount has to go in as Roth
         money.
       </p>

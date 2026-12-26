@@ -41,6 +41,8 @@ export const PRIMARY_PUBLISHER_HOSTS = [
   'census.gov',
   'uscis.gov',
   'nj.gov',
+  'medicaid.gov',
+  'dol.gov',
 ] as const;
 
 const IRS = 'https://www.irs.gov/newsroom';
@@ -81,6 +83,7 @@ const D_DECEMBER = '2026-12-23';
 const D_GOVERNMENT_FILES = '2026-12-25';
 const D_GUIDELINES = '2026-12-26';
 const D_PRIOR = '2026-10-07';
+const D_YEAR_END = '2026-12-27';
 
 export const SOURCE_LEDGER: readonly LedgerRow[] = [
   {
@@ -1303,6 +1306,116 @@ export const SOURCE_LEDGER: readonly LedgerRow[] = [
     retrievedOn: '2026-11-22',
     method: 'read-html',
     valueRead: 'The shillerdata.com page carries a disclaimer on accuracy and use and states no redistribution or reuse terms.',
+  },
+  {
+    id: 'cms-medicaid-lookback',
+    claim: 'Months before applying, and between renewals, in which the Medicaid work requirement must be met',
+    value: 'at least the month before the month of application, or up to three months in a row if the state chooses; one or more months between renewals',
+    unit: 'text',
+    sourceUrl: 'https://www.medicaid.gov/federal-policy-guidance/downloads/cib12082025.pdf',
+    retrievedOn: D_YEAR_END,
+    method: 'read-pdf',
+    valueRead: 'CMS informational bulletin of December 8, 2025: applicants must meet the requirement "for at least one month immediately preceding the month during which the individual applies. States may elect" up to "three consecutive months immediately preceding the month of application". Beneficiaries must meet it "for one or more months in between renewals".',
+  },
+  {
+    id: 'irs-ptc-other-bars',
+    claim: 'What rules out the premium tax credit besides income',
+    value: 'affordable employer coverage; eligibility for government coverage such as Medicare, Medicaid or TRICARE; married filing separately, with exceptions; being claimed as a dependent',
+    unit: 'text',
+    sourceUrl: 'https://www.irs.gov/affordable-care-act/individuals-and-families/eligibility-for-the-premium-tax-credit',
+    retrievedOn: D_YEAR_END,
+    method: 'read-html',
+    valueRead: 'Page reviewed November 6, 2026: not eligible for affordable coverage through an eligible employer-sponsored plan that provides minimum value; not "eligible to enroll in government health coverage – like Medicare, Medicaid, or TRICARE"; no married filing separately return, with exceptions for certain victims of domestic abuse and spousal abandonment; "You cannot be claimed as a dependent by another person."',
+  },
+  {
+    id: 'irs-p974-post-employment',
+    claim: 'Enrollment in a job plan, including COBRA or retiree coverage, and the premium tax credit',
+    value: 'enrolling rules out the credit even if the plan is not affordable; COBRA or retiree coverage from a former employer counts only for months of enrollment',
+    unit: 'text',
+    sourceUrl: 'https://www.irs.gov/publications/p974',
+    retrievedOn: D_YEAR_END,
+    method: 'read-html',
+    valueRead: 'Publication 974, coverage offered by a former employer, such as COBRA or retiree coverage: "you are considered eligible for that employer coverage for PTC purposes only for the months that you are enrolled". On enrolling in employer coverage: "the individual enrolled cannot get the PTC for coverage in a qualified health plan, even if the employer coverage is not affordable or does not provide minimum value".',
+  },
+  {
+    id: 'healthcare-gov-medicare-savings-end',
+    claim: 'Marketplace savings once someone can get Medicare Part A',
+    value: 'savings end with eligibility for Part A; someone who would pay a premium for Part A can choose',
+    unit: 'text',
+    sourceUrl: `${HC}/medicare/changing-from-marketplace-to-medicare/`,
+    retrievedOn: D_YEAR_END,
+    method: 'read-html',
+    valueRead: '"You can\'t get savings on your Marketplace plan premiums or out-of-pocket costs once you\'re eligible for Medicare Part A". "If you have to pay a premium for Medicare Part A, you can choose" between Medicare and the Marketplace.',
+  },
+  {
+    id: 'healthcare-gov-income-kinds',
+    claim: 'Investment income and Social Security in the income for Marketplace savings',
+    value: 'capital gains, dividends, interest including tax-exempt, and all Social Security benefits count',
+    unit: 'text',
+    sourceUrl: `${HC}/income-and-household-information/income/`,
+    retrievedOn: D_YEAR_END,
+    method: 'read-html',
+    valueRead: 'Income table: capital gains are included. "Include expected interest and dividends earned on investments, including tax-exempt interest." "Include both taxable and non-taxable Social Security income."',
+  },
+  {
+    id: 'irs-roth-conversion-taxable',
+    claim: 'Whether a conversion from a traditional IRA to a Roth IRA is taxed',
+    value: 'untaxed amounts are taxed in the conversion',
+    unit: 'text',
+    sourceUrl: 'https://www.irs.gov/retirement-plans/retirement-plans-faqs-regarding-iras',
+    retrievedOn: D_YEAR_END,
+    method: 'read-html',
+    valueRead: '"A conversion to a Roth IRA results in taxation of any untaxed amounts in the traditional IRA."',
+  },
+  {
+    id: 'irs-p969-hsa-spouses',
+    claim: 'HSA limits of married couples',
+    value: 'one family limit, split between the spouses; each spouse 55 or older puts the extra amount in their own HSA',
+    unit: 'text',
+    sourceUrl: P969,
+    retrievedOn: D_YEAR_END,
+    method: 'read-html',
+    valueRead: 'Publication 969, "Rules for married people": if either spouse has family coverage, "the contribution limit is split equally between the spouses unless you agree on a different division". "Each spouse must make the additional contribution to their own HSA."',
+  },
+  {
+    id: 'irs-2027-roth-ira-separate-end',
+    claim: '2027 income at which Roth IRA contributions end, married filing separately and living with the spouse',
+    value: 10000,
+    unit: 'USD',
+    sourceUrl: IRS_2027,
+    retrievedOn: D_YEAR_END,
+    method: 'read-html',
+    valueRead: 'IR-2026-136: the range for a married individual filing a separate return "remains between $0 and $10,000". Publication 590-A, Table 2-1: this applies if you lived with your spouse at any time during the year; at $10,000 or more "you can\'t contribute to a Roth IRA".',
+  },
+  {
+    id: 'healthcare-gov-sep-required',
+    claim: 'Signing up for a Marketplace plan after Open Enrollment',
+    value: 'needs a Special Enrollment Period',
+    unit: 'text',
+    sourceUrl: `${HC}/coverage-outside-open-enrollment/special-enrollment-period/`,
+    retrievedOn: D_YEAR_END,
+    method: 'read-html',
+    valueRead: '"November 1 - January 31 this year (extended from January 15 for 2027)". Outside it, you need to qualify for a Special Enrollment Period to enroll in or change a Marketplace plan.',
+  },
+  {
+    id: 'medicare-gov-part-a-premium',
+    claim: 'Years of Medicare-taxed work after which Part A generally has no premium',
+    value: 10,
+    unit: 'years',
+    sourceUrl: 'https://www.medicare.gov/basics/costs/medicare-costs',
+    retrievedOn: D_YEAR_END,
+    method: 'read-html',
+    valueRead: 'Part A premium: $0 for people who paid, or whose spouse paid, Medicare taxes long enough, "generally at least 10 years". Other people pay $328 or $597 a month in 2027.',
+  },
+  {
+    id: 'dol-federal-minimum-wage',
+    claim: 'Federal minimum wage per hour',
+    value: 7.25,
+    unit: 'USD',
+    sourceUrl: 'https://www.dol.gov/general/topic/wages/minimumwage',
+    retrievedOn: D_YEAR_END,
+    method: 'read-html',
+    valueRead: '"The federal minimum wage for covered nonexempt employees is $7.25 per hour."',
   },
 ];
 

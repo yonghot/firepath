@@ -153,7 +153,7 @@ export function savingsRateChart(): Chart {
     file: 'years-to-fire-by-savings-rate.png',
     title: `Saving 50% instead of 20% reaches FIRE ${yearsAt(0.2) - yearsAt(0.5)} years sooner`,
     subtitle: 'Starting from zero, spending all take-home pay that is not saved',
-    alt: `Bar chart of the years needed to reach Regular FIRE from zero savings: ${listed(rows.map((r) => `${r.years} years when saving ${share(r.savingsRate)} of take-home pay`))}.`,
+    alt: `Bar chart of the years needed to reach Regular FIRE from zero savings, spending the take-home pay that is not saved: ${listed(rows.map((r) => `${r.years} years when saving ${share(r.savingsRate)} of take-home pay`))}.`,
     caption: `Years to the Regular FIRE target starting from zero, when all take-home pay that is not saved is spent. The answer is the same at any income. Assumes ${terms}.`,
     source: `FIREPath calculator, ${share(DEFAULT_INPUT.expectedReturn)} return, ${share(DEFAULT_INPUT.inflation)} inflation`,
     unit: 'years',

@@ -1,4 +1,4 @@
-import { DEPLOY_DAY, REDESIGN_RELEASE, NOVEMBER_RELEASE, RATES_HSA_RELEASE } from '@/lib/data/deploy-day';
+import { DEPLOY_DAY, GUIDELINES_RELEASE, REDESIGN_RELEASE, NOVEMBER_RELEASE, RATES_HSA_RELEASE } from '@/lib/data/deploy-day';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { SWR_BACKTEST, allocationsOf, horizonsOf, pct2, ratesOf } from '@/lib/data/swr-backtest';
 
@@ -29,8 +29,25 @@ const SIGN_IN_REMOVED: UpdateEvent[] = isSupabaseConfigured()
 
 export const UPDATES: readonly UpdateEvent[] = [
   {
-    id: 'poverty-guidelines-2027-page',
+    id: 'rules-given-with-their-conditions',
     date: DEPLOY_DAY,
+    title: 'Conditions added to health insurance and retirement rules',
+    summary:
+      'Several rules were stated without their conditions. The Medicaid work requirement looks at the months before you apply. Income alone does not decide the premium tax credit, and Roth conversions, gains and Social Security count as income. Marketplace savings end once you can get Medicare Part A without a premium. Spouses share one family HSA limit, and married people who file separately and lived together have a far lower Roth IRA income range. Coast FIRE is no longer described as using a multiplier, and the backtest page gives its bond check to two decimals.',
+    pages: [
+      { path: '/healthcare-bridge', label: 'Healthcare Bridge Estimator' },
+      { path: '/poverty-guidelines-2027', label: '2027 Federal Poverty Guidelines' },
+      { path: '/fire-guide', label: 'The Complete FIRE Guide' },
+      { path: '/fire-types', label: 'FIRE Types Explained' },
+      { path: '/guide', label: 'FIRE Guides' },
+      { path: '/methodology', label: 'How We Calculate' },
+      { path: '/safe-withdrawal-rate-backtest', label: 'Safe Withdrawal Rate Backtest' },
+      { path: '/', label: 'FIRE Calculator' },
+    ],
+  },
+  {
+    id: 'poverty-guidelines-2027-page',
+    date: GUIDELINES_RELEASE,
     title: 'Page added on the 2027 federal poverty guidelines',
     summary:
       'It says when the 2027 figures are due, gives an estimate until they are out, with the steps behind it, and shows the income line that is already set for 2027 Marketplace plans. The estimate is our own, not an official figure.',
@@ -38,7 +55,7 @@ export const UPDATES: readonly UpdateEvent[] = [
   },
   {
     id: 'credit-rules-2027-noncitizens-and-state-help',
-    date: DEPLOY_DAY,
+    date: GUIDELINES_RELEASE,
     title: 'Health insurance page: who can get the credit in 2027',
     summary:
       'The page gave the income lines for the premium tax credit but not two things that also decide it. From 2027 some groups of noncitizens can no longer get the credit, whatever their income. And some states add help of their own above the federal line, such as New Jersey.',

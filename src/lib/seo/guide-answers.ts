@@ -45,7 +45,7 @@ export function guideAnswers(): GuideAnswer[] {
     },
     {
       question: 'How much does saving more change the date?',
-      answer: `Starting from nothing, saving ${whole(0.2)} of take-home pay takes ${yearsAt(0.2)} years to reach the Regular FIRE target, and saving ${whole(0.5)} takes ${yearsAt(0.5)}.`,
+      answer: `Starting from nothing, saving ${whole(0.2)} of take-home pay and spending the rest takes ${yearsAt(0.2)} years to reach the Regular FIRE target, and saving ${whole(0.5)} takes ${yearsAt(0.5)}. The calculator’s savings rate is a share of income before tax.`,
       href: '/fire-guide#savings-rate',
       page: 'The Complete FIRE Guide',
     },
@@ -56,8 +56,8 @@ export function guideAnswers(): GuideAnswer[] {
       page: 'FIRE Target Scenarios',
     },
     {
-      question: 'Can you use a 401(k) before 59½?',
-      answer: `Yes, but the taxable part usually carries a ${ledgerNumber('irs-early-distribution-tax')}% additional tax. Four exceptions can help early retirees: leaving the job in or after the year you turn ${ledgerNumber('irs-separation-at-55')} (50 for many public safety workers), equal yearly payments, a government 457(b) plan, and your own Roth IRA contributions.`,
+      question: 'Can you use a 401(k) or IRA before 59½?',
+      answer: `Yes, but the taxable part usually carries a ${ledgerNumber('irs-early-distribution-tax')}% additional tax. Four exceptions can help early retirees: leaving the job in or after the year you turn ${ledgerNumber('irs-separation-at-55')} (50 for many public safety workers; this covers that employer’s plan, not an IRA), equal yearly payments, a government 457(b) plan, and your own Roth IRA contributions.`,
       href: '/fire-guide#early-access',
       page: 'The Complete FIRE Guide',
     },
@@ -82,7 +82,7 @@ export function guideAnswers(): GuideAnswer[] {
     {
       question: 'How are the figures on this site calculated?',
       answer:
-        "Each target is your yearly spending times the share its type covers, divided by the withdrawal rate. Your savings then grow at the return after inflation, so the results are in today's dollars. The page also lists the source behind each published figure.",
+        "Each target but Coast is your yearly spending times the share its type covers, divided by the withdrawal rate. Coast starts from the Regular target. Your savings then grow at the return after inflation, so the FIRE targets are in today's dollars. The total in our health insurance estimate is not: it adds premiums as they would be paid in later years. The page also lists the source behind each published figure.",
       href: '/methodology',
       page: 'How We Calculate',
     },

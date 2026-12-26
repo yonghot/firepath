@@ -28,7 +28,7 @@ export const GUIDELINE_NOTICES: readonly GuidelineNotice[] = [
 ];
 
 /** Last day the page's "not published yet" was checked, and the day of the next December CPI report. */
-export const CHECKED_ON = '2026-12-26';
+export const CHECKED_ON = '2026-12-27';
 export const NEXT_CPI_DAY = '2027-01-13';
 
 export interface ThresholdSet {

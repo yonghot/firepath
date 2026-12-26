@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArticleSection, Cite } from '@/components/common/article-section';
+import { CreditBars } from '@/components/common/credit-bars';
+import { IncomeThatCounts } from '@/components/common/income-that-counts';
 import { DataTable } from '@/components/common/data-table';
 import { DisclaimerBanner } from '@/components/common/disclaimer-banner';
 import { NextStep } from '@/components/common/next-step';
@@ -32,6 +34,7 @@ import {
 import { ledgerNumber, ledgerRead } from '@/lib/data/source-ledger';
 import { povertyGuidelineNextSteps } from '@/lib/next-steps';
 import { buildMeta } from '@/lib/seo';
+import { WORK_LOOKBACK } from '@/lib/seo/healthcare-facts';
 import { formatCurrencyFull, formatIsoDate } from '@/lib/utils/format';
 
 const PATH = '/poverty-guidelines-2027';
@@ -82,6 +85,14 @@ const SOURCES: SourceItem[] = [
   source(11, 'nj-state-savings-2027', 'New Jersey Department of Banking and Insurance', 'State savings for 2027 plans.'),
   source(12, 'cfr-snap-october', '7 CFR 273.9', 'When the income limits of SNAP change.'),
   source(13, 'uscis-2026-guidelines-start', 'USCIS: Form I-864P', 'The day the 2026 figures came into use for affidavits of support.'),
+  source(14, 'irs-ptc-other-bars', 'IRS: eligibility for the premium tax credit', 'What rules out the credit besides income.'),
+  source(15, 'irs-p974-post-employment', 'IRS Publication 974', 'What enrolling in a job, COBRA or retiree plan does to the credit.'),
+  source(16, 'healthcare-gov-medicare-savings-end', 'HealthCare.gov: changing from the Marketplace to Medicare', 'When Marketplace savings end.'),
+  source(17, 'healthcare-gov-income-kinds', 'HealthCare.gov: income to include', 'Gains, dividends, interest and Social Security count.'),
+  source(18, 'irs-roth-conversion-taxable', 'IRS: questions on IRAs', 'The tax on a Roth conversion.'),
+  source(19, 'cms-medicaid-lookback', 'CMS bulletin, December 8, 2025', 'The months the Medicaid work requirement looks at.'),
+  source(20, 'healthcare-gov-withdrawals-income', 'HealthCare.gov: health coverage for retirees', 'IRA and 401(k) withdrawals as income.'),
+  source(21, 'healthcare-gov-roth-income', 'HealthCare.gov: what to include as income', 'Roth withdrawals that do not count.'),
 ];
 
 export default function PovertyGuidelines2027Page() {
@@ -134,7 +145,7 @@ export default function PovertyGuidelines2027Page() {
           </p>
           <DataTable
             caption={`${medicaidPct}% of the yearly poverty guideline, 48 states and D.C.`}
-            headers={['Household', '2026 line (in use now)', '2027 line (our estimate)']}
+            headers={['Household', '2026 line', '2027 line (our estimate)']}
             rows={HOUSEHOLD_SIZES.map((n) => [people(n), medicaid(OFFICIAL_2026, n), medicaid(ESTIMATE_2027, n)])}
           />
           <p>
@@ -147,7 +158,7 @@ export default function PovertyGuidelines2027Page() {
             <Link href="/healthcare-bridge#work-rule-heading" className="underline underline-offset-4 hover:text-primary">
               a work requirement
             </Link>{' '}
-            to get or keep this coverage.
+            to get or keep this coverage. <Cite id="cms-medicaid-lookback">{WORK_LOOKBACK}</Cite>
           </p>
         </ArticleSection>
 
@@ -175,11 +186,7 @@ export default function PovertyGuidelines2027Page() {
             children, pregnancy and disability have other rules.
           </p>
           <p>
-            Income alone does not decide it. From 2027 a noncitizen has to be{' '}
-            <Cite id="cms-noncitizen-credit-2027">
-              a green card holder, a Cuban or Haitian entrant or here under a Compact of Free Association
-            </Cite>{' '}
-            to get the credit.
+            <CreditBars />
           </p>
         </ArticleSection>
 
@@ -285,9 +292,7 @@ export default function PovertyGuidelines2027Page() {
               rise once the 2027 figures are in use.
             </li>
             <li>
-              Count income, not spending. Withdrawals from an IRA or 401(k){' '}
-              <Cite id="healthcare-gov-withdrawals-income">generally count</Cite>. Qualified withdrawals from a Roth account{' '}
-              <Cite id="healthcare-gov-roth-income">do not</Cite>.
+              Count income, not spending. <IncomeThatCounts />
             </li>
             <li>
               Leave some room below the line. If you were paid more credit in advance than your tax return allows, you{' '}

@@ -15,6 +15,7 @@ import { DEFAULT_INPUT, FIRE_MULTIPLIERS, MAX_SIMULATION_AGE } from "@/constants
 import { FIRE_COLORS, FIRE_LABELS } from "@/constants/fire-colors";
 import { sourceList } from "@/lib/data/source-list";
 import { ledgerNumber } from "@/lib/data/source-ledger";
+import { WORK_LOOKBACK } from "@/lib/seo/healthcare-facts";
 import { SWR_BACKTEST, pct2 } from "@/lib/data/swr-backtest";
 import { calculateFIRE } from "@/lib/engine/fire-calculator";
 import { coastThresholdAtAge } from "@/lib/engine/coast-threshold";
@@ -101,7 +102,11 @@ const SOURCES = sourceList([
   ["shiller-ie-data", "Robert Shiller: U.S. stock market data", "Monthly data behind the Coast FIRE history, computed by FIREPath."],
   ["hhs-2026-poverty-line-1", "HealthCare.gov: Federal poverty level", "Income lines for 2027 Medicaid and Marketplace savings."],
   ["irs-ptc-income-range", "IRS: Eligibility for the premium tax credit", "Income range for Marketplace savings."],
+  ["healthcare-gov-income-kinds", "HealthCare.gov: Income to include", "Gains, dividends, interest and Social Security count."],
+  ["irs-roth-conversion-taxable", "IRS: Questions on IRAs", "The tax on a Roth conversion."],
   ["cms-medicaid-work-income", "CMS: Medicaid work requirement fact sheet", "Monthly income that meets the requirement."],
+  ["cms-medicaid-lookback", "CMS bulletin, December 8, 2025", "The months the work requirement looks at."],
+  ["dol-federal-minimum-wage", "U.S. Department of Labor: Minimum wage", "The hourly wage behind the monthly income figure."],
   ["aaii-1998-payout-study-design", "AAII Journal, February 1998", "Design of the Trinity Study: payout periods of 15 to 30 years, U.S. data for 1926 to 1995."],
 ]);
 
@@ -268,9 +273,11 @@ export default function FireTypesPage() {
           }
         >
           <p>
-            The pay also counts for Medicaid. If your state expanded it and your income, counting taxable withdrawals but not qualified Roth ones,
-            is under the line, pay of at least {usd(ledgerNumber("cms-medicaid-work-income"))} a month (2026 figure) meets the{" "}
-            <Link href="/healthcare-bridge#work-rule-heading" className={LINK}>work requirement</Link> that starts in 2027.
+            The pay also counts for Medicaid. If your state expanded it and your income is under the Medicaid line (taxable IRA and 401(k)
+            withdrawals, Roth conversions, gains, dividends, interest and all Social Security benefits count; qualified Roth withdrawals do
+            not), pay of at least {usd(ledgerNumber("cms-medicaid-work-income"))} a month, which is{" "}
+            {ledgerNumber("cms-medicaid-work-hours")} times the ${ledgerNumber("dol-federal-minimum-wage")} federal minimum wage, meets the{" "}
+            <Link href="/healthcare-bridge#work-rule-heading" className={LINK}>work requirement</Link> that starts in 2027. {WORK_LOOKBACK}
           </p>
         </TypeSection>
 

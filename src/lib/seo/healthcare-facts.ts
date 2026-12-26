@@ -61,3 +61,8 @@ export const incomeRows = (): IncomeRow[] =>
     const share = (pct: number) => Math.round((povertyLine * pct) / 100);
     return { people, povertyLine, medicaidLine: share(ledgerNumber('healthcare-gov-medicaid-138')), creditLimit: share(CREDIT_LIMIT_PCT) };
   });
+
+export const WORK_LOOKBACK = 'New applicants who are not exempt must have met it in the month before they apply (a state can ask for up to three months in a row).';
+
+export const hsaSpousesSentence = (catchUp: string): string =>
+  `A married couple with family coverage shares one family limit, and each spouse 55 or older can add their own extra ${catchUp}, into their own HSA.`;

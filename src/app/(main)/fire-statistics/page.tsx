@@ -20,7 +20,7 @@ const IMAGE = chartImage(coastHistoryChart());
 export const metadata: Metadata = buildMeta({
   title: "FIRE Target Scenarios: Amounts by Type and Withdrawal Rate",
   description:
-    "Calculated scenarios, not survey data: what each FIRE type needs at nine withdrawal rates, Coast FIRE amounts and how often U.S. markets grew enough for them.",
+    "Calculated, not survey data: FIRE targets at nine withdrawal rates, Coast FIRE amounts by years to retirement, and how often U.S. markets grew enough for them.",
   path: "/fire-statistics",
   ogType: "article",
   image: IMAGE,
