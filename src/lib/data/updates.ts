@@ -1,4 +1,4 @@
-import { REDESIGN_RELEASE, NOVEMBER_RELEASE, RATES_HSA_RELEASE } from '@/lib/data/deploy-day';
+import { DEPLOY_DAY, REDESIGN_RELEASE, NOVEMBER_RELEASE, RATES_HSA_RELEASE } from '@/lib/data/deploy-day';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { SWR_BACKTEST, allocationsOf, horizonsOf, pct2, ratesOf } from '@/lib/data/swr-backtest';
 
@@ -28,6 +28,14 @@ const SIGN_IN_REMOVED: UpdateEvent[] = isSupabaseConfigured()
     ];
 
 export const UPDATES: readonly UpdateEvent[] = [
+  {
+    id: 'poverty-guidelines-2027-page',
+    date: DEPLOY_DAY,
+    title: 'Page added on the 2027 federal poverty guidelines',
+    summary:
+      'It says when the 2027 figures are due, gives an estimate until they are out, with the steps behind it, and shows the income line that is already set for 2027 Marketplace plans. The estimate is our own, not an official figure.',
+    pages: [{ path: '/poverty-guidelines-2027', label: '2027 Federal Poverty Guidelines' }],
+  },
   {
     id: 'health-insurance-page-rebuilt',
     date: REDESIGN_RELEASE,
