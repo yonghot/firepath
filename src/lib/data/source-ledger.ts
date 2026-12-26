@@ -69,7 +69,6 @@ const FR_2027 =
   'https://www.federalregister.gov/documents/2026/10/26/2026-21796/cost-of-living-increase-and-other-determinations-for-2027';
 const NYU = 'https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html';
 const BLS_CPI = 'https://data.bls.gov/timeseries/CUUR0000SA0';
-const BLS_API = 'https://api.bls.gov/publicAPI/v1/timeseries/data/';
 const GOVINFO_USC = 'https://www.govinfo.gov/content/pkg/USCODE-2023';
 
 const ASPE = 'https://aspe.hhs.gov/topics/poverty-economic-mobility/poverty-guidelines';
@@ -757,10 +756,10 @@ export const SOURCE_LEDGER: readonly LedgerRow[] = [
     claim: 'CPI-U, not seasonally adjusted, index level November 2026',
     value: 336.04,
     unit: 'index 1982-84=100',
-    sourceUrl: BLS_API,
+    sourceUrl: BLS_CPI,
     retrievedOn: D_GUIDELINES,
-    method: 'read-text',
-    valueRead: 'BLS public data API, series CUUR0000SA0, 2026, January to November; November: 336.040, marked latest.',
+    method: 'read-html',
+    valueRead: 'The table of series CUUR0000SA0, 2026: January 325.252 to November 336.040, no December yet. October 2025 is marked with a dash.',
   },
   {
     id: 'bls-cpi-december-2026-release',
@@ -1067,10 +1066,10 @@ export const SOURCE_LEDGER: readonly LedgerRow[] = [
     claim: 'CPI-U, not seasonally adjusted, index level January 1913',
     value: 9.8,
     unit: 'index 1982-84=100',
-    sourceUrl: BLS_API,
-    retrievedOn: D_GOVERNMENT_FILES,
-    method: 'read-text',
-    valueRead: 'BLS public data API, series CUUR0000SA0 (all items, U.S. city average), 1913, January: 9.8. The series begins in that month.',
+    sourceUrl: `${BLS_CPI}?years_option=all_years`,
+    retrievedOn: D_GUIDELINES,
+    method: 'read-html',
+    valueRead: 'The table of series CUUR0000SA0 (all items, U.S. city average), all years: 1913, January: 9.8. The series begins in that month.',
   },
   {
     id: 'bls-cpi-u-2026-01',
