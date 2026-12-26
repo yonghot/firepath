@@ -63,24 +63,44 @@ describe('the past notices', () => {
 });
 
 describe('/poverty-guidelines-2027', () => {
-  it('opens with what is not out yet, the next report and the line already set', async () => {
+  it('opens with what is not out yet, when HHS usually issues it, our estimate and who need not wait', async () => {
     const top = text((await doc(PATH)).querySelector('[data-visit-section="top"]')!);
-    expect(top).toContain('HHS had not published the 2027 poverty guidelines or named a day');
-    expect(top).toContain('January 13, 2027');
-    expect(top).toContain('$63,840');
-    expect(top).toContain('Alaska and Hawaii are higher');
+    expect(top).toContain('(HHS) had not published the 2027 poverty guidelines or named a day');
+    expect(top).toContain('usually issues them in late January');
+    expect(top).toContain('Our estimate for 2027, not an official figure, is $16,630 for one person and $34,150 for a family of four');
+    expect(top).toContain('you do not need to wait');
+    expect(top).not.toContain('January 13');
   });
 
   it('calls every 2027 guideline and 2028 line an estimate where it stands in a table', async () => {
     const page = await doc(PATH);
     const headers = [...page.querySelectorAll('th')].map(text);
-    for (const h of headers.filter((x) => /^2027 \(|^2028|2027 estimate/.test(x))) expect(h).toMatch(/our (2027 )?estimate/);
+    for (const h of headers.filter((x) => /^2027 (\(|line)|^2028/.test(x))) expect(h).toContain('our estimate');
     expect(headers.filter((x) => /estimate/.test(x)).length).toBeGreaterThanOrEqual(4);
     expect(text(page.querySelector('#estimate-heading')!.closest('section')!)).toContain('not official figures');
   });
 
-  it('says where the 138% column is no Medicaid line', async () => {
-    expect(text((await doc(PATH)).querySelector('#estimate-heading')!.closest('section')!)).toContain('a Medicaid line in states that expanded Medicaid, not in the others');
+  const part = async (id: string) => text((await doc(PATH)).querySelector(`#${id}-heading`)!.closest('section')!);
+
+  it('gives the Medicaid line in use now beside the estimate, for the states that use it', async () => {
+    const medicaid = await part('medicaid');
+    expect(medicaid).toContain('The other states do not use this line');
+    expect(medicaid).toContain('1 person$22,025$22,949');
+    expect(medicaid).toContain('2026 line (in use now)');
+  });
+
+  it('starts the credit at the poverty line only where Medicaid was not expanded', async () => {
+    const plan = await part('plan');
+    expect(plan).toContain('the credit ends above $63,840 for one person and $86,560 for two');
+    expect(plan).toContain('In states that did not expand Medicaid, the credit starts at $15,960 for one person and $21,640 for two');
+    expect(plan).toContain('below about $22,025 or $29,863 generally gets Medicaid instead of the credit');
+  });
+
+  it('names state help above the line, the rule for noncitizens and the programs with days of their own', async () => {
+    expect(await part('credit')).toContain('New Jersey, up to 600%');
+    expect(await part('credit')).toContain('among noncitizens only green card holders, Cuban and Haitian entrants and people here under a Compact of Free Association');
+    expect(await part('dates')).toContain('each October 1');
+    expect(await part('dates')).toContain('from March 1, 2026');
   });
 
   it('is linked from the health insurance page and the guides', async () => {

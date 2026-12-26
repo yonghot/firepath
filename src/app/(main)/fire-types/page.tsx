@@ -225,10 +225,10 @@ export default function FireTypesPage() {
           }
         >
           <p>
-            Watch the point where Marketplace savings stop. For 2027 that is {usd(single.creditLimit)} of yearly income for one person in the 48
+            Watch the point where the federal credit for a Marketplace plan stops. For 2027 that is {usd(single.creditLimit)} of yearly income for one person in the 48
             states and D.C.{" "}
             {fatBudget < single.creditLimit
-              ? `A Fat FIRE budget of ${usd(fatBudget)} is ${usd(single.creditLimit - fatBudget)} under it. Tax on withdrawals from a traditional IRA or 401(k) comes on top of your spending, so the income you need can pass the line, and then there are no savings.`
+              ? `A Fat FIRE budget of ${usd(fatBudget)} is ${usd(single.creditLimit - fatBudget)} under it. Tax on withdrawals from a traditional IRA or 401(k) comes on top of your spending, so the income you need can pass the line, and then there is no federal credit.`
               : `An income that covers a Fat FIRE budget of ${usd(fatBudget)} is past it.`}{" "}
             Qualified Roth withdrawals do not count as income.
           </p>

@@ -110,13 +110,23 @@ export function InsuranceFacts() {
           rows={incomeRows().map((r) => [r.people === 1 ? '1 person' : `${r.people} people`, usd(r.povertyLine), usd(r.medicaidLine), usd(r.creditLimit)])}
         />
         <p>
+          This is the federal credit. Some states add help of their own above the line, such as{' '}
+          <Cite id="nj-state-savings-2027">New Jersey, up to {ledgerNumber('nj-state-savings-2027')}%</Cite>. From 2027, among noncitizens
+          only{' '}
+          <Cite id="cms-noncitizen-credit-2027">
+            green card holders, Cuban and Haitian entrants and people here under a Compact of Free Association
+          </Cite>{' '}
+          can get the credit, whatever their income.
+        </p>
+        <p>
           In a state that does not give adults Medicaid for low income alone, an adult under {MEDICARE_ELIGIBILITY_AGE} with income below the
           poverty line generally gets{' '}
           <Cite id="healthcare-gov-coverage-gap">neither Medicaid on income nor savings on a Marketplace plan</Cite>. Check this before you plan
           a very low income year, and apply anyway: children, pregnancy and disability have other rules.
         </p>
         <p>
-          The lines are higher in Alaska and Hawaii. Medicaid looks at your monthly income and{' '}
+          The lines are higher in Alaska and Hawaii. When you apply, Medicaid looks at your{' '}
+          <Cite id="cfr-medicaid-monthly-income">current monthly income</Cite> and{' '}
           <Cite id="healthcare-gov-fpl-years">uses the newest poverty line</Cite>, so its line changes when{' '}
           <Link href="/poverty-guidelines-2027" className="underline underline-offset-4 hover:text-primary">
             the 2027 figures

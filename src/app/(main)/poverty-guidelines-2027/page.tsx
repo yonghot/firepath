@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { ArticleSection, Cite } from '@/components/common/article-section';
 import { DataTable } from '@/components/common/data-table';
 import { DisclaimerBanner } from '@/components/common/disclaimer-banner';
@@ -40,23 +41,24 @@ const medicaidPct = ledgerNumber('healthcare-gov-medicaid-138');
 const creditPct = CREDIT_MULTIPLE * 100;
 const people = (n: number) => (n === 1 ? '1 person' : `${n} people`);
 const credit = (g: Guideline, n: number) => usd(guidelineFor(g, n) * CREDIT_MULTIPLE);
+const medicaid = (g: Guideline, n: number) => usd(Math.round((guidelineFor(g, n) * medicaidPct) / 100));
 
 const lags = GUIDELINE_NOTICES.map((n) => (Date.parse(n.printed) - Date.parse(n.appliesFrom)) / 86_400_000);
 const years = GUIDELINE_NOTICES.map((n) => n.year);
 const factor = priceFactor2026();
 const average2025 = ledgerNumber('bls-cpi-u-average-2025');
 const november = CPI_2026_MONTHS[CPI_2026_MONTHS.length - 1];
-const [latest, previous] = BACK_TEST;
 
 export const metadata: Metadata = buildMeta({
   title: 'When Will the 2027 Federal Poverty Guidelines Come Out?',
-  description: `HHS has not set a day. The last seven sets applied from the December CPI release day, next due ${nextReport}. Our estimate: ${usd(ESTIMATE_2027.one)} for one person.`,
+  description: `HHS has set no day; it usually issues them in late January. Our unofficial 2027 estimate (48 states and D.C.): ${usd(ESTIMATE_2027.one)} for one person, ${usd(ESTIMATE_2027.four)} for four.`,
   path: PATH,
   ogType: 'article',
 });
 
 const CONTENTS = [
   { id: 'estimate-heading', label: 'Our 2027 estimate' },
+  { id: 'medicaid-heading', label: 'The Medicaid line' },
   { id: 'credit-heading', label: 'The line for 2027 plans' },
   { id: 'dates-heading', label: 'Past release dates' },
   { id: 'method-heading', label: 'How we worked it out' },
@@ -75,6 +77,11 @@ const SOURCES: SourceItem[] = [
   source(6, 'bls-cpi-u-2026-11', 'Bureau of Labor Statistics: CPI-U monthly values', 'January to November 2026.'),
   source(7, 'hhs-2026-poverty-line-1', 'HealthCare.gov: federal poverty level', 'Which year each program uses.'),
   source(8, 'irs-ptc-newest-guidelines', 'IRS: questions on the premium tax credit', 'Which guidelines a year’s plans use.'),
+  source(9, 'cfr-medicaid-monthly-income', '42 CFR 435.603', 'The income Medicaid looks at.'),
+  source(10, 'cms-noncitizen-credit-2027', 'CMS: noncitizens and Marketplace savings from 2027', 'Who can still get the credit.'),
+  source(11, 'nj-state-savings-2027', 'New Jersey Department of Banking and Insurance', 'State savings for 2027 plans.'),
+  source(12, 'cfr-snap-october', '7 CFR 273.9', 'When the income limits of SNAP change.'),
+  source(13, 'uscis-2026-guidelines-start', 'USCIS: Form I-864P', 'The day the 2026 figures came into use for affidavits of support.'),
 ];
 
 export default function PovertyGuidelines2027Page() {
@@ -86,13 +93,16 @@ export default function PovertyGuidelines2027Page() {
         updated={getPageLastModified(PATH)}
       >
         <p>
-          As of {formatIsoDate(CHECKED_ON)}, HHS had not published the 2027 poverty guidelines or named a day. In each of the last{' '}
-          {GUIDELINE_NOTICES.length} years, the new figures applied from the day the December inflation report came out. The next report is
-          due {nextReport}.
+          As of {formatIsoDate(CHECKED_ON)}, the U.S. Department of Health and Human Services (HHS) had not published the 2027 poverty
+          guidelines or named a day. It <Cite id="hhs-guidelines-every-january">usually issues them in late January</Cite>.
+        </p>
+        <p className="mt-2">
+          Our estimate for 2027, not an official figure, is {usd(ESTIMATE_2027.one)} for one person and {usd(ESTIMATE_2027.four)} for a
+          family of four in the 48 states and D.C. The official 2026 figures are {usd(OFFICIAL_2026.one)} and {usd(OFFICIAL_2026.four)}.
         </p>
         <p className="mt-2 max-w-note text-sm text-muted-foreground">
-          For a 2027 Marketplace plan you do not need to wait. In the 48 states and D.C., savings end above {credit(OFFICIAL_2026, 1)} of
-          income for one person, and that line is already set. The lines for Alaska and Hawaii are higher.
+          Buying a 2027 plan on HealthCare.gov or your state&apos;s marketplace? Its income limits use the 2026 figures, so you do not need
+          to wait. HHS posts new figures on <Cite id="hhs-2026-poverty-line-step">its poverty guidelines page</Cite>.
         </p>
       </PageHeader>
 
@@ -104,30 +114,48 @@ export default function PovertyGuidelines2027Page() {
           </p>
           <DataTable
             caption="Yearly poverty guideline by household size, 48 states and D.C."
-            headers={['Household', '2026 (official)', '2027 (our estimate)', `${medicaidPct}% of our 2027 estimate`]}
+            headers={['Household', '2026 (official)', '2027 (our estimate)']}
             rows={HOUSEHOLD_SIZES.map((n) => [
               people(n),
               usd(guidelineFor(OFFICIAL_2026, n)),
               usd(guidelineFor(ESTIMATE_2027, n)),
-              usd(Math.round((guidelineFor(ESTIMATE_2027, n) * medicaidPct) / 100)),
             ])}
           />
           <p>
             For each person above eight, add {usd(OFFICIAL_2026.step)} to the 2026 guideline or {usd(ESTIMATE_2027.step)} to our 2027
             estimate.
           </p>
+        </ArticleSection>
+
+        <ArticleSection id="medicaid-heading" heading="Medicaid goes by the 2026 line until the new figures are in use">
           <p>
-            The {medicaidPct}% column is a Medicaid line in{' '}
-            <Cite id="healthcare-gov-medicaid-138">states that expanded Medicaid</Cite>, not in the others. Medicaid looks at monthly
-            income and <Cite id="healthcare-gov-fpl-years">uses the newest guidelines</Cite>, so its line moves once the 2027 figures are
-            out.
+            In <Cite id="healthcare-gov-medicaid-138">states that expanded Medicaid</Cite> to cover more low-income adults, an adult with
+            income below about {medicaidPct}% of the poverty line can generally get it. The other states do not use this line.
+          </p>
+          <DataTable
+            caption={`${medicaidPct}% of the yearly poverty guideline, 48 states and D.C.`}
+            headers={['Household', '2026 line (in use now)', '2027 line (our estimate)']}
+            rows={HOUSEHOLD_SIZES.map((n) => [people(n), medicaid(OFFICIAL_2026, n), medicaid(ESTIMATE_2027, n)])}
+          />
+          <p>
+            When you apply, Medicaid looks at your <Cite id="cfr-medicaid-monthly-income">current monthly income</Cite>, so divide the line
+            by 12. It <Cite id="healthcare-gov-fpl-years">uses the newest guidelines</Cite>, so the line moves once the 2027 figures are in
+            use.
+          </p>
+          <p>
+            From January 1, 2027, many adults under 65 also have to meet{' '}
+            <Link href="/healthcare-bridge#work-rule-heading" className="underline underline-offset-4 hover:text-primary">
+              a work requirement
+            </Link>{' '}
+            to get or keep this coverage.
           </p>
         </ArticleSection>
 
         <ArticleSection id="credit-heading" heading="The income line for 2027 Marketplace plans is already set">
           <p>
             Household income from 100% to {creditPct}% of the poverty line can qualify for the{' '}
-            <Cite id="irs-ptc-income-range">premium tax credit</Cite>. A year&apos;s plans use{' '}
+            <Cite id="irs-ptc-income-range">premium tax credit</Cite>, which lowers what you pay each month for a plan from HealthCare.gov or
+            your state&apos;s marketplace. A year&apos;s plans use{' '}
             <Cite id="irs-ptc-newest-guidelines">the newest guidelines on the first day of open enrollment</Cite>. For 2027 plans those are
             the 2026 guidelines, so the 2027 figures will not change your 2027 credit. They should set the lines for 2028 plans, if the law
             stays the same.
@@ -138,15 +166,28 @@ export default function PovertyGuidelines2027Page() {
             rows={HOUSEHOLD_SIZES.map((n) => [people(n), credit(OFFICIAL_2026, n), credit(ESTIMATE_2027, n)])}
           />
           <p>
-            Income below 100% can also mean no savings. In a state that does not give adults Medicaid for low income alone, an adult below
-            the line generally gets <Cite id="healthcare-gov-coverage-gap">neither Medicaid on income nor savings</Cite>.
+            This is the federal credit. Some states add help of their own above the line, such as{' '}
+            <Cite id="nj-state-savings-2027">New Jersey, up to {ledgerNumber('nj-state-savings-2027')}%</Cite>.
+          </p>
+          <p>
+            Income below 100% can also mean no credit. In a state that does not give adults Medicaid for low income alone, an adult below
+            the line generally gets <Cite id="healthcare-gov-coverage-gap">neither Medicaid on income nor savings</Cite>. Apply anyway:
+            children, pregnancy and disability have other rules.
+          </p>
+          <p>
+            Income is not the only test. From 2027, among noncitizens only{' '}
+            <Cite id="cms-noncitizen-credit-2027">
+              green card holders, Cuban and Haitian entrants and people here under a Compact of Free Association
+            </Cite>{' '}
+            can get the credit.
           </p>
         </ArticleSection>
 
-        <ArticleSection id="dates-heading" heading="Since 2020 the figures have applied from the day of the December inflation report">
+        <ArticleSection id="dates-heading" heading="Since 2020 HHS has dated each new set from the day of the December inflation report">
           <p>
-            HHS says it publishes the guidelines{' '}
-            <Cite id="hhs-guidelines-every-january">in January, after the December Consumer Price Index</Cite> (CPI). The next CPI report is <Cite id="bls-cpi-december-2026-release">due {nextReport}</Cite>.
+            HHS says it usually issues the guidelines{' '}
+            <Cite id="hhs-guidelines-every-january">in late January, after the December Consumer Price Index</Cite> (CPI). The next CPI
+            report is <Cite id="bls-cpi-december-2026-release">due {nextReport}</Cite>.
           </p>
           <DataTable
             caption={`Poverty guideline notices, ${years[years.length - 1]} to ${years[0]}`}
@@ -162,8 +203,13 @@ export default function PovertyGuidelines2027Page() {
           <p>
             The figures can be posted later than the day they apply from. The printed notice came {Math.min(...lags)} to{' '}
             {Math.max(...lags)} days later, and HealthCare.gov says new rates are{' '}
-            <Cite id="healthcare-gov-fpl-years">usually available late January to early February</Cite>. A program can also choose to start
-            using them later.
+            <Cite id="healthcare-gov-fpl-years">usually available late January to early February</Cite>.
+          </p>
+          <p>
+            A program can start using them later. SNAP (food stamps) changes its income limits{' '}
+            <Cite id="cfr-snap-october">each October 1</Cite>. USCIS used the 2026 figures for affidavits of support (Form I-864){' '}
+            <Cite id="uscis-2026-guidelines-start">from {formatIsoDate(String(ledgerRead('uscis-2026-guidelines-start').value))}</Cite>. For
+            another program, ask the office that runs it which year it uses.
           </p>
         </ArticleSection>
 
@@ -203,11 +249,6 @@ export default function PovertyGuidelines2027Page() {
             Our 2027 estimate stays the same if the December index is anywhere from {DECEMBER_RANGE.from.toFixed(1)} to{' '}
             {DECEMBER_RANGE.to.toFixed(1)}. HHS sets the final figures, and its method or data could change.
           </p>
-          <p>
-            Raising last year&apos;s guideline by inflation gives a different answer. For {latest.year} that gives{' '}
-            {usd(Math.round(previous.published.one * latest.priceFactor))} for one person, and the published figure was{' '}
-            {usd(latest.published.one)}.
-          </p>
         </ArticleSection>
 
         <ArticleSection id="alaska-hawaii-heading" heading="Alaska and Hawaii have their own, higher lines">
@@ -234,9 +275,14 @@ export default function PovertyGuidelines2027Page() {
         <ArticleSection id="plan-heading" heading="What early retirees can check before the release">
           <ul className="list-disc space-y-2 pl-5">
             <li>
-              Compare your 2027 income with the line that is set. In the 48 states and D.C., the range with savings is{' '}
-              {usd(OFFICIAL_2026.one)} to {credit(OFFICIAL_2026, 1)} for one person and {usd(guidelineFor(OFFICIAL_2026, 2))} to{' '}
-              {credit(OFFICIAL_2026, 2)} for two.
+              Compare your 2027 income with the top line. In the 48 states and D.C., the credit ends above {credit(OFFICIAL_2026, 1)} for one
+              person and {credit(OFFICIAL_2026, 2)} for two.
+            </li>
+            <li>
+              Look at the bottom line too. In states that did not expand Medicaid, the credit starts at {usd(OFFICIAL_2026.one)} for one
+              person and {usd(guidelineFor(OFFICIAL_2026, 2))} for two. In states that did, an adult with income below about{' '}
+              {medicaid(OFFICIAL_2026, 1)} or {medicaid(OFFICIAL_2026, 2)} generally gets Medicaid instead of the credit, and those two lines
+              rise once the 2027 figures are in use.
             </li>
             <li>
               Count income, not spending. Withdrawals from an IRA or 401(k){' '}

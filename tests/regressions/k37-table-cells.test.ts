@@ -229,7 +229,8 @@ const RULES: Record<string, Record<string, Rule>> = {
     }),
   },
   '/poverty-guidelines-2027': {
-    'Yearly poverty guideline by household size, 48 states and D.C.': SIZES.map((n) => [household(n), money(official(n)), money(estimated(n)), money(estimated(n) * 1.38)]),
+    'Yearly poverty guideline by household size, 48 states and D.C.': SIZES.map((n) => [household(n), money(official(n)), money(estimated(n))]),
+    '138% of the yearly poverty guideline, 48 states and D.C.': SIZES.map((n) => [household(n), money(official(n) * 1.38), money(estimated(n) * 1.38)]),
     'Yearly income at 400% of the poverty line, 48 states and D.C.': SIZES.map((n) => [household(n), money(official(n) * 4), money(estimated(n) * 4)]),
     'Poverty guideline notices, 2020 to 2026': [
       ['2026', 'January 13, 2026', 'January 15, 2026, 91 FR 1797'],

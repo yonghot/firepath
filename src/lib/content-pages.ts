@@ -41,7 +41,7 @@ export const CORE_PAGES: ContentPage[] = [
     'spoke',
     'Healthcare Bridge Estimator',
     'What health insurance costs from early retirement to Medicare, with 2027 income lines, Medicaid rules and sign-up dates.',
-    REDESIGN_RELEASE,
+    DEPLOY_DAY,
   ),
   page(
     '/fire-statistics',
