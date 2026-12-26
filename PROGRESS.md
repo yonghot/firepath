@@ -6,6 +6,13 @@
 - **남은 것**: Search Console에서 새 쪽 색인 요청(1/5까지 색인돼야 함), 라이브 방문 기록 시험 한 번.
 - **다음 판**: 1/13 공식 발표 때 추정 열을 공식 숫자로(`.claude/work/AppFarm1/JANUARY-2027.md`). 새 일 후보는 coast FIRE 계산기(`.claude/work/AppFarm3/fire/coast/NOTES.md`, 리더가 정함).
 
+### [2026-12-27] 규칙을 조건과 함께 (AppFarm 1, 배포 전)
+- **원인**: 2027년 1월의 독자 눈으로 열 곳을 다시 읽어 이 사이트에서 16건을 확인했다. 대부분은 "대다수에게 맞고 한 부류에게 틀린 문장"이다.
+- **조치**: 세액공제를 막는 다른 조건(직장 보험, 메디케이드, TRICARE, 부부 따로 신고 등), 소득으로 세는 것, 메디케이드 근로 요건의 앞 달 기준, HealthCare.gov 가입 마감과 특별 가입, 65세에 할 일, 55세 예외가 IRA에는 안 된다는 것, HSA 부부 한도. 같은 말은 `components/common/credit-bars.tsx`, `income-that-counts.tsx`, `lib/seo/healthcare-facts.ts` 한 곳에서 나온다. 출처와 읽은 날은 `src/lib/data/source-ledger.ts`.
+- **날짜**: `src/lib/data/deploy-day.ts`의 `DEPLOY_DAY`는 실제로 나가는 날이어야 한다.
+- **회귀 테스트**: `tests/regressions/poverty-guidelines.test.ts`.
+- **1/13 공식 발표 때 더 고칠 곳**: `/poverty-guidelines-2027`의 설명, `content-pages.ts` 설명, `/guide` 카드, "What early retirees can check before the release".
+
 ### [2026-12-26] 새 쪽 `/poverty-guidelines-2027`: 2027년 빈곤선이 언제 나오나 (AppFarm 3, 배포 전)
 - **원인**: 언제 나오는지 묻는 쪽이 빙에서 통한다(다른 사이트의 본보기). 2027년 빈곤선은 1월 13일쯤 나오므로 그 전에 색인돼야 한다.
 - **조치**: 첫 줄에 "아직 안 나왔다"와 다음 물가 발표일을 적고, 우리 추정(48개 주 1인 $16,630, 4인 $34,150, 한 명마다 $5,840)을 HHS가 하는 셈 그대로 냈다. 같은 셈이 2024~2026년 공식 숫자와 1인, 4인 모두 맞는다. 2027년 건강보험 세액공제 선은 이미 정해진 2026년 빈곤선의 400%라 추정이 아니다. 숫자는 전부 `src/lib/data/source-ledger.ts`의 새 줄 22개에서 온다.
