@@ -37,6 +37,14 @@ export const UPDATES: readonly UpdateEvent[] = [
     pages: [{ path: '/poverty-guidelines-2027', label: '2027 Federal Poverty Guidelines' }],
   },
   {
+    id: 'credit-rules-2027-noncitizens-and-state-help',
+    date: DEPLOY_DAY,
+    title: 'Health insurance page: who can get the credit in 2027',
+    summary:
+      'The page gave the income lines for the premium tax credit but not two things that also decide it. From 2027 only some groups of noncitizens can get the credit, whatever their income. And some states add help of their own above the federal line, such as New Jersey.',
+    pages: [{ path: '/healthcare-bridge', label: 'Healthcare Bridge Estimator' }],
+  },
+  {
     id: 'health-insurance-page-rebuilt',
     date: REDESIGN_RELEASE,
     title: 'Health insurance page rebuilt with 2027 rules',

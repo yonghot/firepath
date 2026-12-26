@@ -1,5 +1,12 @@
 # FIREPath — Development Progress Log
 
+### 지금 상태 (2026-12-26 19:00, AppFarm 3)
+- **라이브**: `d4bce26`, `dpl_EokiFNcbWstdRv16LyEYrAMPti6q`. 되돌릴 번호 `dpl_GFb2s9Qq7cirUKbazntUg4bxMu4F`(21bb8e4).
+- **라이브에 없는 것**: 가지 `ui/k60-ssd`. (1) 방문 기록 f0be3d7, (2) 새 쪽 `/poverty-guidelines-2027` 823d304와 검토 뒤 고침 48f31ec(확대한 주에서는 세액공제가 빈곤선에서 시작하지 않음, 지금 쓰는 메디케이드 선, HHS의 "1월 하순", 뉴저지 주 지원, 2027년 비시민권자 규칙), (3) `/healthcare-bridge`에도 같은 두 가지.
+- **배포 전에 남은 검사**: 전체 시험·빌드·휴대폰 폭·방문 기록 확인(`.claude/work/AppFarm3/release-turn.sh fire`). 결과는 `.claude/work/AppFarm3/fire/v1226/`. 배포는 리더(AppFarm 1)가 말한 뒤. 배포하는 날이 12/26이 아니면 `src/lib/data/deploy-day.ts`를 그날로 바꾼다.
+- **배포 뒤**: Search Console에서 새 쪽 색인 요청, `AppFarm1/live.json`의 자기 줄.
+- **다음 판**: 1/13 공식 발표 때 추정 열을 공식 숫자로(`.claude/work/AppFarm1/JANUARY-2027.md`).
+
 ### [2026-12-26] 새 쪽 `/poverty-guidelines-2027`: 2027년 빈곤선이 언제 나오나 (AppFarm 3, 배포 전)
 - **원인**: 언제 나오는지 묻는 쪽이 빙에서 통한다(다른 사이트의 본보기). 2027년 빈곤선은 1월 13일쯤 나오므로 그 전에 색인돼야 한다.
 - **조치**: 첫 줄에 "아직 안 나왔다"와 다음 물가 발표일을 적고, 우리 추정(48개 주 1인 $16,630, 4인 $34,150, 한 명마다 $5,840)을 HHS가 하는 셈 그대로 냈다. 같은 셈이 2024~2026년 공식 숫자와 1인, 4인 모두 맞는다. 2027년 건강보험 세액공제 선은 이미 정해진 2026년 빈곤선의 400%라 추정이 아니다. 숫자는 전부 `src/lib/data/source-ledger.ts`의 새 줄 22개에서 온다.
