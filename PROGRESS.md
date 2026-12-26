@@ -2203,3 +2203,14 @@ postbuild (simulated prod) — [indexnow] submitted 18 urls — verified end-to-
 - **조치**: 4%를 FIREPath 기본 가정으로만 서술하고 Bengen·Trinity는 서지 정보(발행 시점·설계)만 남김(홈 FAQ·fire-guide 본문/메타/JSON-LD·다음 단계 카드). 원장에 없는 출처(Bankrate·CNBC·KFF FAQ·Investor.gov·Wikipedia·CFI·ProjectionLab·Motley Fool·White Coat·Retirement Researcher·T. Rowe·Boldin)와 그 주석 삭제. every/always/only/indefinitely/unique/sooner/solid/exactly/common 등 보편·비교 문장 삭제 또는 중립 문구로 환원. /healthcare-bridge 날짜를 DEPLOY_DAY로, 백테스트 페이지 날짜도 DEPLOY_DAY로, 10월 7일 이벤트 문장을 원장 행에서 생성, 헬스케어·귀속 제거 이벤트 추가. fire-guide 도달 나이 표에 80+ 범례 추가. 방법론 기본가정 표의 손으로 쓴 "근거 없음" 문장 제거.
 - **회귀 테스트**: no-unsupported-superlatives(단어 부류 정규식 + 페이지·메타·JSON-LD·data.json·csv 스캔 + 단어별 양성 대조), k38-rendered-numbers(12개 페이지와 파일의 $·%·나이·개월 범위·½ 를 원장/엔진/백테스트 표 값과 대조, 양성 대조), r4-reader-text(개발자 단어·4% 귀속 문장을 메타와 JSON-LD 까지, 원장 날짜 <= DEPLOY_DAY), headline-assumptions(7% < NYU 원장 값).
 - **보류**: privacy·terms·embed-this·contact·premium 은 법적 고지 문구라 보편 표현 스캔에서 제외(약관 문구는 별도 법률 검토 대상). 숫자 스캔은 $·%·나이·범위만 대조하고 연도는 대조하지 않는다.
+
+### [2026-12-26] 새 화면(K60)과 처음 온 사람 시험(K65) 배포 기록
+| 커밋 | 배포 번호 | 내용 |
+|---|---|---|
+| 2df08b7 | dpl_9fq5dWW8HUD2LyBzuxFL2Tro61vJ | 새 화면: 질문형 H1, 입력 → 답 → 한 문장 → 다음 할 일, 큰 숫자 하나, 채운 단추 하나 |
+| 21bb8e4 | dpl_GFb2s9Qq7cirUKbazntUg4bxMu4F | 처음 온 사람 시험 7건: 예시 표시, 월 금액, 슬라이더, 돌아왔을 때 마지막 결과 |
+| d4bce26 | dpl_EokiFNcbWstdRv16LyEYrAMPti6q | "Clear my data"가 화면·다른 탭·저장한 시나리오까지 비움, 뒤로 가기 뒤 값 섞임 해소 |
+- **원인(섞임)**: 쪽이 새로 읽히는 뒤로 가기에서 크롬은 체크 칸·고르는 칸을 스스로 다시 채운다. React가 그린 예시 값과 섞여 "내 체크 + 예시 숫자"가 나온다. 계산기 `<form>`에만 `autoComplete="off"`를 달고 `pagehide`에서 뗀다(Safari).
+- **검사(d4bce26)**: 린트·타입·전체 시험·빌드 0, 14쪽 × 세 폭 밀림 0, 새는 값 0, 지우기 3사례 × 6길 = 18/18, 섞임 0, 무게 최대 +0.1%. 라이브 10쪽 글이 빌드와 같음.
+- **날짜**: `/privacy`만 2026-12-26(`deploy-day.ts`). 나머지 쪽은 글이 바뀌지 않아 옮기지 않음 → IndexNow 0건.
+- **남김**: `/healthcare-bridge`의 "More options"를 연 채 다른 쪽에 다녀오면 접혀 있다(값은 남음). `/fire-statistics` H1은 320px에서 5줄(360px 4줄 이하).
