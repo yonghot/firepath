@@ -1,5 +1,10 @@
 # FIREPath — Development Progress Log
 
+
+### 라이브 (2026-12-27 09:05, AppFarm 1)
+- 라이브 `cdaf96c`, `dpl_5GUSX5J8FjCB6LK9gFq2FVak2adJ`(12/27 09:05). 되돌릴 번호 `dpl_8rJMFZuVtcAt3mUd5pMZ6NC7fLcA`(56d1e94). 전체 시험·빌드·화면·누르기 검사를 통과했고 라이브에서 주소, 광고 코드, ads.txt를 확인함.
+- 아래 "규칙을 조건과 함께" 판이 나간 것이다.
+
 ### 지금 상태 (2026-12-26 21:25, AppFarm 3)
 - **라이브**: `56d1e94`, `dpl_8rJMFZuVtcAt3mUd5pMZ6NC7fLcA`(21:21). 되돌릴 번호 `dpl_EokiFNcbWstdRv16LyEYrAMPti6q`(d4bce26). 전체 시험 162파일 통과. 빌드·휴대폰 폭·방문 기록 9가지·뒤로 가기·새는 값·누르기는 문장 두 개를 고치기 전 `d8dcc6e`에서 통과.
 - **나간 것**: 방문 기록, 새 쪽 `/poverty-guidelines-2027`(2027년 추정 1인 $16,630, 4인 $34,150), CPI 링크.
