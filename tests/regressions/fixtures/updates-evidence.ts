@@ -1,6 +1,7 @@
 export { DEPLOY_DAY } from '@/lib/data/deploy-day';
 
 export const UPDATE_EVIDENCE: Record<string, string[]> = {
+  'poverty-guidelines-chart-and-programs': ['2889eef'],
   'rules-given-with-their-conditions': ['324c960'],
   'poverty-guidelines-2027-page': ['823d304', '48f31ec'],
   'credit-rules-2027-noncitizens-and-state-help': ['48f31ec'],
