@@ -42,16 +42,17 @@ export function TermsConsentRow({ className, reason = null }: TermsConsentRowPro
   useEarlyInput(rowRef);
   const shown = alert ?? (checked ? null : reason);
 
+  const agree = () => {
+    acceptTerms();
+    requestAnimationFrame(showResults);
+  };
+
   const handleAgree = () => {
     const attempt = evaluateAgreeAttempt(checked);
     setAlert(attempt.alert);
     if (attempt.focusCheckbox) checkboxRef.current?.focus();
-    if (attempt.accepted) {
-      acceptTerms();
-      requestAnimationFrame(showResults);
-    } else {
-      calcBlocked('terms', 'terms');
-    }
+    if (attempt.accepted) agree();
+    else calcBlocked('terms', 'terms');
   };
 
   return (
@@ -73,7 +74,10 @@ export function TermsConsentRow({ className, reason = null }: TermsConsentRowPro
           checked={checked}
           onChange={(e) => {
             setChecked(e.target.checked);
-            if (e.target.checked) setAlert(null);
+            if (!e.target.checked) return;
+            setAlert(null);
+            // The press refused a moment ago goes through; a tick nobody asked for starts nothing (contract K70).
+            if (alert !== null) agree();
           }}
           aria-invalid={shown !== null}
           aria-describedby={ALERT_ID}

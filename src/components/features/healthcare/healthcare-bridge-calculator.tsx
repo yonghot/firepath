@@ -272,8 +272,7 @@ export function HealthcareBridgeCalculator() {
     setResult((prev) => (prev === undefined ? prev : null));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const estimateNow = (agreed: boolean, pressedAt: number) => {
     const number = (text: string) => parseFieldText(text, 'dollar') ?? NaN;
     const parsed = {
       currentAge: number(form.currentAge),
@@ -284,7 +283,7 @@ export function HealthcareBridgeCalculator() {
     };
     const problems = healthcareBridgeErrors(parsed);
     setErrors(Object.fromEntries(problems.map(({ field, message }) => [field, message])));
-    const attempt = evaluateAgreeAttempt(termsAccepted);
+    const attempt = evaluateAgreeAttempt(agreed);
     setAgreeAlert(attempt.alert);
     // Opened on the element itself: a field inside a closed <details> cannot take the focus below.
     if (moreRef.current && problems.some(({ field }) => field === 'annualGrowthRate')) moreRef.current.open = true;
@@ -308,8 +307,8 @@ export function HealthcareBridgeCalculator() {
     // stays scoped to real output. Debounced so rapid re-submits (e.g.
     // double-click) emit at most one event per 2s.
     if (computed) {
-      if (e.timeStamp - lastCompleteAtRef.current >= COMPLETE_DEBOUNCE_MS) {
-        lastCompleteAtRef.current = e.timeStamp;
+      if (pressedAt - lastCompleteAtRef.current >= COMPLETE_DEBOUNCE_MS) {
+        lastCompleteAtRef.current = pressedAt;
         trackEvent('calculator_complete', {
           calc_type: CALC_TYPE,
           ...(!IS_SENSITIVE_SITE && !computed.noGapNeeded
@@ -318,6 +317,11 @@ export function HealthcareBridgeCalculator() {
         });
       }
     }
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    estimateNow(termsAccepted, e.timeStamp);
   };
 
   const entry = (field: FieldName) => ({
@@ -434,10 +438,11 @@ export function HealthcareBridgeCalculator() {
               onChange={(e) => {
                 const next = e.target.checked;
                 setTermsAccepted(next);
-                if (next) {
-                  writeStoredConsent();
-                  setAgreeAlert(null);
-                }
+                if (!next) return;
+                writeStoredConsent();
+                setAgreeAlert(null);
+                // The press refused a moment ago goes through; a tick nobody asked for starts nothing (contract K70).
+                if (agreeAlert !== null) estimateNow(true, e.timeStamp);
               }}
               aria-invalid={agreeAlert !== null}
               aria-describedby="hb-terms-alert"

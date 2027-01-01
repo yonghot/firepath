@@ -251,10 +251,12 @@ describe('UX P0-2 / D1: nothing is pre-agreed or injected', () => {
     expect(calls.filter((c) => c === 'set')).toEqual([]);
   });
 
-  it('the agreement is recorded from the primary button handler only', () => {
+  it('the agreement is recorded by the primary button, or by the tick that a refused press asked for', () => {
     const src = stripComments(read('src/components/compliance/TermsGate.tsx'));
     expect(src.match(/acceptTerms\(/g)).toHaveLength(1);
-    expect(src.indexOf('acceptTerms(')).toBeGreaterThan(src.indexOf('const handleAgree'));
+    expect(src.match(/\bagree\(\)/g)).toHaveLength(2);
+    expect(src).toMatch(/if \(attempt\.accepted\) agree\(\)/);
+    expect(src).toMatch(/if \(alert !== null\) agree\(\)/);
     expect(src).toMatch(/evaluateAgreeAttempt\(checked\)/);
     expect(src).toMatch(/checkboxRef\.current\?\.focus\(\)/);
     expect(src).not.toMatch(/useState\(true\)|defaultChecked|checked=\{true\}/);

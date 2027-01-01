@@ -119,6 +119,28 @@ describe('what a visitor enters before the script has loaded', { timeout: 60_000
     expect(document.activeElement).toBe(field('#terms-gate-checkbox'));
   });
 
+  it('a tick on the terms alone shows nothing of the visitor yet', async () => {
+    await open(calculator);
+    await act(async () => field('#terms-gate-checkbox').click());
+    expect(host.querySelector('#terms-consent')).not.toBeNull();
+    expect([...host.querySelectorAll('button')].map((b) => b.textContent)).not.toContain('View results');
+  });
+
+  it('the tick that a refused press asked for brings up the results without a second press', async () => {
+    await open(calculator, () => void (labelled('Spending').value = '$52,000'));
+    await press('Agree and view results');
+    expect(host.querySelector('#terms-consent')).not.toBeNull();
+    await act(async () => field('#terms-gate-checkbox').click());
+    expect(host.querySelector('#terms-consent')).toBeNull();
+    expect([...host.querySelectorAll('button')].map((b) => b.textContent)).toContain('View results');
+  });
+
+  it('a request for the agreement from another part of the page does not press the button for the visitor', async () => {
+    await open(async () => createElement((await import('@/components/compliance/TermsGate')).TermsConsentRow, { reason: 'Agree to the terms to compare scenarios.' }));
+    await act(async () => field('#terms-gate-checkbox').click());
+    expect(window.localStorage.getItem('firepath_terms_consent')).toBeNull();
+  });
+
   it('a tick on the terms counts at the first press', async () => {
     await open(calculator, () => tick(field('#terms-gate-checkbox')));
     expect(field('#terms-gate-checkbox').checked).toBe(true);

@@ -154,6 +154,29 @@ describe('the agreement comes before the result', () => {
     expect(result()).toContain('Your inputs: retire at 55');
   });
 
+  it('the tick that a refused press asked for brings the estimate without a second press', async () => {
+    await type('hb-retirement-age', '55');
+    await press();
+    expectOnlyTheExample(NOT_YOUR_NUMBERS);
+    await agree();
+    expect(result()).toContain('Your inputs: retire at 55');
+  });
+
+  it('a tick nobody asked for starts nothing', async () => {
+    await type('hb-retirement-age', '55');
+    await agree();
+    expectOnlyTheExample(NOT_YOUR_NUMBERS);
+  });
+
+  it('a wrong entry still standing at that tick is named, and no result appears', async () => {
+    await type('hb-current-age', '');
+    await press();
+    await agree();
+    expect(errorIds()).toEqual(['hb-current-age-error']);
+    expect(document.activeElement).toBe(field('hb-current-age'));
+    expectOnlyTheExample(NOT_YOUR_NUMBERS);
+  });
+
   it('a wrong entry and the missing tick are both reported at the first press, the entry first', async () => {
     await type('hb-current-age', '');
     await press();
