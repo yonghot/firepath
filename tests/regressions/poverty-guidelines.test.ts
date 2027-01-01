@@ -107,13 +107,20 @@ describe('/poverty-guidelines-2027', () => {
   });
 
   it('gives each percentage of the chart for each household size, from the official amounts', async () => {
-    const chart = [...(await doc(PATH)).querySelectorAll('table')].find((t) => text(t.querySelector('caption')!).startsWith('Percentages of the 2026'))!;
-    const head = [...chart.querySelectorAll('thead th')].map(text).slice(1).map((h) => Number(h.replace('%', '')));
-    expect(head).toEqual([...CHART_PERCENTS]);
-    expect(head).toEqual([125, 130, 150, 185, 200, 250]);
-    [...chart.querySelectorAll('tbody tr')].forEach((tr, i) => {
-      const cells = [...tr.querySelectorAll('td')].map((td) => Number(text(td).replace(/[$,]/g, '')));
-      expect(cells).toEqual(head.map((pct) => Math.round(((33_000 + (i - 3) * 5_680) * pct) / 100)));
+    const charts = [...(await doc(PATH)).querySelectorAll('table')].filter((t) => text(t.querySelector('caption')!).includes('of the 2026 poverty guideline, per year'));
+    const heads = charts.map((t) => [...t.querySelectorAll('thead th')].map(text).slice(1).map((h) => Number(h.replace('%', ''))));
+    expect(heads.flat()).toEqual([...CHART_PERCENTS]);
+    expect(heads).toEqual([[125, 130, 150], [185, 200, 250]]);
+    charts.forEach((chart, t) => {
+      // Three amounts beside the household fit a phone; six turned into eight blocks, three screens long.
+      expect(chart.hasAttribute('role'), 'the chart is stacked on phones').toBe(false);
+      const rows = [...chart.querySelectorAll('tbody tr')];
+      expect(rows).toHaveLength(8);
+      rows.forEach((tr, i) => {
+        expect(text(tr.querySelector('th')!)).toBe(String(i + 1));
+        const cells = [...tr.querySelectorAll('td')].map((td) => Number(text(td).replace(/[$,]/g, '')));
+        expect(cells).toEqual(heads[t].map((pct) => Math.round(((33_000 + (i - 3) * 5_680) * pct) / 100)));
+      });
     });
   });
 

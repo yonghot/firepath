@@ -161,11 +161,16 @@ export default function PovertyGuidelines2027Page() {
             <Cite id="hhs-guidelines-percent-charts">does not make an official chart of percentages</Cite>. FIREPath multiplied the official
             2026 amounts, the newest there are, and rounded to the dollar. A program can round another way.
           </p>
-          <DataTable
-            caption="Percentages of the 2026 poverty guideline, per year, 48 states and D.C."
-            headers={['Household', ...CHART_PERCENTS.map((pct) => `${pct}%`)]}
-            rows={HOUSEHOLD_SIZES.map((n) => [people(n), ...CHART_PERCENTS.map((pct) => share(OFFICIAL_2026, n, pct))])}
-          />
+          <div className="grid gap-x-12 gap-y-6 max-[359px]:text-sm md:grid-cols-2 max-[359px]:[&_td]:pl-2 max-[359px]:[&_th+th]:pl-2">
+            {[CHART_PERCENTS.slice(0, 3), CHART_PERCENTS.slice(3)].map((percents) => (
+              <DataTable
+                key={percents[0]}
+                caption={`${percents[0]}%, ${percents[1]}% and ${percents[2]}% of the 2026 poverty guideline, per year, 48 states and D.C.`}
+                headers={['People', ...percents.map((pct) => `${pct}%`)]}
+                rows={HOUSEHOLD_SIZES.map((n) => [n, ...percents.map((pct) => share(OFFICIAL_2026, n, pct))])}
+              />
+            ))}
+          </div>
           <p>
             Divide by 12 for a month. The lines at {medicaidPct}% and {creditPct}% have tables of their own below, beside our 2027 estimate.
           </p>
@@ -176,7 +181,15 @@ export default function PovertyGuidelines2027Page() {
             caption="Federal income limits tied to the poverty guideline"
             headers={['Program', 'Income limit', 'First day of the 2027 figures']}
             rows={PROGRAM_LIMITS.map((p) => [
-              p.program,
+              p.program.split(/(\(Form I-864\))/).map((part, i) =>
+                i === 1 ? (
+                  <span key={i} className="whitespace-nowrap">
+                    {part}
+                  </span>
+                ) : (
+                  part
+                ),
+              ),
               <Cite key="limit" id={p.limitSource}>
                 {p.limit}
               </Cite>,

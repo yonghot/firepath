@@ -230,7 +230,8 @@ const RULES: Record<string, Record<string, Rule>> = {
   },
   '/poverty-guidelines-2027': {
     'Yearly poverty guideline by household size, 48 states and D.C.': SIZES.map((n) => [household(n), money(official(n)), money(estimated(n))]),
-    'Percentages of the 2026 poverty guideline, per year, 48 states and D.C.': SIZES.map((n) => [household(n), ...[125, 130, 150, 185, 200, 250].map((pct) => money((official(n) * pct) / 100))]),
+    '125%, 130% and 150% of the 2026 poverty guideline, per year, 48 states and D.C.': SIZES.map((n) => [String(n), ...[125, 130, 150].map((pct) => money((official(n) * pct) / 100))]),
+    '185%, 200% and 250% of the 2026 poverty guideline, per year, 48 states and D.C.': SIZES.map((n) => [String(n), ...[185, 200, 250].map((pct) => money((official(n) * pct) / 100))]),
     'Federal income limits tied to the poverty guideline': [
       ['Affidavit of support (Form I-864)', '125%', 'First day of the second month after the notice is printed'],
       ['SNAP (food stamps), before deductions', '130%', 'October 1, 2027'],
