@@ -230,6 +230,19 @@ const RULES: Record<string, Record<string, Rule>> = {
   },
   '/poverty-guidelines-2027': {
     'Yearly poverty guideline by household size, 48 states and D.C.': SIZES.map((n) => [household(n), money(official(n)), money(estimated(n))]),
+    'Percentages of the 2026 poverty guideline, per year, 48 states and D.C.': SIZES.map((n) => [household(n), ...[125, 130, 150, 185, 200, 250].map((pct) => money((official(n) * pct) / 100))]),
+    'Federal income limits tied to the poverty guideline': [
+      ['Affidavit of support (Form I-864)', '125%', 'First day of the second month after the notice is printed'],
+      ['SNAP (food stamps), before deductions', '130%', 'October 1, 2027'],
+      ['Free school meals', '130%', 'July 1, 2027'],
+      ['Medicaid for adults, if your state expanded it', '138%', 'When your state starts using them'],
+      ['Extra Help with Medicare drug costs', '150%', 'The rule names no day'],
+      ['Reduced-price school meals', '185%', 'July 1, 2027'],
+      ['WIC', '185%', 'By July 1, 2027'],
+      ['Weatherization help', '200%', 'The rule names no day'],
+      ['Extra savings on Silver Marketplace plans', '250%', 'Plans for 2028'],
+      ['Premium tax credit for Marketplace plans', '400%', 'Plans for 2028'],
+    ],
     '138% of the yearly poverty guideline, 48 states and D.C.': SIZES.map((n) => [household(n), money(official(n) * 1.38), money(estimated(n) * 1.38)]),
     'Yearly income at 400% of the poverty line, 48 states and D.C.': SIZES.map((n) => [household(n), money(official(n) * 4), money(estimated(n) * 4)]),
     'Poverty guideline notices, 2020 to 2026': [

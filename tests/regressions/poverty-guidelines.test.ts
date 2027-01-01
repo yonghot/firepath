@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   BACK_TEST,
+  CHART_PERCENTS,
   DECEMBER_RANGE,
   ESTIMATE_2027,
   ESTIMATE_2027_ALASKA,
@@ -11,6 +12,7 @@ import {
   OFFICIAL_2026,
   OFFICIAL_2026_ALASKA,
   OFFICIAL_2026_HAWAII,
+  PROGRAM_LIMITS,
   THRESHOLDS_2025,
   guidelineFor,
   guidelineFrom,
@@ -65,7 +67,7 @@ describe('the past notices', () => {
 describe('/poverty-guidelines-2027', () => {
   it('opens with what is not out yet, when HHS usually issues it, our estimate and who need not wait', async () => {
     const top = text((await doc(PATH)).querySelector('[data-visit-section="top"]')!);
-    expect(top).toContain('(HHS) had not published the 2027 poverty guidelines or named a day');
+    expect(top).toContain('(HHS) had not published the 2027 poverty guidelines, often called the federal poverty level (FPL), or named a day');
     expect(top).toContain('usually issues them in late January');
     expect(top).toContain('Our estimate for 2027, not an official figure, is $16,630 for one person and $34,150 for a family of four');
     expect(top).toContain('you do not need to wait');
@@ -99,8 +101,34 @@ describe('/poverty-guidelines-2027', () => {
   it('names state help above the line, the rule for noncitizens and the programs with days of their own', async () => {
     expect(await part('credit')).toContain('New Jersey, up to 600%');
     expect(await part('credit')).toContain('a noncitizen has to be a green card holder, a Cuban or Haitian entrant or here under a Compact of Free Association');
-    expect(await part('dates')).toContain('each October 1');
-    expect(await part('dates')).toContain('from March 1, 2026');
+    const programs = await part('programs');
+    expect(programs).toContain('before deductions130%October 1, 2027');
+    expect(programs).toContain('from March 1, 2026');
+  });
+
+  it('gives each percentage of the chart for each household size, from the official amounts', async () => {
+    const chart = [...(await doc(PATH)).querySelectorAll('table')].find((t) => text(t.querySelector('caption')!).startsWith('Percentages of the 2026'))!;
+    const head = [...chart.querySelectorAll('thead th')].map(text).slice(1).map((h) => Number(h.replace('%', '')));
+    expect(head).toEqual([...CHART_PERCENTS]);
+    expect(head).toEqual([125, 130, 150, 185, 200, 250]);
+    [...chart.querySelectorAll('tbody tr')].forEach((tr, i) => {
+      const cells = [...tr.querySelectorAll('td')].map((td) => Number(text(td).replace(/[$,]/g, '')));
+      expect(cells).toEqual(head.map((pct) => Math.round(((33_000 + (i - 3) * 5_680) * pct) / 100)));
+    });
+  });
+
+  it('each program limit is the percentage in the rule it links, and the exceptions stand under the table', async () => {
+    for (const p of PROGRAM_LIMITS) {
+      const row = ledgerRead(p.limitSource);
+      if (p.limitSource !== 'irs-ptc-income-range') expect(`${row.value} ${row.valueRead}`, p.program).toContain(p.limit.replace('%', ''));
+      if (p.firstDaySource) expect(ledgerRead(p.firstDaySource).sourceUrl, p.program).toMatch(/^https:/);
+    }
+    const order = PROGRAM_LIMITS.map((p) => Number(p.limit.replace('%', '')));
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    for (const pct of CHART_PERCENTS) expect(order, `${pct}% is in the chart but no program uses it`).toContain(pct);
+    const programs = await part('programs');
+    expect(programs).toContain('A SNAP household with someone 60 or older, or disabled, goes by income after deductions, and its line is 100%');
+    expect(programs).toContain('100%, not 125%, for a spouse or child');
   });
 
   it('gives what rules out the credit and what counts as income wherever it gives the income lines', async () => {

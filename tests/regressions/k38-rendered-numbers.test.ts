@@ -62,7 +62,7 @@ function povertyLines(): number[] {
     ...HOUSEHOLD_SIZES.flatMap((n) => [1, 1.38, 4].map((times) => guidelineFor(g, n) * times)),
     g.step,
     g.step * 4,
-  ]).concat(BACK_TEST[1].published.one * BACK_TEST[0].priceFactor, 20, 50);
+  ]).concat(HOUSEHOLD_SIZES.flatMap((n) => guidelines.CHART_PERCENTS.map((pct) => (guidelineFor(guidelines.OFFICIAL_2026, n) * pct) / 100)), BACK_TEST[1].published.one * BACK_TEST[0].priceFactor, 20, 50);
 }
 
 function pooled(): Set<number> {

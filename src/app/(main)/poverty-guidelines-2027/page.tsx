@@ -12,6 +12,7 @@ import { SourcesReferences, type SourceItem } from '@/components/common/sources-
 import { getPageLastModified } from '@/lib/content-pages';
 import {
   BACK_TEST,
+  CHART_PERCENTS,
   CHECKED_ON,
   CPI_2026_MONTHS,
   CREDIT_MULTIPLE,
@@ -25,6 +26,7 @@ import {
   OFFICIAL_2026,
   OFFICIAL_2026_ALASKA,
   OFFICIAL_2026_HAWAII,
+  PROGRAM_LIMITS,
   THRESHOLDS_2025,
   guidelineFor,
   guidelineFrom,
@@ -43,8 +45,9 @@ const nextReport = formatIsoDate(NEXT_CPI_DAY);
 const medicaidPct = ledgerNumber('healthcare-gov-medicaid-138');
 const creditPct = CREDIT_MULTIPLE * 100;
 const people = (n: number) => (n === 1 ? '1 person' : `${n} people`);
-const credit = (g: Guideline, n: number) => usd(guidelineFor(g, n) * CREDIT_MULTIPLE);
-const medicaid = (g: Guideline, n: number) => usd(Math.round((guidelineFor(g, n) * medicaidPct) / 100));
+const share = (g: Guideline, n: number, pct: number) => usd(Math.round((guidelineFor(g, n) * pct) / 100));
+const credit = (g: Guideline, n: number) => share(g, n, creditPct);
+const medicaid = (g: Guideline, n: number) => share(g, n, medicaidPct);
 
 const lags = GUIDELINE_NOTICES.map((n) => (Date.parse(n.printed) - Date.parse(n.appliesFrom)) / 86_400_000);
 const years = GUIDELINE_NOTICES.map((n) => n.year);
@@ -61,6 +64,8 @@ export const metadata: Metadata = buildMeta({
 
 const CONTENTS = [
   { id: 'estimate-heading', label: 'Our 2027 estimate' },
+  { id: 'chart-heading', label: `${CHART_PERCENTS[0]}% to ${CHART_PERCENTS[CHART_PERCENTS.length - 1]}%` },
+  { id: 'programs-heading', label: 'Limits by program' },
   { id: 'medicaid-heading', label: 'The Medicaid line' },
   { id: 'credit-heading', label: 'The line for 2027 plans' },
   { id: 'dates-heading', label: 'Past release dates' },
@@ -83,7 +88,7 @@ const SOURCES: SourceItem[] = [
   source(9, 'cfr-medicaid-monthly-income', '42 CFR 435.603', 'The income Medicaid looks at.'),
   source(10, 'cms-noncitizen-credit-2027', 'CMS: noncitizens and Marketplace savings from 2027', 'Who can still get the credit.'),
   source(11, 'nj-state-savings-2027', 'New Jersey Department of Banking and Insurance', 'State savings for 2027 plans.'),
-  source(12, 'cfr-snap-october', '7 CFR 273.9', 'When the income limits of SNAP change.'),
+  source(12, 'cfr-snap-130', '7 CFR 273.9', 'The income limits of SNAP and when they change.'),
   source(13, 'uscis-2026-guidelines-start', 'USCIS: Form I-864P', 'The day the 2026 figures came into use for affidavits of support.'),
   source(14, 'irs-ptc-other-bars', 'IRS: eligibility for the premium tax credit', 'What rules out the credit besides income.'),
   source(15, 'irs-p974-post-employment', 'IRS Publication 974', 'What enrolling in a job, COBRA or retiree plan does to the credit.'),
@@ -93,6 +98,15 @@ const SOURCES: SourceItem[] = [
   source(19, 'cms-medicaid-lookback', 'CMS bulletin, December 8, 2025', 'The months the Medicaid work requirement looks at.'),
   source(20, 'healthcare-gov-withdrawals-income', 'HealthCare.gov: health coverage for retirees', 'IRA and 401(k) withdrawals as income.'),
   source(21, 'healthcare-gov-roth-income', 'HealthCare.gov: what to include as income', 'Roth withdrawals that do not count.'),
+  source(22, 'hhs-guidelines-percent-charts', 'HHS (ASPE): questions about percentages of the guidelines', 'There is no official chart, and each program rounds its own way.'),
+  source(23, 'cfr-affidavit-125', '8 CFR 213a.2', 'The income a sponsor needs.'),
+  source(24, 'cfr-affidavit-first-day', '8 CFR 213a.1', 'When new figures count for an affidavit of support.'),
+  source(25, 'fr-school-meals-130-185', 'Federal Register, April 9, 2026: school meals', 'Limits for free and reduced-price meals.'),
+  source(26, 'fr-wic-185', 'Federal Register, April 29, 2026: WIC', 'The WIC limit.'),
+  source(27, 'cfr-wic-july', '7 CFR 246.7', 'The last day for WIC to move to new figures.'),
+  source(28, 'cfr-extra-help-150', '42 CFR 423.773', 'The limit for Extra Help.'),
+  source(29, 'cfr-weatherization-200', '10 CFR 440.22', 'The limit for weatherization help.'),
+  source(30, 'cfr-silver-savings-250', '45 CFR 155.305', 'The limit for extra savings on Silver plans.'),
 ];
 
 export default function PovertyGuidelines2027Page() {
@@ -105,7 +119,7 @@ export default function PovertyGuidelines2027Page() {
       >
         <p>
           As of {formatIsoDate(CHECKED_ON)}, the U.S. Department of Health and Human Services (HHS) had not published the 2027 poverty
-          guidelines or named a day. It <Cite id="hhs-guidelines-every-january">usually issues them in late January</Cite>.
+          guidelines, often called the federal poverty level (FPL), or named a day. It <Cite id="hhs-guidelines-every-january">usually issues them in late January</Cite>.
         </p>
         <p className="mt-2">
           Our estimate for 2027, not an official figure, is {usd(ESTIMATE_2027.one)} for one person and {usd(ESTIMATE_2027.four)} for a
@@ -136,6 +150,57 @@ export default function PovertyGuidelines2027Page() {
             For each person above eight, add {usd(OFFICIAL_2026.step)} to the 2026 guideline or {usd(ESTIMATE_2027.step)} to our 2027
             estimate.
           </p>
+        </ArticleSection>
+
+        <ArticleSection
+          id="chart-heading"
+          heading={`${CHART_PERCENTS[0]}% to ${CHART_PERCENTS[CHART_PERCENTS.length - 1]}% of the guideline, on the 2026 amounts`}
+        >
+          <p>
+            Many programs set their income limit at a percentage of the guideline. HHS{' '}
+            <Cite id="hhs-guidelines-percent-charts">does not make an official chart of percentages</Cite>. FIREPath multiplied the official
+            2026 amounts, the newest there are, and rounded to the dollar. A program can round another way.
+          </p>
+          <DataTable
+            caption="Percentages of the 2026 poverty guideline, per year, 48 states and D.C."
+            headers={['Household', ...CHART_PERCENTS.map((pct) => `${pct}%`)]}
+            rows={HOUSEHOLD_SIZES.map((n) => [people(n), ...CHART_PERCENTS.map((pct) => share(OFFICIAL_2026, n, pct))])}
+          />
+          <p>
+            Divide by 12 for a month. The lines at {medicaidPct}% and {creditPct}% have tables of their own below, beside our 2027 estimate.
+          </p>
+        </ArticleSection>
+
+        <ArticleSection id="programs-heading" heading="Each program has its own percentage and its own first day for the 2027 figures">
+          <DataTable
+            caption="Federal income limits tied to the poverty guideline"
+            headers={['Program', 'Income limit', 'First day of the 2027 figures']}
+            rows={PROGRAM_LIMITS.map((p) => [
+              p.program,
+              <Cite key="limit" id={p.limitSource}>
+                {p.limit}
+              </Cite>,
+              p.firstDaySource ? (
+                <Cite key="day" id={p.firstDaySource}>
+                  {p.firstDay}
+                </Cite>
+              ) : (
+                p.firstDay
+              ),
+            ])}
+          />
+          <ul className="list-disc space-y-2 pl-5">
+            <li>
+              A SNAP household with someone 60 or older, or disabled, goes by income after deductions, and{' '}
+              <Cite id="cfr-snap-130">its line is 100%</Cite>.
+            </li>
+            <li>
+              A sponsor on active duty in the armed forces needs <Cite id="cfr-affidavit-125">100%, not 125%</Cite>, for a spouse or child.
+              USCIS used the 2026 figures{' '}
+              <Cite id="uscis-2026-guidelines-start">from {formatIsoDate(String(ledgerRead('uscis-2026-guidelines-start').value))}</Cite>.
+            </li>
+            <li>Each program also has its own rules on who belongs to the household and which income counts.</li>
+          </ul>
         </ArticleSection>
 
         <ArticleSection id="medicaid-heading" heading="Medicaid goes by the 2026 line until the new figures are in use">
@@ -211,12 +276,6 @@ export default function PovertyGuidelines2027Page() {
             The figures can be posted later than the day they apply from. The printed notice came {Math.min(...lags)} to{' '}
             {Math.max(...lags)} days later, and HealthCare.gov says new rates are{' '}
             <Cite id="healthcare-gov-fpl-years">usually available late January to early February</Cite>.
-          </p>
-          <p>
-            A program can start using them later. SNAP (food stamps) changes its income limits{' '}
-            <Cite id="cfr-snap-october">each October 1</Cite>. USCIS used the 2026 figures for affidavits of support (Form I-864){' '}
-            <Cite id="uscis-2026-guidelines-start">from {formatIsoDate(String(ledgerRead('uscis-2026-guidelines-start').value))}</Cite>. For
-            another program, ask the office that runs it which year it uses.
           </p>
         </ArticleSection>
 

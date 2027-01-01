@@ -1,4 +1,4 @@
-import { DEPLOY_DAY, GUIDELINES_RELEASE, REDESIGN_RELEASE, NOVEMBER_RELEASE, RATES_HSA_RELEASE } from '@/lib/data/deploy-day';
+import { CONDITIONS_RELEASE, DEPLOY_DAY, GUIDELINES_RELEASE, REDESIGN_RELEASE, NOVEMBER_RELEASE, RATES_HSA_RELEASE } from '@/lib/data/deploy-day';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { SWR_BACKTEST, allocationsOf, horizonsOf, pct2, ratesOf } from '@/lib/data/swr-backtest';
 
@@ -29,8 +29,19 @@ const SIGN_IN_REMOVED: UpdateEvent[] = isSupabaseConfigured()
 
 export const UPDATES: readonly UpdateEvent[] = [
   {
-    id: 'rules-given-with-their-conditions',
+    id: 'poverty-guidelines-chart-and-programs',
     date: DEPLOY_DAY,
+    title: 'Poverty guidelines page: a chart from 125% to 250% and the limits of ten programs',
+    summary:
+      'The page now gives 125%, 130%, 150%, 185%, 200% and 250% of the 2026 guideline for each household size. A second table lists ten programs, among them SNAP, WIC and Extra Help, with the percentage each one uses and the first day of the 2027 figures where the rules name one.',
+    pages: [
+      { path: '/poverty-guidelines-2027', label: '2027 Federal Poverty Guidelines' },
+      { path: '/methodology', label: 'How We Calculate' },
+    ],
+  },
+  {
+    id: 'rules-given-with-their-conditions',
+    date: CONDITIONS_RELEASE,
     title: 'Conditions added to health insurance and retirement rules',
     summary:
       'Several rules were stated without their conditions. The Medicaid work requirement looks at the months before you apply. Income alone does not decide the premium tax credit, and Roth conversions, gains and Social Security count as income. Marketplace savings end once you can get Medicare Part A without a premium. Spouses share one family HSA limit, and married people who file separately and lived together have a far lower Roth IRA income range. Coast FIRE is no longer described as using a multiplier, and the backtest page gives its bond check to two decimals.',

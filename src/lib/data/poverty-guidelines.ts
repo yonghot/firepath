@@ -28,7 +28,7 @@ export const GUIDELINE_NOTICES: readonly GuidelineNotice[] = [
 ];
 
 /** Last day the page's "not published yet" was checked, and the day of the next December CPI report. */
-export const CHECKED_ON = '2026-12-27';
+export const CHECKED_ON = '2027-01-01';
 export const NEXT_CPI_DAY = '2027-01-13';
 
 export interface ThresholdSet {
@@ -108,3 +108,36 @@ export const BACK_TEST: readonly BackTestRow[] = [
 
 export const HOUSEHOLD_SIZES = [1, 2, 3, 4, 5, 6, 7, 8] as const;
 export const CREDIT_MULTIPLE = 4;
+/** 138% and 400% have tables of their own on the page. */
+export const CHART_PERCENTS = [125, 130, 150, 185, 200, 250] as const;
+
+export interface ProgramLimit {
+  program: string;
+  limit: string;
+  limitSource: string;
+  firstDay: string;
+  firstDaySource?: string;
+}
+
+const pct = (id: string) => `${ledgerNumber(id)}%`;
+const NO_DAY = 'The rule names no day';
+
+/** Federal limits, lowest first. */
+export const PROGRAM_LIMITS: readonly ProgramLimit[] = [
+  {
+    program: 'Affidavit of support (Form I-864)',
+    limit: pct('cfr-affidavit-125'),
+    limitSource: 'cfr-affidavit-125',
+    firstDay: 'First day of the second month after the notice is printed',
+    firstDaySource: 'cfr-affidavit-first-day',
+  },
+  { program: 'SNAP (food stamps), before deductions', limit: pct('cfr-snap-130'), limitSource: 'cfr-snap-130', firstDay: 'October 1, 2027', firstDaySource: 'cfr-snap-october' },
+  { program: 'Free school meals', limit: '130%', limitSource: 'fr-school-meals-130-185', firstDay: 'July 1, 2027', firstDaySource: 'fr-school-meals-130-185' },
+  { program: 'Medicaid for adults, if your state expanded it', limit: pct('healthcare-gov-medicaid-138'), limitSource: 'healthcare-gov-medicaid-138', firstDay: 'When your state starts using them' },
+  { program: 'Extra Help with Medicare drug costs', limit: pct('cfr-extra-help-150'), limitSource: 'cfr-extra-help-150', firstDay: NO_DAY },
+  { program: 'Reduced-price school meals', limit: '185%', limitSource: 'fr-school-meals-130-185', firstDay: 'July 1, 2027', firstDaySource: 'fr-school-meals-130-185' },
+  { program: 'WIC', limit: pct('fr-wic-185'), limitSource: 'fr-wic-185', firstDay: 'By July 1, 2027', firstDaySource: 'cfr-wic-july' },
+  { program: 'Weatherization help', limit: pct('cfr-weatherization-200'), limitSource: 'cfr-weatherization-200', firstDay: NO_DAY },
+  { program: 'Extra savings on Silver Marketplace plans', limit: pct('cfr-silver-savings-250'), limitSource: 'cfr-silver-savings-250', firstDay: 'Plans for 2028', firstDaySource: 'irs-ptc-newest-guidelines' },
+  { program: 'Premium tax credit for Marketplace plans', limit: `${CREDIT_MULTIPLE * 100}%`, limitSource: 'irs-ptc-income-range', firstDay: 'Plans for 2028', firstDaySource: 'irs-ptc-newest-guidelines' },
+];
