@@ -212,7 +212,7 @@ describe('what goes out', () => {
   });
 
   // Last of the main calculator: the agreement is kept in memory from here on.
-  it('numbers typed before agreeing are no answer; the button without the tick is a block, and agreeing brings the answer', async () => {
+  it('numbers typed before agreeing are no answer; the button without the tick is a block, and the tick it asks for brings the answer', async () => {
     await open(calculator());
     await type('spending', '51,000');
     await wait(5000);
@@ -221,7 +221,6 @@ describe('what goes out', () => {
     expect(went().slice(2)).toEqual(['calc_blocked terms terms']);
     expect(sent[2][1].calc_type).toBe('fire_timeline');
     await press(box('terms'));
-    await press(button('Agree and view results'));
     await wait(5000);
     expect(went().slice(3)).toEqual(['calc_field terms', 'calculator_complete']);
     expect(host.querySelectorAll('[data-visit-field="terms"]')).toHaveLength(1);
